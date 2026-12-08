@@ -763,6 +763,13 @@ const isMaster=()=>isMasterUser(me);
 const roleLabel=u=>isMasterUser(u)?"Master Admin":({sensei:"Sensei",admin:"Admin",tester:"Tester"}[u?.role]||"Sensei");
 const can=p=>me&&(isMaster()||(me.perms&&me.perms[p]));
 const cls=id=>S.classes[id]?.name||"-";
+// Penugasan kelas versi saat ini tersimpan menggunakan email (key adapter),
+// sedangkan auth.uid() adalah UUID. Terima keduanya agar akun Sensei dikenali.
+const senseiAssignedToClass=(classData,user=me)=>{
+ const refs=Array.isArray(classData?.senseiIds)?classData.senseiIds:[];
+ const aliases=[user?.id,user?.email].filter(Boolean).map(v=>String(v).trim().toLowerCase());
+ return refs.some(v=>aliases.includes(String(v??'').trim().toLowerCase()));
+};
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2800)}
 function dlg(title,inner,ok,wide){return new Promise(res=>{const o=document.createElement('div');o.className='ov'+(wide?' wide':'');o.innerHTML='<div class="md"><h3>'+title+'</h3><div>'+inner+'</div><div class="row" style="justify-content:flex-end;margin:16px 0 0"><button class="g" id="dn">Batal</button><button class="b" id="dy">'+ok+'</button></div></div>';document.body.appendChild(o);const i=o.querySelector('input'),c=v=>{o.remove();res(v)};o.querySelector('#dn').onclick=()=>c(null);o.querySelector('#dy').onclick=()=>c(i?i.value:true);if(i){i.focus();i.select();i.onkeydown=e=>{if(e.key==='Enter')c(i.value)}}})}
 const confirmX=(t,ok)=>dlg('Konfirmasi','<p>'+esc(t).replace(/\n/g,'<br>')+'</p>',ok||'Ya').then(v=>v===true);
@@ -910,7 +917,7 @@ function an(n,mo){
  const dn=at.H+at.I+at.S+at.A,pct=dn?Math.round(at.H/dn*100):null;
  const all=Object.entries(S.grades).filter(([,g])=>g.nis===n&&g.category!=='Sikap & Kedisiplinan').map(([id,g])=>({...g,id})),G=all.filter(g=>inM(g.date,mo));
  const cats={},catCounts={};G.forEach(g=>{(cats[g.category]=cats[g.category]||[]).push(+g.score);catCounts[g.category]=(catCounts[g.category]||0)+1});Object.keys(cats).forEach(k=>cats[k]=avg(cats[k]));
- const av=avg(G.map(g=>+g.score)),disciplineAllowed=isMaster()||!!(S.classes[S.students[n]?.classId]?.senseiIds||[]).includes(me?.id),discipline=disciplineAllowed?(S.discipline?.[n]?.score??null):null;
+ const av=avg(G.map(g=>+g.score)),discipline=S.discipline?.[n]?.score??null;
  return{at,pct,G,cats,catCounts,av,discipline};
 }
 function rec(a){const r=[];if(a.pct!==null&&a.pct<80)r.push('Kehadiran di bawah standar 80%: hubungi siswa dan cari penyebab ketidakhadiran.');const lo=Object.entries(a.cats).sort((x,y)=>x[1]-y[1])[0];if(lo&&lo[1]<80)r.push('Perkuat kategori '+lo[0]+' (rata-rata '+lo[1]+'): beri latihan tambahan.');if(!r.length)r.push('Pertahankan kinerja saat ini.');return r}
@@ -1149,7 +1156,7 @@ function monDetail(n,mo,pl_){const s=S.students[n],a=an(n,mo),notes=a.G.filter(g
  <div class='card'><b>Catatan guru terakhir</b>${notes.map(g=>`<p>${esc(g.date)} - ${esc(g.category)}: ${esc(g.note)} <span class='mu'>(${esc(g.by)})</span></p>`).join('')||`<p class='mu'>Belum ada catatan.</p>`}<b>Rekomendasi</b><ul>${rec(a).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
 function senseiForClass(classId){
  const ids=Array.isArray(S.classes?.[classId]?.senseiIds)?S.classes[classId].senseiIds:[];
- return ids.map(id=>S.users?.[id]?.name||Object.values(S.users||{}).find(u=>u?.id===id)?.name||'').filter(Boolean);
+ return ids.map(id=>S.users?.[id]?.name||Object.values(S.users||{}).find(u=>String(u?.id||'').toLowerCase()===String(id).toLowerCase()||String(u?.email||'').toLowerCase()===String(id).toLowerCase())?.name||'').filter(Boolean);
 }
 const reportDateText=()=>new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric'}).format(new Date());
 const secsFor=(n,s,a,pre)=>{
@@ -1382,12 +1389,14 @@ function nilaiv3(m){
 async function loadDisciplinePanel(){
  const host=document.getElementById('yg-discipline-content');
  if(!host||!window.ygSupabase)return;
- const isMaster=!!(me&&(me.is_master===true||me.role==='admin'&&adm()));
- const assigned=Object.entries(S.classes).filter(([id,c])=>isMaster||(Array.isArray(c.senseiIds)&&c.senseiIds.includes(me?.id)));
- if(!assigned.length){host.innerHTML='Belum ada kelas yang ditugaskan.';return}
- const batchIds=[...new Set(assigned.map(([id,c])=>c.batchId||'_none'))];
+ const isMasterAccount=isMaster();
+ // Semua akun aktif boleh melihat nilai dan riwayat semua kelas.
+ // Semua Sensei aktif boleh mengubah nilai disiplin siswa dari kelas mana pun.
+ const allClasses=Object.entries(S.classes);
+ if(!allClasses.length){host.innerHTML='Belum ada data kelas.';return}
+ const batchIds=[...new Set(allClasses.map(([id,c])=>c.batchId||'_none'))];
  if(!batchIds.includes(window._disciplineBatch))window._disciplineBatch='';
- const classOptions=assigned.filter(([id,c])=>!window._disciplineBatch||(window._disciplineBatch==='_none'?!c.batchId:c.batchId===window._disciplineBatch));
+ const classOptions=allClasses.filter(([id,c])=>!window._disciplineBatch||(window._disciplineBatch==='_none'?!c.batchId:c.batchId===window._disciplineBatch));
  if(window._disciplineClass&&!classOptions.some(([id])=>id===window._disciplineClass))window._disciplineClass='';
  const scopeClasses=window._disciplineClass?classOptions.filter(([id])=>id===window._disciplineClass):classOptions;
  const classIds=new Set(scopeClasses.map(([id])=>id));
@@ -1411,7 +1420,7 @@ async function loadDisciplinePanel(){
    const list=document.getElementById('yg-discipline-list');
    const hist=document.getElementById('yg-discipline-history');
    if(!list||!hist)return;
-   list.innerHTML=`<table><tr><th>NIS</th><th>Nama</th><th>Nilai aktif</th><th>Nilai baru (1–10)</th><th></th></tr>${students.map(([nis,st])=>`<tr><td>${esc(nis)}</td><td>${esc(st.name)}</td><td><b>${scores[nis]?.score??'–'}</b><div class='mu'>${scores[nis]?.updated_at?new Date(scores[nis].updated_at).toLocaleString('id-ID')+' · '+esc(scores[nis].updated_by_name):'Belum dinilai'}</div></td><td><input type='number' min='1' max='10' step='1' data-discipline-score='${esc(nis)}' style='width:90px'></td><td><button class='b' data-discipline-save='${esc(nis)}'>Simpan</button></td></tr>`).join('')||`<tr><td colspan='5'>Tidak ada siswa yang cocok.</td></tr>`}</table>`;
+   list.innerHTML=`<table><tr><th>NIS</th><th>Nama</th><th>Nilai aktif</th><th>Nilai baru (1–10)</th><th></th></tr>${students.map(([nis,st])=>{const canEdit=isMasterAccount||(me?.role==='sensei'&&me?.active!==false);return `<tr><td>${esc(nis)}</td><td>${esc(st.name)}</td><td><b>${scores[nis]?.score??'–'}</b><div class='mu'>${scores[nis]?.updated_at?new Date(scores[nis].updated_at).toLocaleString('id-ID')+' · '+esc(scores[nis].updated_by_name):'Belum dinilai'}</div></td><td>${canEdit?`<input type='number' min='1' max='10' step='1' data-discipline-score='${esc(nis)}' style='width:90px'>`:`<span class='mu'>Hanya dapat dilihat</span>`}</td><td>${canEdit?`<button class='b' data-discipline-save='${esc(nis)}'>Simpan</button>`:'-'}</td></tr>`}).join('')||`<tr><td colspan='5'>Tidak ada siswa yang cocok.</td></tr>`}</table>`;
    const visibleHistory=history.filter(h=>shownNis.has(h.nis));
    hist.innerHTML=`<table><tr><th>Waktu</th><th>NIS</th><th>Nama</th><th>Nilai lama</th><th>Nilai baru</th><th>Diubah oleh</th></tr>${visibleHistory.map(h=>`<tr><td>${new Date(h.changed_at).toLocaleString('id-ID')}</td><td>${esc(h.nis)}</td><td>${esc(S.students[h.nis]?.name||'')}</td><td>${h.old_score??'–'}</td><td>${h.new_score}</td><td>${esc(h.changed_by_name)}</td></tr>`).join('')||`<tr><td colspan='6'>Belum ada riwayat.</td></tr>`}</table>`;
    host.querySelectorAll('[data-discipline-save]').forEach(btn=>btn.onclick=async()=>{
