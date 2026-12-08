@@ -739,6 +739,34 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 
 .yg-scroll-five{max-height:235px;overflow:auto;overscroll-behavior:contain}.yg-scroll-five table{min-width:100%}
 </style>
+
+<style id="yg-discipline-calendar-picker-style">
+.yg-disc-week-picker{margin:4px 0 16px;padding:14px 15px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+.yg-disc-week-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.yg-disc-week-head>b,.yg-disc-week-head b{font-size:15px;color:var(--tx)}
+.yg-disc-month-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin:13px 0 10px}
+.yg-disc-month-nav>b{min-width:150px;text-align:center;text-transform:capitalize}
+.yg-disc-month-nav button{min-width:35px}
+.yg-disc-calendar-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.yg-disc-cal-weekday{text-align:center;padding:7px 3px;font-size:11px;font-weight:800;color:var(--mu)}
+.yg-disc-cal-day{min-width:0;min-height:51px;padding:6px 3px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.yg-disc-cal-day b{font-size:14px}
+.yg-disc-cal-day small{display:block;font-size:9px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yg-disc-cal-day.available{cursor:pointer}
+.yg-disc-cal-day.available:hover{border-color:var(--pr);background:var(--pr2)}
+.yg-disc-cal-day.selected-week{outline:2px solid var(--pr);outline-offset:-2px;background:var(--pr2)}
+.yg-disc-cal-day.holiday{background:#fff0f0;color:#a33;border-color:#e9bcbc;cursor:not-allowed}
+.yg-disc-cal-day.disabled{opacity:.45;cursor:not-allowed}
+.yg-disc-cal-day.outside{opacity:.24}
+.yg-disc-legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:11px;font-size:11px;color:var(--mu)}
+.yg-disc-legend span{display:inline-flex;align-items:center;gap:5px}
+.yg-disc-legend-dot{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--pr)}
+.yg-disc-legend-dot.holiday{background:#d98d8d}
+.yg-disc-legend-dot.weekend{background:#aeb8c2}
+.yg-disc-selected-week{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--pr2);font-size:13px;font-weight:700;color:var(--pr)}
+@media(max-width:600px){.yg-disc-week-picker{padding:10px}.yg-disc-cal-day{min-height:44px}.yg-disc-cal-day small{font-size:8px}.yg-disc-month-nav{gap:5px}}
+</style>
+
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
@@ -1510,23 +1538,101 @@ async function loadDisciplinePanel(){
     finally{btn.disabled=false}
    });
   };
+
   const batchOptions=batchIds.map(id=>`<option value='${esc(id)}' ${id===window._disciplineBatch?'selected':''}>${esc(batchLabel(id))}</option>`).join('');
   const classList=classOptions.map(([id,c])=>`<option value='${esc(id)}' ${id===window._disciplineClass?'selected':''}>${esc(c.name)}</option>`).join('');
-  const weekOptions=weeks.map(w=>`<option value='${w}' ${w===selectedWeek?'selected':''}>${esc(weekLabel(w))}</option>`).join('')||`<option value=''>Tidak ada minggu belajar yang tersedia</option>`;
+  const weeksSet=new Set(weeks);
+  if(!window._disciplineCalendarMonth)window._disciplineCalendarMonth=(selectedWeek||today()).slice(0,7);
+  const schoolWeekLabel=start=>{
+   if(!start)return 'Belum ada minggu belajar yang dapat dipilih';
+   const end=ygCalAddDays(start,4);
+   return 'Minggu belajar: '+weekLabel(start).replace(/ – .+$/,'')+' – '+new Intl.DateTimeFormat('id-ID',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(new Date(end+'T00:00:00Z'));
+  };
   host.innerHTML=`<div class='tb' style='margin-bottom:12px'>
    <div class='fld'><span>Batch</span><select id='yg-discipline-batch'><option value=''>Semua Batch</option>${batchOptions}</select></div>
    <div class='fld'><span>Kelas</span><select id='yg-discipline-class'><option value=''>Semua Kelas</option>${classList}</select></div>
-   <div class='fld'><span>Minggu penilaian (Senin–Jumat)</span><select id='yg-discipline-week' ${weeks.length?'':'disabled'}>${weekOptions}</select></div>
    <div class='fld' style='min-width:220px;flex:1'><span>Nama / NIS</span><input type='search' id='yg-discipline-search' placeholder='Cari nama atau NIS' value='${esc(window._disciplineQuery||'')}'></div>
   </div>
-  <p class='mu' style='margin:0 0 8px'>Satu nilai untuk setiap siswa per minggu. Hanya hari belajar Senin–Jumat yang menjadi acuan. Minggu yang seluruh Senin–Jumat-nya libur tidak ditampilkan dan tidak masuk rata-rata. Sabtu dan Minggu tidak dihitung.</p>
+  <section class='yg-disc-week-picker' aria-label='Kalender minggu penilaian'>
+   <div class='yg-disc-week-head'>
+    <div><b>Kalender minggu penilaian</b><div class='mu' style='font-size:12px'>Pilih salah satu tanggal belajar Senin–Jumat untuk menentukan minggu penilaian.</div></div>
+    <button type='button' class='g' id='ygCalOpen'>Kelola kalender &amp; libur</button>
+   </div>
+   <div class='yg-disc-month-nav'>
+    <button type='button' class='g' id='yg-disc-prev' aria-label='Bulan sebelumnya'>‹</button>
+    <b id='yg-disc-month-title'></b>
+    <button type='button' class='g' id='yg-disc-next' aria-label='Bulan berikutnya'>›</button>
+    <button type='button' class='g' id='yg-disc-today'>Minggu ini</button>
+   </div>
+   <div class='yg-disc-calendar-grid' id='yg-discipline-week-calendar'></div>
+   <div class='yg-disc-legend'>
+    <span><i class='yg-disc-legend-dot learning'></i>Hari belajar</span>
+    <span><i class='yg-disc-legend-dot holiday'></i>Libur dari kalender</span>
+    <span><i class='yg-disc-legend-dot weekend'></i>Sabtu/Minggu tidak ditampilkan</span>
+   </div>
+   <div class='yg-disc-selected-week' id='yg-disc-selected-week'>${esc(schoolWeekLabel(selectedWeek))}</div>
+   <p class='mu' style='font-size:12px;margin:7px 0 0'>Satu nilai untuk setiap siswa per minggu. Minggu yang seluruh Senin–Jumat-nya libur tidak dapat dipilih dan tidak masuk rata-rata. Sabtu dan Minggu tidak dihitung.</p>
+  </section>
   <div class='tw yg-scroll-five' id='yg-discipline-list'></div>
   <h4 style='margin:16px 0 8px'>Riwayat perubahan</h4>
   <div class='tw yg-scroll-five' id='yg-discipline-history'></div>`;
+  const drawWeekCalendar=()=>{
+   const grid=host.querySelector('#yg-discipline-week-calendar');
+   const title=host.querySelector('#yg-disc-month-title');
+   if(!grid||!title)return;
+   const currentMonth=today().slice(0,7);
+   const minMonth=(weeks[weeks.length-1]||today()).slice(0,7);
+   let month=window._disciplineCalendarMonth||currentMonth;
+   if(month>currentMonth)month=currentMonth;
+   if(month<minMonth)month=minMonth;
+   window._disciplineCalendarMonth=month;
+   const [year,monthNum]=month.split('-').map(Number);
+   const first=new Date(year,monthNum-1,1);
+   const offset=(first.getDay()+6)%7;
+   const firstMonday=new Date(year,monthNum-1,1-offset);
+   title.textContent=first.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+   const headers=['SEN','SEL','RAB','KAM','JUM'];
+   let cells=headers.map(x=>`<div class='yg-disc-cal-weekday'>${x}</div>`).join('');
+   for(let row=0;row<6;row++){
+    const monday=new Date(firstMonday);monday.setDate(firstMonday.getDate()+row*7);
+    const ws=ygCalDate(monday);
+    const weekAvailable=weeksSet.has(ws);
+    for(let col=0;col<5;col++){
+     const d=new Date(monday);d.setDate(monday.getDate()+col);
+     const key=ygCalDate(d),inMonth=d.getMonth()===monthNum-1;
+     const holiday=ygCalIsHolidayDate(key);
+     const isSelected=ws===selectedWeek;
+     const enabled=inMonth&&weekAvailable&&!holiday;
+     const holidayNames=(window._ygCalEvents||[]).filter(e=>ygCalIsHoliday(e)&&ygCalCoversDate(e,key)).map(e=>e.title).filter(Boolean);
+     const label=holiday?(holidayNames[0]||'Libur'):'Pilih minggu';
+     cells+=`<button type='button' class='yg-disc-cal-day ${inMonth?'':'outside'} ${holiday?'holiday':''} ${isSelected?'selected-week':''} ${enabled?'available':'disabled'}' ${enabled?`data-disc-date='${key}'`: 'disabled'} title='${esc(holiday?label:(enabled?'Pilih minggu '+weekLabel(ws):'Tidak tersedia untuk penilaian'))}' aria-label='${esc(ygCalLabel(key)+ (holiday?', libur '+label:enabled?', pilih minggu '+weekLabel(ws):', tidak tersedia'))}'>
+      <b>${d.getDate()}</b><small>${holiday?esc(label):enabled?'Pilih minggu':inMonth?(weekAvailable?'':'Tidak ada hari belajar'):''}</small>
+     </button>`;
+    }
+   }
+   grid.innerHTML=cells;
+   const prev=new Date(year,monthNum-2,1),prevMonth=prev.getFullYear()+'-'+String(prev.getMonth()+1).padStart(2,'0');
+   const next=new Date(year,monthNum,1),nextMonth=next.getFullYear()+'-'+String(next.getMonth()+1).padStart(2,'0');
+   const prevBtn=host.querySelector('#yg-disc-prev'),nextBtn=host.querySelector('#yg-disc-next');
+   if(prevBtn){prevBtn.disabled=prevMonth<minMonth;prevBtn.onclick=()=>{window._disciplineCalendarMonth=prevMonth;drawWeekCalendar()}}
+   if(nextBtn){nextBtn.disabled=nextMonth>currentMonth;nextBtn.onclick=()=>{window._disciplineCalendarMonth=nextMonth;drawWeekCalendar()}}
+   const todayBtn=host.querySelector('#yg-disc-today');
+   if(todayBtn)todayBtn.onclick=()=>{window._disciplineCalendarMonth=currentMonth;const w=weekStartOf(today());if(weeksSet.has(w)){window._disciplineWeekStart=w;loadDisciplinePanel()}else drawWeekCalendar()};
+   grid.querySelectorAll('[data-disc-date]').forEach(btn=>btn.onclick=()=>{
+    const date=btn.dataset.discDate,week=weekStartOf(date);
+    if(!weeksSet.has(week)||ygCalIsHolidayDate(date))return;
+    window._disciplineWeekStart=week;
+    window._disciplineCalendarMonth=date.slice(0,7);
+    loadDisciplinePanel();
+   });
+   const selectedLabel=host.querySelector('#yg-disc-selected-week');
+   if(selectedLabel)selectedLabel.textContent=schoolWeekLabel(selectedWeek);
+  };
   document.getElementById('yg-discipline-batch').onchange=e=>{window._disciplineBatch=e.target.value;window._disciplineClass='';loadDisciplinePanel()};
   document.getElementById('yg-discipline-class').onchange=e=>{window._disciplineClass=e.target.value;loadDisciplinePanel()};
-  document.getElementById('yg-discipline-week').onchange=e=>{window._disciplineWeekStart=e.target.value;loadDisciplinePanel()};
   document.getElementById('yg-discipline-search').oninput=e=>{window._disciplineQuery=e.target.value;paint()};
+  bindYgCalendarShared(host);
+  drawWeekCalendar();
   paint();
  }catch(e){host.innerHTML=`<span class='bad'>Gagal memuat nilai kedisiplinan: ${esc(e.message||e.code||e)}</span>`}
 }
