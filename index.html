@@ -909,23 +909,40 @@ function an(n,mo){
  const at={H:0,I:0,S:0,A:0,L:0};Object.values(S.att).forEach(a=>{if(a.nis===n&&inM(a.date,mo))at[a.status]++});
  const dn=at.H+at.I+at.S+at.A,pct=dn?Math.round(at.H/dn*100):null;
  const all=Object.entries(S.grades).filter(([,g])=>g.nis===n&&g.category!=='Sikap & Kedisiplinan').map(([id,g])=>({...g,id})),G=all.filter(g=>inM(g.date,mo));
- const cats={};G.forEach(g=>(cats[g.category]=cats[g.category]||[]).push(+g.score));Object.keys(cats).forEach(k=>cats[k]=avg(cats[k]));
+ const cats={},catCounts={};G.forEach(g=>{(cats[g.category]=cats[g.category]||[]).push(+g.score);catCounts[g.category]=(catCounts[g.category]||0)+1});Object.keys(cats).forEach(k=>cats[k]=avg(cats[k]));
  const av=avg(G.map(g=>+g.score)),disciplineAllowed=isMaster()||!!(S.classes[S.students[n]?.classId]?.senseiIds||[]).includes(me?.id),discipline=disciplineAllowed?(S.discipline?.[n]?.score??null):null;
- return{at,pct,G,cats,av,discipline};
+ return{at,pct,G,cats,catCounts,av,discipline};
 }
 function rec(a){const r=[];if(a.pct!==null&&a.pct<80)r.push('Kehadiran di bawah standar 80%: hubungi siswa dan cari penyebab ketidakhadiran.');const lo=Object.entries(a.cats).sort((x,y)=>x[1]-y[1])[0];if(lo&&lo[1]<80)r.push('Perkuat kategori '+lo[0]+' (rata-rata '+lo[1]+'): beri latihan tambahan.');if(!r.length)r.push('Pertahankan kinerja saat ini.');return r}
 
-function pdf(title,sub,secs,fname,ori){
+function pdf(title,sub,secs,fname,ori,meta={}){
  if(!window.jspdf||!dl){toast('PDF belum siap. Muat ulang halaman lalu coba lagi.');return}
  const d=new window.jspdf.jsPDF({orientation:ori||'landscape',unit:'mm',format:'a4'}),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight();
+ const reportDate=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric'}).format(new Date());
  d.setFont('helvetica','bold');d.setFontSize(16);d.setTextColor(21,57,122);d.text('LPK YOSHIDA GAKKOU',14,15);d.setFontSize(12);d.text(title,14,22);
- d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(90,90,90);d.text(sub,14,28);d.setDrawColor(30,79,163);d.setLineWidth(.6);d.line(14,30.5,W-14,30.5);
- let y=35;
+ d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(90,90,90);
+ const subtitleLines=d.splitTextToSize(String(sub||''),W-28);d.text(subtitleLines,14,28);d.setDrawColor(30,79,163);d.setLineWidth(.6);const lineY=30.5+Math.max(0,subtitleLines.length-1)*4;d.line(14,lineY,W-14,lineY);
+ let y=lineY+4.5;
  secs.forEach(s=>{if(s.t){if(y>H-35){d.addPage();y=15}d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(21,57,122);d.text(s.t,14,y+3);y+=5}
-  d.autoTable({startY:y,head:[s.head],body:s.rows.length?s.rows:[[{content:'Tidak ada data',colSpan:s.head.length}]],styles:{fontSize:8.5,cellPadding:1.8,lineColor:[219,230,246],lineWidth:.1},headStyles:{fillColor:[30,79,163],textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[241,246,253]},margin:{left:14,right:14,bottom:16}});y=d.lastAutoTable.finalY+7});
- if(y>H-45){d.addPage();y=20}
- d.setFontSize(9);d.setTextColor(40,40,40);d.text('Mengetahui,',W-60,y+4);d.text('Kepala Sensei',W-60,y+9);d.line(W-65,y+28,W-14,y+28);
- const np=d.getNumberOfPages();for(let i=1;i<=np;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(120,120,120);d.text('Dicetak '+new Date().toLocaleDateString('id-ID')+' oleh '+me.name,14,H-8);d.text('Halaman '+i+' / '+np,W-14,H-8,{align:'right'})}
+  d.autoTable({startY:y,head:[s.head],body:s.rows.length?s.rows:[[{content:'Tidak ada data',colSpan:s.head.length}]],styles:{fontSize:8.5,cellPadding:1.8,lineColor:[219,230,246],lineWidth:.1},headStyles:{fillColor:[30,79,163],textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[241,246,253]},margin:{left:14,right:14,bottom:16}});y=d.lastAutoTable.finalY+4;
+  if(s.note){d.setFont('helvetica','normal');d.setFontSize(7.5);d.setTextColor(90,90,90);const noteLines=d.splitTextToSize(String(s.note),W-28);const noteHeight=noteLines.length*3.6+2;if(y+noteHeight>H-18){d.addPage();y=15}d.text(noteLines,14,y);y+=noteHeight+2}
+ });
+ if(meta.showMonitoringSignatures){
+  if(y>H-62){d.addPage();y=18}
+  const sy=Math.max(y+4,H-57),leftX=14,rightX=W-91;
+  d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(40,40,40);
+  d.text('Sensei Penanggung Jawab',leftX,sy);
+  d.setFont('helvetica','bold');d.text(d.splitTextToSize(String(meta.senseiName||'Belum ditugaskan'),76),leftX,sy+6);
+  d.line(leftX,sy+30,leftX+72,sy+30);
+  d.setFont('helvetica','normal');d.text('Mengetahui,',rightX,sy);
+  d.text('Kepala Sensei',rightX,sy+5);
+  d.setFont('helvetica','bold');d.text('M Roni Setiawan',rightX,sy+11);
+  d.line(rightX,sy+30,W-14,sy+30);
+ } else {
+  if(y>H-45){d.addPage();y=20}
+  d.setFontSize(9);d.setTextColor(40,40,40);d.text('Mengetahui,',W-60,y+4);d.text('Kepala Sensei',W-60,y+9);d.line(W-65,y+28,W-14,y+28);
+ }
+ const np=d.getNumberOfPages();for(let i=1;i<=np;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(120,120,120);d.text('Dicetak '+reportDate+' oleh '+me.name,14,H-8);d.text('Halaman '+i+' / '+np,W-14,H-8,{align:'right'})}
  dl.save({filename:fname,data:d.output('arraybuffer')}).catch(()=>{});log('laporan','Unduh PDF: '+title)}
 const addD=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
 const addM=(d,n)=>{const x=new Date(Date.parse(d));x.setUTCMonth(x.getUTCMonth()+n);return addD(x.toISOString().slice(0,10),-1)};
@@ -1095,7 +1112,23 @@ function monDetail(n,mo,pl_){const s=S.students[n],a=an(n,mo),notes=a.G.filter(g
  <div class='card'><b>Absensi</b> <span class='mu'>(${pl_||'semua periode'})</span><div class='row' style='margin:10px 0 0'>${ST.map(k=>`<span class='tag' style='background:${SC[k]}'>${SN[k]} ${a.at[k]}</span>`).join(' ')} <b>Kehadiran: ${a.pct===null?'-':a.pct+'%'}</b> ${a.pct===null?'':cat(a.pct)}</div></div>
  <div class='card'><b>Nilai per kategori</b><div class='tw'><table><tr><th>Kategori</th><th>Rata-rata</th><th>Predikat</th><th></th></tr>${Object.entries(a.cats).map(([c,v])=>`<tr><td>${esc(c)}</td><td>${v}</td><td>${gl(v)}</td><td>${bar(v)}</td></tr>`).join('')||`<tr><td colspan='4' class='mu'>Belum ada nilai.</td></tr>`}</table></div><p>Rata-rata akademik: <b>${a.av??'-'}</b> (${gl(a.av)})</p></div><div class='card'><b>Nilai Kedisiplinan</b><p>Nilai aktif: <b>${a.discipline??'-'}</b> / 10</p></div>
  <div class='card'><b>Catatan guru terakhir</b>${notes.map(g=>`<p>${esc(g.date)} - ${esc(g.category)}: ${esc(g.note)} <span class='mu'>(${esc(g.by)})</span></p>`).join('')||`<p class='mu'>Belum ada catatan.</p>`}<b>Rekomendasi</b><ul>${rec(a).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
-const secsFor=(n,s,a,pre)=>[{t:pre+'Identitas',head:['Data','Isi'],rows:[['NIS',n],['Nama',s.name],['Jenis kelamin',s.gender||'-'],['Kelas',cls(s.classId)],['Periode',s.joined||'-'],['Selesai',s.ended||'-'],['Status',s.status||'-']]},{t:pre+'Absensi',head:['Hadir','Izin','Sakit','Alpa','Libur','% Kehadiran','Kategori'],rows:[[a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,a.pct===null?'-':a.pct+'%',catT(a.pct)]]},{t:pre+'Nilai per kategori',head:['Kategori','Rata-rata','Predikat'],rows:[...Object.entries(a.cats).map(([c,v])=>[c,v,gl(v)]),['RATA-RATA AKADEMIK',a.av??'-',gl(a.av)]]},{t:pre+'Nilai Kedisiplinan',head:['Nilai aktif (1–10)'],rows:[[a.discipline??'-']]},{t:pre+'Rekomendasi',head:['No','Rekomendasi'],rows:rec(a).map((x,i)=>[i+1,x])}];
+function senseiForClass(classId){
+ const ids=Array.isArray(S.classes?.[classId]?.senseiIds)?S.classes[classId].senseiIds:[];
+ return ids.map(id=>S.users?.[id]?.name||Object.values(S.users||{}).find(u=>u?.id===id)?.name||'').filter(Boolean);
+}
+const reportDateText=()=>new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+const secsFor=(n,s,a,pre)=>{
+ const assignedSenseis=senseiForClass(s.classId),senseiName=assignedSenseis.join(', ')||'Belum ditugaskan';
+ const categories=CATS.map(c=>a.catCounts?.[c]?[c,a.cats[c],a.catCounts[c],gl(a.cats[c])]:[c,'Belum dinilai',0,'-']);
+ const effectiveDays=a.at.H+a.at.I+a.at.S+a.at.A;
+ return [
+  {t:pre+'Identitas',head:['Data','Isi'],rows:[['NIS',n],['Nama',s.name],['Jenis kelamin',s.gender||'-'],['Kelas',cls(s.classId)],['Sensei penanggung jawab',senseiName],['Mulai belajar',s.joined||'-'],['Tanggal selesai',s.ended||'-'],['Status',s.status||'-']]},
+  {t:pre+'Absensi',head:['Hari efektif','Hadir','Izin','Sakit','Alpa','Libur','% Kehadiran','Kategori'],rows:[[effectiveDays,a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,a.pct===null?'-':a.pct+'%',catT(a.pct)]]},
+  {t:pre+'Nilai per kategori',head:['Kategori','Rata-rata','Jumlah penilaian','Predikat'],rows:[...categories,['RATA-RATA AKADEMIK',a.av??'Belum dinilai',a.G.length,gl(a.av)]],note:'Rata-rata akademik dihitung dari seluruh catatan nilai pada periode laporan; setiap catatan memiliki bobot yang sama.'},
+  {t:pre+'Nilai Kedisiplinan',head:['Nilai aktif (1–10)'],rows:[[a.discipline===null||a.discipline===undefined?'Belum dinilai':a.discipline]]},
+  {t:pre+'Rekomendasi',head:['No','Rekomendasi'],rows:rec(a).map((x,i)=>[i+1,x])}
+ ];
+};
 /*== TAHAP 1: batch, periode, dashboard ==*/
 const NAT=(a,b)=>String(a).localeCompare(String(b),'id',{numeric:true});
 const bList=()=>Object.entries(S.batches||{}).sort((a,b)=>NAT(a[1].name,b[1].name));
@@ -1401,7 +1434,7 @@ function mon3(m){
  $('#ma').onclick=()=>{fl.forEach(([i])=>sel[i]=1);dirty=false;render()};$('#mx').onclick=()=>{Object.keys(sel).forEach(k=>delete sel[k]);dirty=false;render()};
  if($('#pv'))$('#pv').onclick=()=>{const i=fl.findIndex(x=>x[0]===DD[0].n);if(i>0){Object.keys(sel).forEach(k=>delete sel[k]);sel[fl[i-1][0]]=1;render()}};
  if($('#nx'))$('#nx').onclick=()=>{const i=fl.findIndex(x=>x[0]===DD[0].n);if(i>=0&&i<fl.length-1){Object.keys(sel).forEach(k=>delete sel[k]);sel[fl[i+1][0]]=1;render()}};
- if($('#mpf'))$('#mpf').onclick=()=>{const one=DD.length===1,secs=[];if(!one)secs.push({t:'Perbandingan siswa',head:['NIS','Nama','Kelas','% Hadir','Rata-rata Akademik','Predikat','Nilai Disiplin'],rows:DD.map(({n,s,a})=>[n,s.name,cls(s.classId),a.pct===null?'-':a.pct+'%',a.av??'-',gl(a.av),a.discipline??'-'])});DD.forEach(({n,s,a})=>secs.push(...secsFor(n,s,a,one?'':s.name+' - ')));pdf('Laporan Monitoring Siswa',one?'Nama: '+DD[0].s.name+'  |  NIS: '+DD[0].n+'  |  Kelas: '+clsB(DD[0].s.classId)+'  |  Periode: '+pl_:'Jumlah siswa: '+DD.length+'  |  Periode: '+pl_,secs,'Monitoring-'+(one?DD[0].n:'beberapa-siswa')+'.pdf','portrait')}}
+ if($('#mpf'))$('#mpf').onclick=()=>{const one=DD.length===1,secs=[];if(!one)secs.push({t:'Perbandingan siswa',head:['NIS','Nama','Kelas','% Hadir','Rata-rata Akademik','Predikat','Nilai Disiplin'],rows:DD.map(({n,s,a})=>[n,s.name,cls(s.classId),a.pct===null?'-':a.pct+'%',a.av??'-',gl(a.av),a.discipline??'-'])});DD.forEach(({n,s,a})=>secs.push(...secsFor(n,s,a,one?'':s.name+' - ')));const signerNames=[...new Set(DD.flatMap(({s})=>senseiForClass(s.classId)))],senseiName=signerNames.join(' / ')||'Belum ditugaskan';const printed=reportDateText();pdf('Laporan Monitoring Siswa',(one?'Nama: '+DD[0].s.name+'  |  NIS: '+DD[0].n+'  |  Kelas: '+clsB(DD[0].s.classId):'Jumlah siswa: '+DD.length)+'  |  Periode monitoring: '+pl_+'  |  Tanggal laporan: '+printed,secs,'Monitoring-'+(one?DD[0].n:'beberapa-siswa')+'.pdf','portrait',{showMonitoringSignatures:true,senseiName})}}
 function kelas2(m){
  const bl=bList();
  const hint=e=>/row-level|policy|permission|denied/i.test(e.message||'')?'Gagal: periksa hak akses Master Admin dan kebijakan RLS di Supabase. Jangan jalankan SQL tanpa pemeriksaan.':'Gagal: '+(e.message||e.code||'');
