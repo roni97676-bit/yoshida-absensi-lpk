@@ -1125,7 +1125,7 @@ const secsFor=(n,s,a,pre)=>{
  return [
   {t:pre+'Identitas',head:['Data','Isi'],rows:[['NIS',n],['Nama',s.name],['Jenis kelamin',s.gender||'-'],['Kelas',cls(s.classId)],['Sensei penanggung jawab',senseiName],['Mulai belajar',s.joined||'-'],['Tanggal selesai',s.ended||'-'],['Status',s.status||'-']]},
   {t:pre+'Absensi',head:['Hari efektif','Hadir','Izin','Sakit','Alpa','Libur','% Kehadiran','Kategori'],rows:[[effectiveDays,a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,a.pct===null?'-':a.pct+'%',catT(a.pct)]]},
-  {t:pre+'Nilai per kategori',head:['Kategori','Rata-rata','Jumlah penilaian','Predikat'],rows:[...categories,['RATA-RATA AKADEMIK',a.av??'Belum dinilai',a.G.length,gl(a.av)]],note:'Rata-rata akademik dihitung dari seluruh catatan nilai pada periode laporan; setiap catatan memiliki bobot yang sama.'},
+  {t:pre+'Nilai per kategori',head:['Kategori','Rata-rata','Jumlah penilaian','Predikat'],rows:[...categories,['RATA-RATA AKADEMIK',a.av??'Belum dinilai',a.G.length,gl(a.av)]],note:null},
   {t:pre+'Nilai Kedisiplinan',head:['Nilai aktif (1–10)'],rows:[[a.discipline===null||a.discipline===undefined?'Belum dinilai':a.discipline]]},
   {t:pre+'Rekomendasi',head:['No','Rekomendasi'],rows:rec(a).map((x,i)=>[i+1,x])}
  ];
