@@ -748,17 +748,12 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 <script>
 const ST=["H","I","S","A","L"],SN={H:"Hadir",I:"Izin",S:"Sakit",A:"Alpa",L:"Libur"},SC={H:"#16a34a",I:"#2563eb",S:"#d97706",A:"#dc2626",L:"#6b7280"};
 const PM={siswa:"Kelola siswa & kelas",edit:"Edit absensi tanggal lalu",rekap:"Lihat dashboard, monitoring & laporan",export:"Export / unduh laporan"};
-let db=window.ygDb||null,dl=window.ygDownloads||null,S={users:{},classes:{},students:{},att:{},grades:{},discipline:{},presence:{},batches:{},audit:[]},ok={},me=null,view="abs",dirty=false,D={},dk="",qa="",editNis=null;
+let db=window.ygDb||null,dl=window.ygDownloads||null,S={users:{},classes:{},students:{},att:{},grades:{},discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]},ok={},me=null,view="abs",dirty=false,D={},dk="",qa="",editNis=null;
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).reduce((o,x)=>(o[x.type]=x.value,o),{});return p.year+"-"+p.month+"-"+p.day};
 const nph=p=>{p=String(p).replace(/\D/g,"");if(p.startsWith("0"))p="62"+p.slice(1);return p};
-// The legacy production schema has no is_master column yet. Until the reviewed
-// master-role migration is applied in a dedicated Preview database, identify the
-// existing owner by the immutable Auth UUID AND the matching profile email.
-const YG_OWNER_ID="860c2a25-63cb-4b86-af1b-f57e19a585ed";
-const YG_OWNER_EMAIL="roni97676@gmail.com";
-const isOwnerUser=u=>!!u&&u.id===YG_OWNER_ID&&String(u.email||"").trim().toLowerCase()===YG_OWNER_EMAIL;
-const isMasterUser=u=>!!u&&(u.is_master===true||isOwnerUser(u));
+// Master Admin ditentukan oleh kolom is_master pada profil app_users.
+const isMasterUser=u=>!!u&&u.is_master===true;
 const isMaster=()=>isMasterUser(me);
 const roleLabel=u=>isMasterUser(u)?"Master Admin":({sensei:"Sensei",admin:"Admin",tester:"Tester"}[u?.role]||"Sensei");
 const can=p=>me&&(isMaster()||(me.perms&&me.perms[p]));
@@ -776,9 +771,41 @@ const confirmX=(t,ok)=>dlg('Konfirmasi','<p>'+esc(t).replace(/\n/g,'<br>')+'</p>
 const askX=(t,def)=>dlg(esc(t),'<input style="width:100%" value="'+esc(def)+'">','Simpan').then(v=>v===null?null:String(v).trim());
 async function log(action,detail){try{await db.collection("audit").doc(Date.now()+"_"+Math.random().toString(36).slice(2,6)).set({at:new Date().toISOString(),by:me?me.name+" ("+me.phone+")":"-",byId:me?.id||null,action,detail})}catch(e){}}
 function sub(name,cb,q){const c=q||db.collection(name);return c.onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());cb(o);ok[name]=1;schedule()},e=>{console.error(name,e);ok[name]=1;schedule()})}
+function weekStartOf(dateText=today()){
+ const d=new Date(String(dateText).slice(0,10)+'T00:00:00Z');
+ const day=d.getUTCDay()||7;
+ d.setUTCDate(d.getUTCDate()-day+1);
+ return d.toISOString().slice(0,10);
+}
+function weekEndOf(start){
+ const d=new Date(start+'T00:00:00Z');
+ d.setUTCDate(d.getUTCDate()+6);
+ return d.toISOString().slice(0,10);
+}
+function weekLabel(start){
+ const fmt=d=>new Intl.DateTimeFormat('id-ID',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(d);
+ return fmt(new Date(start+'T00:00:00Z'))+' – '+fmt(new Date(weekEndOf(start)+'T00:00:00Z'));
+}
+async function refreshDisciplineWeeklyCache(){
+ const all=[];let from=0;const step=1000;
+ while(true){
+  const {data,error}=await window.ygSupabase.from('yg_discipline_weekly_scores')
+   .select('nis,week_start,score,updated_at,updated_by_name')
+   .order('week_start',{ascending:false}).order('nis',{ascending:true})
+   .range(from,from+step-1);
+  if(error)throw error;
+  all.push(...(data||[]));
+  if(!data||data.length<step)break;
+  from+=step;
+ }
+ S.disciplineWeeks=all;
+ const latest=all.slice().sort((a,b)=>String(a.week_start).localeCompare(String(b.week_start))||String(a.updated_at).localeCompare(String(b.updated_at)));
+ S.discipline=Object.fromEntries(latest.map(x=>[x.nis,x]));
+ return all;
+}
 let raf;function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(me&&dirty&&!ok._force)return;render()})}
 let dataUnsubs=[],sessionStarted=false,heartbeatTimer=null;
-function stopDataSubscriptions(){dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},discipline:{},presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
+function stopDataSubscriptions(){dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
 function startSession(){
   if(sessionStarted)return;
   sessionStarted=true;window._gr=Date.now();beat();
@@ -788,16 +815,17 @@ function startSession(){
   dataUnsubs.push(sub("students",o=>S.students=o));
   dataUnsubs.push(sub("attendance",o=>S.att=o));
   dataUnsubs.push(sub("grades",o=>S.grades=o));
-  const loadDiscipline=async()=>{try{const {data,error}=await window.ygSupabase.from('yg_discipline_scores').select('nis,score,updated_at,updated_by_name');if(error)throw error;S.discipline=Object.fromEntries((data||[]).map(x=>[x.nis,x]));if(['dash','mon','rekap','nilai'].includes(view))render()}catch(e){console.warn('Nilai kedisiplinan belum tersedia:',e.message||e);S.discipline={}}};
+  const loadDiscipline=async()=>{try{await refreshDisciplineWeeklyCache();if(!dirty&&['dash','mon','rekap','nilai'].includes(view))render()}catch(e){console.warn('Nilai kedisiplinan mingguan belum tersedia:',e.message||e);S.disciplineWeeks=[];S.discipline={}}};
   loadDiscipline();
-  const disciplineChannel=window.ygSupabase.channel('yg-discipline-scores').on('postgres_changes',{event:'*',schema:'public',table:'yg_discipline_scores'},loadDiscipline).subscribe();
+  const disciplineChannel=window.ygSupabase.channel('yg-discipline-weekly-scores').on('postgres_changes',{event:'*',schema:'public',table:'yg_discipline_weekly_scores'},loadDiscipline).subscribe();
   dataUnsubs.push(()=>window.ygSupabase.removeChannel(disciplineChannel));
   // Kalender bersama: realtime dari collection calendar pada app_docs.
   window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalError=null;
   dataUnsubs.push(db.collection('calendar').onSnapshot(s=>{window._ygCalEvents=s.docs.map(d=>({id:d.id,...d.data()}));window._ygCalLoaded=true;window._ygCalError=null;if(window._ygCalState)window._ygCalState.events=window._ygCalEvents;schedule()},e=>{console.error('calendar',e);window._ygCalLoaded=true;window._ygCalError=e?.message||'Gagal memuat kalender';schedule()}));
   dataUnsubs.push(db.collection('presence').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.presence=o;if(view==='sensei'&&me&&!dirty)render()},e=>console.error('presence',e)));
   dataUnsubs.push(db.collection("audit").orderBy("at","desc").limit(100).onSnapshot(s=>{S.audit=s.docs.map(d=>d.data());ok.audit=1;schedule()},e=>{console.error('audit',e);ok.audit=1;schedule()}));
-  if(!heartbeatTimer)heartbeatTimer=setInterval(()=>{if(me){beat();if(view==='sensei'&&!dirty)render()}},45000);
+  // Refresh berkala menjadi fallback bila tabel belum diaktifkan pada Supabase Realtime.
+  if(!heartbeatTimer)heartbeatTimer=setInterval(()=>{if(me){beat();loadDiscipline();if(view==='sensei'&&!dirty)render()}},45000);
 }
 async function init(){
   if(!db||!window.ygSupabase){const msg=window.ygConfigError||'Supabase belum dapat diinisialisasi.';$("#root").innerHTML=`<div id="login"><div class="card"><h2>Konfigurasi belum siap</h2><p class="mu">${esc(msg)}</p></div></div>`;return}
@@ -917,8 +945,19 @@ function an(n,mo){
  const dn=at.H+at.I+at.S+at.A,pct=dn?Math.round(at.H/dn*100):null;
  const all=Object.entries(S.grades).filter(([,g])=>g.nis===n&&g.category!=='Sikap & Kedisiplinan').map(([id,g])=>({...g,id})),G=all.filter(g=>inM(g.date,mo));
  const cats={},catCounts={};G.forEach(g=>{(cats[g.category]=cats[g.category]||[]).push(+g.score);catCounts[g.category]=(catCounts[g.category]||0)+1});Object.keys(cats).forEach(k=>cats[k]=avg(cats[k]));
- const av=avg(G.map(g=>+g.score)),discipline=S.discipline?.[n]?.score??null;
- return{at,pct,G,cats,catCounts,av,discipline};
+ const av=avg(G.map(g=>+g.score));
+ let disciplineRange=null;
+ if(typeof mo==='string' && /^\d{4}-\d{2}$/.test(mo)){
+  const [yy,mm]=mo.split('-').map(Number),last=new Date(Date.UTC(yy,mm,0)).getUTCDate();
+  disciplineRange={from:mo+'-01',to:mo+'-'+String(last).padStart(2,'0')};
+ }else if(typeof mo==='string' && /^\d{4}-\d{2}-\d{2}$/.test(mo)){
+  disciplineRange={from:mo,to:mo};
+ }else if(mo && typeof mo==='object' && mo.from && mo.to){
+  disciplineRange={from:mo.from,to:mo.to};
+ }
+ const weekly=(S.disciplineWeeks||[]).filter(x=>x.nis===n&&(!disciplineRange||(String(x.week_start)<=disciplineRange.to&&weekEndOf(String(x.week_start))>=disciplineRange.from)));
+ const discipline=avg(weekly.map(x=>Number(x.score)));
+ return{at,pct,G,cats,catCounts,av,discipline,disciplineWeeks:weekly.length};
 }
 function rec(a){const r=[];if(a.pct!==null&&a.pct<80)r.push('Kehadiran di bawah standar 80%: hubungi siswa dan cari penyebab ketidakhadiran.');const lo=Object.entries(a.cats).sort((x,y)=>x[1]-y[1])[0];if(lo&&lo[1]<80)r.push('Perkuat kategori '+lo[0]+' (rata-rata '+lo[1]+'): beri latihan tambahan.');if(!r.length)r.push('Pertahankan kinerja saat ini.');return r}
 
@@ -996,7 +1035,7 @@ function laporan(m){
   (!q||String(nis).toLocaleLowerCase('id').includes(q)||String(s.name||'').toLocaleLowerCase('id').includes(q))
  ).sort((a,b)=>a[1].name.localeCompare(b[1].name));
  const A=ss.map(([n,s])=>({n,s,a:an(n,rng)}));
- const head=r.t==='abs'?['NIS','Nama','Kelas','H','I','S','A','L','% Hadir','Kategori']:r.t==='nilai'?['NIS','Nama','Kelas',...CATS,'Rata-rata Akademik','Predikat','Nilai Disiplin']:['NIS','Nama','Kelas','H','I','S','A','L','% Hadir','Rata-rata Akademik','Predikat','Nilai Disiplin'];
+ const head=r.t==='abs'?['NIS','Nama','Kelas','H','I','S','A','L','% Hadir','Kategori']:r.t==='nilai'?['NIS','Nama','Kelas',...CATS,'Rata-rata Akademik','Predikat','Rata-rata Disiplin']:['NIS','Nama','Kelas','H','I','S','A','L','% Hadir','Rata-rata Akademik','Predikat','Rata-rata Disiplin'];
  const row=x=>{const a=x.a,b=[x.n,x.s.name,cls(x.s.classId)],pc=a.pct===null?'-':a.pct+'%';return r.t==='abs'?[...b,a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,pc,catT(a.pct)]:r.t==='nilai'?[...b,...CATS.map(c=>a.cats[c]??'-'),a.av??'-',gl(a.av),a.discipline??'-']:[...b,a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,pc,a.av??'-',gl(a.av),a.discipline??'-']};
  const rows=A.map(row);
  const selected=A.filter(x=>!!r.selected[x.n]),selectedRows=selected.map(row),allSelected=A.length>0&&selected.length===A.length;
@@ -1095,7 +1134,7 @@ function laporan(m){
 
 </style></head><body><h1>LPK YOSHIDA GAKKOU</h1><h2>${esc(TT)}</h2><p>${esc(subSel)}</p><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
  $('#rprintselected').onclick=printSelected;
- $('#rpdfselected').onclick=()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}const subSel=makeSubtitle(chosen)+'  |  Siswa dipilih: '+chosen.length;pdf(TT,subSel,[{head,rows:chosen.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape',recapSignatureMeta(chosen))};
+ $('#rpdfselected').onclick=async()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}try{await refreshDisciplineWeeklyCache();const live=chosen.map(x=>({...x,a:an(x.n,rng)}));const subSel=makeSubtitle(live)+'  |  Siswa dipilih: '+live.length;pdf(TT,subSel,[{head,rows:live.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}};
  const apply=()=>{dirty=false;render()};
  $('#rt').onchange=e=>{r.t=e.target.value;r.selected={};apply()};
  $('#rbatch').onchange=e=>{r.batch=e.target.value;r.cid='';r.selected={};apply()};
@@ -1105,7 +1144,7 @@ function laporan(m){
  $('#rfrom').onchange=e=>{r.from=e.target.value;r.m='rentang';r.selected={};apply()};
  $('#rto').onchange=e=>{r.to=e.target.value;r.m='rentang';r.selected={};apply()};
  $('#pr').onclick=()=>print();
- if($('#pd'))$('#pd').onclick=()=>pdf(TT,sub,[{head,rows}],'Laporan-'+r.t+'-'+r.m+'.pdf','landscape',recapSignatureMeta(A))
+ if($('#pd'))$('#pd').onclick=async()=>{try{await refreshDisciplineWeeklyCache();const live=A.map(x=>({...x,a:an(x.n,rng)}));pdf(TT,makeSubtitle(live),[{head,rows:live.map(row)}],'Laporan-'+r.t+'-'+r.m+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}}
 }
 const BL={januari:1,februari:2,maret:3,april:4,mei:5,juni:6,juli:7,agustus:8,september:9,oktober:10,november:11,desember:12};
 function nd(v){v=String(v??'').trim();if(!v)return '';let m;if(m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');if(m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/)){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}if(m=v.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/)){const k=BL[m[2].toLowerCase()];if(k)return m[3]+'-'+String(k).padStart(2,'0')+'-'+m[1].padStart(2,'0')}return ''}
@@ -1152,7 +1191,7 @@ const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
 function monDetail(n,mo,pl_){const s=S.students[n],a=an(n,mo),notes=a.G.filter(g=>g.note).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,5);
  return `<div class='card'><div class='grid' style='margin:0'><div><span class='mu'>NIS</span><br><b>${esc(n)}</b></div><div><span class='mu'>Kelas</span><br><b>${esc(cls(s.classId))}</b></div><div><span class='mu'>Jenis kelamin</span><br><b>${esc(s.gender)}</b></div><div><span class='mu'>Periode</span><br><b>${esc(s.joined||'-')}</b></div><div><span class='mu'>Selesai</span><br><b>${esc(s.ended||'-')}</b></div><div><span class='mu'>Status</span><br><b>${esc(s.status)}</b></div></div></div>
  <div class='card'><b>Absensi</b> <span class='mu'>(${pl_||'semua periode'})</span><div class='row' style='margin:10px 0 0'>${ST.map(k=>`<span class='tag' style='background:${SC[k]}'>${SN[k]} ${a.at[k]}</span>`).join(' ')} <b>Kehadiran: ${a.pct===null?'-':a.pct+'%'}</b> ${a.pct===null?'':cat(a.pct)}</div></div>
- <div class='card'><b>Nilai per kategori</b><div class='tw'><table><tr><th>Kategori</th><th>Rata-rata</th><th>Predikat</th><th></th></tr>${Object.entries(a.cats).map(([c,v])=>`<tr><td>${esc(c)}</td><td>${v}</td><td>${gl(v)}</td><td>${bar(v)}</td></tr>`).join('')||`<tr><td colspan='4' class='mu'>Belum ada nilai.</td></tr>`}</table></div><p>Rata-rata akademik: <b>${a.av??'-'}</b> (${gl(a.av)})</p></div><div class='card'><b>Nilai Kedisiplinan</b><p>Nilai aktif: <b>${a.discipline??'-'}</b> / 10</p></div>
+ <div class='card'><b>Nilai per kategori</b><div class='tw'><table><tr><th>Kategori</th><th>Rata-rata</th><th>Predikat</th><th></th></tr>${Object.entries(a.cats).map(([c,v])=>`<tr><td>${esc(c)}</td><td>${v}</td><td>${gl(v)}</td><td>${bar(v)}</td></tr>`).join('')||`<tr><td colspan='4' class='mu'>Belum ada nilai.</td></tr>`}</table></div><p>Rata-rata akademik: <b>${a.av??'-'}</b> (${gl(a.av)})</p></div><div class='card'><b>Nilai Kedisiplinan</b><p>Rata-rata mingguan: <b>${a.discipline??'Belum dinilai'}</b> / 10 <span class='mu'>(${a.disciplineWeeks||0} minggu dinilai)</span></p></div>
  <div class='card'><b>Catatan guru terakhir</b>${notes.map(g=>`<p>${esc(g.date)} - ${esc(g.category)}: ${esc(g.note)} <span class='mu'>(${esc(g.by)})</span></p>`).join('')||`<p class='mu'>Belum ada catatan.</p>`}<b>Rekomendasi</b><ul>${rec(a).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
 function senseiForClass(classId){
  const ids=Array.isArray(S.classes?.[classId]?.senseiIds)?S.classes[classId].senseiIds:[];
@@ -1167,7 +1206,7 @@ const secsFor=(n,s,a,pre)=>{
   {t:pre+'Identitas',head:['Data','Isi'],rows:[['NIS',n],['Nama',s.name],['Jenis kelamin',s.gender||'-'],['Kelas',cls(s.classId)],['Sensei penanggung jawab',senseiName],['Mulai belajar',s.joined||'-'],['Tanggal selesai',s.ended||'-'],['Status',s.status||'-']]},
   {t:pre+'Absensi',head:['Hari efektif','Hadir','Izin','Sakit','Alpa','Libur','% Kehadiran','Kategori'],rows:[[effectiveDays,a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,a.pct===null?'-':a.pct+'%',catT(a.pct)]]},
   {t:pre+'Nilai per kategori',head:['Kategori','Rata-rata','Jumlah penilaian','Predikat'],rows:[...categories,['RATA-RATA AKADEMIK',a.av??'Belum dinilai',a.G.length,gl(a.av)]],note:null},
-  {t:pre+'Nilai Kedisiplinan',head:['Nilai aktif (1–10)'],rows:[[a.discipline===null||a.discipline===undefined?'Belum dinilai':a.discipline]]},
+  {t:pre+'Nilai Kedisiplinan',head:['Rata-rata mingguan (1–10)','Jumlah minggu dinilai'],rows:[[a.discipline===null||a.discipline===undefined?'Belum dinilai':a.discipline,a.disciplineWeeks||0]]},
   {t:pre+'Rekomendasi',head:['No','Rekomendasi'],rows:rec(a).map((x,i)=>[i+1,x])}
  ];
 };
@@ -1390,8 +1429,8 @@ async function loadDisciplinePanel(){
  const host=document.getElementById('yg-discipline-content');
  if(!host||!window.ygSupabase)return;
  const isMasterAccount=isMaster();
- // Semua akun aktif boleh melihat nilai dan riwayat semua kelas.
- // Semua Sensei aktif boleh mengubah nilai disiplin siswa dari kelas mana pun.
+ // Semua akun aktif dapat melihat nilai dan riwayat semua siswa.
+ // Master Admin dan semua Sensei aktif dapat mengubah nilai di semua kelas.
  const allClasses=Object.entries(S.classes);
  if(!allClasses.length){host.innerHTML='Belum ada data kelas.';return}
  const batchIds=[...new Set(allClasses.map(([id,c])=>c.batchId||'_none'))];
@@ -1403,15 +1442,34 @@ async function loadDisciplinePanel(){
  const allStudents=Object.entries(S.students)
   .filter(([nis,st])=>classIds.has(st.classId)&&st.status!=='Nonaktif')
   .sort((a,b)=>byName(a,b));
+ if(!window._disciplineWeekStart)window._disciplineWeekStart=weekStartOf(today());
+ const selectedWeek=window._disciplineWeekStart;
  try{
   const nisList=allStudents.map(([nis])=>nis);
   const [sr,hr]=await Promise.all([
-   window.ygSupabase.from('yg_discipline_scores').select('nis,score,updated_at,updated_by_name'),
-   nisList.length?window.ygSupabase.from('yg_discipline_history').select('id,nis,old_score,new_score,changed_at,changed_by_name,source').in('nis',nisList).order('changed_at',{ascending:false}):Promise.resolve({data:[],error:null})
+   nisList.length?window.ygSupabase.from('yg_discipline_weekly_scores')
+    .select('nis,week_start,score,updated_at,updated_by_name')
+    .in('nis',nisList).eq('week_start',selectedWeek):Promise.resolve({data:[],error:null}),
+   (async()=>{
+    if(!nisList.length)return {data:[],error:null};
+    const all=[];let offset=0;const pageSize=1000;
+    while(true){
+     const res=await window.ygSupabase.from('yg_discipline_history')
+      .select('id,nis,week_start,old_score,new_score,changed_at,changed_by_name,source')
+      .in('nis',nisList).order('changed_at',{ascending:false}).range(offset,offset+pageSize-1);
+     if(res.error)return res;
+     all.push(...(res.data||[]));
+     if(!res.data||res.data.length<pageSize)break;
+     offset+=pageSize;
+    }
+    return {data:all,error:null};
+   })()
   ]);
   if(sr.error)throw sr.error;if(hr.error)throw hr.error;
   const scores=Object.fromEntries((sr.data||[]).map(x=>[x.nis,x]));
   const history=hr.data||[];
+  // Tersedia 2 tahun minggu terakhir dan tidak menampilkan minggu di masa depan.
+  const weeks=Array.from({length:104},(_,i)=>{const d=new Date(weekStartOf(today())+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-7*i);return d.toISOString().slice(0,10)});
   const batchLabel=id=>id==='_none'?'Tanpa Batch':bName(id);
   const paint=()=>{
    const q=(window._disciplineQuery||'').trim().toLowerCase();
@@ -1420,9 +1478,9 @@ async function loadDisciplinePanel(){
    const list=document.getElementById('yg-discipline-list');
    const hist=document.getElementById('yg-discipline-history');
    if(!list||!hist)return;
-   list.innerHTML=`<table><tr><th>NIS</th><th>Nama</th><th>Nilai aktif</th><th>Nilai baru (1–10)</th><th></th></tr>${students.map(([nis,st])=>{const canEdit=isMasterAccount||(me?.role==='sensei'&&me?.active!==false);return `<tr><td>${esc(nis)}</td><td>${esc(st.name)}</td><td><b>${scores[nis]?.score??'–'}</b><div class='mu'>${scores[nis]?.updated_at?new Date(scores[nis].updated_at).toLocaleString('id-ID')+' · '+esc(scores[nis].updated_by_name):'Belum dinilai'}</div></td><td>${canEdit?`<input type='number' min='1' max='10' step='1' data-discipline-score='${esc(nis)}' style='width:90px'>`:`<span class='mu'>Hanya dapat dilihat</span>`}</td><td>${canEdit?`<button class='b' data-discipline-save='${esc(nis)}'>Simpan</button>`:'-'}</td></tr>`}).join('')||`<tr><td colspan='5'>Tidak ada siswa yang cocok.</td></tr>`}</table>`;
+   list.innerHTML=`<table><tr><th>NIS</th><th>Nama</th><th>Nilai minggu ${esc(weekLabel(selectedWeek))}</th><th>Nilai baru (1–10)</th><th></th></tr>${students.map(([nis,st])=>{const canEdit=isMasterAccount||(me?.role==='sensei'&&me?.active===true);return `<tr><td>${esc(nis)}</td><td>${esc(st.name)}</td><td><b>${scores[nis]?.score??'–'}</b><div class='mu'>${scores[nis]?.updated_at?new Date(scores[nis].updated_at).toLocaleString('id-ID')+' · '+esc(scores[nis].updated_by_name):'Belum dinilai untuk minggu ini'}</div></td><td>${canEdit?`<input type='number' min='1' max='10' step='1' data-discipline-score='${esc(nis)}' style='width:90px'>`:`<span class='mu'>Hanya dapat dilihat</span>`}</td><td>${canEdit?`<button class='b' data-discipline-save='${esc(nis)}'>Simpan</button>`:'-'}</td></tr>`}).join('')||`<tr><td colspan='5'>Tidak ada siswa yang cocok.</td></tr>`}</table>`;
    const visibleHistory=history.filter(h=>shownNis.has(h.nis));
-   hist.innerHTML=`<table><tr><th>Waktu</th><th>NIS</th><th>Nama</th><th>Nilai lama</th><th>Nilai baru</th><th>Diubah oleh</th></tr>${visibleHistory.map(h=>`<tr><td>${new Date(h.changed_at).toLocaleString('id-ID')}</td><td>${esc(h.nis)}</td><td>${esc(S.students[h.nis]?.name||'')}</td><td>${h.old_score??'–'}</td><td>${h.new_score}</td><td>${esc(h.changed_by_name)}</td></tr>`).join('')||`<tr><td colspan='6'>Belum ada riwayat.</td></tr>`}</table>`;
+   hist.innerHTML=`<table><tr><th>Minggu penilaian</th><th>Waktu perubahan</th><th>NIS</th><th>Nama</th><th>Nilai lama</th><th>Nilai baru</th><th>Diubah oleh</th></tr>${visibleHistory.map(h=>`<tr><td>${h.week_start?esc(weekLabel(h.week_start)):'Data lama'}</td><td>${new Date(h.changed_at).toLocaleString('id-ID')}</td><td>${esc(h.nis)}</td><td>${esc(S.students[h.nis]?.name||'')}</td><td>${h.old_score??'–'}</td><td>${h.new_score}</td><td>${esc(h.changed_by_name)}</td></tr>`).join('')||`<tr><td colspan='7'>Belum ada riwayat.</td></tr>`}</table>`;
    host.querySelectorAll('[data-discipline-save]').forEach(btn=>btn.onclick=async()=>{
     const nis=btn.dataset.disciplineSave;
     const input=host.querySelector(`[data-discipline-score='${CSS.escape(nis)}']`);
@@ -1430,10 +1488,12 @@ async function loadDisciplinePanel(){
     if(!Number.isInteger(score)||score<1||score>10){toast('Nilai kedisiplinan harus bilangan bulat 1 sampai 10.');return}
     btn.disabled=true;
     try{
-     const {data,error}=await window.ygSupabase.rpc('yg_set_discipline_score',{p_nis:nis,p_score:score});
+     const {data,error}=await window.ygSupabase.rpc('yg_set_discipline_score',{p_nis:nis,p_score:score,p_week_start:selectedWeek});
      if(error)throw error;
-     await log('kedisiplinan','Ubah nilai '+nis+': '+(data?.old_score??'–')+' → '+score);
-     toast('Nilai kedisiplinan tersimpan.');
+     await log('kedisiplinan','Nilai minggu '+selectedWeek+' untuk '+nis+': '+(data?.old_score??'–')+' → '+score);
+     dirty=false;
+     toast('Nilai kedisiplinan mingguan tersimpan.');
+     await refreshDisciplineWeeklyCache();
      loadDisciplinePanel();
     }catch(e){toast('Gagal menyimpan nilai kedisiplinan: '+(e.message||e.code))}
     finally{btn.disabled=false}
@@ -1441,16 +1501,20 @@ async function loadDisciplinePanel(){
   };
   const batchOptions=batchIds.map(id=>`<option value='${esc(id)}' ${id===window._disciplineBatch?'selected':''}>${esc(batchLabel(id))}</option>`).join('');
   const classList=classOptions.map(([id,c])=>`<option value='${esc(id)}' ${id===window._disciplineClass?'selected':''}>${esc(c.name)}</option>`).join('');
+  const weekOptions=weeks.map(w=>`<option value='${w}' ${w===selectedWeek?'selected':''}>${esc(weekLabel(w))}</option>`).join('');
   host.innerHTML=`<div class='tb' style='margin-bottom:12px'>
    <div class='fld'><span>Batch</span><select id='yg-discipline-batch'><option value=''>Semua Batch</option>${batchOptions}</select></div>
    <div class='fld'><span>Kelas</span><select id='yg-discipline-class'><option value=''>Semua Kelas</option>${classList}</select></div>
+   <div class='fld'><span>Minggu penilaian</span><select id='yg-discipline-week'>${weekOptions}</select></div>
    <div class='fld' style='min-width:220px;flex:1'><span>Nama / NIS</span><input type='search' id='yg-discipline-search' placeholder='Cari nama atau NIS' value='${esc(window._disciplineQuery||'')}'></div>
   </div>
+  <p class='mu' style='margin:0 0 8px'>Satu nilai untuk setiap siswa per minggu. Jika diperbarui dalam minggu yang sama, nilai minggu itu diganti dan perubahan tetap tercatat di riwayat.</p>
   <div class='tw yg-scroll-five' id='yg-discipline-list'></div>
   <h4 style='margin:16px 0 8px'>Riwayat perubahan</h4>
   <div class='tw yg-scroll-five' id='yg-discipline-history'></div>`;
   document.getElementById('yg-discipline-batch').onchange=e=>{window._disciplineBatch=e.target.value;window._disciplineClass='';loadDisciplinePanel()};
   document.getElementById('yg-discipline-class').onchange=e=>{window._disciplineClass=e.target.value;loadDisciplinePanel()};
+  document.getElementById('yg-discipline-week').onchange=e=>{window._disciplineWeekStart=e.target.value;loadDisciplinePanel()};
   document.getElementById('yg-discipline-search').oninput=e=>{window._disciplineQuery=e.target.value;paint()};
   paint();
  }catch(e){host.innerHTML=`<span class='bad'>Gagal memuat nilai kedisiplinan: ${esc(e.message||e.code||e)}</span>`}
@@ -1466,11 +1530,11 @@ function mon3(m){
  const ns=Object.keys(sel).sort((a,b)=>byName([a,S.students[a]],[b,S.students[b]])),DD=ns.map(n=>({n,s:S.students[n],a:an(n,rng)}));
  let body=``;
  if(DD.length===1){const n=DD[0].n,i=fl.findIndex(x=>x[0]===n);body=`<div class='card'><div class='row' style='margin:0;justify-content:space-between'><b style='font-size:17px'>${esc(DD[0].s.name)} <span class='mu' style='font-weight:400'>${esc(clsB(DD[0].s.classId))}</span></b><div class='row np' style='margin:0'><button class='g' id='pv' ${i>0?'':'disabled'}>‹ Sebelumnya</button><span class='mu'>${i>=0?(i+1)+' / '+fl.length:''}</span><button class='g' id='nx' ${i>=0&&i<fl.length-1?'':'disabled'}>Berikutnya ›</button></div></div></div>`+monDetail(n,rng,pl_)}
- else if(DD.length>1)body=`<div class='card'><b style='font-size:17px'>Perbandingan ${DD.length} siswa</b> <span class='mu'>(${esc(pl_)})</span><div class='tw'><table><tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>H</th><th>I</th><th>S</th><th>A</th><th>L</th><th>% Hadir</th><th>Rata-rata Akademik</th><th>Predikat</th><th>Nilai Disiplin</th></tr>${DD.map(({n,s,a})=>`<tr><td>${esc(n)}</td><td>${esc(s.name)}</td><td>${esc(cls(s.classId))}</td><td>${a.at.H}</td><td>${a.at.I}</td><td>${a.at.S}</td><td>${a.at.A}</td><td>${a.at.L}</td><td>${a.pct===null?'-':fm(a.pct)+'%'}</td><td>${fm(a.av)}</td><td>${gl(a.av)}</td><td>${a.discipline??'-'}</td></tr>`).join('')}</table></div></div>`+DD.map(({n,s,a})=>`<details style='margin-bottom:14px'><summary class='card' style='cursor:pointer;margin-bottom:8px'><b>${esc(s.name)}</b> <span class='mu'>${esc(n)} - ${esc(cls(s.classId))}</span> ${a.av===null?"Belum ada nilai akademik":"Rata-rata "+fm(a.av)}</summary>${monDetail(n,rng,pl_)}</details>`).join('');
+ else if(DD.length>1)body=`<div class='card'><b style='font-size:17px'>Perbandingan ${DD.length} siswa</b> <span class='mu'>(${esc(pl_)})</span><div class='tw'><table><tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>H</th><th>I</th><th>S</th><th>A</th><th>L</th><th>% Hadir</th><th>Rata-rata Akademik</th><th>Predikat</th><th>Rata-rata Disiplin</th></tr>${DD.map(({n,s,a})=>`<tr><td>${esc(n)}</td><td>${esc(s.name)}</td><td>${esc(cls(s.classId))}</td><td>${a.at.H}</td><td>${a.at.I}</td><td>${a.at.S}</td><td>${a.at.A}</td><td>${a.at.L}</td><td>${a.pct===null?'-':fm(a.pct)+'%'}</td><td>${fm(a.av)}</td><td>${gl(a.av)}</td><td>${a.discipline??'-'}</td></tr>`).join('')}</table></div></div>`+DD.map(({n,s,a})=>`<details style='margin-bottom:14px'><summary class='card' style='cursor:pointer;margin-bottom:8px'><b>${esc(s.name)}</b> <span class='mu'>${esc(n)} - ${esc(cls(s.classId))}</span> ${a.av===null?"Belum ada nilai akademik":"Rata-rata "+fm(a.av)}</summary>${monDetail(n,rng,pl_)}</details>`).join('');
  m.innerHTML=`${ph('Monitoring Siswa')}
  <div class='card'><div class='tb'><div class='fld'><span>Batch</span><select id='mb'>${bOpts(M.b,'Semua batch')}</select></div><div class='fld'><span>Kelas</span><select id='mc'>${cOpts(M.b,M.c,'Semua kelas')}</select></div><div class='fld'><span>Periode</span>${perHTML(M.p,'mp')}</div><div class='fld'><span>Cari siswa</span><input id='mq' placeholder='Nama atau NIS' value='${esc(M.q)}' style='width:190px'></div></div></div>
  <div class='card'><div class='row' style='justify-content:space-between;margin-bottom:8px'><b style='font-size:17px'>Daftar Siswa <span class='mu' style='font-weight:400'>${fl.length} siswa · ${ns.length} dipilih</span></b><div class='row np' style='margin:0'><button class='g' id='ma'>Pilih semua yang tampil</button><button class='g' id='mx'>Kosongkan pilihan</button>${ns.length&&can('export')?`<button class='b' id='mpf'>Unduh PDF (${ns.length})</button>`:''}</div></div>
- <div class='tw' style='max-height:380px;overflow:auto'><table><tr><th></th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Kehadiran</th><th>Rata-rata Akademik</th><th>Predikat</th><th>Nilai Disiplin</th></tr>${shown.map(([n,s])=>{const a=inf[n];return `<tr class='clk ${sel[n]?'sel':''}' data-ms='${esc(n)}'><td><input type='checkbox' ${sel[n]?'checked':''} style='pointer-events:none'></td><td>${esc(n)}</td><td><b>${esc(s.name)}</b></td><td>${esc(cls(s.classId))}</td><td>${a.pct===null?'–':fm(a.pct)+'%'}</td><td>${fm(a.av)}</td><td>${gl(a.av)}</td><td>${a.discipline??'-'}</td></tr>`}).join('')||"<tr><td colspan='7' class='mu'>Tidak ada siswa yang cocok.</td></tr>"}</table></div>${fl.length>150?``:''}</div>${body}`;
+ <div class='tw' style='max-height:380px;overflow:auto'><table><tr><th></th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Kehadiran</th><th>Rata-rata Akademik</th><th>Predikat</th><th>Rata-rata Disiplin</th></tr>${shown.map(([n,s])=>{const a=inf[n];return `<tr class='clk ${sel[n]?'sel':''}' data-ms='${esc(n)}'><td><input type='checkbox' ${sel[n]?'checked':''} style='pointer-events:none'></td><td>${esc(n)}</td><td><b>${esc(s.name)}</b></td><td>${esc(cls(s.classId))}</td><td>${a.pct===null?'–':fm(a.pct)+'%'}</td><td>${fm(a.av)}</td><td>${gl(a.av)}</td><td>${a.discipline??'-'}</td></tr>`}).join('')||"<tr><td colspan='7' class='mu'>Tidak ada siswa yang cocok.</td></tr>"}</table></div>${fl.length>150?``:''}</div>${body}`;
  $('#mb').onchange=e=>{M.b=e.target.value;M.c='';dirty=false;render()};$('#mc').onchange=e=>{M.c=e.target.value;dirty=false;render()};
  perBind(M.p,'mp',()=>{dirty=false;render()});
  $('#mq').oninput=e=>{M.q=e.target.value;const p=e.target.selectionStart;dirty=false;render();const x=$('#mq');x.focus();x.setSelectionRange(p,p)};
@@ -1478,7 +1542,7 @@ function mon3(m){
  $('#ma').onclick=()=>{fl.forEach(([i])=>sel[i]=1);dirty=false;render()};$('#mx').onclick=()=>{Object.keys(sel).forEach(k=>delete sel[k]);dirty=false;render()};
  if($('#pv'))$('#pv').onclick=()=>{const i=fl.findIndex(x=>x[0]===DD[0].n);if(i>0){Object.keys(sel).forEach(k=>delete sel[k]);sel[fl[i-1][0]]=1;render()}};
  if($('#nx'))$('#nx').onclick=()=>{const i=fl.findIndex(x=>x[0]===DD[0].n);if(i>=0&&i<fl.length-1){Object.keys(sel).forEach(k=>delete sel[k]);sel[fl[i+1][0]]=1;render()}};
- if($('#mpf'))$('#mpf').onclick=()=>{const one=DD.length===1,secs=[];if(!one)secs.push({t:'Perbandingan siswa',head:['NIS','Nama','Kelas','% Hadir','Rata-rata Akademik','Predikat','Nilai Disiplin'],rows:DD.map(({n,s,a})=>[n,s.name,cls(s.classId),a.pct===null?'-':a.pct+'%',a.av??'-',gl(a.av),a.discipline??'-'])});DD.forEach(({n,s,a})=>secs.push(...secsFor(n,s,a,one?'':s.name+' - ')));const signerNames=[...new Set(DD.flatMap(({s})=>senseiForClass(s.classId)))],senseiName=signerNames.join(' / ')||'Belum ditugaskan';const printed=reportDateText();pdf('Laporan Monitoring Siswa',(one?'Nama: '+DD[0].s.name+'  |  NIS: '+DD[0].n+'  |  Kelas: '+clsB(DD[0].s.classId):'Jumlah siswa: '+DD.length)+'  |  Periode monitoring: '+pl_+'  |  Tanggal laporan: '+printed,secs,'Monitoring-'+(one?DD[0].n:'beberapa-siswa')+'.pdf','portrait',{showMonitoringSignatures:true,senseiName})}}
+ if($('#mpf'))$('#mpf').onclick=async()=>{const btn=$('#mpf');btn.disabled=true;try{await refreshDisciplineWeeklyCache();const liveDD=ns.map(n=>({n,s:S.students[n],a:an(n,rng)})).filter(x=>x.s);if(!liveDD.length){toast('Pilih minimal satu siswa.');return}const one=liveDD.length===1,secs=[];if(!one)secs.push({t:'Perbandingan siswa',head:['NIS','Nama','Kelas','% Hadir','Rata-rata Akademik','Predikat','Rata-rata Disiplin'],rows:liveDD.map(({n,s,a})=>[n,s.name,cls(s.classId),a.pct===null?'-':a.pct+'%',a.av??'-',gl(a.av),a.discipline??'-'])});liveDD.forEach(({n,s,a})=>secs.push(...secsFor(n,s,a,one?'':s.name+' - ')));const signerNames=[...new Set(liveDD.flatMap(({s})=>senseiForClass(s.classId)))],senseiName=signerNames.join(' / ')||'Belum ditugaskan';const printed=reportDateText();pdf('Laporan Monitoring Siswa',(one?'Nama: '+liveDD[0].s.name+'  |  NIS: '+liveDD[0].n+'  |  Kelas: '+clsB(liveDD[0].s.classId):'Jumlah siswa: '+liveDD.length)+'  |  Periode monitoring: '+pl_+'  |  Tanggal laporan: '+printed,secs,'Monitoring-'+(one?liveDD[0].n:'beberapa-siswa')+'.pdf','portrait',{showMonitoringSignatures:true,senseiName})}catch(e){toast('Gagal memperbarui nilai disiplin untuk PDF: '+(e.message||e))}finally{btn.disabled=false}}}
 function kelas2(m){
  const bl=bList();
  const hint=e=>/row-level|policy|permission|denied/i.test(e.message||'')?'Gagal: periksa hak akses Master Admin dan kebijakan RLS di Supabase. Jangan jalankan SQL tanpa pemeriksaan.':'Gagal: '+(e.message||e.code||'');
