@@ -928,16 +928,17 @@ function pdf(title,sub,secs,fname,ori,meta={}){
   if(s.note){d.setFont('helvetica','normal');d.setFontSize(7.5);d.setTextColor(90,90,90);const noteLines=d.splitTextToSize(String(s.note),W-28);const noteHeight=noteLines.length*3.6+2;if(y+noteHeight>H-18){d.addPage();y=15}d.text(noteLines,14,y);y+=noteHeight+2}
  });
  if(meta.showMonitoringSignatures){
-  if(y>H-62){d.addPage();y=18}
-  const sy=Math.max(y+4,H-57),leftX=14,rightX=W-91;
+  // Tanda tangan mengikuti akhir konten pada halaman yang sama.
+  // Jangan memaksa halaman baru hanya untuk blok tanda tangan.
+  const sy=Math.max(y+4,H-50),leftX=14,rightX=W-91;
   d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(40,40,40);
   d.text('Sensei Penanggung Jawab',leftX,sy);
   d.setFont('helvetica','bold');d.text(d.splitTextToSize(String(meta.senseiName||'Belum ditugaskan'),76),leftX,sy+6);
-  d.line(leftX,sy+30,leftX+72,sy+30);
+  d.line(leftX,sy+27,leftX+72,sy+27);
   d.setFont('helvetica','normal');d.text('Mengetahui,',rightX,sy);
   d.text('Kepala Sensei',rightX,sy+5);
   d.setFont('helvetica','bold');d.text('M Roni Setiawan',rightX,sy+11);
-  d.line(rightX,sy+30,W-14,sy+30);
+  d.line(rightX,sy+27,W-14,sy+27);
  } else {
   if(y>H-45){d.addPage();y=20}
   d.setFontSize(9);d.setTextColor(40,40,40);d.text('Mengetahui,',W-60,y+4);d.text('Kepala Sensei',W-60,y+9);d.line(W-65,y+28,W-14,y+28);
