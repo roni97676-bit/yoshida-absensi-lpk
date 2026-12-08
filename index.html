@@ -741,30 +741,10 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 </style>
 
 <style id="yg-discipline-calendar-picker-style">
-.yg-disc-week-picker{margin:4px 0 16px;padding:14px 15px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
-.yg-disc-week-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.yg-disc-week-head>b,.yg-disc-week-head b{font-size:15px;color:var(--tx)}
-.yg-disc-month-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin:13px 0 10px}
-.yg-disc-month-nav>b{min-width:150px;text-align:center;text-transform:capitalize}
-.yg-disc-month-nav button{min-width:35px}
-.yg-disc-calendar-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.yg-disc-cal-weekday{text-align:center;padding:7px 3px;font-size:11px;font-weight:800;color:var(--mu)}
-.yg-disc-cal-day{min-width:0;min-height:51px;padding:6px 3px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.yg-disc-cal-day b{font-size:14px}
-.yg-disc-cal-day small{display:block;font-size:9px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.yg-disc-cal-day.available{cursor:pointer}
-.yg-disc-cal-day.available:hover{border-color:var(--pr);background:var(--pr2)}
-.yg-disc-cal-day.selected-week{outline:2px solid var(--pr);outline-offset:-2px;background:var(--pr2)}
-.yg-disc-cal-day.holiday{background:#fff0f0;color:#a33;border-color:#e9bcbc;cursor:not-allowed}
-.yg-disc-cal-day.disabled{opacity:.45;cursor:not-allowed}
-.yg-disc-cal-day.outside{opacity:.24}
-.yg-disc-legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:11px;font-size:11px;color:var(--mu)}
-.yg-disc-legend span{display:inline-flex;align-items:center;gap:5px}
-.yg-disc-legend-dot{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--pr)}
-.yg-disc-legend-dot.holiday{background:#d98d8d}
-.yg-disc-legend-dot.weekend{background:#aeb8c2}
-.yg-disc-selected-week{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--pr2);font-size:13px;font-weight:700;color:var(--pr)}
-@media(max-width:600px){.yg-disc-week-picker{padding:10px}.yg-disc-cal-day{min-height:44px}.yg-disc-cal-day small{font-size:8px}.yg-disc-month-nav{gap:5px}}
+.yg-disc-week-select{min-width:220px;max-width:100%;font-weight:500}
+.yg-disc-calendar-note{font-size:11px;color:var(--mu);margin:7px 0 0}
+.yg-disc-week-actions{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.yg-disc-week-select{min-width:190px;width:100%}.yg-disc-week-actions{width:100%}}
 </style>
 
 </head>
@@ -807,7 +787,7 @@ function weekStartOf(dateText=today()){
 }
 function weekEndOf(start){
  const d=new Date(start+'T00:00:00Z');
- d.setUTCDate(d.getUTCDate()+6);
+ d.setUTCDate(d.getUTCDate()+4);
  return d.toISOString().slice(0,10);
 }
 function weekLabel(start){
@@ -1466,35 +1446,60 @@ function nilaiv3(m){
 async function loadDisciplinePanel(){
  const host=document.getElementById('yg-discipline-content');
  if(!host||!window.ygSupabase)return;
+
  const isMasterAccount=isMaster();
- // Semua akun aktif dapat melihat nilai dan riwayat semua siswa.
- // Master Admin dan semua Sensei aktif dapat mengubah nilai di semua kelas.
  const allClasses=Object.entries(S.classes);
  if(!allClasses.length){host.innerHTML='Belum ada data kelas.';return}
+
  const batchIds=[...new Set(allClasses.map(([id,c])=>c.batchId||'_none'))];
  if(!batchIds.includes(window._disciplineBatch))window._disciplineBatch='';
- const classOptions=allClasses.filter(([id,c])=>!window._disciplineBatch||(window._disciplineBatch==='_none'?!c.batchId:c.batchId===window._disciplineBatch));
- if(window._disciplineClass&&!classOptions.some(([id])=>id===window._disciplineClass))window._disciplineClass='';
- const scopeClasses=window._disciplineClass?classOptions.filter(([id])=>id===window._disciplineClass):classOptions;
+
+ const classOptions=allClasses.filter(([id,c])=>
+  !window._disciplineBatch||
+  (window._disciplineBatch==='_none'?!c.batchId:c.batchId===window._disciplineBatch)
+ );
+ if(window._disciplineClass&&!classOptions.some(([id])=>id===window._disciplineClass)){
+  window._disciplineClass='';
+ }
+
+ const scopeClasses=window._disciplineClass
+  ?classOptions.filter(([id])=>id===window._disciplineClass)
+  :classOptions;
  const classIds=new Set(scopeClasses.map(([id])=>id));
  const allStudents=Object.entries(S.students)
   .filter(([nis,st])=>classIds.has(st.classId)&&st.status!=='Nonaktif')
   .sort((a,b)=>byName(a,b));
- if(!window._disciplineWeekStart)window._disciplineWeekStart=weekStartOf(today());
+
+ // Daftar minggu disaring memakai kalender bersama.
+ // Minggu yang seluruh hari Senin-Jumat-nya libur tidak tersedia.
+ const weeks=Array.from({length:104},(_,i)=>{
+  const d=new Date(weekStartOf(today())+'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate()-7*i);
+  return d.toISOString().slice(0,10);
+ }).filter(w=>ygCalWeekHasLearningDay(w));
+
  let selectedWeek=window._disciplineWeekStart;
+ if(!weeks.includes(selectedWeek)){
+  selectedWeek=weeks[0]||'';
+  window._disciplineWeekStart=selectedWeek;
+ }
+
  try{
   const nisList=allStudents.map(([nis])=>nis);
   const [sr,hr]=await Promise.all([
-   nisList.length&&selectedWeek?window.ygSupabase.from('yg_discipline_weekly_scores')
-    .select('nis,week_start,score,updated_at,updated_by_name')
-    .in('nis',nisList).eq('week_start',selectedWeek):Promise.resolve({data:[],error:null}),
+   nisList.length&&selectedWeek
+    ?window.ygSupabase.from('yg_discipline_weekly_scores')
+      .select('nis,week_start,score,updated_at,updated_by_name')
+      .in('nis',nisList).eq('week_start',selectedWeek)
+    :Promise.resolve({data:[],error:null}),
    (async()=>{
     if(!nisList.length)return {data:[],error:null};
     const all=[];let offset=0;const pageSize=1000;
     while(true){
      const res=await window.ygSupabase.from('yg_discipline_history')
       .select('id,nis,week_start,old_score,new_score,changed_at,changed_by_name,source')
-      .in('nis',nisList).order('changed_at',{ascending:false}).range(offset,offset+pageSize-1);
+      .in('nis',nisList).order('changed_at',{ascending:false})
+      .range(offset,offset+pageSize-1);
      if(res.error)return res;
      all.push(...(res.data||[]));
      if(!res.data||res.data.length<pageSize)break;
@@ -1503,138 +1508,166 @@ async function loadDisciplinePanel(){
     return {data:all,error:null};
    })()
   ]);
-  if(sr.error)throw sr.error;if(hr.error)throw hr.error;
+
+  if(sr.error)throw sr.error;
+  if(hr.error)throw hr.error;
+
   const scores=Object.fromEntries((sr.data||[]).map(x=>[x.nis,x]));
   const history=hr.data||[];
-  // Tersedia 2 tahun minggu terakhir. Hanya minggu dengan minimal satu hari belajar Senin–Jumat yang ditampilkan.
-  const weeks=Array.from({length:104},(_,i)=>{const d=new Date(weekStartOf(today())+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-7*i);return d.toISOString().slice(0,10)}).filter(w=>ygCalWeekHasLearningDay(w));
-  if(!weeks.includes(selectedWeek)){selectedWeek=weeks[0]||'';window._disciplineWeekStart=selectedWeek}
-  const batchLabel=id=>id==='_none'?'Tanpa Batch':bName(id);
+
   const paint=()=>{
    const q=(window._disciplineQuery||'').trim().toLowerCase();
-   const students=allStudents.filter(([nis,st])=>!q||(`${nis} ${st.name||''}`).toLowerCase().includes(q));
+   const students=allStudents.filter(([nis,st])=>
+    !q||(`${nis} ${st.name||''}`).toLowerCase().includes(q)
+   );
    const shownNis=new Set(students.map(([nis])=>nis));
    const list=document.getElementById('yg-discipline-list');
    const hist=document.getElementById('yg-discipline-history');
    if(!list||!hist)return;
-   list.innerHTML=`<table><tr><th>NIS</th><th>Nama</th><th>Nilai minggu ${esc(weekLabel(selectedWeek))}</th><th>Nilai baru (1–10)</th><th></th></tr>${students.map(([nis,st])=>{const canEdit=!!selectedWeek&&(isMasterAccount||(me?.role==='sensei'&&me?.active===true));return `<tr><td>${esc(nis)}</td><td>${esc(st.name)}</td><td><b>${scores[nis]?.score??'–'}</b><div class='mu'>${scores[nis]?.updated_at?new Date(scores[nis].updated_at).toLocaleString('id-ID')+' · '+esc(scores[nis].updated_by_name):'Belum dinilai untuk minggu ini'}</div></td><td>${canEdit?`<input type='number' min='1' max='10' step='1' data-discipline-score='${esc(nis)}' style='width:90px'>`:`<span class='mu'>Hanya dapat dilihat</span>`}</td><td>${canEdit?`<button class='b' data-discipline-save='${esc(nis)}'>Simpan</button>`:'-'}</td></tr>`}).join('')||`<tr><td colspan='5'>Tidak ada siswa yang cocok.</td></tr>`}</table>`;
+
+   list.innerHTML=`<table>
+    <tr>
+     <th>NIS</th><th>Nama</th>
+     <th>Nilai minggu ${selectedWeek?esc(weekLabel(selectedWeek)):'-'}</th>
+     <th>Nilai baru (1–10)</th><th></th>
+    </tr>
+    ${students.map(([nis,st])=>{
+     const canEdit=!!selectedWeek&&(
+      isMasterAccount||(me?.role==='sensei'&&me?.active===true)
+     );
+     return `<tr>
+      <td>${esc(nis)}</td>
+      <td>${esc(st.name)}</td>
+      <td>
+       <b>${scores[nis]?.score??'–'}</b>
+       <div class='mu'>
+        ${scores[nis]?.updated_at
+         ?new Date(scores[nis].updated_at).toLocaleString('id-ID')+' · '+esc(scores[nis].updated_by_name)
+         :'Belum dinilai untuk minggu ini'}
+       </div>
+      </td>
+      <td>${canEdit
+       ?`<input type='number' min='1' max='10' step='1' data-discipline-score='${esc(nis)}' style='width:90px'>`
+       :`<span class='mu'>Tidak dapat mengubah nilai</span>`}</td>
+      <td>${canEdit
+       ?`<button class='b' data-discipline-save='${esc(nis)}'>Simpan</button>`
+       :'-'}</td>
+     </tr>`;
+    }).join('')||`<tr><td colspan='5'>Tidak ada siswa yang cocok.</td></tr>`}
+   </table>`;
+
    const visibleHistory=history.filter(h=>shownNis.has(h.nis));
-   hist.innerHTML=`<table><tr><th>Minggu penilaian</th><th>Waktu perubahan</th><th>NIS</th><th>Nama</th><th>Nilai lama</th><th>Nilai baru</th><th>Diubah oleh</th></tr>${visibleHistory.map(h=>`<tr><td>${h.week_start?esc(weekLabel(h.week_start)):'Data lama'}</td><td>${new Date(h.changed_at).toLocaleString('id-ID')}</td><td>${esc(h.nis)}</td><td>${esc(S.students[h.nis]?.name||'')}</td><td>${h.old_score??'–'}</td><td>${h.new_score}</td><td>${esc(h.changed_by_name)}</td></tr>`).join('')||`<tr><td colspan='7'>Belum ada riwayat.</td></tr>`}</table>`;
-   host.querySelectorAll('[data-discipline-save]').forEach(btn=>btn.onclick=async()=>{
-    const nis=btn.dataset.disciplineSave;
-    const input=host.querySelector(`[data-discipline-score='${CSS.escape(nis)}']`);
-    const score=Number(input.value);
-    if(!Number.isInteger(score)||score<1||score>10){toast('Nilai kedisiplinan harus bilangan bulat 1 sampai 10.');return}
-    btn.disabled=true;
-    try{
-     const {data,error}=await window.ygSupabase.rpc('yg_set_discipline_score',{p_nis:nis,p_score:score,p_week_start:selectedWeek});
-     if(error)throw error;
-     await log('kedisiplinan','Nilai minggu '+selectedWeek+' untuk '+nis+': '+(data?.old_score??'–')+' → '+score);
-     dirty=false;
-     toast('Nilai kedisiplinan mingguan tersimpan.');
-     await refreshDisciplineWeeklyCache();
-     loadDisciplinePanel();
-    }catch(e){toast('Gagal menyimpan nilai kedisiplinan: '+(e.message||e.code))}
-    finally{btn.disabled=false}
+   hist.innerHTML=`<table>
+    <tr>
+     <th>Minggu penilaian</th><th>Waktu perubahan</th><th>NIS</th>
+     <th>Nama</th><th>Nilai lama</th><th>Nilai baru</th><th>Diubah oleh</th>
+    </tr>
+    ${visibleHistory.map(h=>`<tr>
+     <td>${h.week_start?esc(weekLabel(h.week_start)):'Data lama'}</td>
+     <td>${new Date(h.changed_at).toLocaleString('id-ID')}</td>
+     <td>${esc(h.nis)}</td>
+     <td>${esc(S.students[h.nis]?.name||'')}</td>
+     <td>${h.old_score??'–'}</td><td>${h.new_score}</td>
+     <td>${esc(h.changed_by_name)}</td>
+    </tr>`).join('')||`<tr><td colspan='7'>Belum ada riwayat.</td></tr>`}</table>`;
+
+   host.querySelectorAll('[data-discipline-save]').forEach(btn=>{
+    btn.onclick=async()=>{
+     const nis=btn.dataset.disciplineSave;
+     const input=host.querySelector(`[data-discipline-score='${CSS.escape(nis)}']`);
+     const score=Number(input?.value);
+     if(!Number.isInteger(score)||score<1||score>10){
+      toast('Nilai kedisiplinan harus bilangan bulat 1 sampai 10.');
+      return;
+     }
+     btn.disabled=true;
+     try{
+      const {data,error}=await window.ygSupabase.rpc(
+       'yg_set_discipline_score',
+       {p_nis:nis,p_score:score,p_week_start:selectedWeek}
+      );
+      if(error)throw error;
+      await log('kedisiplinan','Nilai minggu '+selectedWeek+' untuk '+nis+
+       ': '+(data?.old_score??'–')+' → '+score);
+      dirty=false;
+      toast('Nilai kedisiplinan mingguan tersimpan.');
+      await refreshDisciplineWeeklyCache();
+      loadDisciplinePanel();
+     }catch(e){
+      toast('Gagal menyimpan nilai kedisiplinan: '+(e.message||e.code));
+     }finally{
+      btn.disabled=false;
+     }
+    };
    });
   };
 
-  const batchOptions=batchIds.map(id=>`<option value='${esc(id)}' ${id===window._disciplineBatch?'selected':''}>${esc(batchLabel(id))}</option>`).join('');
-  const classList=classOptions.map(([id,c])=>`<option value='${esc(id)}' ${id===window._disciplineClass?'selected':''}>${esc(c.name)}</option>`).join('');
-  const weeksSet=new Set(weeks);
-  if(!window._disciplineCalendarMonth)window._disciplineCalendarMonth=(selectedWeek||today()).slice(0,7);
-  const schoolWeekLabel=start=>{
-   if(!start)return 'Belum ada minggu belajar yang dapat dipilih';
-   const end=ygCalAddDays(start,4);
-   return 'Minggu belajar: '+weekLabel(start).replace(/ – .+$/,'')+' – '+new Intl.DateTimeFormat('id-ID',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(new Date(end+'T00:00:00Z'));
-  };
-  host.innerHTML=`<div class='tb' style='margin-bottom:12px'>
-   <div class='fld'><span>Batch</span><select id='yg-discipline-batch'><option value=''>Semua Batch</option>${batchOptions}</select></div>
-   <div class='fld'><span>Kelas</span><select id='yg-discipline-class'><option value=''>Semua Kelas</option>${classList}</select></div>
-   <div class='fld' style='min-width:220px;flex:1'><span>Nama / NIS</span><input type='search' id='yg-discipline-search' placeholder='Cari nama atau NIS' value='${esc(window._disciplineQuery||'')}'></div>
+  const batchLabel=id=>id==='_none'?'Tanpa Batch':bName(id);
+  const batchOptions=batchIds.map(id=>
+   `<option value='${esc(id)}' ${id===window._disciplineBatch?'selected':''}>${esc(batchLabel(id))}</option>`
+  ).join('');
+  const classList=classOptions.map(([id,c])=>
+   `<option value='${esc(id)}' ${id===window._disciplineClass?'selected':''}>${esc(c.name)}</option>`
+  ).join('');
+  const weekOptions=weeks.map(w=>
+   `<option value='${w}' ${w===selectedWeek?'selected':''}>${esc(weekLabel(w))}</option>`
+  ).join('');
+
+  host.innerHTML=`<div class='tb' style='margin-bottom:12px;align-items:flex-end'>
+   <div class='fld'><span>Batch</span>
+    <select id='yg-discipline-batch'><option value=''>Semua Batch</option>${batchOptions}</select>
+   </div>
+   <div class='fld'><span>Kelas</span>
+    <select id='yg-discipline-class'><option value=''>Semua Kelas</option>${classList}</select>
+   </div>
+   <div class='fld'><span>Minggu Penilaian (Senin–Jumat)</span>
+    <select id='yg-discipline-week' class='yg-disc-week-select' ${weeks.length?'':'disabled'}>
+     ${weekOptions||'<option value="">Tidak ada minggu belajar tersedia</option>'}
+    </select>
+   </div>
+   <div class='fld' style='min-width:190px;flex:1'>
+    <span>Nama / NIS</span>
+    <input type='search' id='yg-discipline-search'
+     placeholder='Cari nama atau NIS'
+     value='${esc(window._disciplineQuery||'')}'>
+   </div>
+   <div class='yg-disc-week-actions'>
+    <button type='button' class='g' id='ygCalOpen'>Kelola Kalender &amp; Libur</button>
+   </div>
   </div>
-  <section class='yg-disc-week-picker' aria-label='Kalender minggu penilaian'>
-   <div class='yg-disc-week-head'>
-    <div><b>Kalender minggu penilaian</b><div class='mu' style='font-size:12px'>Pilih salah satu tanggal belajar Senin–Jumat untuk menentukan minggu penilaian.</div></div>
-    <button type='button' class='g' id='ygCalOpen'>Kelola kalender &amp; libur</button>
-   </div>
-   <div class='yg-disc-month-nav'>
-    <button type='button' class='g' id='yg-disc-prev' aria-label='Bulan sebelumnya'>‹</button>
-    <b id='yg-disc-month-title'></b>
-    <button type='button' class='g' id='yg-disc-next' aria-label='Bulan berikutnya'>›</button>
-    <button type='button' class='g' id='yg-disc-today'>Minggu ini</button>
-   </div>
-   <div class='yg-disc-calendar-grid' id='yg-discipline-week-calendar'></div>
-   <div class='yg-disc-legend'>
-    <span><i class='yg-disc-legend-dot learning'></i>Hari belajar</span>
-    <span><i class='yg-disc-legend-dot holiday'></i>Libur dari kalender</span>
-    <span><i class='yg-disc-legend-dot weekend'></i>Sabtu/Minggu tidak ditampilkan</span>
-   </div>
-   <div class='yg-disc-selected-week' id='yg-disc-selected-week'>${esc(schoolWeekLabel(selectedWeek))}</div>
-   <p class='mu' style='font-size:12px;margin:7px 0 0'>Satu nilai untuk setiap siswa per minggu. Minggu yang seluruh Senin–Jumat-nya libur tidak dapat dipilih dan tidak masuk rata-rata. Sabtu dan Minggu tidak dihitung.</p>
-  </section>
+  <p class='yg-disc-calendar-note'>
+   Satu nilai untuk setiap siswa per minggu. Minggu yang seluruh hari Senin–Jumat-nya libur tidak tersedia. Sabtu dan Minggu tidak dihitung.
+  </p>
   <div class='tw yg-scroll-five' id='yg-discipline-list'></div>
   <h4 style='margin:16px 0 8px'>Riwayat perubahan</h4>
   <div class='tw yg-scroll-five' id='yg-discipline-history'></div>`;
-  const drawWeekCalendar=()=>{
-   const grid=host.querySelector('#yg-discipline-week-calendar');
-   const title=host.querySelector('#yg-disc-month-title');
-   if(!grid||!title)return;
-   const currentMonth=today().slice(0,7);
-   const minMonth=(weeks[weeks.length-1]||today()).slice(0,7);
-   let month=window._disciplineCalendarMonth||currentMonth;
-   if(month>currentMonth)month=currentMonth;
-   if(month<minMonth)month=minMonth;
-   window._disciplineCalendarMonth=month;
-   const [year,monthNum]=month.split('-').map(Number);
-   const first=new Date(year,monthNum-1,1);
-   const offset=(first.getDay()+6)%7;
-   const firstMonday=new Date(year,monthNum-1,1-offset);
-   title.textContent=first.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
-   const headers=['SEN','SEL','RAB','KAM','JUM'];
-   let cells=headers.map(x=>`<div class='yg-disc-cal-weekday'>${x}</div>`).join('');
-   for(let row=0;row<6;row++){
-    const monday=new Date(firstMonday);monday.setDate(firstMonday.getDate()+row*7);
-    const ws=ygCalDate(monday);
-    const weekAvailable=weeksSet.has(ws);
-    for(let col=0;col<5;col++){
-     const d=new Date(monday);d.setDate(monday.getDate()+col);
-     const key=ygCalDate(d),inMonth=d.getMonth()===monthNum-1;
-     const holiday=ygCalIsHolidayDate(key);
-     const isSelected=ws===selectedWeek;
-     const enabled=inMonth&&weekAvailable&&!holiday;
-     const holidayNames=(window._ygCalEvents||[]).filter(e=>ygCalIsHoliday(e)&&ygCalCoversDate(e,key)).map(e=>e.title).filter(Boolean);
-     const label=holiday?(holidayNames[0]||'Libur'):'Pilih minggu';
-     cells+=`<button type='button' class='yg-disc-cal-day ${inMonth?'':'outside'} ${holiday?'holiday':''} ${isSelected?'selected-week':''} ${enabled?'available':'disabled'}' ${enabled?`data-disc-date='${key}'`: 'disabled'} title='${esc(holiday?label:(enabled?'Pilih minggu '+weekLabel(ws):'Tidak tersedia untuk penilaian'))}' aria-label='${esc(ygCalLabel(key)+ (holiday?', libur '+label:enabled?', pilih minggu '+weekLabel(ws):', tidak tersedia'))}'>
-      <b>${d.getDate()}</b><small>${holiday?esc(label):enabled?'Pilih minggu':inMonth?(weekAvailable?'':'Tidak ada hari belajar'):''}</small>
-     </button>`;
-    }
-   }
-   grid.innerHTML=cells;
-   const prev=new Date(year,monthNum-2,1),prevMonth=prev.getFullYear()+'-'+String(prev.getMonth()+1).padStart(2,'0');
-   const next=new Date(year,monthNum,1),nextMonth=next.getFullYear()+'-'+String(next.getMonth()+1).padStart(2,'0');
-   const prevBtn=host.querySelector('#yg-disc-prev'),nextBtn=host.querySelector('#yg-disc-next');
-   if(prevBtn){prevBtn.disabled=prevMonth<minMonth;prevBtn.onclick=()=>{window._disciplineCalendarMonth=prevMonth;drawWeekCalendar()}}
-   if(nextBtn){nextBtn.disabled=nextMonth>currentMonth;nextBtn.onclick=()=>{window._disciplineCalendarMonth=nextMonth;drawWeekCalendar()}}
-   const todayBtn=host.querySelector('#yg-disc-today');
-   if(todayBtn)todayBtn.onclick=()=>{window._disciplineCalendarMonth=currentMonth;const w=weekStartOf(today());if(weeksSet.has(w)){window._disciplineWeekStart=w;loadDisciplinePanel()}else drawWeekCalendar()};
-   grid.querySelectorAll('[data-disc-date]').forEach(btn=>btn.onclick=()=>{
-    const date=btn.dataset.discDate,week=weekStartOf(date);
-    if(!weeksSet.has(week)||ygCalIsHolidayDate(date))return;
-    window._disciplineWeekStart=week;
-    window._disciplineCalendarMonth=date.slice(0,7);
-    loadDisciplinePanel();
-   });
-   const selectedLabel=host.querySelector('#yg-disc-selected-week');
-   if(selectedLabel)selectedLabel.textContent=schoolWeekLabel(selectedWeek);
+
+  document.getElementById('yg-discipline-batch').onchange=e=>{
+   window._disciplineBatch=e.target.value;
+   window._disciplineClass='';
+   loadDisciplinePanel();
   };
-  document.getElementById('yg-discipline-batch').onchange=e=>{window._disciplineBatch=e.target.value;window._disciplineClass='';loadDisciplinePanel()};
-  document.getElementById('yg-discipline-class').onchange=e=>{window._disciplineClass=e.target.value;loadDisciplinePanel()};
-  document.getElementById('yg-discipline-search').oninput=e=>{window._disciplineQuery=e.target.value;paint()};
+  document.getElementById('yg-discipline-class').onchange=e=>{
+   window._disciplineClass=e.target.value;
+   loadDisciplinePanel();
+  };
+  document.getElementById('yg-discipline-week').onchange=e=>{
+   window._disciplineWeekStart=e.target.value;
+   loadDisciplinePanel();
+  };
+  document.getElementById('yg-discipline-search').oninput=e=>{
+   window._disciplineQuery=e.target.value;
+   paint();
+  };
+
+  // Kalender besar hanya dibuka ketika pengelola memilih Kelola Kalender & Libur.
+  // Tidak ditampilkan pada halaman input nilai.
   bindYgCalendarShared(host);
-  drawWeekCalendar();
   paint();
- }catch(e){host.innerHTML=`<span class='bad'>Gagal memuat nilai kedisiplinan: ${esc(e.message||e.code||e)}</span>`}
+
+ }catch(e){
+  host.innerHTML=`<span class='bad'>Gagal memuat nilai kedisiplinan: ${esc(e.message||e.code||e)}</span>`;
+ }
 }
 function mon3(m){
  const M=window._M=window._M||{b:'',c:'',q:'',p:{k:'all'}};
