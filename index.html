@@ -975,10 +975,24 @@ function laporan(m){
  const A=ss.map(([n,s])=>({n,s,a:an(n,rng)}));
  const head=r.t==='abs'?['NIS','Nama','Kelas','H','I','S','A','L','% Hadir','Kategori']:r.t==='nilai'?['NIS','Nama','Kelas',...CATS,'Rata-rata Akademik','Predikat','Nilai Disiplin']:['NIS','Nama','Kelas','H','I','S','A','L','% Hadir','Rata-rata Akademik','Predikat','Nilai Disiplin'];
  const row=x=>{const a=x.a,b=[x.n,x.s.name,cls(x.s.classId)],pc=a.pct===null?'-':a.pct+'%';return r.t==='abs'?[...b,a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,pc,catT(a.pct)]:r.t==='nilai'?[...b,...CATS.map(c=>a.cats[c]??'-'),a.av??'-',gl(a.av),a.discipline??'-']:[...b,a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,pc,a.av??'-',gl(a.av),a.discipline??'-']};
- const rows=A.map(row),tH=A.reduce((q,x)=>q+x.a.at.H,0),tD=A.reduce((q,x)=>q+x.a.at.H+x.a.at.I+x.a.at.S+x.a.at.A,0),sc=A.flatMap(x=>x.a.G.map(g=>+g.score));
+ const rows=A.map(row);
  const selected=A.filter(x=>!!r.selected[x.n]),selectedRows=selected.map(row),allSelected=A.length>0&&selected.length===A.length;
  const TT={abs:'Laporan Kehadiran Siswa',nilai:'Laporan Penilaian Siswa',gab:'Laporan Kehadiran dan Penilaian Siswa'}[r.t];
- const sub='Batch: '+(r.batch?bName(r.batch):'Semua Batch')+'  |  Kelas: '+(r.cid?cls(r.cid):'Semua Kelas')+'  |  Periode: '+pl2+'  |  Siswa: '+A.length+'  |  Rata-rata kehadiran: '+(tD?Math.round(tH/tD*100)+'%':'-')+'  |  Rata-rata akademik: '+(avg(sc)??'-');
+ // Ringkasan selalu dihitung dari daftar siswa yang benar-benar dicetak.
+ // Untuk laporan pilihan, fungsi ini dipanggil ulang memakai `selected`,
+ // sehingga angka ringkasan tidak lagi mengambil rata-rata seluruh kelas.
+ const makeSubtitle=(list)=>{
+  const totalHadir=list.reduce((sum,x)=>sum+x.a.at.H,0);
+  const totalHari=list.reduce((sum,x)=>sum+x.a.at.H+x.a.at.I+x.a.at.S+x.a.at.A,0);
+  const nilai=list.flatMap(x=>x.a.G.map(g=>+g.score));
+  return 'Batch: '+(r.batch?bName(r.batch):'Semua Batch')+
+   '  |  Kelas: '+(r.cid?cls(r.cid):'Semua Kelas')+
+   '  |  Periode: '+pl2+
+   '  |  Siswa: '+list.length+
+   '  |  Rata-rata kehadiran: '+(totalHari?Math.round(totalHadir/totalHari*100)+'%':'-')+
+   '  |  Rata-rata akademik: '+(avg(nilai)??'-');
+ };
+ const sub=makeSubtitle(A);
  const op=(v,l,s)=>`<option value='${esc(v)}' ${s?'selected':''}>${esc(l)}</option>`;
  const rangeStart=r.m==='rentang'?(r.from||addD(today(),-13)):r.m==='2minggu'?pl(r.w):r.m==='bulan'?(r.mo?`${r.mo}-01`:today().slice(0,7)+'-01'):ds[0]||today();
  const rangeEnd=r.m==='rentang'?(r.to||today()):r.m==='2minggu'?addD(pl(r.w),13):r.m==='bulan'?(r.mo?addD(addM(r.mo+'-01',1),0):today()):today();
@@ -1006,7 +1020,7 @@ function laporan(m){
  const updateSelectionUI=()=>{const n=A.filter(x=>!!r.selected[x.n]).length;const count=$('#rselectedcount'),all=$('#rselectall'),pr=$('#rprintselected'),pd=$('#rpdfselected');if(count)count.textContent=n+' siswa dipilih';if(all)all.checked=A.length>0&&n===A.length;if(pr)pr.disabled=!n;if(pd)pd.disabled=!n||!can('export')};
  $('#rselectall').onchange=e=>{A.forEach(x=>{if(e.target.checked)r.selected[x.n]=true;else delete r.selected[x.n]});m.querySelectorAll('.rstudentcheck').forEach(x=>x.checked=e.target.checked);updateSelectionUI()};
  m.querySelectorAll('.rstudentcheck').forEach(x=>x.onchange=e=>{if(e.target.checked)r.selected[e.target.dataset.rnis]=true;else delete r.selected[e.target.dataset.rnis];updateSelectionUI()});
- const printSelected=()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}const body=chosen.map(x=>row(x));const w=window.open('','_blank');if(!w){toast('Izinkan pop-up untuk mencetak laporan.');return}w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>${esc(TT)}</title><style>body{font:12px Arial,sans-serif;padding:24px;color:#1f2937}h1{font-size:18px}p{color:#475569}table{border-collapse:collapse;width:100%;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#e8eef5}@media print{button{display:none}}
+ const printSelected=()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}const body=chosen.map(x=>row(x)),subSel=makeSubtitle(chosen)+'  |  Siswa dipilih: '+chosen.length;const w=window.open('','_blank');if(!w){toast('Izinkan pop-up untuk mencetak laporan.');return}w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>${esc(TT)}</title><style>body{font:12px Arial,sans-serif;padding:24px;color:#1f2937}h1{font-size:18px}p{color:#475569}table{border-collapse:collapse;width:100%;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#e8eef5}@media print{button{display:none}}
 /* REVISI TAHAP 5 — fixed sidebar, independently scrollable menu, hamburger */
 #app{min-height:100vh}
 #app>nav.np{
@@ -1052,9 +1066,9 @@ function laporan(m){
  #app>nav.np .sidebar-bottom .navart{display:block}
 }
 
-</style></head><body><h1>LPK YOSHIDA GAKKOU</h1><h2>${esc(TT)}</h2><p>${esc(sub)} | Siswa dipilih: ${chosen.length}</p><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
+</style></head><body><h1>LPK YOSHIDA GAKKOU</h1><h2>${esc(TT)}</h2><p>${esc(subSel)}</p><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
  $('#rprintselected').onclick=printSelected;
- $('#rpdfselected').onclick=()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}const subSel=sub+' | Siswa dipilih: '+chosen.length;pdf(TT,subSel,[{head,rows:chosen.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape')};
+ $('#rpdfselected').onclick=()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}const subSel=makeSubtitle(chosen)+'  |  Siswa dipilih: '+chosen.length;pdf(TT,subSel,[{head,rows:chosen.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape')};
  const apply=()=>{dirty=false;render()};
  $('#rt').onchange=e=>{r.t=e.target.value;r.selected={};apply()};
  $('#rbatch').onchange=e=>{r.batch=e.target.value;r.cid='';r.selected={};apply()};
