@@ -939,6 +939,22 @@ function pdf(title,sub,secs,fname,ori,meta={}){
   d.text('Kepala Sensei',rightX,sy+5);
   d.setFont('helvetica','bold');d.text('M Roni Setiawan',rightX,sy+11);
   d.line(rightX,sy+27,W-14,sy+27);
+ } else if(meta.showRecapSignatures){
+  // Rekap kelas / siswa pilihan: tampilkan kedua nama penanggung jawab.
+  // Blok tanda tangan berada setelah tabel pada halaman terakhir.
+  let sy=Math.max(y+4,H-49);
+  if(sy+27>H-14){d.addPage();sy=18}
+  const leftX=14,rightX=Math.round(W/2)+5;
+  d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(40,40,40);
+  d.text('Sensei Penanggung Jawab',leftX,sy);
+  d.setFont('helvetica','bold');
+  const teacherLines=d.splitTextToSize(String(meta.senseiName||'Belum ditugaskan'),W/2-28);
+  d.text(teacherLines,leftX,sy+6);
+  d.line(leftX,sy+25,W/2-12,sy+25);
+  d.setFont('helvetica','normal');d.text('Mengetahui,',rightX,sy);
+  d.text('Kepala Sensei',rightX,sy+5);
+  d.setFont('helvetica','bold');d.text(String(meta.headSenseiName||'M Roni Setiawan'),rightX,sy+11);
+  d.line(rightX,sy+25,W-14,sy+25);
  } else {
   if(y>H-45){d.addPage();y=20}
   d.setFontSize(9);d.setTextColor(40,40,40);d.text('Mengetahui,',W-60,y+4);d.text('Kepala Sensei',W-60,y+9);d.line(W-65,y+28,W-14,y+28);
@@ -993,6 +1009,10 @@ function laporan(m){
    '  |  Rata-rata akademik: '+(avg(nilai)??'-');
  };
  const sub=makeSubtitle(A);
+ const recapSignatureMeta=list=>{
+  const names=[...new Set(list.flatMap(x=>senseiForClass(x.s.classId)).filter(Boolean))];
+  return {showRecapSignatures:true,senseiName:names.join(' / ')||'Belum ditugaskan',headSenseiName:'M Roni Setiawan'};
+ };
  const op=(v,l,s)=>`<option value='${esc(v)}' ${s?'selected':''}>${esc(l)}</option>`;
  const rangeStart=r.m==='rentang'?(r.from||addD(today(),-13)):r.m==='2minggu'?pl(r.w):r.m==='bulan'?(r.mo?`${r.mo}-01`:today().slice(0,7)+'-01'):ds[0]||today();
  const rangeEnd=r.m==='rentang'?(r.to||today()):r.m==='2minggu'?addD(pl(r.w),13):r.m==='bulan'?(r.mo?addD(addM(r.mo+'-01',1),0):today()):today();
@@ -1068,7 +1088,7 @@ function laporan(m){
 
 </style></head><body><h1>LPK YOSHIDA GAKKOU</h1><h2>${esc(TT)}</h2><p>${esc(subSel)}</p><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
  $('#rprintselected').onclick=printSelected;
- $('#rpdfselected').onclick=()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}const subSel=makeSubtitle(chosen)+'  |  Siswa dipilih: '+chosen.length;pdf(TT,subSel,[{head,rows:chosen.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape')};
+ $('#rpdfselected').onclick=()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}const subSel=makeSubtitle(chosen)+'  |  Siswa dipilih: '+chosen.length;pdf(TT,subSel,[{head,rows:chosen.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape',recapSignatureMeta(chosen))};
  const apply=()=>{dirty=false;render()};
  $('#rt').onchange=e=>{r.t=e.target.value;r.selected={};apply()};
  $('#rbatch').onchange=e=>{r.batch=e.target.value;r.cid='';r.selected={};apply()};
@@ -1078,7 +1098,7 @@ function laporan(m){
  $('#rfrom').onchange=e=>{r.from=e.target.value;r.m='rentang';r.selected={};apply()};
  $('#rto').onchange=e=>{r.to=e.target.value;r.m='rentang';r.selected={};apply()};
  $('#pr').onclick=()=>print();
- if($('#pd'))$('#pd').onclick=()=>pdf(TT,sub,[{head,rows}],'Laporan-'+r.t+'-'+r.m+'.pdf','landscape')
+ if($('#pd'))$('#pd').onclick=()=>pdf(TT,sub,[{head,rows}],'Laporan-'+r.t+'-'+r.m+'.pdf','landscape',recapSignatureMeta(A))
 }
 const BL={januari:1,februari:2,maret:3,april:4,mei:5,juni:6,juli:7,agustus:8,september:9,oktober:10,november:11,desember:12};
 function nd(v){v=String(v??'').trim();if(!v)return '';let m;if(m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');if(m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/)){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}if(m=v.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/)){const k=BL[m[2].toLowerCase()];if(k)return m[3]+'-'+String(k).padStart(2,'0')+'-'+m[1].padStart(2,'0')}return ''}
