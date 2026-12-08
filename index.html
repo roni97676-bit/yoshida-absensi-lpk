@@ -1391,7 +1391,7 @@ async function loadDisciplinePanel(){
  if(!host||!window.ygSupabase)return;
  const isMasterAccount=isMaster();
  // Semua akun aktif boleh melihat nilai dan riwayat semua kelas.
- // Hanya Master Admin atau Sensei penanggung jawab kelas yang boleh mengubah nilai.
+ // Semua Sensei aktif boleh mengubah nilai disiplin siswa dari kelas mana pun.
  const allClasses=Object.entries(S.classes);
  if(!allClasses.length){host.innerHTML='Belum ada data kelas.';return}
  const batchIds=[...new Set(allClasses.map(([id,c])=>c.batchId||'_none'))];
@@ -1420,7 +1420,7 @@ async function loadDisciplinePanel(){
    const list=document.getElementById('yg-discipline-list');
    const hist=document.getElementById('yg-discipline-history');
    if(!list||!hist)return;
-   list.innerHTML=`<table><tr><th>NIS</th><th>Nama</th><th>Nilai aktif</th><th>Nilai baru (1–10)</th><th></th></tr>${students.map(([nis,st])=>{const canEdit=isMasterAccount||senseiAssignedToClass(S.classes[st.classId]);return `<tr><td>${esc(nis)}</td><td>${esc(st.name)}</td><td><b>${scores[nis]?.score??'–'}</b><div class='mu'>${scores[nis]?.updated_at?new Date(scores[nis].updated_at).toLocaleString('id-ID')+' · '+esc(scores[nis].updated_by_name):'Belum dinilai'}</div></td><td>${canEdit?`<input type='number' min='1' max='10' step='1' data-discipline-score='${esc(nis)}' style='width:90px'>`:`<span class='mu'>Hanya dapat dilihat</span>`}</td><td>${canEdit?`<button class='b' data-discipline-save='${esc(nis)}'>Simpan</button>`:'-'}</td></tr>`}).join('')||`<tr><td colspan='5'>Tidak ada siswa yang cocok.</td></tr>`}</table>`;
+   list.innerHTML=`<table><tr><th>NIS</th><th>Nama</th><th>Nilai aktif</th><th>Nilai baru (1–10)</th><th></th></tr>${students.map(([nis,st])=>{const canEdit=isMasterAccount||(me?.role==='sensei'&&me?.active!==false);return `<tr><td>${esc(nis)}</td><td>${esc(st.name)}</td><td><b>${scores[nis]?.score??'–'}</b><div class='mu'>${scores[nis]?.updated_at?new Date(scores[nis].updated_at).toLocaleString('id-ID')+' · '+esc(scores[nis].updated_by_name):'Belum dinilai'}</div></td><td>${canEdit?`<input type='number' min='1' max='10' step='1' data-discipline-score='${esc(nis)}' style='width:90px'>`:`<span class='mu'>Hanya dapat dilihat</span>`}</td><td>${canEdit?`<button class='b' data-discipline-save='${esc(nis)}'>Simpan</button>`:'-'}</td></tr>`}).join('')||`<tr><td colspan='5'>Tidak ada siswa yang cocok.</td></tr>`}</table>`;
    const visibleHistory=history.filter(h=>shownNis.has(h.nis));
    hist.innerHTML=`<table><tr><th>Waktu</th><th>NIS</th><th>Nama</th><th>Nilai lama</th><th>Nilai baru</th><th>Diubah oleh</th></tr>${visibleHistory.map(h=>`<tr><td>${new Date(h.changed_at).toLocaleString('id-ID')}</td><td>${esc(h.nis)}</td><td>${esc(S.students[h.nis]?.name||'')}</td><td>${h.old_score??'–'}</td><td>${h.new_score}</td><td>${esc(h.changed_by_name)}</td></tr>`).join('')||`<tr><td colspan='6'>Belum ada riwayat.</td></tr>`}</table>`;
    host.querySelectorAll('[data-discipline-save]').forEach(btn=>btn.onclick=async()=>{
