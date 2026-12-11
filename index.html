@@ -948,7 +948,7 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #root #app .ph-title h2.yg-dashboard-page-title{font-size:clamp(17px,1.75vw,24px)!important;line-height:1.2!important;letter-spacing:.01em!important;white-space:normal!important}
 #root #app .yg-dashboard-hero{position:relative!important;isolation:isolate!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:20px!important;min-height:250px!important;padding:26px 32px!important;border-radius:18px!important;background:linear-gradient(110deg,#102b52 0%,#174a7d 53%,#103858 100%)!important;box-shadow:0 10px 28px rgba(20,53,96,.16)!important}
 #root #app .yg-dashboard-hero .yg-hero-art-wrap{position:absolute!important;z-index:0!important;right:0!important;top:0!important;bottom:0!important;width:48%!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;overflow:hidden!important;pointer-events:none!important;opacity:1!important}
-#root #app .yg-dashboard-hero .yg-hero-art{display:block!important;height:100%!important;width:auto!important;max-width:100%!important;object-fit:contain!important;object-position:right center!important;filter:saturate(1.08) contrast(1.02)!important;animation:ygAutumnBannerFloat 7s ease-in-out infinite alternate!important;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.45) 13%,#000 31%)!important}
+#root #app .yg-dashboard-hero .yg-hero-art{display:block!important;height:100%!important;width:100%!important;max-width:none!important;object-fit:cover!important;object-position:center 44%!important;filter:saturate(1.08) contrast(1.02)!important;animation:ygAutumnBannerFloat 7s ease-in-out infinite alternate!important;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.30) 13%,#000 31%)!important}
 #root #app .yg-dashboard-hero .yg-hero-copy{position:relative!important;z-index:2!important;width:auto!important;max-width:58%!important;padding:4px 0!important}
 #root #app .yg-dashboard-hero .yg-hero-eyebrow{display:block!important;color:#f0d9a1!important;font-size:16px!important;font-weight:750!important;letter-spacing:.035em!important;margin:0 0 9px!important;text-transform:none!important}
 #root #app .yg-dashboard-hero .yg-hero-copy h3{margin:0 0 10px!important;color:#fff!important;font-size:clamp(30px,3.2vw,46px)!important;line-height:1.12!important;letter-spacing:.025em!important;font-weight:900!important}
@@ -1594,22 +1594,6 @@ function perBind(p,id,cb){const g=s=>document.getElementById(id+s);if(g('k'))g('
 const FUJI = `<img class="sidebar-scenic" src="sidebar-scenic-bottom.png" alt="Gunung Fuji, pagoda, torii, sakura, dan danau">`;
 
 
-async function loadYoshidaAutumnBanner(){
- const img=document.getElementById('yg-dashboard-autumn-art');
- if(!img||window._ygAutumnArtLoading||window._ygAutumnArtUrl)return;
- window._ygAutumnArtLoading=true;
- try{
-  const parts=await Promise.all([1,2,3,4,5].map(i=>fetch('/yoshida-banner-part-'+i+'.txt',{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('Banner part '+i+' gagal dimuat');return r.text()})));
-  const binary=atob(parts.join(''));
-  const bytes=new Uint8Array(binary.length);
-  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-  window._ygAutumnArtUrl=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
-  const target=document.getElementById('yg-dashboard-autumn-art');
-  if(target)target.src=window._ygAutumnArtUrl;
- }catch(e){console.error('Banner Yoshida Gakkou gagal dimuat:',e)}
- finally{window._ygAutumnArtLoading=false}
-}
-
 function ph(t){
  const dashboard=t==='Dashboard';
  const mode=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
@@ -1704,14 +1688,13 @@ function dash4(m){
  const card=(ic,bg,l,v,sub)=>`<div class='sc'><span class='ic' style='background:${bg}'>${ic}</span><div><small>${l}</small><b>${v}</b>${sub?`<span class='ok' style='font-size:12px'>${sub}</span>`:''}</div></div>`;
  m.innerHTML=`${ph('Dashboard')}
  
- <section class='yg-dashboard-hero' aria-label='Lembaga Pelatihan Kerja Yoshida Gakkou'><div class='yg-hero-art-wrap' aria-hidden='true'><img class='yg-hero-art' id='yg-dashboard-autumn-art' alt='Wanita berkimono memegang payung merah di musim gugur Jepang, berlatar Gunung Fuji dan pepohonan maple'></div><div class='yg-hero-copy'><span class='yg-hero-eyebrow'>Lembaga Pelatihan Kerja</span><h3>YOSHIDA <em>GAKKOU</em></h3><p>日本語を力に、夢を現実に</p></div></section>
+ <section class='yg-dashboard-hero' aria-label='Lembaga Pelatihan Kerja Yoshida Gakkou'><div class='yg-hero-art-wrap' aria-hidden='true'><img class='yg-hero-art' src='/dashboard-japan-banner.svg' alt='' aria-hidden='true' width='1400' height='520'></div><div class='yg-hero-copy'><span class='yg-hero-eyebrow'>Lembaga Pelatihan Kerja</span><h3>YOSHIDA <em>GAKKOU</em></h3><p>日本語を力に、夢を現実に</p></div></section>
  <div class='card'><div class='tb yg-dashboard-filter-row'><div class='fld'><span>Periode</span>${perHTML(F.p,'dp')}</div><div class='fld'><span>Batch</span><select id='db'>${bOpts(F.b,'Semua batch')}</select></div><div class='fld'><span>Kelas</span><select id='dc'>${cOpts(F.b,F.c,'Semua kelas')}</select></div></div></div>
  <div class='sc5'>${card('👥','#e3eefe','Total Siswa',sc.length)}${card('✅','#dcf5e6','Siswa Aktif',nAct,sc.length?fm(Math.round(nAct/sc.length*1000)/10)+'%':'')}${card('🏫','#efe3fb','Total Kelas',nCls)}${card('🎓','#fdeccf','Total Pengguna',nSen===null?'–':nSen)}${card('📊','#d6f4f4','Rata-rata Akademik',fm(av))}</div>
  <div class='card'><div class='row' style='justify-content:space-between;margin-bottom:10px'><b style='font-size:17px'>🏫 Rekapitulasi per Kelas</b><div class='row' style='margin:0'><span class='mu'>Batch:</span><select id='rb'>${bOpts(F.rb,'Semua batch')}</select><span class='mu'>Kelas:</span><select id='rc'>${cOpts(F.rb,F.rc,'Semua kelas')}</select></div></div><div class='tw'><table><tr><th>Kelas</th><th>Batch</th><th>Siswa</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Libur</th><th>Kehadiran</th><th></th></tr>${rows.map(x=>`<tr><td><b>${esc(x.c.name)}</b></td><td class='mu'>${esc(noB(x.c)?'-':bName(x.c.batchId))}</td><td>${x.n}</td><td>${x.k.H}</td><td>${x.k.I}</td><td>${x.k.S}</td><td>${x.k.A}</td><td>${x.k.L}</td><td><div class='row' style='margin:0;gap:8px;flex-wrap:nowrap'><b style='min-width:46px'>${x.p===null?'–':fm(x.p)+'%'}</b><div class='pb'><i style='width:${x.p||0}%'></i></div></div></td><td><button class='g' data-go='${x.i}' title='Lihat kelas ini'>›</button></td></tr>`).join('')||"<tr><td colspan='10' class='mu'>Belum ada kelas.</td></tr>"}${rows.length>1?`<tr style='font-weight:700;background:var(--pr2)'><td>Total</td><td></td><td>${tot.n}</td><td>${tot.H}</td><td>${tot.I}</td><td>${tot.S}</td><td>${tot.A}</td><td>${tot.L}</td><td>${td?fm(Math.round(tot.H/td*1000)/10)+'%':'–'}</td><td></td></tr>`:''}</table></div></div>
  <div class='two'><div class='card'><b style='font-size:17px'>📈 Rekap Kehadiran</b> <span class='mu'>${esc(pl_)}</span><div class='row' style='margin:14px 0 0;gap:18px;flex-wrap:wrap'><div class='donut' style='background:${dn?`conic-gradient(${seg})`:'var(--bd)'}'><div><b style='font-size:24px'>${pc===null?'–':fm(pc)+'%'}</b><span class='mu'>Hadir</span></div></div><div style='flex:1'>${['H','I','S','A'].map(k=>`<div class='lg'><span class='dot' style='background:var(--${k})'></span>${SN[k]} (${k})<b>${cnt[k]}</b><span class='mu'>${dn?fm(Math.round(cnt[k]/dn*1000)/10)+'%':'–'}</span></div>`).join('')}<div class='lg mu'><span class='dot' style='background:var(--L)'></span>Libur (L)<b>${cnt.L}</b></div></div></div></div>
  <div class='card'><div class='row' style='justify-content:space-between;margin-bottom:6px'><b style='font-size:17px'>⚠️ Status Perhatian</b>${att.length>5?`<button class='g' id='pall'>${F.all?'Ringkas':'Lihat Semua ('+att.length+')'}</button>`:''}</div><div class='tw'><table><tr><th>Nama Siswa</th><th>Kelas</th><th>Kondisi Kehadiran</th><th>Kondisi Akademik</th><th>Keterangan Kehadiran</th><th></th></tr>${(F.all?att:att.slice(0,5)).map(x=>{const ds=x.day?SN[x.day.status]||'Belum diabsen':'Belum diabsen';const dc=x.day?`<span class="tag" style="background:${SC[x.day.status]||'var(--L)'}">${esc(ds)}</span>`:`<span class="mu">Belum diabsen</span>`;const ac=x.a.av!==null&&x.a.av<70?'Perlu Evaluasi':x.a.av===null?'Belum Ada Penilaian':'Baik';const ab=ac==='Perlu Evaluasi'?'<span class="tag" style="background:#a45f61">Perlu Evaluasi</span>':ac==='Belum Ada Penilaian'?'<span class="tag" style="background:#858e96">Belum Ada Penilaian</span>':'<span class="tag" style="background:#527b65">Perkembangan Baik</span>';return `<tr><td><b>${esc(x.s.name)}</b></td><td>${esc(cls(x.s.classId))}</td><td>${dc}</td><td>${ab}</td><td>${esc(x.day?.note||'–')}</td><td><button class='g' data-mon='${esc(x.n)}' title='Lihat di Monitoring'>👁</button></td></tr>`}).join('')||"<tr><td colspan='6' class='mu'>Tidak ada siswa yang perlu perhatian pada periode ini.</td></tr>"}</table></div></div></div>`;
  bindYgCalendarShared(m);
- loadYoshidaAutumnBanner();
  perBind(F.p,'dp',()=>{dirty=false;render()});
  $('#db').onchange=e=>{F.b=e.target.value;F.c='';dirty=false;render()};$('#dc').onchange=e=>{F.c=e.target.value;dirty=false;render()};
  $('#rb').onchange=e=>{F.rb=e.target.value;F.rc='';dirty=false;render()};$('#rc').onchange=e=>{F.rc=e.target.value;dirty=false;render()};
