@@ -1,27 +1,53 @@
-# Absensi LPK Yoshida Gakkou — paket pemulihan
+# Website Absensi LPK Yoshida Gakkou
 
-Paket ini untuk website absensi LPK Yoshida Gakkou yang di-host sebagai situs statis di Cloudflare Pages dan memakai Supabase Auth + Database.
+Aplikasi absensi dan pengelolaan pembelajaran LPK Yoshida Gakkou (吉田学校).
 
-## Isi penting
-- `index.html` — website absensi. Pembacaan data database baru dimulai setelah sesi login terverifikasi.
-- `config.js` — URL Supabase dan publishable key proyek Yoshida. Publishable key memang untuk dipakai di browser; jangan pernah memasukkan `service_role` atau secret key di sini.
-- `supabase-adapter.js` — penghubung website ke Supabase.
-- `supabase/schema.sql` — tabel, izin database, dan kebijakan RLS. Data aplikasi tidak dibuka untuk role `anon`.
-- `supabase/functions/admin-users/index.ts` — fungsi pengelolaan akun Sensei.
-- `ORIGINAL-Claude-Artifact.html` — salinan artefak awal untuk referensi, bukan file yang diunggah sebagai halaman utama.
+## Arsitektur
+- **Frontend:** HTML, CSS, dan JavaScript statis (`index.html`).
+- **Hosting:** Cloudflare Pages yang terhubung ke GitHub.
+- **Backend:** satu proyek Supabase untuk Auth dan PostgreSQL.
+- **Repository:** `roni97676-bit/yoshida-absensi-lpk`.
+- **Production:** branch `main`.
+- **Preview:** branch pengembangan yang ditentukan untuk setiap tahap revisi.
 
-## Cara memasang ulang ke GitHub
-1. Buka repository `yoshida-absensi-lpk`.
-2. Unggah isi folder ini (bukan folder pembungkus `yoshida-absensi-reset`) ke root repository.
-3. Pastikan `index.html`, `config.js`, `supabase-adapter.js`, dan `supabase/` terlihat di root.
-4. Commit perubahan. Cloudflare Pages akan melakukan deploy otomatis.
+**Penting:** Cloudflare Preview dan Production menggunakan proyek Supabase yang sama. Preview bukan database terpisah. Jangan melakukan uji tulis/hapus pada data siswa aktif. Pengujian perubahan data hanya boleh memakai data dummy yang disetujui.
 
-## Penting tentang Supabase
-- Proyek Supabase yang sudah ada tetap digunakan.
-- Jangan membuat proyek baru dan jangan menghapus Auth user yang sudah dibuat.
-- `config.js` berisi publishable key, bukan secret key. Jangan pernah mengunggah `service_role` atau `YOSHIDA_SERVICE_ROLE_KEY` ke GitHub.
-- `schema.sql` disiapkan agar dapat dijalankan ulang: ia mengatur grant untuk `authenticated`, mencabut akses tabel dari `anon`, dan mengatur RLS. Sebelum menjalankannya ulang, minta panduan langkah demi langkah agar perubahan database yang sudah ada dapat dicek dahulu.
-- Edge Function `admin-users` yang sudah ada jangan dihapus. Jika perlu diperbarui, unggah isi file `supabase/functions/admin-users/index.ts` ke fungsi tersebut dan pertahankan secret `YOSHIDA_SERVICE_ROLE_KEY` yang sudah disimpan di Supabase.
+## File utama
+- `index.html` — antarmuka dan logika aplikasi.
+- `config.js` — konfigurasi URL Supabase dan key publik yang digunakan browser.
+- `supabase-adapter.js` — adapter aplikasi untuk Supabase.
+- `supabase/functions/admin-users/index.ts` — Edge Function pengelolaan akun.
+- `supabase/migrations/` — migration yang tercatat dan disimpan di repository.
+- `supabase/SCHEMA_CURRENT_SNAPSHOT.md` — inventaris skema aktif yang dibaca langsung dari katalog database pada 11 Desember 2026.
+- `supabase/legacy/schema-uat-baseline.sql` — baseline UAT lama, disimpan hanya untuk referensi historis.
 
-## Login
-Gunakan email dan password akun Supabase Auth yang sudah dibuat. Akun itu harus memiliki baris yang cocok di `public.app_users` dengan `id` sama dengan User UID Auth dan `active = true`.
+## Keamanan dan konfigurasi
+- Browser hanya boleh menggunakan key publik (publishable/anon sesuai konfigurasi proyek).
+- Jangan pernah menaruh `service_role`, secret key, atau kredensial server di `index.html`, `config.js`, atau repository.
+- Edge Function `admin-users` saat ini membaca secret melalui environment variable `SUPABASE_SECRET_KEYS` dan `SUPABASE_PUBLISHABLE_KEYS`. Nilainya disimpan di Supabase, bukan di repository.
+- Jangan menghapus atau mengganti secret Edge Function hanya berdasarkan dokumentasi ini. Periksa konfigurasi aktif sebelum perubahan.
+- Akun aplikasi harus memiliki sesi Auth yang valid dan profil aktif di `public.app_users`.
+
+## Database dan migration
+- `supabase/SCHEMA_CURRENT_SNAPSHOT.md` adalah inventaris dokumentasi, **bukan skrip pemulihan otomatis**.
+- `supabase/legacy/schema-uat-baseline.sql` merupakan baseline UAT historis yang tidak mencerminkan keseluruhan skema aktif. Jangan jalankan pada database aktif.
+- Migration yang saat ini tercatat di Supabase adalah `20261211045124_tahap7_pengawas_security`. Keberadaan objek yang tidak tercakup migration ini tidak berarti objek tersebut baru dibuat oleh migration tersebut.
+- Sebelum membuat perubahan DDL, verifikasi skema dan migration aktif, tinjau SQL, siapkan ekspor/backup yang relevan, lalu lakukan post-check.
+- Jangan menjalankan ulang baseline lama sebagai prosedur setup atau pemulihan.
+
+## Alur perubahan
+1. Kerjakan perubahan frontend/dokumentasi pada branch Preview atau branch kerja terpisah.
+2. Periksa diff dan pastikan tidak ada perubahan tak terkait.
+3. Uji sesuai ruang lingkup dan batasan data bersama.
+4. Buat pull request ke `main` untuk perubahan yang sudah ditinjau.
+5. Merge dan deploy Production hanya setelah pemeriksaan dan persetujuan yang diperlukan.
+
+Jangan force-push, reset branch, atau menimpa `main` dengan seluruh branch Preview secara membabi buta.
+
+## Batasan penting proyek
+- Pertahankan satu proyek Supabase; jangan membuat backend Preview kedua.
+- Absensi Harian tetap berbasis tanggal/hari, bukan diubah menjadi tabel mingguan.
+- Jangan mengubah RLS, role, permission, trigger, function, atau schema tanpa kebutuhan yang terbukti dan persetujuan.
+- Jangan menguji CRUD dengan data siswa aktif.
+- Pertahankan UI yang sudah disetujui; perubahan desain harus berdasarkan instruksi baru.
+- Perbarui Master Project Record setelah tahap pekerjaan selesai.
