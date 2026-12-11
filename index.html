@@ -808,6 +808,141 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 </style>
 <script id="yg-theme-init">try{const saved=localStorage.getItem('yg-theme-mode');document.documentElement.setAttribute('data-theme',saved==='dark'?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}</script>
 
+
+<style id="yg-recap-approved-preview-fix">
+/* Rekap Laporan — mengikuti preview yang disetujui */
+#app main#main .yg-report-search-grid{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr)) 112px 156px!important;
+ gap:10px!important;
+ align-items:end!important;
+ width:100%!important;
+}
+#app main#main .yg-report-search-grid>.fld{
+ display:flex!important;
+ flex-direction:column!important;
+ min-width:0!important;
+ width:100%!important;
+ margin:0!important;
+}
+#app main#main .yg-report-search-grid>.fld>input{
+ display:block!important;
+ width:100%!important;
+ min-width:0!important;
+ height:46px!important;
+ min-height:46px!important;
+ box-sizing:border-box!important;
+}
+#app main#main .yg-report-search-grid>button{
+ width:100%!important;
+ min-width:0!important;
+ height:46px!important;
+ min-height:46px!important;
+ box-sizing:border-box!important;
+ align-self:end!important;
+ white-space:nowrap!important;
+}
+#app main#main .yg-recap-summary{
+ display:grid!important;
+ grid-template-columns:minmax(170px,1.05fr) repeat(6,minmax(0,1fr))!important;
+ gap:12px!important;
+ align-items:stretch!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+ margin:14px 0 12px!important;
+ padding:11px!important;
+ border:1px solid #d7e4f5!important;
+ border-radius:18px!important;
+ background:linear-gradient(135deg,#f5f9ff 0%,#ffffff 100%)!important;
+ box-shadow:0 5px 18px rgba(35,75,125,.10)!important;
+}
+#app main#main .yg-recap-summary-title,
+#app main#main .yg-recap-summary-card{
+ display:flex!important;
+ flex-direction:column!important;
+ justify-content:center!important;
+ align-items:flex-start!important;
+ min-width:0!important;
+ min-height:96px!important;
+ padding:14px 16px!important;
+ box-sizing:border-box!important;
+ border:0!important;
+ border-radius:13px!important;
+ box-shadow:none!important;
+}
+#app main#main .yg-recap-summary-title{
+ flex-direction:row!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:12px!important;
+ background:linear-gradient(145deg,#1766cb 0%,#0f4da5 100%)!important;
+ color:#fff!important;
+}
+#app main#main .yg-recap-summary-title span{
+ display:block!important;
+ font-size:30px!important;
+ line-height:1!important;
+}
+#app main#main .yg-recap-summary-title b{
+ display:block!important;
+ margin:0!important;
+ color:#fff!important;
+ font-size:17px!important;
+ font-weight:800!important;
+ line-height:1.25!important;
+}
+#app main#main .yg-recap-summary-card small{
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:center!important;
+ gap:7px!important;
+ min-height:24px!important;
+ margin:0 0 7px!important;
+ color:#233c61!important;
+ font-size:12px!important;
+ font-weight:750!important;
+ line-height:1.25!important;
+ white-space:normal!important;
+}
+#app main#main .yg-recap-summary-card small i{
+ display:inline-block!important;
+ font-style:normal!important;
+ font-size:21px!important;
+ line-height:1!important;
+}
+#app main#main .yg-recap-summary-card b{
+ display:block!important;
+ margin:0!important;
+ color:#17365f!important;
+ font-size:21px!important;
+ font-weight:850!important;
+ line-height:1.15!important;
+ overflow-wrap:anywhere!important;
+}
+#app main#main .yg-recap-batch{background:#e4f1ff!important}
+#app main#main .yg-recap-class{background:#eeeaff!important}
+#app main#main .yg-recap-period{background:#ddf7e9!important}
+#app main#main .yg-recap-students{background:#fff2dd!important}
+#app main#main .yg-recap-attendance{background:#e0f2ff!important}
+#app main#main .yg-recap-academic{background:#ffeaf1!important}
+@media(max-width:1200px){
+ #app main#main .yg-recap-summary{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #app main#main .yg-recap-summary-title{grid-column:1/-1!important}
+}
+@media(max-width:900px){
+ #app main#main .yg-report-search-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app main#main .yg-report-search-grid>.fld:first-child{grid-column:1/-1!important}
+ #app main#main .yg-recap-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app main#main .yg-recap-summary-title{grid-column:1/-1!important}
+}
+@media(max-width:560px){
+ #app main#main .yg-report-search-grid{grid-template-columns:minmax(0,1fr)!important}
+ #app main#main .yg-report-search-grid>.fld:first-child{grid-column:auto!important}
+ #app main#main .yg-recap-summary{grid-template-columns:minmax(0,1fr)!important}
+ #app main#main .yg-recap-summary-title{grid-column:auto!important}
+}
+</style>
+
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
@@ -1161,7 +1296,7 @@ function laporan(m){
  <label class='fld'><span>Kelas</span><select id='rk'>${op('','Semua Kelas',!r.cid)}${classes.map(([i,c])=>op(i,c.name,i===r.cid)).join('')}</select></label>
  <label class='fld'><span>Periode</span><select id='rm'>${op('2minggu','Per 2 minggu',r.m==='2minggu')}${op('bulan','Per 1 bulan',r.m==='bulan')}${op('batch','Per batch / periode',r.m==='batch')}${op('semua','Keseluruhan',r.m==='semua')}${op('rentang','Rentang tanggal',r.m==='rentang')}</select></label>
  </div>
- <div class='grid yg-report-search-grid' style='grid-template-columns:minmax(220px,1.3fr) minmax(150px,1fr) minmax(150px,1fr) auto auto;gap:8px;align-items:end;margin:0'>
+ <div class='grid yg-report-search-grid' style='grid-template-columns:repeat(3,minmax(0,1fr)) 112px 156px;gap:10px;align-items:end;margin:0'>
  <label class='fld'><span>Pencarian siswa</span><input id='rq' type='search' placeholder='Cari nama siswa atau NIS...' value='${esc(r.q||'')}'></label>
  <label class='fld'><span>Dari tanggal</span><input id='rfrom' type='date' value='${esc(rangeStart)}'></label>
  <label class='fld'><span>Sampai tanggal</span><input id='rto' type='date' value='${esc(rangeEnd)}'></label>
