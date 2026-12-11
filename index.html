@@ -1410,7 +1410,8 @@ function startSession(){
   window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalError=null;
   dataUnsubs.push(db.collection('calendar').onSnapshot(s=>{window._ygCalEvents=s.docs.map(d=>({id:d.id,...d.data()}));window._ygCalLoaded=true;window._ygCalError=null;if(window._ygCalState)window._ygCalState.events=window._ygCalEvents;schedule()},e=>{console.error('calendar',e);window._ygCalLoaded=true;window._ygCalError=e?.message||'Gagal memuat kalender';schedule()}));
   dataUnsubs.push(db.collection('presence').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.presence=o;if(view==='sensei'&&me&&!dirty)render()},e=>console.error('presence',e)));
-  dataUnsubs.push(db.collection("audit").orderBy("at","desc").limit(100).onSnapshot(s=>{S.audit=s.docs.map(d=>d.data());ok.audit=1;schedule()},e=>{console.error('audit',e);ok.audit=1;schedule()}));
+  window._ygAuditOlder=[];window._ygAuditOffset=100;window._ygAuditHasMore=true;window._ygAuditBusy=false;
+  dataUnsubs.push(db.collection("audit").orderBy("at","desc").limit(100).onSnapshot(s=>{S.audit=s.docs.map(d=>({id:d.id,...d.data()}));ok.audit=1;schedule()},e=>{console.error('audit',e);ok.audit=1;schedule()}));
   // Refresh berkala menjadi fallback bila tabel belum diaktifkan pada Supabase Realtime.
   if(!heartbeatTimer)heartbeatTimer=setInterval(()=>{if(me){beat();loadDiscipline();if(view==='sensei'&&!dirty)render()}},45000);
 }
@@ -2507,7 +2508,23 @@ function pwView(){
  $('#cx').onclick=()=>{window._cpw=false;render()};
  $('#go').onclick=async()=>{const p1=$('#p1').value,p2=$('#p2').value,er=$('#er');if(p1.length<8){er.textContent='Password minimal 8 karakter.';return}if(p1!==p2){er.textContent='Password tidak sama.';return}const {error}=await window.ygSupabase.auth.updateUser({password:p1});if(error){er.textContent='Gagal mengganti password: '+error.message;return}window._cpw=false;await log('akun','Ganti password');toast('Password tersimpan.');render()}
 }
-function logv(m){if(!adm()){m.innerHTML=denied('Riwayat Perubahan');return}m.innerHTML=`<h2>Riwayat Perubahan</h2><div class="card tw"><table><tr><th>Waktu</th><th>Oleh</th><th>Aksi</th><th>Detail</th></tr>${S.audit.map(a=>`<tr><td>${new Date(a.at).toLocaleString("id-ID")}</td><td>${esc(a.by)}</td><td>${esc(a.action)}</td><td style="white-space:normal">${esc(a.detail)}</td></tr>`).join("")}</table></div>`}
+function logv(m){
+ if(!adm()){m.innerHTML=denied('Riwayat Perubahan');return}
+ const seen=new Set(),rows=[...(S.audit||[]),...(window._ygAuditOlder||[])].filter(a=>{const id=String(a.id||a.at+'|'+a.by+'|'+a.action+'|'+a.detail);if(seen.has(id))return false;seen.add(id);return true}).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))||String(b.id||'').localeCompare(String(a.id||'')));
+ m.innerHTML=`<h2>Riwayat Perubahan</h2><p class="mu">Menampilkan ${rows.length} catatan. Riwayat terbaru dimuat otomatis; riwayat lebih lama dapat dimuat per 100 catatan.</p><div class="card tw"><table><tr><th>Waktu</th><th>Oleh</th><th>Aksi</th><th>Detail</th></tr>${rows.map(a=>`<tr><td>${new Date(a.at).toLocaleString("id-ID")}</td><td>${esc(a.by)}</td><td>${esc(a.action)}</td><td style="white-space:normal">${esc(a.detail)}</td></tr>`).join("")||'<tr><td colspan="4" class="mu">Belum ada riwayat.</td></tr>'}</table><div class="row" style="justify-content:center;margin-top:12px"><button class="g" id="ygAuditMore" ${window._ygAuditHasMore?'':'disabled'}>${window._ygAuditBusy?'Memuat…':window._ygAuditHasMore?'Muat 100 catatan berikutnya':'Semua riwayat telah dimuat'}</button></div></div>`;
+ const more=m.querySelector('#ygAuditMore');
+ if(more&&window._ygAuditHasMore)more.onclick=async()=>{
+  if(window._ygAuditBusy)return;
+  window._ygAuditBusy=true;more.disabled=true;more.textContent='Memuat…';
+  try{
+   const page=await db.collection('audit').page(window._ygAuditOffset,100);
+   const existing=new Set([...(S.audit||[]),...(window._ygAuditOlder||[])].map(a=>String(a.id)));
+   page.docs.forEach(d=>{if(!existing.has(String(d.id))){window._ygAuditOlder.push({id:d.id,...d.data()});existing.add(String(d.id))}});
+   window._ygAuditOffset+=page.docs.length;window._ygAuditHasMore=page.hasMore;
+  }catch(e){toast('Gagal memuat riwayat: '+hint(e))}
+  window._ygAuditBusy=false;logv(m);
+ };
+}
 init();
 </script>
 </body>
