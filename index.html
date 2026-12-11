@@ -1009,6 +1009,7 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
  color:#d7e7ff!important;background:rgba(255,255,255,.12)!important;
  font-size:23px!important;line-height:1!important;
 }
+#root #app .yg-dashboard-ph .yg-cal-launch .yg-cal-icon svg{display:block!important;width:27px!important;height:27px!important}
 #root #app .yg-dashboard-ph .yg-cal-launch .yg-cal-label{color:#fff!important;white-space:nowrap!important}
 #root #app .yg-dashboard-ph .yg-theme-toggle{
  position:relative!important;display:block!important;flex:0 0 116px!important;
@@ -1733,7 +1734,7 @@ function ph(t){
  return `<div class='ph ${dashboard?'yg-dashboard-ph':''}'><div class='ph-title'>${dashboard?`<h2 class='yg-dashboard-page-title'><svg class="yg-dashboard-home-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span class="yg-dashboard-title-main">Dashboard</span><span class="yg-dashboard-title-brand">ABSENSI YOSHIDA GAKKOU</span></h2>`:`<h2>${t}</h2>`}</div><div class='phr'>
   <div class='yg-ph-account-stack'>
    <div class='usr'><span class='av'>${esc((me.name||'?').trim().charAt(0).toUpperCase())}</span><div><b>${esc(me.name)}</b><small>${esc(me.email||roleLabel(me))}</small></div></div>
-   ${dashboard?`<button type='button' class='yg-cal-launch' id='ygCalOpen'><span class='yg-cal-icon'>▦</span><span class='yg-cal-label'>Kalender & Agenda</span></button>`:''}
+   ${dashboard?`<button type='button' class='yg-cal-launch' id='ygCalOpen'><span class='yg-cal-icon' aria-hidden='true'><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 3v4M17 3v4M3 10h18M7 14h3M7 17h3M14 14h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class='yg-cal-label'>Kalender & Agenda</span></button>`:''}
   </div>
   ${dashboard?`<button type='button' class='yg-theme-toggle' id='ygThemeToggle' data-mode='${mode}' role='switch' aria-checked='${mode==='dark'?'true':'false'}' aria-label='Ganti mode terang atau gelap' title='${mode==='dark'?'Mode gelap aktif':'Mode terang aktif'}'><span class='yg-theme-sun' aria-hidden='true'>☀</span><span class='yg-theme-moon' aria-hidden='true'>☾</span><span class='yg-theme-knob' aria-hidden='true'></span></button>`:''}
  </div></div>`;
