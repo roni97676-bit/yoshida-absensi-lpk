@@ -20,15 +20,15 @@
         return (data || []).map(x => ({__id:x.email,__data:x}));
       }
       let q = sb.from('app_docs').select('id,data').eq('collection', this.name);
+      if (this.sort) {
+        const field = String(this.sort.field || '');
+        if (!/^[a-zA-Z0-9_]+$/.test(field)) throw new Error('Field pengurutan tidak valid.');
+        q = q.order(`data->>${field}`, {ascending: this.sort.direction !== 'desc'});
+      }
+      if (Number.isInteger(this.max) && this.max >= 0) q = q.limit(this.max);
       const {data,error} = await q;
       if (error) throw error;
-      let rows = (data || []).map(x => ({__id:x.id,__data:x.data || {}}));
-      if (this.sort) {
-        const f = this.sort.field;
-        rows.sort((a,b) => String(a.__data?.[f] ?? '').localeCompare(String(b.__data?.[f] ?? '')) * (this.sort.direction === 'desc' ? -1 : 1));
-      }
-      if (this.max) rows = rows.slice(0,this.max);
-      return rows;
+      return (data || []).map(x => ({__id:x.id,__data:x.data || {}}));
     }
     onSnapshot(callback, onError) {
       let dead = false, busy = false, pending = false;
