@@ -1042,21 +1042,83 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #root #app .yg-dashboard-ph .yg-theme-toggle[data-mode="dark"] .yg-theme-sun{opacity:.9!important}
 #root #app .yg-dashboard-ph .yg-theme-toggle[data-mode="dark"] .yg-theme-moon{opacity:.18!important}
 
-/* Banner tunggal dari file gambar referensi; tidak ada panel animasi atau overlay. */
-#root #app main#main .yg-dashboard-hero{
+/* Banner panorama Autumn Fuji; rasio mengikuti contoh 1788 x 424. */
+#root #app main#main .yg-dashboard-hero.yg-autumn-banner{
  display:block!important;position:relative!important;isolation:isolate!important;
- width:100%!important;aspect-ratio:1082 / 358!important;min-height:0!important;
+ width:100%!important;aspect-ratio:1788 / 424!important;min-height:0!important;
  height:auto!important;margin:0 0 18px!important;padding:0!important;
  border:1px solid rgba(28,75,128,.42)!important;border-radius:20px!important;
  background:#082c53!important;overflow:hidden!important;
  box-shadow:0 7px 24px rgba(15,45,80,.13)!important;
 }
-#root #app main#main .yg-dashboard-hero-image{
- display:block!important;width:100%!important;height:100%!important;
- min-height:0!important;max-width:none!important;object-fit:cover!important;
- object-position:center center!important;border:0!important;border-radius:inherit!important;
- margin:0!important;padding:0!important;transform:none!important;animation:none!important;
- filter:none!important;mask-image:none!important;
+#root #app main#main .yg-autumn-banner .yg-banner-base{
+ position:absolute!important;inset:0!important;display:block!important;
+ width:100%!important;height:100%!important;max-width:none!important;
+ object-fit:cover!important;object-position:center center!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:inherit!important;
+}
+#root #app main#main .yg-autumn-banner .yg-banner-layer{
+ position:absolute!important;z-index:1!important;overflow:hidden!important;
+ pointer-events:none!important;
+ -webkit-mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);
+ -webkit-mask-composite:source-in;
+ mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);
+ mask-composite:intersect;
+}
+#root #app main#main .yg-autumn-banner .yg-banner-layer img{
+ position:absolute!important;display:block!important;max-width:none!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ height:auto!important;will-change:transform;backface-visibility:hidden;
+}
+#root #app main#main .yg-autumn-banner .yg-layer-gunung{left:45.5%;top:0;width:34%;height:62%}
+#root #app main#main .yg-autumn-banner .yg-layer-gunung img{
+ width:294.117647%!important;left:-133.823529%!important;top:0!important;
+ transform-origin:50% 40%;animation:ygAutumnFuji 18s ease-in-out infinite alternate;
+}
+#root #app main#main .yg-autumn-banner .yg-layer-air{left:45.5%;top:66%;width:34%;height:34%}
+#root #app main#main .yg-autumn-banner .yg-layer-air img{
+ width:294.117647%!important;left:-133.823529%!important;top:-194.117647%!important;
+ filter:url(#ygAutumnRipple);animation:ygAutumnWater 9s ease-in-out infinite alternate;
+}
+#root #app main#main .yg-autumn-banner .yg-layer-wanita{left:74%;top:0;width:26%;height:100%}
+#root #app main#main .yg-autumn-banner .yg-layer-wanita img{
+ width:384.615385%!important;left:-284.615385%!important;top:0!important;
+ transform-origin:70% 100%;animation:ygAutumnWoman 8s ease-in-out infinite;
+}
+#root #app main#main .yg-autumn-banner .yg-banner-sinar{
+ position:absolute;z-index:2;top:0;bottom:0;left:45%;right:0;
+ pointer-events:none;overflow:hidden;mix-blend-mode:soft-light;
+}
+#root #app main#main .yg-autumn-banner .yg-banner-sinar:before{
+ content:"";position:absolute;top:-20%;bottom:-20%;width:35%;left:-40%;
+ background:linear-gradient(100deg,transparent,rgba(255,240,200,.48),transparent);
+ transform:skewX(-18deg);animation:ygAutumnLight 10s ease-in-out infinite;
+}
+#root #app main#main .yg-autumn-banner .yg-banner-daun{
+ position:absolute;z-index:3;top:0;right:0;width:56%;height:100%;
+ pointer-events:none;display:block;
+}
+#root #app main#main .yg-autumn-banner .yg-banner-filter{
+ position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;
+}
+@keyframes ygAutumnFuji{
+ from{transform:translate3d(-5px,1px,0) scale(1.025)}
+ to{transform:translate3d(6px,-2px,0) scale(1.055)}
+}
+@keyframes ygAutumnWater{
+ from{transform:translate3d(-2.5px,0,0)}
+ to{transform:translate3d(2.5px,1px,0)}
+}
+@keyframes ygAutumnWoman{
+ 0%{transform:translate3d(-1.5px,1px,0) rotate(-.35deg) scale(1.01)}
+ 50%{transform:translate3d(1px,-1.5px,0) rotate(.25deg) scale(1.015)}
+ 100%{transform:translate3d(2px,.5px,0) rotate(.45deg) scale(1.01)}
+}
+@keyframes ygAutumnLight{0%{left:-40%}60%,100%{left:120%}}
+@media(prefers-reduced-motion:reduce){
+ #root #app main#main .yg-autumn-banner .yg-banner-layer img,
+ #root #app main#main .yg-autumn-banner .yg-banner-sinar:before{animation:none!important;filter:none!important}
+ #root #app main#main .yg-autumn-banner .yg-banner-daun{display:none!important}
 }
 @media(max-width:1200px) and (min-width:761px){
  #root #app .yg-dashboard-ph{padding-left:54px!important;gap:12px!important}
@@ -1085,8 +1147,7 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
  #root #app .yg-dashboard-ph .yg-theme-toggle{flex:0 0 98px!important;width:98px!important;min-width:98px!important;max-width:98px!important;height:48px!important;min-height:48px!important}
  #root #app .yg-dashboard-ph .yg-theme-knob{width:38px!important;height:38px!important;top:3px!important}
  #root #app .yg-dashboard-ph .yg-theme-toggle[data-mode="dark"] .yg-theme-knob{left:53px!important}
- #root #app main#main .yg-dashboard-hero{aspect-ratio:1082 / 358!important;border-radius:13px!important}
- #root #app main#main .yg-dashboard-hero-image{object-position:center center!important}
+ #root #app main#main .yg-dashboard-hero{aspect-ratio:1788 / 424!important;border-radius:13px!important}
 }
 @media(prefers-reduced-motion:reduce){
  #root #app .yg-dashboard-ph .yg-theme-knob{transition:none!important}
@@ -1206,6 +1267,7 @@ async function init(){
 }
 
 function render(){
+  if(typeof window._ygBannerCleanup==='function')window._ygBannerCleanup();
   if(!me){loginView();return}
   if(!ok.users||!ok.classes||!ok.students||!ok.attendance||!ok.batches){return}
   if(me&&S.users[me.email]?.active===false){window.ygSupabase.auth.signOut();me=null}
@@ -1803,6 +1865,105 @@ function bindYgCalendarShared(m){
  if(c.open)draw();
 }
 
+function setupYgAutumnBanner(root){
+ if(typeof window._ygBannerCleanup==='function')window._ygBannerCleanup();
+ const banner=root.querySelector('#ygDashboardBanner');
+ if(!banner)return;
+ const canvas=banner.querySelector('.yg-banner-daun');
+ if(!canvas)return;
+ const ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let W=0,H=0,dpr=1,leaves=[],raf=0,last=0,running=false;
+ const colors=['#ff4b1f','#ff7a1a','#ffb02e','#e0281c','#ff9a3c'];
+ function resize(){
+  const rect=canvas.getBoundingClientRect();
+  W=rect.width;H=rect.height;dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.max(1,Math.round(W*dpr));
+  canvas.height=Math.max(1,Math.round(H*dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+ }
+ function makeLeaf(initial){
+  return {
+   x:Math.random()*W,y:initial?Math.random()*H:-22,
+   size:4.5+Math.random()*6.5,
+   vy:12+Math.random()*18,vx:-5-Math.random()*9,
+   rotation:Math.random()*Math.PI*2,
+   rotationSpeed:(Math.random()-.5)*1.5,
+   phase:Math.random()*Math.PI*2,
+   sway:6+Math.random()*13,
+   color:colors[(Math.random()*colors.length)|0],
+   alpha:.42+Math.random()*.38
+  };
+ }
+ function drawLeaf(d){
+  ctx.save();
+  ctx.translate(d.x,d.y);
+  ctx.rotate(d.rotation);
+  ctx.scale(1,.55+.45*Math.abs(Math.cos(d.phase*1.3)));
+  ctx.globalAlpha=d.alpha;
+  ctx.fillStyle=d.color;
+  const s=d.size;
+  ctx.beginPath();
+  ctx.moveTo(0,-s);
+  ctx.lineTo(s*.28,-s*.45);ctx.lineTo(s*.8,-s*.6);
+  ctx.lineTo(s*.55,-s*.05);ctx.lineTo(s*.95,s*.2);
+  ctx.lineTo(s*.3,s*.35);ctx.lineTo(s*.12,s*.95);
+  ctx.lineTo(0,s*.5);ctx.lineTo(-s*.12,s*.95);
+  ctx.lineTo(-s*.3,s*.35);ctx.lineTo(-s*.95,s*.2);
+  ctx.lineTo(-s*.55,-s*.05);ctx.lineTo(-s*.8,-s*.6);
+  ctx.lineTo(-s*.28,-s*.45);ctx.closePath();ctx.fill();
+  ctx.restore();
+ }
+ function stop(){
+  running=false;
+  if(raf)cancelAnimationFrame(raf);
+  raf=0;
+ }
+ function cleanup(){
+  stop();
+  observer.disconnect();
+  document.removeEventListener('visibilitychange',visibility);
+  motion.removeEventListener('change',motionChange);
+  if(window._ygBannerCleanup===cleanup)window._ygBannerCleanup=null;
+ }
+ function frame(now){
+  if(!banner.isConnected){cleanup();return}
+  if(!running)return;
+  const dt=last?Math.min((now-last)/1000,.033):0;
+  last=now;
+  ctx.clearRect(0,0,W,H);
+  for(const d of leaves){
+   d.phase+=dt*1.45;
+   d.y+=d.vy*dt;
+   d.x+=(d.vx+Math.sin(d.phase)*d.sway)*dt;
+   d.rotation+=d.rotationSpeed*dt;
+   drawLeaf(d);
+  }
+  leaves=leaves.map(d=>(d.y>H+24||d.x<-30)?makeLeaf(false):d);
+  raf=requestAnimationFrame(frame);
+ }
+ function start(){
+  if(running||motion.matches||document.hidden||W<=0||H<=0)return;
+  running=true;last=0;raf=requestAnimationFrame(frame);
+ }
+ function visibility(){
+  if(document.hidden)stop();
+  else start();
+ }
+ function motionChange(){
+  if(motion.matches){stop();ctx.clearRect(0,0,W,H)}
+  else start();
+ }
+ const observer=new ResizeObserver(()=>{resize();if(!leaves.length)leaves=Array.from({length:16},()=>makeLeaf(true))});
+ observer.observe(banner);
+ document.addEventListener('visibilitychange',visibility);
+ motion.addEventListener('change',motionChange);
+ window._ygBannerCleanup=cleanup;
+ resize();
+ leaves=Array.from({length:16},()=>makeLeaf(true));
+ start();
+}
 function dash4(m){
  const F=window._D=window._D||{p:{k:'7d'},b:'',c:'',rb:'',rc:'',all:false};
  if(F.b&&F.b!=='_none'&&!S.batches?.[F.b])F.b='';if(F.c&&!S.classes[F.c])F.c='';if(F.rc&&!S.classes[F.rc])F.rc='';
@@ -1822,12 +1983,28 @@ function dash4(m){
  const card=(ic,bg,l,v,sub)=>`<div class='sc'><span class='ic' style='background:${bg}'>${ic}</span><div><small>${l}</small><b>${v}</b>${sub?`<span class='ok' style='font-size:12px'>${sub}</span>`:''}</div></div>`;
  m.innerHTML=`${ph('Dashboard')}
  
- <section class='yg-dashboard-hero' aria-label='Banner LPK Yoshida Gakkou'><img class='yg-dashboard-hero-image' src='/dashboard-yoshida-hero.webp' alt='Pemandangan Gunung Fuji, torii, danau dan perempuan berkimono dengan payung merah di tengah dedaunan musim gugur; identitas LPK Yoshida Gakkou.' width='1082' height='358' decoding='async' fetchpriority='high'></section>
+ <section class='yg-dashboard-hero yg-autumn-banner' id='ygDashboardBanner' aria-label='Banner animasi musim gugur LPK Yoshida Gakkou'>
+ <img class='yg-banner-base' src='/dashboard-yoshida-banner.webp' alt='Yoshida Gakkou — Gunung Fuji, torii, danau, dedaunan musim gugur, dan perempuan berkimono dengan payung merah.' width='1788' height='424' decoding='async' fetchpriority='high'>
+ <div class='yg-banner-layer yg-layer-gunung' aria-hidden='true'><img src='/dashboard-yoshida-banner.webp' alt='' width='1788' height='424'></div>
+ <div class='yg-banner-layer yg-layer-air' aria-hidden='true'><img src='/dashboard-yoshida-banner.webp' alt='' width='1788' height='424'></div>
+ <div class='yg-banner-layer yg-layer-wanita' aria-hidden='true'><img src='/dashboard-yoshida-banner.webp' alt='' width='1788' height='424'></div>
+ <div class='yg-banner-sinar' aria-hidden='true'></div>
+ <canvas class='yg-banner-daun' aria-hidden='true'></canvas>
+ <svg class='yg-banner-filter' width='0' height='0' aria-hidden='true'>
+  <filter id='ygAutumnRipple' x='0' y='0' width='100%' height='100%'>
+   <feTurbulence type='fractalNoise' baseFrequency='0.004 0.045' numOctaves='2' seed='3' result='ygNoise'>
+    <animate attributeName='baseFrequency' dur='14s' repeatCount='indefinite' values='0.004 0.045;0.007 0.06;0.004 0.045'/>
+   </feTurbulence>
+   <feDisplacementMap in='SourceGraphic' in2='ygNoise' scale='4.5' xChannelSelector='R' yChannelSelector='G'/>
+  </filter>
+ </svg>
+</section>
  <div class='card'><div class='tb yg-dashboard-filter-row'><div class='fld'><span>Periode</span>${perHTML(F.p,'dp')}</div><div class='fld'><span>Batch</span><select id='db'>${bOpts(F.b,'Semua batch')}</select></div><div class='fld'><span>Kelas</span><select id='dc'>${cOpts(F.b,F.c,'Semua kelas')}</select></div></div></div>
  <div class='sc5'>${card('👥','#e3eefe','Total Siswa',sc.length)}${card('✅','#dcf5e6','Siswa Aktif',nAct,sc.length?fm(Math.round(nAct/sc.length*1000)/10)+'%':'')}${card('🏫','#efe3fb','Total Kelas',nCls)}${card('🎓','#fdeccf','Total Pengguna',nSen===null?'–':nSen)}${card('📊','#d6f4f4','Rata-rata Akademik',fm(av))}</div>
  <div class='card'><div class='row' style='justify-content:space-between;margin-bottom:10px'><b style='font-size:17px'>🏫 Rekapitulasi per Kelas</b><div class='row' style='margin:0'><span class='mu'>Batch:</span><select id='rb'>${bOpts(F.rb,'Semua batch')}</select><span class='mu'>Kelas:</span><select id='rc'>${cOpts(F.rb,F.rc,'Semua kelas')}</select></div></div><div class='tw'><table><tr><th>Kelas</th><th>Batch</th><th>Siswa</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Libur</th><th>Kehadiran</th><th></th></tr>${rows.map(x=>`<tr><td><b>${esc(x.c.name)}</b></td><td class='mu'>${esc(noB(x.c)?'-':bName(x.c.batchId))}</td><td>${x.n}</td><td>${x.k.H}</td><td>${x.k.I}</td><td>${x.k.S}</td><td>${x.k.A}</td><td>${x.k.L}</td><td><div class='row' style='margin:0;gap:8px;flex-wrap:nowrap'><b style='min-width:46px'>${x.p===null?'–':fm(x.p)+'%'}</b><div class='pb'><i style='width:${x.p||0}%'></i></div></div></td><td><button class='g' data-go='${x.i}' title='Lihat kelas ini'>›</button></td></tr>`).join('')||"<tr><td colspan='10' class='mu'>Belum ada kelas.</td></tr>"}${rows.length>1?`<tr style='font-weight:700;background:var(--pr2)'><td>Total</td><td></td><td>${tot.n}</td><td>${tot.H}</td><td>${tot.I}</td><td>${tot.S}</td><td>${tot.A}</td><td>${tot.L}</td><td>${td?fm(Math.round(tot.H/td*1000)/10)+'%':'–'}</td><td></td></tr>`:''}</table></div></div>
  <div class='two'><div class='card'><b style='font-size:17px'>📈 Rekap Kehadiran</b> <span class='mu'>${esc(pl_)}</span><div class='row' style='margin:14px 0 0;gap:18px;flex-wrap:wrap'><div class='donut' style='background:${dn?`conic-gradient(${seg})`:'var(--bd)'}'><div><b style='font-size:24px'>${pc===null?'–':fm(pc)+'%'}</b><span class='mu'>Hadir</span></div></div><div style='flex:1'>${['H','I','S','A'].map(k=>`<div class='lg'><span class='dot' style='background:var(--${k})'></span>${SN[k]} (${k})<b>${cnt[k]}</b><span class='mu'>${dn?fm(Math.round(cnt[k]/dn*1000)/10)+'%':'–'}</span></div>`).join('')}<div class='lg mu'><span class='dot' style='background:var(--L)'></span>Libur (L)<b>${cnt.L}</b></div></div></div></div>
  <div class='card'><div class='row' style='justify-content:space-between;margin-bottom:6px'><b style='font-size:17px'>⚠️ Status Perhatian</b>${att.length>5?`<button class='g' id='pall'>${F.all?'Ringkas':'Lihat Semua ('+att.length+')'}</button>`:''}</div><div class='tw'><table><tr><th>Nama Siswa</th><th>Kelas</th><th>Kondisi Kehadiran</th><th>Kondisi Akademik</th><th>Keterangan Kehadiran</th><th></th></tr>${(F.all?att:att.slice(0,5)).map(x=>{const ds=x.day?SN[x.day.status]||'Belum diabsen':'Belum diabsen';const dc=x.day?`<span class="tag" style="background:${SC[x.day.status]||'var(--L)'}">${esc(ds)}</span>`:`<span class="mu">Belum diabsen</span>`;const ac=x.a.av!==null&&x.a.av<70?'Perlu Evaluasi':x.a.av===null?'Belum Ada Penilaian':'Baik';const ab=ac==='Perlu Evaluasi'?'<span class="tag" style="background:#a45f61">Perlu Evaluasi</span>':ac==='Belum Ada Penilaian'?'<span class="tag" style="background:#858e96">Belum Ada Penilaian</span>':'<span class="tag" style="background:#527b65">Perkembangan Baik</span>';return `<tr><td><b>${esc(x.s.name)}</b></td><td>${esc(cls(x.s.classId))}</td><td>${dc}</td><td>${ab}</td><td>${esc(x.day?.note||'–')}</td><td><button class='g' data-mon='${esc(x.n)}' title='Lihat di Monitoring'>👁</button></td></tr>`}).join('')||"<tr><td colspan='6' class='mu'>Tidak ada siswa yang perlu perhatian pada periode ini.</td></tr>"}</table></div></div></div>`;
+ setupYgAutumnBanner(m);
  bindYgCalendarShared(m);
  perBind(F.p,'dp',()=>{dirty=false;render()});
  $('#db').onchange=e=>{F.b=e.target.value;F.c='';dirty=false;render()};$('#dc').onchange=e=>{F.c=e.target.value;dirty=false;render()};
