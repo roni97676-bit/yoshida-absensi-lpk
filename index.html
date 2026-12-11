@@ -1266,6 +1266,56 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 }
 </style>
 
+
+<style id="yg-revisi-tahap9-calendar-action-contrast">
+/* Kalender bersama: pastikan tombol Edit/Hapus terbaca di kedua tema. */
+#root #app .yg-cal-overlay .yg-cal-actions{
+ display:flex!important;
+ align-items:center!important;
+ flex-wrap:wrap!important;
+ gap:8px!important;
+ margin-top:9px!important;
+}
+#root #app .yg-cal-overlay .yg-cal-actions button{
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-width:64px!important;
+ min-height:34px!important;
+ padding:7px 12px!important;
+ border:1px solid #9aaac0!important;
+ border-radius:7px!important;
+ background:#ffffff!important;
+ color:#24364d!important;
+ font-size:12px!important;
+ font-weight:800!important;
+ line-height:1.2!important;
+ opacity:1!important;
+ visibility:visible!important;
+ text-shadow:none!important;
+ cursor:pointer!important;
+}
+:root[data-theme="dark"] #root #app .yg-cal-overlay .yg-cal-actions button{
+ border-color:#7188a8!important;
+ background:#344a68!important;
+ color:#f3f7ff!important;
+}
+#root #app .yg-cal-overlay .yg-cal-actions button:hover{
+ background:#e7effb!important;
+ border-color:#5277aa!important;
+ color:#18365f!important;
+}
+:root[data-theme="dark"] #root #app .yg-cal-overlay .yg-cal-actions button:hover{
+ background:#49658b!important;
+ border-color:#9bb8e5!important;
+ color:#ffffff!important;
+}
+#root #app .yg-cal-overlay .yg-cal-actions button:focus-visible{
+ outline:2px solid #82adff!important;
+ outline-offset:2px!important;
+}
+</style>
+
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
