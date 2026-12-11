@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 520" role="img" aria-labelledby="title desc">
+<title id="title">Yoshida Gakkou — musim gugur di Jepang</title>
+<desc id="desc">Pemandangan anime Gunung Fuji, danau, hutan maple musim gugur, pagoda dan wanita berkimono memegang payung merah. Daun, rambut dan payung bergerak tertiup angin.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1d5792"/><stop offset=".5" stop-color="#80b9d8"/><stop offset="1" stop-color="#f7c99b"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#5ba2b5"/><stop offset=".55" stop-color="#1d5678"/><stop offset="1" stop-color="#112f50"/></linearGradient>
+ <linearGradient id="fuji" x2=".18" y2="1"><stop stop-color="#fbffff"/><stop offset=".27" stop-color="#dce9ed"/><stop offset=".65" stop-color="#879fb2"/><stop offset="1" stop-color="#526f88"/></linearGradient>
+ <linearGradient id="umbrella" x2=".1" y2="1"><stop stop-color="#ff7764"/><stop offset=".45" stop-color="#c83436"/><stop offset="1" stop-color="#711f30"/></linearGradient>
+ <linearGradient id="kimono" x2=".25" y2="1"><stop stop-color="#fff2df"/><stop offset=".55" stop-color="#edc9b0"/><stop offset="1" stop-color="#bc6f65"/></linearGradient>
+ <linearGradient id="hair" x2=".9" y2="1"><stop stop-color="#3a2c39"/><stop offset=".5" stop-color="#101c2b"/><stop offset="1" stop-color="#080f1c"/></linearGradient>
+ <linearGradient id="skin" x2=".2" y2="1"><stop stop-color="#ffe2ca"/><stop offset="1" stop-color="#d9957d"/></linearGradient>
+ <pattern id="kimonoPattern" width="52" height="52" patternUnits="userSpaceOnUse">
+  <path d="M14 8q-10 9 0 18q10-9 0-18m27 25q-8 8 0 15q8-7 0-15" fill="none" stroke="#bc4b4b" stroke-width="2" opacity=".8"/>
+  <circle cx="14" cy="26" r="2.5" fill="#d98c6a"/><circle cx="41" cy="33" r="2.5" fill="#d98c6a"/>
+ </pattern>
+ <g id="maple"><path d="M0-20L5-9L17-14L12-3L25 3L11 8L15 20L2 13L-7 23L-8 9L-23 11L-14 0L-23-8L-9-7L-6-20L0-10Z" fill="currentColor"/><path d="M0-8L0 19M0 2L-11-3M0 5L12-1" stroke="#8b3b31" stroke-width="1.4" fill="none" opacity=".55"/></g>
+ <g id="sakura"><g fill="#ffd8dc"><ellipse cy="-9" rx="5" ry="8"/><ellipse cy="9" rx="5" ry="8"/><ellipse cx="-9" cy="0" rx="8" ry="5"/><ellipse cx="9" cy="0" rx="8" ry="5"/><ellipse cx="-6" cy="-6" rx="5" ry="7" transform="rotate(-45 -6 -6)"/><ellipse cx="6" cy="-6" rx="5" ry="7" transform="rotate(45 6 -6)"/></g><circle r="4" fill="#ffd36f"/></g>
+</defs>
+<rect width="1400" height="520" fill="url(#sky)"/>
+<circle cx="1120" cy="68" r="225" fill="#fff1cb" opacity=".22"/>
+<g fill="#f8fcff" opacity=".34"><path d="M105 110q35-36 73 0q33-27 64 7H91q-13-8 14-7Z"/><path d="M730 95q27-28 58 0q30-22 48 5H716q-8-6 14-5Z"/></g>
+<path d="M0 290Q160 210 320 276T610 270T930 278T1400 230V520H0Z" fill="#567f78"/>
+<path d="M0 326Q180 250 365 312T720 300T1050 300T1400 286V520H0Z" fill="#375f5e"/>
+<!-- Gunung Fuji -->
+<path d="M300 356L610 66L915 356Z" fill="url(#fuji)"/>
+<path d="M476 192L610 66L734 190L703 179L681 202L649 164L620 190L593 166L560 207L536 187Z" fill="#fbffff"/>
+<path d="M300 356Q615 310 915 356" fill="none" stroke="#dce8e9" stroke-width="8" opacity=".55"/>
+<!-- hutan maple berlapis -->
+<path d="M0 335Q70 240 140 337Q210 235 282 337Q350 243 430 344L430 400H0Z" fill="#c64d37"/>
+<path d="M65 354Q120 252 188 353Q262 251 330 356Q395 260 465 361L465 410H65Z" fill="#e18b3b"/>
+<path d="M720 348Q790 233 860 348Q930 240 1000 346Q1080 229 1150 347Q1230 254 1320 350L1400 390V440H700Z" fill="#c94e35"/>
+<path d="M760 365Q830 260 900 362Q970 255 1045 361Q1120 258 1200 365Q1280 280 1360 370V430H760Z" fill="#f1a64f"/>
+<g fill="#e7c15b"><circle cx="80" cy="320" r="22"/><circle cx="240" cy="324" r="28"/><circle cx="390" cy="330" r="24"/><circle cx="850" cy="319" r="27"/><circle cx="1030" cy="316" r="27"/><circle cx="1230" cy="326" r="31"/><circle cx="1360" cy="338" r="23"/></g>
+<g fill="#9b4539"><circle cx="135" cy="335" r="18"/><circle cx="300" cy="340" r="19"/><circle cx="940" cy="340" r="20"/><circle cx="1160" cy="339" r="24"/><circle cx="1320" cy="346" r="19"/></g>
+<!-- pagoda -->
+<g transform="translate(145 185)">
+ <path d="M68 6V190" stroke="#523333" stroke-width="10"/>
+ <path d="M-2 65L68 22L138 65L126 73H10Z" fill="#3a2b40" stroke="#241e32" stroke-width="5"/><path d="M9 65L68 31L127 65" fill="none" stroke="#d96a4b" stroke-width="4"/>
+ <rect x="15" y="73" width="106" height="40" fill="#e6c5a0" stroke="#5b3c35" stroke-width="5"/>
+ <path d="M-17 126L68 73L153 126L136 134H0Z" fill="#a53935" stroke="#522c31" stroke-width="6"/><path d="M2 126L68 84L134 126" fill="none" stroke="#f0b66c" stroke-width="4"/>
+ <rect x="8" y="135" width="120" height="45" fill="#dfbd98" stroke="#5b3c35" stroke-width="5"/>
+ <path d="M-28 192L68 130L164 192L146 200H-10Z" fill="#263d54" stroke="#203044" stroke-width="6"/><path d="M-5 192L68 143L141 192" fill="none" stroke="#d88a58" stroke-width="4"/>
+ <g fill="#442b2d"><rect x="28" y="83" width="14" height="24"/><rect x="94" y="83" width="14" height="24"/><rect x="27" y="146" width="16" height="27"/><rect x="93" y="146" width="16" height="27"/></g>
+</g>
+<!-- danau -->
+<path d="M0 365Q260 335 500 368T960 362T1400 354V520H0Z" fill="url(#water)"/>
+<path d="M0 390Q310 362 610 393T1200 387T1400 380" fill="none" stroke="#d7edf0" stroke-width="4" opacity=".4"/>
+<path d="M0 430Q260 407 540 431T1020 423T1400 420" fill="none" stroke="#78b9c8" stroke-width="3" opacity=".4"/>
+<!-- torii -->
+<g transform="translate(660 285)"><path d="M0 0V112M100 0V112" stroke="#a8322d" stroke-width="14"/><path d="M-27 8Q50-15 127 8" fill="none" stroke="#b93632" stroke-width="20"/><path d="M-17 31H117" stroke="#f16a4b" stroke-width="9"/><path d="M13 68H87" stroke="#b63834" stroke-width="6"/></g>
+<!-- cabang maple -->
+<g><path d="M25 270Q80 170 125 112M82 206Q25 173 8 137M104 163Q170 126 180 79" fill="none" stroke="#5b3f35" stroke-width="16" stroke-linecap="round"/><g color="#e64e36"><use href="#maple" transform="translate(25 136) scale(1.5)"/><use href="#maple" transform="translate(84 104) scale(1.7)"/><use href="#maple" transform="translate(153 102) scale(1.3)"/></g><g color="#f29a3c"><use href="#maple" transform="translate(48 210) scale(1.1)"/><use href="#maple" transform="translate(177 68) scale(1.1)"/></g><path d="M1340 340Q1300 230 1375 113M1345 245Q1270 205 1233 147" fill="none" stroke="#624536" stroke-width="14"/><g color="#df4d35"><use href="#maple" transform="translate(1330 148) scale(1.5)"/><use href="#maple" transform="translate(1255 177) scale(1.4)"/><use href="#maple" transform="translate(1380 218) scale(1.2)"/></g></g>
+<!-- wanita dan payung -->
+<g id="woman" transform="translate(940 0)">
+ <ellipse cx="85" cy="470" rx="128" ry="18" fill="#0c2038" opacity=".28"/>
+ <g id="umbrella" style="transform-origin:112px 96px">
+  <path d="M-72 130Q8 -20 170 18Q286 40 318 146Q252 126 183 144Q93 120 -72 130Z" fill="url(#umbrella)" stroke="#722733" stroke-width="7"/>
+  <path d="M-72 130Q8 -20 170 18Q286 40 318 146" fill="none" stroke="#f9a077" stroke-width="5" opacity=".7"/>
+  <g stroke="#5b2030" stroke-width="3" fill="none" opacity=".8"><path d="M112 96L-72 130M112 96L-5 40M112 96L52 1M112 96L170 18M112 96L236 46M112 96L318 146"/></g>
+  <path d="M112 96Q108 165 52 261" stroke="#6d4137" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <g fill="#ffcf9d"><circle cx="3" cy="106" r="4"/><circle cx="274" cy="123" r="4"/><circle cx="135" cy="41" r="4"/></g>
+  <use href="#sakura" transform="translate(14 80) scale(.7)"/><use href="#sakura" transform="translate(255 91) scale(.7)"/>
+ </g>
+ <g id="hair-flow" style="transform-origin:92px 190px"><path d="M38 168Q-10 220 24 340Q38 390 14 445Q100 428 119 333Q174 279 147 185Z" fill="url(#hair)"/><path d="M58 208Q20 290 54 406" stroke="#715568" stroke-width="8" fill="none" opacity=".7"/><path d="M99 200Q80 285 143 407" stroke="#33334a" stroke-width="9" fill="none" opacity=".75"/><path d="M124 230Q160 282 203 350" stroke="#131a2b" stroke-width="12" fill="none" stroke-linecap="round"/></g>
+ <path d="M46 272Q87 235 151 266Q222 303 238 500H-22Q-2 348 46 272Z" fill="url(#kimono)" stroke="#ab665f" stroke-width="6"/>
+ <path d="M47 279Q98 316 140 276L183 500H34Z" fill="url(#kimonoPattern)" opacity=".88"/>
+ <path d="M94 275L143 500H95L62 300Z" fill="#fff4e5" opacity=".9"/>
+ <path d="M-4 355Q-66 306-42 251Q-5 224 40 286L68 399Q42 425 4 413Z" fill="#f3d8c4" stroke="#a75a5a" stroke-width="5"/>
+ <path d="M118 352Q174 320 193 350L229 423Q192 455 147 424Z" fill="#e9bdac" stroke="#a75a5a" stroke-width="5"/>
+ <path d="M56 380Q111 400 179 376L190 431Q112 452 47 428Z" fill="#ad3f42" stroke="#85403d" stroke-width="5"/>
+ <path d="M133 401Q204 384 205 431Q185 478 136 451Q119 433 133 401Z" fill="#9f2637" stroke="#631e30" stroke-width="5"/>
+ <ellipse cx="90" cy="188" rx="53" ry="67" fill="url(#skin)" stroke="#915f58" stroke-width="4"/>
+ <path d="M41 178Q17 116 74 101Q138 80 157 143Q168 176 144 204Q137 140 107 138Q83 161 41 178Z" fill="url(#hair)"/>
+ <path d="M43 174Q58 125 88 130Q112 130 120 156Q93 141 76 172Q61 184 43 174Z" fill="#202338"/>
+ <path d="M54 191q18-11 32 0M103 190q14-11 27 0" stroke="#48303c" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <ellipse cx="70" cy="201" rx="6" ry="9" fill="#263044"/><ellipse cx="119" cy="200" rx="6" ry="9" fill="#263044"/>
+ <circle cx="72" cy="198" r="2" fill="#fff"/><circle cx="121" cy="197" r="2" fill="#fff"/>
+ <path d="M91 211q-4 9 3 12M83 230q12 9 25-1" fill="none" stroke="#b8796e" stroke-width="3" stroke-linecap="round"/>
+ <path d="M44 208Q18 253 29 338Q48 395 27 468" fill="none" stroke="#101c2b" stroke-width="18" stroke-linecap="round"/>
+ <g transform="translate(132 160)"><circle r="17" fill="#d85b64"/><circle cx="0" cy="-20" r="7" fill="#ffddd8"/><circle cx="18" cy="-7" r="7" fill="#fff1dc"/><circle cx="13" cy="12" r="7" fill="#ffe3e0"/><circle cx="-13" cy="12" r="7" fill="#ffe3e0"/><circle cx="-18" cy="-7" r="7" fill="#fff1dc"/></g>
+ <path d="M-15 291Q10 260 33 282L80 329Q90 350 69 360Q42 364 24 338L-6 327Z" fill="url(#skin)" stroke="#a46b62" stroke-width="4"/>
+ <path id="ribbon" d="M193 387Q263 367 294 397Q256 411 217 402Q278 431 314 425" stroke="#a52d42" stroke-width="13" stroke-linecap="round" fill="none"/>
+</g>
+<!-- daun yang bergerak -->
+<g class="fall f1" color="#f68a34"><use href="#maple" transform="translate(350 30) scale(.75)"/></g>
+<g class="fall f2" color="#d94134"><use href="#maple" transform="translate(720 5) scale(.62)"/></g>
+<g class="fall f3" color="#f2bd54"><use href="#maple" transform="translate(1040 44) scale(.72)"/></g>
+<g class="fall f4" color="#d74b35"><use href="#maple" transform="translate(1290 12) scale(.8)"/></g>
+<g class="fall f5" color="#ff9c42"><use href="#maple" transform="translate(560 90) scale(.55)"/></g>
+<g class="fall f6" color="#c83d35"><use href="#maple" transform="translate(870 12) scale(.68)"/></g>
+<style>
+#umbrella{animation:umbrellaSway 4.2s ease-in-out infinite alternate;transform-box:view-box}
+#hair-flow{animation:hairWind 3s ease-in-out infinite alternate}
+#ribbon{animation:ribbonWind 2.6s ease-in-out infinite alternate;transform-origin:190px 395px}
+.fall{animation:leafFall 7.5s linear infinite;transform-box:fill-box;transform-origin:center}
+.f2{animation-delay:-2.6s;animation-duration:8.8s}.f3{animation-delay:-5.1s;animation-duration:9.2s}.f4{animation-delay:-1.2s;animation-duration:7.1s}.f5{animation-delay:-4.2s;animation-duration:8.3s}.f6{animation-delay:-6.3s;animation-duration:9.8s}
+@keyframes umbrellaSway{from{transform:rotate(-2deg)}to{transform:rotate(2.2deg)}}
+@keyframes hairWind{from{transform:translateX(0) skewY(0deg)}to{transform:translateX(9px) skewY(-2deg)}}
+@keyframes ribbonWind{from{transform:translateX(0) rotate(0deg)}to{transform:translateX(12px) rotate(3deg)}}
+@keyframes leafFall{0%{transform:translate(0,-20px) rotate(0deg);opacity:0}10%{opacity:1}100%{transform:translate(-130px,520px) rotate(410deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#umbrella,#hair-flow,#ribbon,.fall{animation:none!important}}
+</style>
+</svg>

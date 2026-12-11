@@ -1153,6 +1153,169 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
  #root #app .yg-dashboard-ph .yg-theme-knob{transition:none!important}
 }
 </style>
+
+<style id="yg-revisi-tahap9-dashboard-header">
+/* REVISI TAHAP 9 — dashboard header compact */
+@media (min-width: 761px) {
+  #root #app main#main .yg-dashboard-ph {
+    gap: 12px !important;
+    padding-left: 36px !important;
+    padding-right: 18px !important;
+  }
+  #root #app .yg-dashboard-ph .ph-title {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  #root #app .yg-dashboard-ph .ph-title h2.yg-dashboard-page-title {
+    gap: 9px !important;
+    font-size: clamp(17px, 1.48vw, 23px) !important;
+    letter-spacing: 0 !important;
+  }
+  #root #app .yg-dashboard-ph .yg-dashboard-home-icon {
+    width: 27px !important;
+    height: 27px !important;
+    flex-basis: 27px !important;
+  }
+  #root #app .yg-dashboard-ph .phr {
+    gap: 8px !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+  }
+  #root #app .yg-dashboard-ph .yg-ph-account-stack {
+    gap: 8px !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+  }
+  #root #app .yg-dashboard-ph .yg-ph-account-stack .usr {
+    width: 248px !important;
+    min-width: 205px !important;
+    max-width: 248px !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    flex: 0 1 248px !important;
+    gap: 9px !important;
+    padding: 8px 11px !important;
+  }
+  #root #app .yg-dashboard-ph .usr .av {
+    width: 38px !important;
+    height: 38px !important;
+    flex-basis: 38px !important;
+    font-size: 16px !important;
+  }
+  #root #app .yg-dashboard-ph .usr b {
+    font-size: 12px !important;
+  }
+  #root #app .yg-dashboard-ph .usr small {
+    font-size: 10px !important;
+  }
+  #root #app .yg-dashboard-ph .yg-cal-launch {
+    width: 218px !important;
+    min-width: 184px !important;
+    max-width: 218px !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    flex: 0 1 218px !important;
+    gap: 8px !important;
+    padding: 9px 11px !important;
+    font-size: 13px !important;
+  }
+  #root #app .yg-dashboard-ph .yg-cal-launch .yg-cal-icon {
+    width: 25px !important;
+    height: 25px !important;
+    flex-basis: 25px !important;
+  }
+  #root #app .yg-dashboard-ph .yg-cal-launch .yg-cal-icon svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+  #root #app .yg-dashboard-ph .yg-cal-launch .yg-cal-label {
+    font-size: 12px !important;
+  }
+  #root #app .yg-dashboard-ph .yg-theme-toggle {
+    width: 96px !important;
+    min-width: 96px !important;
+    max-width: 96px !important;
+    flex: 0 0 96px !important;
+    height: 50px !important;
+    min-height: 50px !important;
+  }
+  #root #app .yg-dashboard-ph .yg-theme-knob {
+    top: 4px !important;
+    left: 4px !important;
+    width: 38px !important;
+    height: 38px !important;
+  }
+  #root #app .yg-dashboard-ph .yg-theme-toggle[data-mode="dark"] .yg-theme-knob {
+    left: 50px !important;
+  }
+  #root #app .yg-dashboard-ph .yg-theme-sun,
+  #root #app .yg-dashboard-ph .yg-theme-moon {
+    font-size: 18px !important;
+  }
+  #root #app .yg-dashboard-ph .yg-theme-sun { left: 10px !important; }
+  #root #app .yg-dashboard-ph .yg-theme-moon { right: 10px !important; }
+}
+@media (min-width: 761px) and (max-width: 1120px) {
+  #root #app main#main .yg-dashboard-ph { padding-left: 22px !important; gap: 8px !important; }
+  #root #app .yg-dashboard-ph .ph-title h2.yg-dashboard-page-title { font-size: 17px !important; gap: 7px !important; }
+  #root #app .yg-dashboard-ph .yg-ph-account-stack .usr { width: 205px !important; min-width: 180px !important; }
+  #root #app .yg-dashboard-ph .yg-cal-launch { width: 190px !important; min-width: 170px !important; }
+  #root #app .yg-dashboard-ph .yg-cal-launch .yg-cal-label { font-size: 11px !important; }
+  #root #app .yg-dashboard-ph .yg-theme-toggle { width: 88px !important; min-width: 88px !important; flex-basis: 88px !important; }
+  #root #app .yg-dashboard-ph .yg-theme-toggle[data-mode="dark"] .yg-theme-knob { left: 42px !important; }
+}
+</style>
+
+
+<style id="yg-revisi-tahap9-calendar-action-contrast">
+/* Kalender bersama: pastikan tombol Edit/Hapus terbaca di kedua tema. */
+#root #app .yg-cal-overlay .yg-cal-actions{
+ display:flex!important;
+ align-items:center!important;
+ flex-wrap:wrap!important;
+ gap:8px!important;
+ margin-top:9px!important;
+}
+#root #app .yg-cal-overlay .yg-cal-actions button{
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-width:64px!important;
+ min-height:34px!important;
+ padding:7px 12px!important;
+ border:1px solid #9aaac0!important;
+ border-radius:7px!important;
+ background:#ffffff!important;
+ color:#24364d!important;
+ font-size:12px!important;
+ font-weight:800!important;
+ line-height:1.2!important;
+ opacity:1!important;
+ visibility:visible!important;
+ text-shadow:none!important;
+ cursor:pointer!important;
+}
+:root[data-theme="dark"] #root #app .yg-cal-overlay .yg-cal-actions button{
+ border-color:#7188a8!important;
+ background:#344a68!important;
+ color:#f3f7ff!important;
+}
+#root #app .yg-cal-overlay .yg-cal-actions button:hover{
+ background:#e7effb!important;
+ border-color:#5277aa!important;
+ color:#18365f!important;
+}
+:root[data-theme="dark"] #root #app .yg-cal-overlay .yg-cal-actions button:hover{
+ background:#49658b!important;
+ border-color:#9bb8e5!important;
+ color:#ffffff!important;
+}
+#root #app .yg-cal-overlay .yg-cal-actions button:focus-visible{
+ outline:2px solid #82adff!important;
+ outline-offset:2px!important;
+}
+</style>
+
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
