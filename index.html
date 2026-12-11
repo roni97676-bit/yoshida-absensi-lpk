@@ -799,6 +799,12 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 @keyframes ygArtPan{0%{transform:scale(1.06) translateX(0)}100%{transform:scale(1.16) translateX(-2.4%)}}
 @keyframes ygPetalDrift{0%{transform:translate3d(0,-8px,0) rotate(0) scale(.75);opacity:0}12%{opacity:.9}100%{transform:translate3d(-72px,220px,0) rotate(560deg) scale(1.08);opacity:0}}
 @media(prefers-reduced-motion:reduce){.yg-hero-art,.yg-hero-petal{animation:none!important}}
+
+/* Penilaian: sembunyikan enam label yang diminta; Catatan tetap terlihat. */
+#root #app #main .yg-assessment-info-row .yg-assessment-field>span,
+#root #app #main .yg-assessment-detail-row .yg-assessment-field:not(.yg-assessment-note-field)>span{
+ display:none!important;
+}
 </style>
 <script id="yg-theme-init">try{const saved=localStorage.getItem('yg-theme-mode');document.documentElement.setAttribute('data-theme',saved==='dark'?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}</script>
 
