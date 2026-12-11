@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 500" role="img" aria-labelledby="title desc">
+<title id="title">Yoshida Gakkou — panorama Jepang</title>
+<desc id="desc">Ilustrasi bergaya anime dengan Gunung Fuji, pagoda, torii, sakura, dan siswa.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#77b9ef"/><stop offset=".62" stop-color="#d5e9f7"/><stop offset="1" stop-color="#f7d9d9"/></linearGradient>
+ <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#82c8db"/><stop offset="1" stop-color="#245f88"/></linearGradient>
+ <linearGradient id="mount" x2="0" y2="1"><stop stop-color="#eef5f8"/><stop offset=".45" stop-color="#8eaac1"/><stop offset="1" stop-color="#3c688a"/></linearGradient>
+ <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#283a56"/><stop offset="1" stop-color="#111e35"/></linearGradient>
+ <linearGradient id="haori" x2="0" y2="1"><stop stop-color="#3379ad"/><stop offset="1" stop-color="#102c55"/></linearGradient>
+ <linearGradient id="warm" x2="0" y2="1"><stop stop-color="#fff3cf"/><stop offset="1" stop-color="#e8a96d"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff8dc" stop-opacity=".95"/><stop offset="1" stop-color="#fff8dc" stop-opacity="0"/></radialGradient>
+ <linearGradient id="shade" x2="1"><stop stop-color="#0c2c54" stop-opacity=".98"/><stop offset=".46" stop-color="#0c2c54" stop-opacity=".6"/><stop offset="1" stop-color="#0c2c54" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="1600" height="500" fill="url(#sky)"/>
+<circle cx="1230" cy="78" r="170" fill="url(#sun)"/>
+<g fill="#fff" opacity=".62"><path d="M720 90q35-40 70 0 34-25 55 7h-144q-10-7 19-7z"/><path d="M1080 130q26-30 53-1 29-18 47 8h-108q-9-5 8-7z"/></g>
+<!-- distant hills -->
+<path d="M0 275Q170 190 350 270T720 260T1100 260T1600 220V500H0Z" fill="#789e9b" opacity=".58"/>
+<path d="M0 310Q210 230 390 300T760 290T1200 270T1600 290V500H0Z" fill="#557f78" opacity=".45"/>
+<!-- Fuji -->
+<path d="M370 340L720 38L1040 340Z" fill="url(#mount)"/>
+<path d="M570 170L720 38L880 180L820 153L785 183L746 135L710 163L682 143L642 197Z" fill="#f5f8f5"/>
+<path d="M370 340Q720 285 1040 340" fill="none" stroke="#d7e9ef" stroke-width="8" opacity=".5"/>
+<!-- pagoda -->
+<g transform="translate(1110 90)">
+ <path d="M90 5v260" stroke="#402a2a" stroke-width="12"/>
+ <path d="M-20 84L90 22l110 62-19 10H-2Z" fill="#bd3d32" stroke="#5a2529" stroke-width="7"/>
+ <path d="M-6 84L90 35l96 49" fill="none" stroke="#f0b07a" stroke-width="5"/>
+ <rect x="10" y="90" width="160" height="45" fill="#f2dfbd" stroke="#633e36" stroke-width="7"/>
+ <path d="M-45 145L90 79l135 66-22 12H-23Z" fill="#d14b3c" stroke="#55272d" stroke-width="8"/>
+ <path d="M-22 145L90 93l112 52" fill="none" stroke="#ffd18e" stroke-width="5"/>
+ <rect x="-5" y="155" width="190" height="48" fill="#e8cda4" stroke="#67443a" stroke-width="7"/>
+ <path d="M-66 214L90 143l156 71-22 14H-44Z" fill="#263b58" stroke="#172b44" stroke-width="8"/>
+ <path d="M-42 214L90 157l132 57" fill="none" stroke="#d79560" stroke-width="5"/>
+ <rect x="10" y="225" width="160" height="38" fill="#c8b18e" stroke="#624438" stroke-width="7"/>
+ <path d="M90 0v-25" stroke="#5e352e" stroke-width="6"/>
+ <path d="M82 -24h16" stroke="#edb977" stroke-width="4"/>
+ <g fill="#4a2c28"><rect x="31" y="103" width="20" height="27"/><rect x="130" y="103" width="20" height="27"/><rect x="28" y="169" width="22" height="27"/><rect x="130" y="169" width="22" height="27"/></g>
+</g>
+<!-- torii gate -->
+<g transform="translate(830 270)">
+ <path d="M0 0v160M116 0v160" stroke="#a8322d" stroke-width="16"/>
+ <path d="M-28 8Q58-12 145 8" stroke="#a8322d" stroke-width="22" fill="none"/>
+ <path d="M-16 31H132" stroke="#d95748" stroke-width="12"/>
+ <path d="M8 88H108" stroke="#bd4439" stroke-width="7"/>
+</g>
+<!-- river / bridge -->
+<path d="M0 365Q440 322 850 365T1600 348V500H0Z" fill="url(#lake)"/>
+<path d="M0 390Q420 350 840 390T1600 375" fill="none" stroke="#d9f5f5" stroke-width="5" opacity=".6"/>
+<path d="M0 440Q500 398 1000 438T1600 425" fill="none" stroke="#b1e6e9" stroke-width="3" opacity=".55"/>
+<path d="M530 350Q730 270 950 350" fill="none" stroke="#693f39" stroke-width="15"/>
+<path d="M545 352Q730 295 936 352" fill="none" stroke="#e4a16d" stroke-width="6"/>
+<g stroke="#553b36" stroke-width="5"><path d="M560 342l-9 25M610 326l-4 24M670 313l-1 23M735 311l3 24M800 321l8 23M860 334l12 24M912 347l14 23"/></g>
+<!-- trees and sakura -->
+<g>
+ <path d="M165 360q18-100 0-185" stroke="#654a3b" stroke-width="22" fill="none"/>
+ <g fill="#ec9fbd"><circle cx="123" cy="180" r="54"/><circle cx="187" cy="155" r="68"/><circle cx="230" cy="204" r="50"/><circle cx="147" cy="239" r="58"/><circle cx="78" cy="228" r="40"/></g>
+ <g fill="#ffd4df" opacity=".75"><circle cx="140" cy="154" r="15"/><circle cx="202" cy="122" r="17"/><circle cx="231" cy="197" r="14"/><circle cx="104" cy="221" r="16"/></g>
+ <path d="M1440 370q-5-102 32-190" stroke="#6c4b3a" stroke-width="18" fill="none"/>
+ <g fill="#ef9fbe"><circle cx="1405" cy="200" r="54"/><circle cx="1488" cy="170" r="72"/><circle cx="1540" cy="238" r="50"/><circle cx="1440" cy="270" r="50"/></g>
+</g>
+<!-- right side school student illustration -->
+<g transform="translate(1390 205)">
+ <ellipse cx="85" cy="258" rx="106" ry="19" fill="#12314c" opacity=".25"/>
+ <path d="M12 108Q30 73 83 75Q144 80 158 133L173 268H-2Z" fill="url(#haori)" stroke="#102b4b" stroke-width="7"/>
+ <path d="M64 87l27 64 32-63-17 109-29-2Z" fill="#f2eee1"/>
+ <path d="M35 109l48 50-25 86-49-20Z" fill="#234f83"/>
+ <path d="M137 106l-44 53 36 86 42-19Z" fill="#183b68"/>
+ <path d="M-3 160l-47 70 16 18 65-55M157 160l57 54-15 18-72-42" fill="#e7b78e" stroke="#183b68" stroke-width="9"/>
+ <path d="M25 45Q24-15 88-18Q149-14 151 54L137 105H32Z" fill="#202b3c"/>
+ <ellipse cx="87" cy="58" rx="54" ry="66" fill="#f2c9a8"/>
+ <path d="M29 56Q-8 24 23-19Q69-58 119-26Q160-2 151 46L132 31Q110 3 90 6Q67 20 45 12Z" fill="#202b3c"/>
+ <path d="M48 54q18-13 33 0M100 53q16-12 29 0" fill="none" stroke="#443b37" stroke-width="5" stroke-linecap="round"/>
+ <ellipse cx="68" cy="64" rx="7" ry="10" fill="#24344d"/><ellipse cx="116" cy="64" rx="7" ry="10" fill="#24344d"/>
+ <path d="M80 91q17 13 32-1" fill="none" stroke="#b65c57" stroke-width="4" stroke-linecap="round"/>
+ <path d="M35 95Q0 50 26 11" fill="none" stroke="#202b3c" stroke-width="20"/>
+ <path d="M112 113l46 115-14 22-53-119" fill="#b83737"/>
+ <path d="M61 161l38 6 15 58-48-4Z" fill="#f2e6d2" stroke="#b18e70" stroke-width="4"/>
+ <path d="M67 179l31 2M67 191l31 2M67 203l31 2" stroke="#7690a6" stroke-width="3"/>
+</g>
+<!-- foreground sakura petals -->
+<g fill="#ffe2eb" opacity=".94"><path d="M1010 88q13-15 25 0-13 18-25 0Z"/><path d="M1270 260q14-13 23 3-14 15-23-3Z"/><path d="M1070 415q12-14 23 2-12 15-23-2Z"/><path d="M1510 88q14-12 22 4-14 14-22-4Z"/></g>
+<rect width="1600" height="500" fill="url(#shade)"/>
+</svg>
