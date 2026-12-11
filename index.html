@@ -783,27 +783,6 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 .yg-dashboard-filter-row .fld>span,.yg-attendance-filter-row .fld>span,.yg-monitor-filter-row .fld>span,.yg-discipline-filter-row .fld>span,.yg-report-filter-grid .fld>span,.yg-report-search-grid .fld>span{display:none!important}
 .yg-dashboard-filter-row .fld,.yg-attendance-filter-row .fld,.yg-monitor-filter-row .fld,.yg-discipline-filter-row .fld,.yg-report-filter-grid .fld,.yg-report-search-grid .fld{gap:0!important}
 .yg-attendance-filter-row .fld select,.yg-attendance-filter-row .fld input{min-height:40px}
-.yg-attendance-week-actions button{min-width:38px;min-height:40px;padding:7px 11px}
-.yg-attendance-week-meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 12px;padding:12px 14px;border-radius:10px;background:var(--pr2);color:var(--tx)}
-.yg-attendance-week-summary{display:grid;grid-template-columns:repeat(5,minmax(145px,1fr));gap:8px;margin:0 0 12px;overflow-x:auto}
-.yg-attendance-day-stat{min-width:145px;padding:10px 11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;gap:5px}
-.yg-attendance-day-stat>b{font-size:12px;text-transform:capitalize;color:var(--pr)}
-.yg-attendance-day-stat>span{font-size:13px;font-weight:700}
-.yg-attendance-day-stat>small{font-size:10px;color:var(--mu);white-space:normal}
-.yg-attendance-week-table{min-width:1180px;table-layout:fixed}
-.yg-attendance-week-table th:nth-child(1){width:42px}
-.yg-attendance-week-table th:nth-child(2){width:105px}
-.yg-attendance-week-table th:nth-child(3){width:180px}
-.yg-attendance-week-table th:nth-child(n+4){width:175px}
-.yg-attendance-week-table td:nth-child(n+4){vertical-align:top;white-space:normal}
-.yg-week-day-head{display:flex;flex-direction:column;gap:4px;min-width:145px}
-.yg-week-day-head>b{text-transform:capitalize;font-size:13px}
-.yg-week-day-head>span{font-size:11px;font-weight:500;color:var(--mu)}
-.yg-week-day-cell{display:grid;gap:6px;min-width:145px}
-.yg-week-day-cell select,.yg-week-day-cell input{width:100%;min-width:0;font-size:12px;padding:7px 8px}
-.yg-week-day-cell input::placeholder{color:var(--mu);opacity:.8}
-.yg-week-readonly{opacity:.62}
-@media(max-width:760px){.yg-attendance-week-actions{width:100%;justify-content:flex-start!important}.yg-attendance-week-actions button{flex:1}.yg-attendance-week-summary{grid-template-columns:repeat(5,minmax(138px,1fr))}.yg-attendance-week-meta{gap:7px 14px;padding:10px}.yg-attendance-week-table{min-width:1120px}}
 .yg-bulk-date-row label{font-size:0!important;color:transparent!important}.yg-bulk-date-row input{font-size:14px!important;color:var(--tx)!important}
 .yg-discipline-search-field{flex:0 1 230px!important;width:230px!important;min-width:180px!important;max-width:230px!important}.yg-discipline-search-field input{width:100%!important}
 #app .step>i{display:none!important}
@@ -1098,7 +1077,7 @@ function render(){
   if(me&&S.users[me.email]?.active===false){window.ygSupabase.auth.signOut();me=null}
   if(me&&S.users[me.email])me={...S.users[me.email],email:me.email,phone:S.users[me.email].phone||me.phone};
   if(!me)return loginView();if(me.mustChange||window._cpw)return pwView();
-  const allTabs=[["dash","Dashboard","rekap"],["abs","Absensi Mingguan"],["nilai","Penilaian"],["mon","Monitoring","rekap"],["rekap","Rekap Laporan","rekap"],["siswa","Data Siswa","siswa"],["kelas","Data Kelas & Batch","siswa"],["sensei","Sensei & Akses","admin"],["log","Riwayat Perubahan","admin"]];
+  const allTabs=[["dash","Dashboard","rekap"],["abs","Absensi Harian"],["nilai","Penilaian"],["mon","Monitoring","rekap"],["rekap","Rekap Laporan","rekap"],["siswa","Data Siswa","siswa"],["kelas","Data Kelas & Batch","siswa"],["sensei","Sensei & Akses","admin"],["log","Riwayat Perubahan","admin"]];
   const pengawasViews=["dash","mon","rekap"];
   const tabs=allTabs.filter(t=>(!t[2]||(t[2]==="admin"?isMaster():can(t[2])))&&(!isPengawas()||pengawasViews.includes(t[0])));
   if(isPengawas()&&!pengawasViews.includes(view))view="dash";
@@ -1727,137 +1706,30 @@ function abs(m){
  const bl=bList(),okB=A.b===null?false:(A.b===''?false:(A.b==='_none'?hasNone():!!S.batches?.[A.b]));
  if(!okB)A.b=bl.length?bl[bl.length-1][0]:(hasNone()?'_none':'');
  const cl=classesIn(A.b);if(!cl.find(x=>x[0]===A.c))A.c=cl[0]?.[0]||'';
- if(!can('edit')&&(A.d<today()||A.d>today()))A.d=today();
- const anchor=/^\d{4}-\d{2}-\d{2}$/.test(A.d||'')?A.d:today();
- const start=weekStartOf(anchor);
- const dateAt=(base,offset)=>{const d=new Date(base+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10)};
- const dates=Array.from({length:5},(_,i)=>dateAt(start,i));
- const fmtDay=d=>new Intl.DateTimeFormat('id-ID',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(d+'T00:00:00Z'));
- const fmtRange=d=>new Intl.DateTimeFormat('id-ID',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(d+'T00:00:00Z'));
- const cid=A.c,key=start+'|'+cid;
+ if(!can('edit')&&A.d<today())A.d=today();
+ const cid=A.c,date=A.d||today(),key=date+'|'+cid;
  if(dk!==key){dk=key;D={};dirty=false}
  const list=act().filter(([,s])=>s.classId===cid).sort(byName);
- const recKey=(n,d)=>d+'_'+n;
- const val=(n,d)=>D[recKey(n,d)]||(S.att[recKey(n,d)]?{status:S.att[recKey(n,d)].status,note:S.att[recKey(n,d)].note||''}:{status:'',note:''});
- const editable=d=>can('edit')||d===today();
- const daily=dates.map(date=>{
-  const vs=list.map(([n])=>val(n,date));
-  const counts=Object.fromEntries(ST.map(k=>[k,vs.filter(v=>v.status===k).length]));
-  return {date,filled:vs.filter(v=>!!v.status).length,counts};
- });
- const totalFilled=daily.reduce((n,x)=>n+x.filled,0),totalSlots=list.length*dates.length;
- const totals=Object.fromEntries(ST.map(k=>[k,daily.reduce((n,x)=>n+x.counts[k],0)]));
- const pending=list.reduce((n,[nis])=>n+dates.filter(d=>Object.prototype.hasOwnProperty.call(D,recKey(nis,d))&&editable(d)).length,0);
- const studentRows=list.map(([nis,s],i)=>`<tr>
-  <td>${i+1}</td><td>${esc(nis)}</td><td><b>${esc(s.name)}</b></td>
-  ${dates.map(date=>{
-   const v=val(nis,date),canWrite=editable(date);
-   return `<td><div class="yg-week-day-cell ${canWrite?'':'yg-week-readonly'}">
-    <select class="st" data-n="${esc(nis)}" data-date="${date}" aria-label="Status ${esc(s.name)} ${fmtDay(date)}" ${canWrite?'':'disabled'}>
-     <option value="">-</option>${ST.map(k=>`<option value="${k}" ${v.status===k?'selected':''}>${k} · ${SN[k]}</option>`).join('')}
-    </select>
-    <input class="nt" data-n="${esc(nis)}" data-date="${date}" value="${esc(v.note)}" placeholder="Catatan" aria-label="Catatan ${esc(s.name)} ${fmtDay(date)}" ${canWrite?'':'disabled'}>
-   </div></td>`;
-  }).join('')}
- </tr>`).join('');
- m.innerHTML=`${ph('Absensi Mingguan')}
- <div class="card">
-  <div class="tb yg-attendance-filter-row" style="margin-bottom:12px">
-   <div class="fld"><span>Batch</span><select id="ab">${bOpts(A.b)||"<option value=''> (belum ada batch) </option>"}</select></div>
-   <div class="fld"><span>Kelas</span><select id="ac">${cOpts(A.b,cid)||"<option value=''> (belum ada kelas) </option>"}</select></div>
-   <div class="fld"><span>Pilih tanggal</span><input type="date" id="ad" value="${anchor}" ${can('edit')?'':`max="${today()}"`}></div>
-   <div class="row yg-attendance-week-actions" style="margin:0;gap:7px">
-    <button class="g" id="prevWeek" ${can('edit')?'':'disabled'} title="Minggu sebelumnya">‹</button>
-    <button class="g" id="thisWeek">Minggu ini</button>
-    <button class="g" id="nextWeek" ${can('edit')?'':'disabled'} title="Minggu berikutnya">›</button>
-   </div>
-  </div>
-  <div class="yg-attendance-week-meta">
-   <div><b>Batch:</b> ${esc(A.b==='_none'?'Tanpa Batch':bName(A.b))}</div>
-   <div><b>Kelas:</b> ${esc(S.classes[cid]?.name||'-')}</div>
-   <div><b>Minggu belajar:</b> ${fmtRange(dates[0])} – ${fmtRange(dates[4])}</div>
-  </div>
-  <div class="yg-attendance-week-summary">
-   ${daily.map(x=>`<div class="yg-attendance-day-stat">
-    <b>${fmtDay(x.date)}</b>
-    <span>Terisi ${x.filled} / ${list.length}</span>
-    <small>H ${x.counts.H} · I ${x.counts.I} · S ${x.counts.S} · A ${x.counts.A} · L ${x.counts.L}</small>
-   </div>`).join('')}
-  </div>
-  <div class="row mu" style="flex-wrap:wrap;gap:8px 14px;margin:0 0 12px">
-   <span>Total terisi: <b>${totalFilled}</b> / ${totalSlots}</span>
-   <span>Belum diisi: <b>${totalSlots-totalFilled}</b></span>
-   ${ST.map(k=>`<span class="tag" style="background:${SC[k]}">${k} ${totals[k]}</span>`).join(' ')}
-   <span>Perubahan belum disimpan: <b>${pending}</b></span>
-  </div>
-  <div class="row" style="justify-content:flex-end;flex-wrap:wrap;margin:0 0 10px">
-   <button class="g" id="all" ${list.length&&dates.some(editable)?'':'disabled'}>Semua Hadir (5 Hari)</button>
-   <button class="b" id="sv" ${list.length?'':'disabled'}>Simpan Mingguan</button>
-  </div>
-  <div class="tw">
-   <table class="yg-attendance-week-table">
-    <thead><tr><th>No</th><th>NIS</th><th>Nama Siswa</th>${dates.map(date=>`<th><div class="yg-week-day-head"><b>${new Intl.DateTimeFormat('id-ID',{timeZone:'UTC',weekday:'long'}).format(new Date(date+'T00:00:00Z'))}</b><span>${fmtRange(date)}</span></div></th>`).join('')}</tr></thead>
-    <tbody>${studentRows||`<tr><td colspan="8" class="mu">Tidak ada siswa aktif di kelas ini.</td></tr>`}</tbody>
-   </table>
-  </div>
-  <p class="mu" style="font-size:12px;margin:10px 0 0">Pencatatan sekolah ditampilkan Senin–Jumat. Hari yang tidak dapat diedit tetap terlihat agar riwayat mingguan dapat diperiksa.</p>
- </div>`;
- $('#ab').onchange=e=>{A.b=e.target.value;A.c='';render()};
- $('#ac').onchange=e=>{A.c=e.target.value;render()};
- $('#ad').onchange=e=>{
-  const next=e.target.value||today();
-  if(!can('edit')&&next!==today()){toast('Izin memilih tanggal selain hari ini tidak tersedia.');A.d=today()}
-  else A.d=next;
-  render();
- };
- $('#prevWeek').onclick=()=>{if(!can('edit'))return;A.d=dateAt(start,-7);render()};
- $('#nextWeek').onclick=()=>{if(!can('edit'))return;A.d=dateAt(start,7);render()};
- $('#thisWeek').onclick=()=>{A.d=today();render()};
- m.querySelectorAll('.st').forEach(s=>s.onchange=()=>{
-  const nis=s.dataset.n,date=s.dataset.date,k=recKey(nis,date);
-  D[k]={...val(nis,date),status:s.value};dirty=true;render();
- });
- m.querySelectorAll('.nt').forEach(s=>s.oninput=()=>{
-  const nis=s.dataset.n,date=s.dataset.date,k=recKey(nis,date);
-  D[k]={...val(nis,date),note:s.value};dirty=true;
- });
- $('#all').onclick=()=>{
-  let count=0;
-  list.forEach(([nis])=>dates.forEach(date=>{
-   if(!editable(date))return;
-   D[recKey(nis,date)]={...val(nis,date),status:'H'};count++;
-  }));
-  if(!count){toast('Tidak ada tanggal yang dapat diedit.');return}
-  dirty=true;render();toast(String(count)+' status disiapkan sebagai Hadir. Tekan Simpan Mingguan.');
- };
- $('#sv').onclick=async()=>{
-  const changes=[];
-  list.forEach(([nis])=>dates.forEach(date=>{
-   const k=recKey(nis,date);
-   if(editable(date)&&Object.prototype.hasOwnProperty.call(D,k))changes.push({nis,date,key:k,value:D[k]});
-  }));
-  if(!changes.length){toast('Belum ada perubahan absensi.');return}
-  const overwrites=changes.filter(x=>S.att[x.key]&&S.att[x.key].status!==x.value.status).length;
-  const overwriteText=overwrites?', '+overwrites+' menimpa status lama':'';
-  const confirmText='Simpan absensi '+clsB(cid)+' untuk minggu '+fmtRange(dates[0])+' – '+fmtRange(dates[4])+'?\\n'+changes.length+' entri'+overwriteText+'.';
-  if(!await confirmX(confirmText))return;
-  try{
-   const diff=[];
-   await Promise.all(changes.map(async x=>{
-    const old=S.att[x.key],v=x.value;
-    if(!v.status){
-     if(old){await db.collection('attendance').doc(x.key).delete();delete S.att[x.key];diff.push(x.date+' '+x.nis+':'+old.status+'→kosong')}
-     return;
-    }
-    const data={date:x.date,nis:x.nis,classId:cid,status:v.status,note:v.note||'',by:me.name,byPhone:me.phone,byId:me.id,at:new Date().toISOString()};
-    await db.collection('attendance').doc(x.key).set(data);
-    S.att[x.key]=data;
-    if(!old||old.status!==v.status||old.note!==(v.note||''))diff.push(x.date+' '+x.nis+':'+(old?old.status:'-')+'→'+v.status);
-   }));
-   await log('absensi',clsB(cid)+' '+dates[0]+'–'+dates[4]+': '+changes.length+' entri disimpan'+(diff.length?' | '+diff.slice(0,40).join(', '):''));
-   D={};dirty=false;toast('Absensi mingguan berhasil disimpan.');render();
-  }catch(e){toast('Gagal menyimpan: '+(e.message||e.code||''))}
- };
+ const val=n=>D[n]||(S.att[date+'_'+n]?{status:S.att[date+'_'+n].status,note:S.att[date+'_'+n].note||''}:{status:'',note:''});
+ const cnt=k=>list.filter(([n])=>val(n).status===k).length,filled=list.filter(([n])=>val(n).status).length;
+ m.innerHTML=`${ph('Absensi Harian')}
+ <div class='card'><div class='tb yg-attendance-filter-row' style='margin-bottom:14px'><div class='fld'><span>1. Batch</span><select id='ab'>${bOpts(A.b)||"<option value=''>(belum ada batch)</option>"}</select></div><div class='fld'><span>2. Kelas</span><select id='ac'>${cOpts(A.b,cid)||"<option value=''>(belum ada kelas)</option>"}</select></div><div class='fld'><span>3. Tanggal</span><input type='date' id='ad' value='${date}' ${can('edit')?'':`max='${today()}'`}></div><div class='row' style='margin:0 0 0 auto'><button class='g' id='all'>Semua Hadir</button><button class='b' id='sv' ${list.length?'':'disabled'}>Simpan</button></div></div>
+ <div style='margin:0 0 12px;padding:12px 14px;border-radius:10px;background:var(--pr2);color:var(--tx);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center'>
+  <b>Batch: ${esc(A.b==='_none'?'Tanpa Batch':bName(A.b))}</b>
+  <b>Kelas: ${esc(S.classes[cid]?.name||'-')}</b>
+  <b>${esc(new Date(date+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</b>
+ </div>
+ <div class='row mu'>Terisi: <b>${filled}</b> · Belum: <b>${list.length-filled}</b> ${ST.map(k=>`<span class='tag' style='background:${SC[k]}'>${k} ${cnt(k)}</span>`).join(' ')}</div>
+ <div class='tw'><table><tr><th>No</th><th>NIS</th><th>Nama</th><th>Status</th><th>Catatan</th></tr>${list.map(([n,s],i)=>{const v=val(n);return `<tr class='s${v.status}'><td>${i+1}</td><td>${esc(n)}</td><td>${esc(s.name)}</td><td><select data-n='${esc(n)}' class='st'><option value=''>-</option>${ST.map(k=>`<option value='${k}' ${v.status===k?'selected':''}>${k} · ${SN[k]}</option>`).join('')}</select></td><td><input class='nt' data-n='${esc(n)}' value='${esc(v.note)}'></td></tr>`}).join('')||"<tr><td colspan='5' class='mu'>Tidak ada siswa aktif di kelas ini.</td></tr>"}</table></div></div>`;
+ $('#ab').onchange=e=>{A.b=e.target.value;A.c='';render()};$('#ac').onchange=e=>{A.c=e.target.value;render()};$('#ad').onchange=e=>{const next=e.target.value||today();if(!can('edit')&&next<today()){toast('Izin edit absensi tanggal lalu tidak tersedia.');A.d=today()}else A.d=next;render()};
+ m.querySelectorAll('.st').forEach(s=>s.onchange=()=>{D[s.dataset.n]={...val(s.dataset.n),status:s.value};dirty=true;render()});
+ m.querySelectorAll('.nt').forEach(s=>s.oninput=()=>{D[s.dataset.n]={...val(s.dataset.n),note:s.value};dirty=true});
+ $('#all').onclick=()=>{list.forEach(([n])=>{D[n]={...val(n),status:'H'}});dirty=true;render()};
+ $('#sv').onclick=async()=>{if(!can('edit')&&date<today()){toast('Izin edit absensi tanggal lalu tidak tersedia.');return}const ch=list.filter(([n])=>!!D[n]);if(!ch.length){toast('Belum ada status yang diisi.');return}
+  const over=ch.filter(([n])=>S.att[date+'_'+n]&&S.att[date+'_'+n].status!==D[n].status).length;
+  if(!await confirmX(`Simpan absensi ${clsB(cid)} tanggal ${date}?\n${ch.length} siswa${over?`, ${over} menimpa data lama`:''}.`))return;
+  try{const diff=[];await Promise.all(ch.map(([n])=>{const o=S.att[date+'_'+n],v=D[n];if(!v.status){if(o){diff.push(n+':'+o.status+'→kosong');return db.collection('attendance').doc(date+'_'+n).delete()}return Promise.resolve()}if(!o||o.status!==v.status)diff.push(n+':'+(o?o.status:'-')+'→'+v.status);return db.collection('attendance').doc(date+'_'+n).set({date,nis:n,classId:cid,status:v.status,note:v.note||'',by:me.name,byPhone:me.phone,byId:me.id,at:new Date().toISOString()})}));
+   await log('absensi',`${clsB(cid)} ${date}: ${ch.length} disimpan`+(diff.length?' | '+diff.slice(0,30).join(', '):''));D={};dirty=false;toast('Absensi berhasil disimpan.');render()}catch(e){toast('Gagal menyimpan: '+(e.message||e.code||''))}};
 }
 function nilaiv3(m){
  const f=window._nf=window._nf||{date:today(),b:null,cid:'',cat:CATS[0],type:TYPES[0],title:'',note:'',sel:{},tip:false};f.sel=f.sel||{};
