@@ -753,13 +753,20 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 .ph{display:flex!important;justify-content:space-between!important;align-items:flex-start!important;gap:18px!important;flex-wrap:wrap!important;margin-bottom:18px!important}
 .ph-title h2{margin:0!important}
 .ph .phr{display:flex!important;align-items:flex-start!important;justify-content:flex-end!important;gap:16px!important;flex-wrap:wrap!important;margin-left:auto!important}
-.yg-ph-account-stack{display:flex;flex-direction:column;gap:8px;width:260px;max-width:100%;margin-right:8px}
-.yg-ph-account-stack .usr{width:100%!important;min-width:0!important;max-width:none!important;min-height:54px!important;height:auto!important;box-sizing:border-box!important}
-.yg-ph-account-stack .yg-cal-launch{width:100%!important;min-width:0!important;max-width:none!important;height:54px!important;min-height:54px!important;box-sizing:border-box!important}
+.yg-ph-account-stack{display:flex;flex-direction:row;align-items:stretch;gap:10px;width:auto;max-width:100%;margin-right:0}
+ .yg-ph-account-stack .usr,.yg-ph-account-stack .yg-cal-launch{width:244px!important;min-width:210px!important;max-width:244px!important;min-height:54px!important;height:54px!important;flex:0 1 244px;box-sizing:border-box!important}
+ .yg-ph-account-stack .usr{padding:10px 14px!important;border:1px solid var(--bd)!important;border-radius:13px!important;background:var(--card)!important;color:var(--tx)!important;box-shadow:0 3px 12px rgba(25,48,85,.07)!important}
+ .yg-ph-account-stack .yg-cal-launch{justify-content:flex-start!important}
 .yg-theme-toggle{width:148px;min-width:148px;min-height:54px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:9px 13px;border:1px solid var(--bd);border-radius:13px;background:var(--card);color:var(--tx);box-shadow:0 3px 12px rgba(25,48,85,.09);cursor:pointer}
 .yg-theme-toggle span{font-size:11px;color:var(--mu);font-weight:600}
 .yg-theme-toggle b{font-size:14px;color:var(--pr)}
-.yg-dashboard-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:142px;margin:0 0 14px;padding:22px 28px;border:1px solid rgba(85,125,190,.2);border-radius:18px;background:linear-gradient(112deg,#102b52 0%,#194d84 48%,#537db1 100%);color:#fff;box-shadow:0 10px 28px rgba(20,53,96,.14)}
+.yg-dashboard-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:190px;margin:0 0 14px;padding:26px 30px;border:1px solid rgba(85,125,190,.2);border-radius:18px;background:linear-gradient(112deg,#102b52 0%,#194d84 48%,#537db1 100%);color:#fff;box-shadow:0 10px 28px rgba(20,53,96,.14)}
+.yg-hero-art-wrap{position:absolute;z-index:0;right:0;top:0;bottom:0;width:58%;overflow:hidden;pointer-events:none;opacity:.95}
+.yg-hero-art{display:block;width:100%;height:100%;object-fit:cover;object-position:center 52%;filter:saturate(1.08) brightness(.9);transform:scale(1.06);animation:ygArtPan 22s ease-in-out infinite alternate;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 13%,#000 39%)}
+.yg-hero-art-wrap:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,43,82,.48),transparent 42%,rgba(16,43,82,.08))}
+.yg-hero-petal{position:absolute;z-index:2;width:12px;height:17px;border-radius:90% 0 90% 0;background:linear-gradient(145deg,#ffe4ef,#e98cb7);opacity:.86;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(20,28,54,.22));animation:ygPetalDrift 9s linear infinite}
+.yg-hero-petal-a{left:52%;top:-18px;animation-delay:-1s}.yg-hero-petal-b{left:66%;top:12px;animation-delay:-5s;transform:scale(.8)}.yg-hero-petal-c{left:83%;top:-24px;animation-delay:-3s;transform:scale(1.15)}.yg-hero-petal-d{left:93%;top:36px;animation-delay:-7s;transform:scale(.72)}
+.yg-hero-copy{max-width:54%}
 .yg-hero-copy{position:relative;z-index:2}.yg-hero-eyebrow{display:block;margin-bottom:7px;font-size:10px;font-weight:800;letter-spacing:2.5px;color:#dceaff}
 .yg-hero-copy h3{margin:0;font:800 clamp(25px,3vw,36px)/1.05 system-ui,sans-serif;letter-spacing:2px;color:#fff}.yg-hero-copy h3 em{font-style:normal;color:#f3d99a}
 .yg-hero-copy p{margin:8px 0 3px;font-size:14px;color:#eff5ff}.yg-hero-copy small{font-size:11px;letter-spacing:1.8px;color:#c5d8f2}
@@ -771,6 +778,8 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 .yg-hero-orbit{position:absolute;z-index:1;border:1px solid rgba(255,255,255,.12);border-radius:50%;pointer-events:none}.yg-hero-orbit-one{width:220px;height:220px;right:22%;top:-40px;transform:rotate(-24deg)}.yg-hero-orbit-two{width:320px;height:320px;right:17%;top:-88px;transform:rotate(25deg)}
 @keyframes ygSealFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
 @keyframes ygGlowDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-18px,12px) scale(1.12)}}
+@keyframes ygArtPan{0%{transform:scale(1.06) translateX(0)}100%{transform:scale(1.16) translateX(-2.4%)}}
+@keyframes ygPetalDrift{0%{transform:translate3d(0,-8px,0) rotate(0) scale(.75);opacity:0}12%{opacity:.9}100%{transform:translate3d(-72px,220px,0) rotate(560deg) scale(1.08);opacity:0}}
 .yg-dashboard-filter-row .fld>span,.yg-attendance-filter-row .fld>span,.yg-monitor-filter-row .fld>span,.yg-discipline-filter-row .fld>span,.yg-report-filter-grid .fld>span,.yg-report-search-grid .fld>span{display:none!important}
 .yg-dashboard-filter-row .fld,.yg-attendance-filter-row .fld,.yg-monitor-filter-row .fld,.yg-discipline-filter-row .fld,.yg-report-filter-grid .fld,.yg-report-search-grid .fld{gap:0!important}
 .yg-attendance-filter-row .fld select,.yg-attendance-filter-row .fld input{min-height:40px}
@@ -783,8 +792,13 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 .yg-period-picker .per{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.yg-period-picker .per select{min-width:190px;min-height:40px;font-weight:600;background:var(--bg)}.yg-period-picker .per input{min-height:40px}
 .yg-grade-period-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.yg-grade-period-stats>div{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}
 .yg-grade-period-stats span{font-size:12px;color:var(--mu)}.yg-grade-period-stats b{font-size:22px;color:var(--pr)}
-@media(max-width:760px){.ph{align-items:stretch!important}.ph .phr{width:100%;justify-content:space-between!important}.yg-ph-account-stack{width:min(260px,calc(100% - 160px));margin-right:0}.yg-theme-toggle{width:140px;min-width:140px}.yg-dashboard-hero{min-height:130px;padding:18px 20px}.yg-hero-mark{width:68px;height:68px;flex-basis:68px}.yg-hero-mark span{font-size:23px}.yg-hero-mark b{right:15px;bottom:11px}.yg-hero-mark i{left:12px;bottom:11px}.yg-discipline-search-field{width:100%!important;max-width:100%!important;min-width:100%!important}.yg-grade-period-stats{grid-template-columns:1fr}.yg-period-picker,.yg-period-picker .per{width:100%}.yg-period-picker .per select{width:100%}}
+@media(max-width:760px){.ph{align-items:stretch!important}.ph .phr{width:100%;justify-content:space-between!important}.yg-ph-account-stack{width:100%;flex-wrap:wrap;gap:8px;margin-right:0}.yg-ph-account-stack .usr,.yg-ph-account-stack .yg-cal-launch{width:100%!important;min-width:100%!important;max-width:none!important;flex:1 1 100%}.yg-theme-toggle{width:140px;min-width:140px}.yg-dashboard-hero{min-height:174px;padding:18px 20px}.yg-hero-copy{max-width:65%}.yg-hero-art-wrap{width:70%;opacity:.72}.yg-hero-mark{width:68px;height:68px;flex-basis:68px}.yg-hero-mark span{font-size:23px}.yg-hero-mark b{right:15px;bottom:11px}.yg-hero-mark i{left:12px;bottom:11px}.yg-discipline-search-field{width:100%!important;max-width:100%!important;min-width:100%!important}.yg-grade-period-stats{grid-template-columns:1fr}.yg-period-picker,.yg-period-picker .per{width:100%}.yg-period-picker .per select{width:100%}}
+@media(max-width:1100px) and (min-width:761px){.yg-ph-account-stack{flex-wrap:wrap;max-width:500px}.yg-ph-account-stack .usr,.yg-ph-account-stack .yg-cal-launch{flex:1 1 210px;min-width:210px!important;width:auto!important;max-width:none!important}.yg-dashboard-hero{min-height:180px}}
 @media(prefers-reduced-motion:reduce){.yg-hero-mark,.yg-hero-glow{animation:none!important}}
+
+@keyframes ygArtPan{0%{transform:scale(1.06) translateX(0)}100%{transform:scale(1.16) translateX(-2.4%)}}
+@keyframes ygPetalDrift{0%{transform:translate3d(0,-8px,0) rotate(0) scale(.75);opacity:0}12%{opacity:.9}100%{transform:translate3d(-72px,220px,0) rotate(560deg) scale(1.08);opacity:0}}
+@media(prefers-reduced-motion:reduce){.yg-hero-art,.yg-hero-petal{animation:none!important}}
 </style>
 <script id="yg-theme-init">try{const saved=localStorage.getItem('yg-theme-mode');document.documentElement.setAttribute('data-theme',saved==='dark'?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}</script>
 
@@ -1147,15 +1161,8 @@ function laporan(m){
  <label class='fld'><span>Sampai tanggal</span><input id='rto' type='date' value='${esc(rangeEnd)}'></label>
  <button class='g' id='pr'>Cetak</button>${can('export')?`<button class='b' id='pd'>Unduh PDF</button>`:''}
  </div>
- <div class='yg-recap-summary' aria-label='Ringkasan laporan'>
-  <div class='yg-recap-summary-row'><span>Batch</span><b>${esc(summary.batch)}</b></div>
-  <div class='yg-recap-summary-row'><span>Kelas</span><b>${esc(summary.className)}</b></div>
-  <div class='yg-recap-summary-row'><span>Periode</span><b>${esc(summary.period)}</b></div>
-  <div class='yg-recap-summary-row'><span>Jumlah siswa</span><b>${summary.students}</b></div>
-  <div class='yg-recap-summary-row'><span>Rata-rata kehadiran</span><b>${esc(summary.attendance)}</b></div>
-  <div class='yg-recap-summary-row'><span>Rata-rata akademik</span><b>${esc(summary.academic)}</b></div>
- </div>
- <div class='row' style='gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0'>
+ <div class='yg-recap-summary' aria-label='Ringkasan laporan'><div class='yg-recap-summary-title'><span>📋</span><b>Informasi<br>Rekap</b></div><div class='yg-recap-summary-card yg-recap-batch'><small><i>🗂️</i>Batch</small><b>${esc(summary.batch)}</b></div><div class='yg-recap-summary-card yg-recap-class'><small><i>👥</i>Kelas</small><b>${esc(summary.className)}</b></div><div class='yg-recap-summary-card yg-recap-period'><small><i>🗓️</i>Periode</small><b>${esc(summary.period)}</b></div><div class='yg-recap-summary-card yg-recap-students'><small><i>🎓</i>Jumlah Siswa</small><b>${summary.students}</b></div><div class='yg-recap-summary-card yg-recap-attendance'><small><i>✅</i>Rata-rata Kehadiran</small><b>${esc(summary.attendance)}</b></div><div class='yg-recap-summary-card yg-recap-academic'><small><i>🏅</i>Rata-rata Akademik</small><b>${esc(summary.academic)}</b></div></div>
+<div class='row' style='gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0'>
   <label style='display:flex;align-items:center;gap:7px'><input type='checkbox' id='rselectall' ${allSelected?'checked':''}> Pilih semua siswa yang tampil</label>
   <span class='mu' id='rselectedcount'>${selected.length} siswa dipilih</span>
   <button class='g' id='rprintselected' ${selected.length?'':'disabled'}>Cetak pilihan</button>
@@ -1266,11 +1273,7 @@ function laporan(m){
  grid-template-columns:repeat(4,minmax(0,1fr))!important;
  gap:10px!important;
 }
-#app main#main .yg-report-search-grid{
- grid-template-columns:minmax(220px,1.4fr) minmax(150px,1fr) minmax(150px,1fr) 90px 120px!important;
- gap:10px!important;
- align-items:stretch!important;
-}
+#app main#main .yg-report-search-grid{grid-template-columns:repeat(3,minmax(0,1fr)) 90px 120px!important;gap:10px!important;align-items:stretch!important}
 #app main#main .yg-report-search-grid .fld{min-width:0;width:100%}
 #app main#main .yg-report-search-grid>button{
  min-width:0;
@@ -1300,52 +1303,21 @@ function laporan(m){
  min-width:200px;
  max-width:none;
 }
-#app main#main .yg-recap-summary{
- display:flex;
- flex-direction:column;
- gap:5px;
- margin:14px 0 12px;
- padding:12px 14px;
- border:1px solid color-mix(in srgb,var(--pr) 18%,var(--bd));
- border-left:4px solid var(--brand,var(--pr));
- border-radius:12px;
- background:linear-gradient(135deg,color-mix(in srgb,var(--pr2) 88%,var(--card)),var(--card));
- box-shadow:0 3px 12px rgba(35,55,75,.045);
-}
-#app main#main .yg-recap-summary-row{
- display:grid;
- grid-template-columns:minmax(145px,185px) minmax(0,1fr);
- gap:12px;
- align-items:center;
- padding:6px 8px;
- border-bottom:1px solid color-mix(in srgb,var(--pr) 10%,var(--bd));
-}
-#app main#main .yg-recap-summary-row:last-child{border-bottom:0}
-#app main#main .yg-recap-summary-row span{
- color:var(--pr);
- font-size:12px;
- font-weight:800;
- letter-spacing:.015em;
-}
-#app main#main .yg-recap-summary-row b{
- color:var(--tx);
- font-size:13px;
- font-weight:750;
- overflow-wrap:anywhere;
-}
-@media(max-width:1050px){
- #app main#main .yg-report-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- #app main#main .yg-report-search-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- #app main#main .yg-report-search-grid .fld:first-child{grid-column:1/-1}
- #app main#main .yg-report-search-grid>button{width:100%}
-}
+#app main#main .yg-recap-summary{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;margin:14px 0 12px;padding:10px;border:1px solid color-mix(in srgb,var(--pr) 18%,var(--bd));border-radius:15px;background:linear-gradient(135deg,color-mix(in srgb,var(--pr2) 76%,var(--card)),var(--card));box-shadow:0 4px 15px rgba(35,55,75,.06)}
+#app main#main .yg-recap-summary-title,#app main#main .yg-recap-summary-card{min-width:0;min-height:88px;box-sizing:border-box;border-radius:12px;display:flex;flex-direction:column;justify-content:center;padding:12px 13px}
+#app main#main .yg-recap-summary-title{flex-direction:row;align-items:center;gap:10px;background:linear-gradient(145deg,#1559b7,#0d3f8e);color:#fff}
+#app main#main .yg-recap-summary-title span{font-size:25px;line-height:1}#app main#main .yg-recap-summary-title b{font-size:15px;line-height:1.25;color:#fff}
+#app main#main .yg-recap-summary-card small{display:flex;align-items:center;gap:6px;margin-bottom:7px;color:#516680;font-size:11px;font-weight:750;line-height:1.25}#app main#main .yg-recap-summary-card small i{font-style:normal;font-size:17px}
+#app main#main .yg-recap-summary-card b{color:#17365f;font-size:17px;font-weight:850;line-height:1.2;overflow-wrap:anywhere}
+#app main#main .yg-recap-batch{background:#e1f0ff}#app main#main .yg-recap-class{background:#eee9ff}#app main#main .yg-recap-period{background:#def7e9}#app main#main .yg-recap-students{background:#fff1d9}#app main#main .yg-recap-attendance{background:#dff1ff}#app main#main .yg-recap-academic{background:#ffe8f0}
+@media(max-width:1050px){#app main#main .yg-report-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#app main#main .yg-report-search-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#app main#main .yg-report-search-grid .fld:first-child{grid-column:1/-1}#app main#main .yg-report-search-grid>button{width:100%}#app main#main .yg-recap-summary{grid-template-columns:repeat(4,minmax(0,1fr))}#app main#main .yg-recap-summary-title{grid-column:1/-1}}
+@media(max-width:760px){#app main#main .yg-recap-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){
  #app main#main .yg-report-filter-grid,
  #app main#main .yg-report-search-grid{grid-template-columns:minmax(0,1fr)!important}
  #app main#main .yg-report-search-grid .fld:first-child{grid-column:auto}
  #app main#main .yg-report-search-grid>button{width:100%}
- #app main#main .yg-recap-summary{padding:10px}
- #app main#main .yg-recap-summary-row{grid-template-columns:minmax(0,112px) minmax(0,1fr);gap:8px;padding:7px 5px}
+ #app main#main .yg-recap-summary{grid-template-columns:minmax(0,1fr);padding:9px}#app main#main .yg-recap-summary-title{grid-column:auto;min-height:66px}#app main#main .yg-recap-summary-card{min-height:66px}
  #app main#main .yg-assessment-info-row>.fld,
  #app main#main .yg-assessment-detail-row>.fld,
  #app main#main .yg-assessment-detail-row>.yg-assessment-title-field,
@@ -1557,7 +1529,7 @@ function dash4(m){
  const card=(ic,bg,l,v,sub)=>`<div class='sc'><span class='ic' style='background:${bg}'>${ic}</span><div><small>${l}</small><b>${v}</b>${sub?`<span class='ok' style='font-size:12px'>${sub}</span>`:''}</div></div>`;
  m.innerHTML=`${ph('Dashboard')}
  
- <section class='yg-dashboard-hero' aria-label='LPK Yoshida Gakkou'><div class='yg-hero-glow yg-hero-glow-a'></div><div class='yg-hero-glow yg-hero-glow-b'></div><div class='yg-hero-copy'><span class='yg-hero-eyebrow'>LPK · PUSAT PELATIHAN</span><h3>YOSHIDA <em>GAKKOU</em></h3><p>日本語を学び、未来への一歩を。</p><small>吉田学校 · YOSHIDA GAKKOU</small></div><div class='yg-hero-mark' aria-hidden='true'><span>吉</span><b>田</b><i>学校</i></div><div class='yg-hero-orbit yg-hero-orbit-one'></div><div class='yg-hero-orbit yg-hero-orbit-two'></div></section>
+ <section class='yg-dashboard-hero' aria-label='LPK Yoshida Gakkou'><div class='yg-hero-art-wrap'><img class='yg-hero-art' src='dashboard-japan-banner.svg' alt='Ilustrasi Jepang bergaya anime dengan Gunung Fuji, pagoda, torii, sakura, dan siswa'></div><div class='yg-hero-glow yg-hero-glow-a'></div><div class='yg-hero-glow yg-hero-glow-b'></div><span class='yg-hero-petal yg-hero-petal-a'></span><span class='yg-hero-petal yg-hero-petal-b'></span><span class='yg-hero-petal yg-hero-petal-c'></span><span class='yg-hero-petal yg-hero-petal-d'></span><div class='yg-hero-copy'><span class='yg-hero-eyebrow'>LPK · PUSAT PELATIHAN</span><h3>YOSHIDA <em>GAKKOU</em></h3><p>日本語を学び、未来への一歩を。</p><small>吉田学校 · YOSHIDA GAKKOU</small></div><div class='yg-hero-mark' aria-hidden='true'><span>吉</span><b>田</b><i>学校</i></div><div class='yg-hero-orbit yg-hero-orbit-one'></div><div class='yg-hero-orbit yg-hero-orbit-two'></div></section>
  <div class='card'><div class='tb yg-dashboard-filter-row'><div class='fld'><span>Periode</span>${perHTML(F.p,'dp')}</div><div class='fld'><span>Batch</span><select id='db'>${bOpts(F.b,'Semua batch')}</select></div><div class='fld'><span>Kelas</span><select id='dc'>${cOpts(F.b,F.c,'Semua kelas')}</select></div></div></div>
  <div class='sc5'>${card('👥','#e3eefe','Total Siswa',sc.length)}${card('✅','#dcf5e6','Siswa Aktif',nAct,sc.length?fm(Math.round(nAct/sc.length*1000)/10)+'%':'')}${card('🏫','#efe3fb','Total Kelas',nCls)}${card('🎓','#fdeccf','Total Pengguna',nSen===null?'–':nSen)}${card('📊','#d6f4f4','Rata-rata Akademik',fm(av))}</div>
  <div class='card'><div class='row' style='justify-content:space-between;margin-bottom:10px'><b style='font-size:17px'>🏫 Rekapitulasi per Kelas</b><div class='row' style='margin:0'><span class='mu'>Batch:</span><select id='rb'>${bOpts(F.rb,'Semua batch')}</select><span class='mu'>Kelas:</span><select id='rc'>${cOpts(F.rb,F.rc,'Semua kelas')}</select></div></div><div class='tw'><table><tr><th>Kelas</th><th>Batch</th><th>Siswa</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Libur</th><th>Kehadiran</th><th></th></tr>${rows.map(x=>`<tr><td><b>${esc(x.c.name)}</b></td><td class='mu'>${esc(noB(x.c)?'-':bName(x.c.batchId))}</td><td>${x.n}</td><td>${x.k.H}</td><td>${x.k.I}</td><td>${x.k.S}</td><td>${x.k.A}</td><td>${x.k.L}</td><td><div class='row' style='margin:0;gap:8px;flex-wrap:nowrap'><b style='min-width:46px'>${x.p===null?'–':fm(x.p)+'%'}</b><div class='pb'><i style='width:${x.p||0}%'></i></div></div></td><td><button class='g' data-go='${x.i}' title='Lihat kelas ini'>›</button></td></tr>`).join('')||"<tr><td colspan='10' class='mu'>Belum ada kelas.</td></tr>"}${rows.length>1?`<tr style='font-weight:700;background:var(--pr2)'><td>Total</td><td></td><td>${tot.n}</td><td>${tot.H}</td><td>${tot.I}</td><td>${tot.S}</td><td>${tot.A}</td><td>${tot.L}</td><td>${td?fm(Math.round(tot.H/td*1000)/10)+'%':'–'}</td><td></td></tr>`:''}</table></div></div>
@@ -1706,19 +1678,12 @@ async function loadDisciplinePanel(){
   .filter(([nis,st])=>classIds.has(st.classId)&&st.status!=='Nonaktif')
   .sort((a,b)=>byName(a,b));
 
- // Daftar minggu disaring memakai kalender bersama.
- // Minggu yang seluruh hari Senin-Jumat-nya libur tidak tersedia.
- const weeks=Array.from({length:104},(_,i)=>{
-  const d=new Date(weekStartOf(today())+'T00:00:00Z');
-  d.setUTCDate(d.getUTCDate()-7*i);
-  return d.toISOString().slice(0,10);
- }).filter(w=>ygCalWeekHasLearningDay(w));
-
- let selectedWeek=window._disciplineWeekStart;
- if(!weeks.includes(selectedWeek)){
-  selectedWeek=weeks[0]||'';
-  window._disciplineWeekStart=selectedWeek;
- }
+ // Tanggal bebas dipilih; data skor lama tetap dikelompokkan per minggu.
+ let selectedDate=window._disciplineDate||today();
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(selectedDate))selectedDate=today();
+ window._disciplineDate=selectedDate;
+ const selectedWeek=weekStartOf(selectedDate);
+ window._disciplineWeekStart=selectedWeek;
 
  try{
   const nisList=allStudents.map(([nis])=>nis);
@@ -1809,9 +1774,7 @@ async function loadDisciplinePanel(){
   const classList=classOptions.map(([id,c])=>
    `<option value='${esc(id)}' ${id===window._disciplineClass?'selected':''}>${esc(c.name)}</option>`
   ).join('');
-  const weekOptions=weeks.map(w=>
-   `<option value='${w}' ${w===selectedWeek?'selected':''}>${esc(weekLabel(w))}</option>`
-  ).join('');
+  const weekOptions='';
 
   host.innerHTML=`<div class='tb yg-discipline-filter-row' style='margin-bottom:12px;align-items:flex-end'>
    <div class='fld'><span>Batch</span>
@@ -1820,11 +1783,7 @@ async function loadDisciplinePanel(){
    <div class='fld'><span>Kelas</span>
     <select id='yg-discipline-class'><option value=''>Semua Kelas</option>${classList}</select>
    </div>
-   <div class='fld'><span>Minggu Penilaian (Senin–Jumat)</span>
-    <select id='yg-discipline-week' class='yg-disc-week-select' ${weeks.length?'':'disabled'}>
-     ${weekOptions||'<option value="">Tidak ada minggu belajar tersedia</option>'}
-    </select>
-   </div>
+   <div class='fld'><span>Tanggal Penilaian</span><input type='date' id='yg-discipline-date' value='${selectedDate}'></div>
    <div class='fld yg-discipline-search-field' style='min-width:190px;flex:1'>
     <span>Nama / NIS</span>
     <input type='search' id='yg-discipline-search'
@@ -1836,7 +1795,7 @@ async function loadDisciplinePanel(){
    </div>
   </div>
   <p class='yg-disc-calendar-note'>
-   Satu nilai untuk setiap siswa per minggu. Minggu yang seluruh hari Senin–Jumat-nya libur tidak tersedia. Sabtu dan Minggu tidak dihitung.
+   Tanggal dapat dipilih bebas melalui kalender. Agar kompatibel dengan data lama, nilai kedisiplinan tetap disimpan per minggu belajar (Senin–Jumat).
   </p>
   <div class='tw yg-scroll-five' id='yg-discipline-list'></div>
   `;
@@ -1850,10 +1809,7 @@ async function loadDisciplinePanel(){
    window._disciplineClass=e.target.value;
    loadDisciplinePanel();
   };
-  document.getElementById('yg-discipline-week').onchange=e=>{
-   window._disciplineWeekStart=e.target.value;
-   loadDisciplinePanel();
-  };
+  document.getElementById('yg-discipline-date').onchange=e=>{window._disciplineDate=e.target.value||today();window._disciplineWeekStart=weekStartOf(window._disciplineDate);loadDisciplinePanel()};
   document.getElementById('yg-discipline-search').oninput=e=>{
    window._disciplineQuery=e.target.value;
    paint();
