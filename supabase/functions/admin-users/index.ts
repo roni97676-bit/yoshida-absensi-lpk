@@ -23,18 +23,23 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const url = Deno.env.get('SUPABASE_URL');
-    const secretKeysRaw = Deno.env.get('SUPABASE_SECRET_KEYS');
+    const url = Deno.env.get('SUPABASE_URL')!;
 
-    if (!url || !secretKeysRaw) {
-      return json({ error: 'Konfigurasi Supabase tidak ditemukan.' }, 500);
-    }
+    const publishableKeys = JSON.parse(
+      Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') || '{}'
+    );
 
-    const secretKeys = JSON.parse(secretKeysRaw);
-    const serviceKey = secretKeys.default;
+    const secretKeys = JSON.parse(
+      Deno.env.get('SUPABASE_SECRET_KEYS') || '{}'
+    );
 
-    if (!serviceKey) {
-      return json({ error: 'Secret API Key default tidak ditemukan.' }, 500);
+    const publishableKey = publishableKeys.default;
+    const secretKey = secretKeys.default;
+
+    if (!publishableKey || !secretKey) {
+      return json({
+        error: 'Supabase publishable atau secret key tidak tersedia.'
+      }, 500);
     }
 
     const authHeader = req.headers.get('Authorization') || '';
@@ -44,49 +49,54 @@ Deno.serve(async (req) => {
       return json({ error: 'Token login tidak ditemukan.' }, 401);
     }
 
-    const admin = createClient(url, serviceKey, {
+    // Client khusus validasi pengguna
+    const authClient = createClient(url, publishableKey, {
       auth: {
-        autoRefreshToken: false,
         persistSession: false,
+        autoRefreshToken: false,
       },
     });
 
     const {
       data: { user: caller },
       error: authError,
-    } = await admin.auth.getUser(token);
+    } = await authClient.auth.getUser(token);
 
     if (authError || !caller) {
-      return json({ error: 'Unauthorized' }, 401);
+      return json({
+        error: 'Validasi token gagal',
+        auth_error: authError?.message ?? null,
+      }, 401);
     }
 
-    const { data: callerProfile } = await admin
+    // Client khusus operasi admin
+    const admin = createClient(url, secretKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    });
+
+    const {
+      data: callerProfile,
+      error: profileError,
+    } = await admin
       .from('app_users')
-      .select('role,active')
+      .select('role, active, is_master')
       .eq('id', caller.id)
       .maybeSingle();
 
     if (
+      profileError ||
       !callerProfile ||
-      callerProfile.role !== 'admin' ||
-      !callerProfile.active
+      callerProfile.is_master !== true ||
+      callerProfile.active !== true
     ) {
-      return json({
-        error: 'Hanya Master Admin yang boleh mengelola akun.',
-      }, 403);
+      return json({ error: 'Akses ditolak: hanya Master Admin aktif yang boleh mengelola akun.' }, 403);
     }
 
     const body = await req.json();
-    const {
-      action,
-      email,
-      name,
-      phone,
-      role,
-      perms,
-      password,
-      active,
-    } = body;
+    const { action, email, name, phone, role, perms, password, active } = body;
 
     if (!email || typeof email !== 'string') {
       return json({ error: 'Email wajib diisi.' }, 400);
@@ -95,9 +105,14 @@ Deno.serve(async (req) => {
     const normalizedEmail = email.trim().toLowerCase();
 
     if (action === 'create') {
+      const allowedRoles = ['sensei', 'pengawas', 'tester'];
+      const requestedRole = typeof role === 'string' ? role : 'sensei';
+      if (!allowedRoles.includes(requestedRole)) {
+        return json({ error: 'Role Admin hanya tersedia untuk Master Admin.' }, 400);
+      }
       if (!name || !password || password.length < 8) {
         return json({
-          error: 'Nama dan password minimal 8 karakter wajib diisi.',
+          error: 'Nama dan password minimal 8 karakter wajib diisi.'
         }, 400);
       }
 
@@ -107,25 +122,25 @@ Deno.serve(async (req) => {
         email_confirm: true,
       });
 
-      if (error) {
-        return json({ error: error.message }, 400);
-      }
+      if (error) return json({ error: error.message }, 400);
 
-      const { error: profileError } = await admin
+      const { error: insertError } = await admin
         .from('app_users')
         .insert({
           id: data.user.id,
           email: normalizedEmail,
           name,
           phone: phone || null,
-          role: role === 'admin' ? 'admin' : 'sensei',
-          perms: perms || {},
+          role: requestedRole,
+          perms: requestedRole === 'pengawas'
+            ? { rekap: true, export: true, edit: false, siswa: false }
+            : (perms || {}),
           active: true,
         });
 
-      if (profileError) {
+      if (insertError) {
         await admin.auth.admin.deleteUser(data.user.id);
-        return json({ error: profileError.message }, 400);
+        return json({ error: insertError.message }, 400);
       }
 
       return json({ ok: true });
@@ -133,70 +148,63 @@ Deno.serve(async (req) => {
 
     const {
       data: profile,
-      error: profileLookupError,
+      error: lookupError,
     } = await admin
       .from('app_users')
-      .select('id,email,role')
+      .select('id, email, role, is_master')
       .eq('email', normalizedEmail)
       .maybeSingle();
 
-    if (profileLookupError || !profile) {
+    if (lookupError || !profile) {
       return json({ error: 'Akun tidak ditemukan.' }, 404);
     }
 
-    if (
-      profile.id === caller.id &&
-      action === 'set-active' &&
-      active === false
-    ) {
-      return json({
-        error: 'Tidak bisa menonaktifkan akun sendiri.',
-      }, 400);
+    if (profile.is_master === true && action !== 'update') {
+      return json({ error: 'Akun Master Admin tidak boleh dinonaktifkan atau dihapus melalui pengelolaan akun.' }, 403);
     }
 
-    if (
-      profile.id === caller.id &&
-      action === 'update' &&
-      role !== 'admin'
-    ) {
+    if (profile.id === caller.id && action === 'set-active' && active === false) {
       return json({
-        error: 'Tidak bisa menurunkan peran akun sendiri.',
+        error: 'Tidak bisa menonaktifkan akun sendiri.'
       }, 400);
     }
 
     if (action === 'update') {
-      const patch: Record<string, unknown> = {
-        name,
-        phone: phone || null,
-        role: role === 'admin' ? 'admin' : 'sensei',
-        perms: perms || {},
-        updated_at: new Date().toISOString(),
-      };
+      const allowedRoles = ['sensei', 'pengawas', 'tester'];
+      const requestedRole = typeof role === 'string' ? role : 'sensei';
+      if (profile.is_master !== true && !allowedRoles.includes(requestedRole)) {
+        return json({ error: 'Peran tersebut tidak diizinkan. Admin hanya boleh menjadi Master Admin.' }, 400);
+      }
+      const patch: Record<string, unknown> = profile.is_master === true
+        ? { name, phone: phone || null, updated_at: new Date().toISOString() }
+        : {
+            name,
+            phone: phone || null,
+            role: requestedRole,
+            perms: requestedRole === 'pengawas'
+              ? { rekap: true, export: true, edit: false, siswa: false }
+              : (perms || {}),
+            updated_at: new Date().toISOString(),
+          };
 
       const { error } = await admin
         .from('app_users')
         .update(patch)
         .eq('id', profile.id);
 
-      if (error) {
-        return json({ error: error.message }, 400);
-      }
+      if (error) return json({ error: error.message }, 400);
 
       if (password) {
         if (password.length < 8) {
-          return json({
-            error: 'Password minimal 8 karakter.',
-          }, 400);
+          return json({ error: 'Password minimal 8 karakter.' }, 400);
         }
 
-        const { error: pwError } =
-          await admin.auth.admin.updateUserById(profile.id, {
-            password,
-          });
+        const { error: pwError } = await admin.auth.admin.updateUserById(
+          profile.id,
+          { password }
+        );
 
-        if (pwError) {
-          return json({ error: pwError.message }, 400);
-        }
+        if (pwError) return json({ error: pwError.message }, 400);
       }
 
       return json({ ok: true });
@@ -211,9 +219,7 @@ Deno.serve(async (req) => {
         })
         .eq('id', profile.id);
 
-      if (error) {
-        return json({ error: error.message }, 400);
-      }
+      if (error) return json({ error: error.message }, 400);
 
       return json({ ok: true });
     }
@@ -221,16 +227,13 @@ Deno.serve(async (req) => {
     if (action === 'delete') {
       if (profile.id === caller.id) {
         return json({
-          error: 'Tidak bisa menghapus akun sendiri.',
+          error: 'Tidak bisa menghapus akun sendiri.'
         }, 400);
       }
 
-      const { error } =
-        await admin.auth.admin.deleteUser(profile.id);
+      const { error } = await admin.auth.admin.deleteUser(profile.id);
 
-      if (error) {
-        return json({ error: error.message }, 400);
-      }
+      if (error) return json({ error: error.message }, 400);
 
       return json({ ok: true });
     }
@@ -239,7 +242,7 @@ Deno.serve(async (req) => {
 
   } catch (e) {
     return json({
-      error: e instanceof Error ? e.message : 'Internal error',
+      error: e instanceof Error ? e.message : 'Internal error'
     }, 500);
   }
 });
