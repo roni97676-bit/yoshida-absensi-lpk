@@ -25,10 +25,22 @@
         if (!/^[a-zA-Z0-9_]+$/.test(field)) throw new Error('Field pengurutan tidak valid.');
         q = q.order(`data->>${field}`, {ascending: this.sort.direction !== 'desc'});
       }
+      if (this.name === 'audit') q = q.order('id', {ascending:false});
       if (Number.isInteger(this.max) && this.max >= 0) q = q.limit(this.max);
       const {data,error} = await q;
       if (error) throw error;
       return (data || []).map(x => ({__id:x.id,__data:x.data || {}}));
+    }
+    async page(offset=0, limit=100) {
+      if (this.name !== 'audit') throw new Error('Pagination saat ini hanya tersedia untuk Riwayat Perubahan.');
+      if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new Error('Parameter halaman tidak valid.');
+      let q = sb.from('app_docs').select('id,data').eq('collection',this.name)
+        .order('data->>at',{ascending:false}).order('id',{ascending:false})
+        .range(offset,offset+limit);
+      const {data,error}=await q;
+      if(error) throw error;
+      const rows=data||[];
+      return {docs:rows.slice(0,limit).map(x=>({id:x.id,data:()=>x.data||{}})),hasMore:rows.length>limit};
     }
     onSnapshot(callback, onError) {
       let dead = false, busy = false, pending = false;
@@ -72,6 +84,7 @@
     doc: id => new Doc(name,id),
     orderBy: (field,direction) => new Query(name,{field,direction},null).orderBy(field,direction),
     limit: n => new Query(name,null,n),
+    page: (offset,limit) => new Query(name).page(offset,limit),
     onSnapshot: (cb,err) => new Query(name).onSnapshot(cb,err)
   }) };
   window.ygDownloads = { save: async ({filename,data}) => {
