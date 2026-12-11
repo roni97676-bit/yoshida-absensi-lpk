@@ -1038,17 +1038,29 @@ function laporan(m){
  // Ringkasan selalu dihitung dari daftar siswa yang benar-benar dicetak.
  // Untuk laporan pilihan, fungsi ini dipanggil ulang memakai `selected`,
  // sehingga angka ringkasan tidak lagi mengambil rata-rata seluruh kelas.
- const makeSubtitle=(list)=>{
+ const recapSummary=(list)=>{
   const totalHadir=list.reduce((sum,x)=>sum+x.a.at.H,0);
   const totalHari=list.reduce((sum,x)=>sum+x.a.at.H+x.a.at.I+x.a.at.S+x.a.at.A,0);
   const nilai=list.flatMap(x=>x.a.G.map(g=>+g.score));
-  return 'Batch: '+(r.batch?bName(r.batch):'Semua Batch')+
-   '  |  Kelas: '+(r.cid?cls(r.cid):'Semua Kelas')+
-   '  |  Periode: '+pl2+
-   '  |  Siswa: '+list.length+
-   '  |  Rata-rata kehadiran: '+(totalHari?Math.round(totalHadir/totalHari*100)+'%':'-')+
-   '  |  Rata-rata akademik: '+(avg(nilai)??'-');
+  return {
+   batch:r.batch?bName(r.batch):'Semua Batch',
+   className:r.cid?cls(r.cid):'Semua Kelas',
+   period:pl2,
+   students:list.length,
+   attendance:totalHari?Math.round(totalHadir/totalHari*100)+'%':'-',
+   academic:avg(nilai)??'-'
+  };
  };
+ const makeSubtitle=(list)=>{
+  const v=recapSummary(list);
+  return 'Batch: '+v.batch+
+   '  |  Kelas: '+v.className+
+   '  |  Periode: '+v.period+
+   '  |  Siswa: '+v.students+
+   '  |  Rata-rata kehadiran: '+v.attendance+
+   '  |  Rata-rata akademik: '+v.academic;
+ };
+ const summary=recapSummary(A);
  const sub=makeSubtitle(A);
  const recapSignatureMeta=list=>{
   const names=[...new Set(list.flatMap(x=>senseiForClass(x.s.classId)).filter(Boolean))];
@@ -1070,7 +1082,14 @@ function laporan(m){
  <label class='fld'><span>Sampai tanggal</span><input id='rto' type='date' value='${esc(rangeEnd)}'></label>
  <button class='g' id='pr'>Cetak</button>${can('export')?`<button class='b' id='pd'>Unduh PDF</button>`:''}
  </div>
- <p class='mu'>${esc(sub)}</p>
+ <div class='yg-recap-summary' aria-label='Ringkasan laporan'>
+  <div class='yg-recap-summary-row'><span>Batch</span><b>${esc(summary.batch)}</b></div>
+  <div class='yg-recap-summary-row'><span>Kelas</span><b>${esc(summary.className)}</b></div>
+  <div class='yg-recap-summary-row'><span>Periode</span><b>${esc(summary.period)}</b></div>
+  <div class='yg-recap-summary-row'><span>Jumlah siswa</span><b>${summary.students}</b></div>
+  <div class='yg-recap-summary-row'><span>Rata-rata kehadiran</span><b>${esc(summary.attendance)}</b></div>
+  <div class='yg-recap-summary-row'><span>Rata-rata akademik</span><b>${esc(summary.academic)}</b></div>
+ </div>
  <div class='row' style='gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0'>
   <label style='display:flex;align-items:center;gap:7px'><input type='checkbox' id='rselectall' ${allSelected?'checked':''}> Pilih semua siswa yang tampil</label>
   <span class='mu' id='rselectedcount'>${selected.length} siswa dipilih</span>
@@ -1125,6 +1144,149 @@ function laporan(m){
 }
 @media(min-width:761px){
  #app>nav.np .sidebar-bottom .navart{display:block}
+}
+
+
+/* Revisi Tahap 8 — konsistensi kontrol form dan ringkasan laporan */
+#app main#main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+#app main#main select,
+#app main#main textarea{
+ min-height:42px;
+ padding:9px 12px;
+ border:1px solid color-mix(in srgb,var(--pr) 20%,var(--bd));
+ border-radius:10px;
+ background:linear-gradient(180deg,var(--card) 0%,var(--pr2) 100%);
+ color:var(--tx);
+ font:500 13px/1.35 inherit;
+ box-shadow:0 2px 6px rgba(35,55,75,.045);
+ transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+#app main#main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):hover,
+#app main#main select:hover,
+#app main#main textarea:hover{
+ border-color:color-mix(in srgb,var(--pr) 42%,var(--bd));
+}
+#app main#main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+#app main#main select:focus,
+#app main#main textarea:focus{
+ outline:none;
+ border-color:var(--pr);
+ background:var(--card);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 16%,transparent);
+}
+#app main#main input[type="checkbox"],
+#app main#main input[type="radio"]{accent-color:var(--pr)}
+#app main#main .fld{min-width:0}
+#app main#main .tb>.fld{
+ flex:1 1 185px;
+ min-width:min(100%,165px);
+}
+#app main#main .tb>.fld input,
+#app main#main .tb>.fld select,
+#app main#main .tb>.fld textarea,
+#app main#main .grid>.fld input,
+#app main#main .grid>.fld select{width:100%;min-width:0}
+#app main#main .tw input:not([type="checkbox"]):not([type="radio"]),
+#app main#main .tw select{
+ width:auto;
+ min-width:72px;
+ min-height:34px;
+ padding:5px 8px;
+ border-radius:8px;
+}
+#app main#main .yg-report-filter-grid{
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:10px!important;
+}
+#app main#main .yg-report-search-grid{
+ grid-template-columns:minmax(220px,1.4fr) minmax(150px,1fr) minmax(150px,1fr) 90px 120px!important;
+ gap:10px!important;
+ align-items:stretch!important;
+}
+#app main#main .yg-report-search-grid .fld{min-width:0;width:100%}
+#app main#main .yg-report-search-grid>button{
+ min-width:0;
+ min-height:42px;
+ align-self:end;
+ white-space:nowrap;
+}
+#app main#main .yg-assessment-field>span{display:none!important}
+#app main#main .yg-assessment-info-row>.fld{
+ flex:0 1 175px;
+ min-width:145px;
+ max-width:205px;
+}
+#app main#main .yg-assessment-detail-row>.fld{
+ flex:0 1 150px;
+ min-width:130px;
+ max-width:180px;
+}
+#app main#main .yg-assessment-detail-row>.yg-assessment-title-field{
+ flex:0 1 245px;
+ width:245px;
+ min-width:200px;
+ max-width:245px;
+}
+#app main#main .yg-assessment-detail-row>.yg-assessment-note-field{
+ flex:1 1 220px;
+ min-width:200px;
+ max-width:none;
+}
+#app main#main .yg-recap-summary{
+ display:flex;
+ flex-direction:column;
+ gap:5px;
+ margin:14px 0 12px;
+ padding:12px 14px;
+ border:1px solid color-mix(in srgb,var(--pr) 18%,var(--bd));
+ border-left:4px solid var(--brand,var(--pr));
+ border-radius:12px;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--pr2) 88%,var(--card)),var(--card));
+ box-shadow:0 3px 12px rgba(35,55,75,.045);
+}
+#app main#main .yg-recap-summary-row{
+ display:grid;
+ grid-template-columns:minmax(145px,185px) minmax(0,1fr);
+ gap:12px;
+ align-items:center;
+ padding:6px 8px;
+ border-bottom:1px solid color-mix(in srgb,var(--pr) 10%,var(--bd));
+}
+#app main#main .yg-recap-summary-row:last-child{border-bottom:0}
+#app main#main .yg-recap-summary-row span{
+ color:var(--pr);
+ font-size:12px;
+ font-weight:800;
+ letter-spacing:.015em;
+}
+#app main#main .yg-recap-summary-row b{
+ color:var(--tx);
+ font-size:13px;
+ font-weight:750;
+ overflow-wrap:anywhere;
+}
+@media(max-width:1050px){
+ #app main#main .yg-report-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app main#main .yg-report-search-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app main#main .yg-report-search-grid .fld:first-child{grid-column:1/-1}
+ #app main#main .yg-report-search-grid>button{width:100%}
+}
+@media(max-width:560px){
+ #app main#main .yg-report-filter-grid,
+ #app main#main .yg-report-search-grid{grid-template-columns:minmax(0,1fr)!important}
+ #app main#main .yg-report-search-grid .fld:first-child{grid-column:auto}
+ #app main#main .yg-report-search-grid>button{width:100%}
+ #app main#main .yg-recap-summary{padding:10px}
+ #app main#main .yg-recap-summary-row{grid-template-columns:minmax(0,112px) minmax(0,1fr);gap:8px;padding:7px 5px}
+ #app main#main .yg-assessment-info-row>.fld,
+ #app main#main .yg-assessment-detail-row>.fld,
+ #app main#main .yg-assessment-detail-row>.yg-assessment-title-field,
+ #app main#main .yg-assessment-detail-row>.yg-assessment-note-field{
+  flex:1 1 100%;
+  width:100%;
+  min-width:100%;
+  max-width:100%;
+ }
 }
 
 </style></head><body><h1>LPK YOSHIDA GAKKOU</h1><h2>${esc(TT)}</h2><p>${esc(subSel)}</p><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
@@ -1376,8 +1538,8 @@ function nilaiv3(m){
  const op=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
  const cn=()=>Object.keys(f.sel).length;
  m.innerHTML=`${ph('Penilaian')}
- <div class='card'><div class='step'><i>1</i>Informasi Ujian</div><div class='tb' style='margin-bottom:12px'><div class='fld'><span>Tanggal</span><input type='date' data-f='date' value='${f.date}'></div><div class='fld'><span>Batch</span><select id='nb'>${bOpts(f.b)||"<option value=''>(belum ada batch)</option>"}</select></div><div class='fld'><span>Kelas</span><select id='nc'>${cOpts(f.b,f.cid)||"<option value=''>(belum ada kelas)</option>"}</select></div></div>
- <div class='tb'><div class='fld'><span>Kategori</span><select data-f='cat'>${op(CATS,f.cat)}</select></div><div class='fld'><span>Jenis penilaian</span><select data-f='type'>${op(TYPES,f.type)}</select></div><div class='fld' style='min-width:230px;flex:1'><span>Nama ujian / materi </span><input data-f='title' value='${esc(f.title)}'></div><div class='fld' style='min-width:200px;flex:1'><span>Catatan </span><input data-f='note' value='${esc(f.note)}'></div></div></div>
+ <div class='card'><div class='step'><i>1</i>Informasi Ujian</div><div class='tb yg-assessment-info-row' style='margin-bottom:12px'><div class='fld yg-assessment-field'><span>Tanggal</span><input type='date' data-f='date' aria-label='Tanggal' value='${f.date}'></div><div class='fld yg-assessment-field'><span>Batch</span><select id='nb' aria-label='Batch'>${bOpts(f.b)||"<option value=''>(belum ada batch)</option>"}</select></div><div class='fld yg-assessment-field'><span>Kelas</span><select id='nc' aria-label='Kelas'>${cOpts(f.b,f.cid)||"<option value=''>(belum ada kelas)</option>"}</select></div></div>
+ <div class='tb yg-assessment-detail-row'><div class='fld yg-assessment-field'><span>Kategori</span><select data-f='cat' aria-label='Kategori'>${op(CATS,f.cat)}</select></div><div class='fld yg-assessment-field'><span>Jenis penilaian</span><select data-f='type' aria-label='Jenis penilaian'>${op(TYPES,f.type)}</select></div><div class='fld yg-assessment-field yg-assessment-title-field'><span>Nama ujian / materi</span><input data-f='title' aria-label='Nama ujian / materi' value='${esc(f.title)}'></div><div class='fld yg-assessment-note-field'><span>Catatan</span><input data-f='note' aria-label='Catatan' value='${esc(f.note)}'></div></div></div>
  <div class='card yg-grade-period-card'><div class='yg-grade-period-head'><div><b>Ringkasan Nilai Akademik</b><p class='mu'>${esc(gradePeriodLabel)}</p></div><div class='yg-period-picker'><span>Periode Penilaian</span>${perHTML(np,'nvp')}</div></div><div class='yg-grade-period-stats'><div><span>Rata-rata nilai</span><b>${fm(periodAverage)}</b></div><div><span>Total penilaian</span><b>${periodGrades.length}</b></div><div><span>Siswa dinilai</span><b>${periodStudentCount}</b></div></div></div>
  <div class='card'><div class='step'><i>2</i>Nilai Siswa <span class='mu' style='font-weight:400' id='cn'>Dipilih: ${cn()} siswa</span></div>
  <details class='tip' id='tip' ${f.tip?'open':''}><summary>Isi nilai yang sama untuk beberapa siswa (opsional)</summary><div class='row' style='margin:0'><input type='number' id='sv' min='${minScore}' max='${maxScore}' placeholder='Nilai ${scoreRange}' style='width:100px'><button class='g' id='sp'>Isi ke yang dicentang</button></div></details>
