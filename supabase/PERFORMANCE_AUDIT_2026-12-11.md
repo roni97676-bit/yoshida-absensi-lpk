@@ -87,4 +87,12 @@ Rencana ini mendukung perbaikan pertama di lapisan adapter: dorong filter, sort,
 - Tidak ada perubahan RLS, fungsi, trigger, schema, atau migration Supabase.
 - Audit browser/Cloudflare visual bukan bagian dari pemeriksaan ini.
 - Perubahan adapter memerlukan tahap implementasi dan validasi terpisah sebelum merge ke `main`.
+## 7. Implementasi tahap pertama — branch `perf/server-side-audit-limit-20261211`
 
+Pada 11 Desember 2026 dibuat perubahan terbatas pada `supabase-adapter.js`: untuk Query yang menggunakan `orderBy()` dan/atau `limit()`, adapter meneruskan pengurutan JSONB (`data->>field`) dan batas baris ke Supabase/PostgREST sebelum data diambil. Sorting dan pemotongan array di sisi browser dihapus dari jalur query tersebut.
+
+Perubahan ini mempertahankan mapping snapshot `docs`, jalur `users`, dan mekanisme subscription realtime. Field pengurutan divalidasi dengan pola identifier sederhana sebelum digunakan pada path JSON. Jalur tulis (`set`, `update`, `delete`) tidak diubah.
+
+**Status:** implementasi berada di branch kerja dan belum di-merge. Pemeriksaan source memastikan query builder memakai `.order()` dan `.limit()` server-side serta tidak lagi memanggil `rows.sort()`/`rows.slice()`. Belum ada uji browser, pengukuran latency terkontrol, atau verifikasi realtime end-to-end. Jangan menandai optimasi sebagai tervalidasi sampai pengujian tersebut selesai.
+
+**Batasan:** query yang tidak meminta `orderBy()` atau `limit()` tetap mengambil seluruh collection sesuai perilaku sebelumnya. Tidak ada perubahan pagination umum, schema, index, RLS, atau database.
