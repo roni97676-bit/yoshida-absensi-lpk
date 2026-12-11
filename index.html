@@ -1749,55 +1749,55 @@ function abs(m){
  const totals=Object.fromEntries(ST.map(k=>[k,daily.reduce((n,x)=>n+x.counts[k],0)]));
  const pending=list.reduce((n,[nis])=>n+dates.filter(d=>Object.prototype.hasOwnProperty.call(D,recKey(nis,d))&&editable(d)).length,0);
  const studentRows=list.map(([nis,s],i)=>`<tr>
-  <td>\${i+1}</td><td>\${esc(nis)}</td><td><b>\${esc(s.name)}</b></td>
-  \${dates.map(date=>{
+  <td>${i+1}</td><td>${esc(nis)}</td><td><b>${esc(s.name)}</b></td>
+  ${dates.map(date=>{
    const v=val(nis,date),canWrite=editable(date);
-   return `<td><div class="yg-week-day-cell \${canWrite?'':'yg-week-readonly'}">
-    <select class="st" data-n="\${esc(nis)}" data-date="\${date}" aria-label="Status \${esc(s.name)} \${fmtDay(date)}" \${canWrite?'':'disabled'}>
-     <option value="">-</option>\${ST.map(k=>`<option value="\${k}" \${v.status===k?'selected':''}>\${k} · \${SN[k]}</option>`).join('')}
+   return `<td><div class="yg-week-day-cell ${canWrite?'':'yg-week-readonly'}">
+    <select class="st" data-n="${esc(nis)}" data-date="${date}" aria-label="Status ${esc(s.name)} ${fmtDay(date)}" ${canWrite?'':'disabled'}>
+     <option value="">-</option>${ST.map(k=>`<option value="${k}" ${v.status===k?'selected':''}>${k} · ${SN[k]}</option>`).join('')}
     </select>
-    <input class="nt" data-n="\${esc(nis)}" data-date="\${date}" value="\${esc(v.note)}" placeholder="Catatan" aria-label="Catatan \${esc(s.name)} \${fmtDay(date)}" \${canWrite?'':'disabled'}>
+    <input class="nt" data-n="${esc(nis)}" data-date="${date}" value="${esc(v.note)}" placeholder="Catatan" aria-label="Catatan ${esc(s.name)} ${fmtDay(date)}" ${canWrite?'':'disabled'}>
    </div></td>`;
   }).join('')}
  </tr>`).join('');
- m.innerHTML=`\${ph('Absensi Mingguan')}
+ m.innerHTML=`${ph('Absensi Mingguan')}
  <div class="card">
   <div class="tb yg-attendance-filter-row" style="margin-bottom:12px">
-   <div class="fld"><span>Batch</span><select id="ab">\${bOpts(A.b)||"<option value=''> (belum ada batch) </option>"}</select></div>
-   <div class="fld"><span>Kelas</span><select id="ac">\${cOpts(A.b,cid)||"<option value=''> (belum ada kelas) </option>"}</select></div>
-   <div class="fld"><span>Pilih tanggal</span><input type="date" id="ad" value="\${anchor}" \${can('edit')?'':`max="\${today()}"`}></div>
+   <div class="fld"><span>Batch</span><select id="ab">${bOpts(A.b)||"<option value=''> (belum ada batch) </option>"}</select></div>
+   <div class="fld"><span>Kelas</span><select id="ac">${cOpts(A.b,cid)||"<option value=''> (belum ada kelas) </option>"}</select></div>
+   <div class="fld"><span>Pilih tanggal</span><input type="date" id="ad" value="${anchor}" ${can('edit')?'':`max="${today()}"`}></div>
    <div class="row yg-attendance-week-actions" style="margin:0;gap:7px">
-    <button class="g" id="prevWeek" \${can('edit')?'':'disabled'} title="Minggu sebelumnya">‹</button>
+    <button class="g" id="prevWeek" ${can('edit')?'':'disabled'} title="Minggu sebelumnya">‹</button>
     <button class="g" id="thisWeek">Minggu ini</button>
-    <button class="g" id="nextWeek" \${can('edit')?'':'disabled'} title="Minggu berikutnya">›</button>
+    <button class="g" id="nextWeek" ${can('edit')?'':'disabled'} title="Minggu berikutnya">›</button>
    </div>
   </div>
   <div class="yg-attendance-week-meta">
-   <div><b>Batch:</b> \${esc(A.b==='_none'?'Tanpa Batch':bName(A.b))}</div>
-   <div><b>Kelas:</b> \${esc(S.classes[cid]?.name||'-')}</div>
-   <div><b>Minggu belajar:</b> \${fmtRange(dates[0])} – \${fmtRange(dates[4])}</div>
+   <div><b>Batch:</b> ${esc(A.b==='_none'?'Tanpa Batch':bName(A.b))}</div>
+   <div><b>Kelas:</b> ${esc(S.classes[cid]?.name||'-')}</div>
+   <div><b>Minggu belajar:</b> ${fmtRange(dates[0])} – ${fmtRange(dates[4])}</div>
   </div>
   <div class="yg-attendance-week-summary">
-   \${daily.map(x=>`<div class="yg-attendance-day-stat">
-    <b>\${fmtDay(x.date)}</b>
-    <span>Terisi \${x.filled} / \${list.length}</span>
-    <small>H \${x.counts.H} · I \${x.counts.I} · S \${x.counts.S} · A \${x.counts.A} · L \${x.counts.L}</small>
+   ${daily.map(x=>`<div class="yg-attendance-day-stat">
+    <b>${fmtDay(x.date)}</b>
+    <span>Terisi ${x.filled} / ${list.length}</span>
+    <small>H ${x.counts.H} · I ${x.counts.I} · S ${x.counts.S} · A ${x.counts.A} · L ${x.counts.L}</small>
    </div>`).join('')}
   </div>
   <div class="row mu" style="flex-wrap:wrap;gap:8px 14px;margin:0 0 12px">
-   <span>Total terisi: <b>\${totalFilled}</b> / \${totalSlots}</span>
-   <span>Belum diisi: <b>\${totalSlots-totalFilled}</b></span>
-   \${ST.map(k=>`<span class="tag" style="background:\${SC[k]}">\${k} \${totals[k]}</span>`).join(' ')}
-   <span>Perubahan belum disimpan: <b>\${pending}</b></span>
+   <span>Total terisi: <b>${totalFilled}</b> / ${totalSlots}</span>
+   <span>Belum diisi: <b>${totalSlots-totalFilled}</b></span>
+   ${ST.map(k=>`<span class="tag" style="background:${SC[k]}">${k} ${totals[k]}</span>`).join(' ')}
+   <span>Perubahan belum disimpan: <b>${pending}</b></span>
   </div>
   <div class="row" style="justify-content:flex-end;flex-wrap:wrap;margin:0 0 10px">
-   <button class="g" id="all" \${list.length&&dates.some(editable)?'':'disabled'}>Semua Hadir (5 Hari)</button>
-   <button class="b" id="sv" \${list.length?'':'disabled'}>Simpan Mingguan</button>
+   <button class="g" id="all" ${list.length&&dates.some(editable)?'':'disabled'}>Semua Hadir (5 Hari)</button>
+   <button class="b" id="sv" ${list.length?'':'disabled'}>Simpan Mingguan</button>
   </div>
   <div class="tw">
    <table class="yg-attendance-week-table">
-    <thead><tr><th>No</th><th>NIS</th><th>Nama Siswa</th>\${dates.map(date=>`<th><div class="yg-week-day-head"><b>\${new Intl.DateTimeFormat('id-ID',{timeZone:'UTC',weekday:'long'}).format(new Date(date+'T00:00:00Z'))}</b><span>\${fmtRange(date)}</span></div></th>`).join('')}</tr></thead>
-    <tbody>\${studentRows||`<tr><td colspan="8" class="mu">Tidak ada siswa aktif di kelas ini.</td></tr>`}</tbody>
+    <thead><tr><th>No</th><th>NIS</th><th>Nama Siswa</th>${dates.map(date=>`<th><div class="yg-week-day-head"><b>${new Intl.DateTimeFormat('id-ID',{timeZone:'UTC',weekday:'long'}).format(new Date(date+'T00:00:00Z'))}</b><span>${fmtRange(date)}</span></div></th>`).join('')}</tr></thead>
+    <tbody>${studentRows||`<tr><td colspan="8" class="mu">Tidak ada siswa aktif di kelas ini.</td></tr>`}</tbody>
    </table>
   </div>
   <p class="mu" style="font-size:12px;margin:10px 0 0">Pencatatan sekolah ditampilkan Senin–Jumat. Hari yang tidak dapat diedit tetap terlihat agar riwayat mingguan dapat diperiksa.</p>
