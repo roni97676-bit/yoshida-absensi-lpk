@@ -9,7 +9,7 @@ Status: perubahan berada di branch Preview; belum di-merge ke `main` dan belum d
 - Sidebar desktop dihapus sepenuhnya dari markup aplikasi.
 - Header terpadu menampilkan logo, judul halaman, profil, kalender/agenda, kontrol tema pada Dashboard, dan tombol Menu.
 - Menu terpadu membuka daftar halaman yang diizinkan oleh role aktif, serta Ganti Password dan Keluar.
-- Navigasi bawah hanya muncul pada lebar layar hingga 820px; Menu mobile membuka bottom sheet.
+- Navigasi desktop memakai dua baris tetap: Aktivitas (Dashboard, Absensi, Penilaian, Monitoring, Rekap Laporan) dan Pengelolaan (Data Siswa, Data Kelas & Batch, Sensei & Akses, Riwayat Perubahan), tanpa scrollbar horizontal.\n- Isi tab desktop diambil dari daftar `tabs` yang sudah difilter oleh hak akses role aktif; tidak membuat matriks izin baru.\n- Navigasi bawah hanya muncul pada lebar layar hingga 820px; Menu mobile membuka bottom sheet.
 - Dashboard memakai enam kartu akses cepat; kartu menggunakan button yang bisa difokus dan dipakai dengan keyboard.
 - Statistik dirapikan dengan ukuran, label, dan slot persentase yang konsisten.
 - Filter periode, batch, dan kelas disatukan. Filter yang sama mengendalikan statistik, tabel rekap kelas, dan daftar perhatian siswa; filter rekap terpisah dihapus.
@@ -34,7 +34,7 @@ Status: perubahan berada di branch Preview; belum di-merge ke `main` dan belum d
 
 - Kedua blok JavaScript inline `index.html` lolos pemeriksaan sintaks dengan `new Function`.
 - Pemeriksaan statis mengonfirmasi sidebar desktop tidak lagi ada di markup.
-- Navigasi mobile disembunyikan secara default dan diaktifkan pada breakpoint 820px.
+- Navigasi mobile disembunyikan secara default dan diaktifkan pada breakpoint 820px.\n- Navigasi desktop dua baris tidak memakai overflow horizontal dan tetap menggunakan handler perpindahan halaman yang sama.
 - Kartu dashboard dipasang event handler setelah Dashboard dirender.
 - Filter ganda `rb/rc` dihapus; baris rekap memakai filter global `F.b/F.c`.
 - Perubahan branch dibanding `main` hanya mencakup `index.html`, `preview_tahap_10.html`, dan dokumen catatan ini.
