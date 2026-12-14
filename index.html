@@ -976,6 +976,54 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
  #app main#main .yg-recap-summary{grid-template-columns:minmax(0,1fr)!important}
  #app main#main .yg-recap-summary-title{grid-column:auto!important}
 }
+
+/* Rekap Laporan: satu grid empat kolom untuk kedua baris filter. */
+#app main#main .yg-report-filter-grid,
+#app main#main .yg-report-search-grid{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ column-gap:14px!important;
+ row-gap:14px!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+}
+#app main#main .yg-report-filter-grid>.fld,
+#app main#main .yg-report-search-grid>.fld{
+ display:flex!important;
+ flex-direction:column!important;
+ min-width:0!important;
+ width:100%!important;
+ margin:0!important;
+}
+#app main#main .yg-report-filter-grid>.fld>span,
+#app main#main .yg-report-search-grid>.fld>span{display:block!important}
+#app main#main .yg-report-filter-grid select,
+#app main#main .yg-report-search-grid input{
+ display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ height:42px!important;min-height:42px!important;box-sizing:border-box!important;
+}
+#app main#main .yg-report-search-grid>.yg-report-actions{
+ display:flex!important;flex-direction:row!important;align-items:flex-end!important;
+ gap:14px!important;min-width:0!important;width:100%!important;
+}
+#app main#main .yg-report-search-grid>.yg-report-actions>button{
+ display:flex!important;flex:1 1 0!important;align-items:center!important;justify-content:center!important;
+ width:0!important;min-width:0!important;max-width:none!important;
+ height:42px!important;min-height:42px!important;padding:0 8px!important;
+ box-sizing:border-box!important;white-space:nowrap!important;align-self:end!important;
+}
+@media(max-width:1050px){
+ #app main#main .yg-report-filter-grid,
+ #app main#main .yg-report-search-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app main#main .yg-report-search-grid>.fld:first-child{grid-column:1/-1!important}
+ #app main#main .yg-report-search-grid>.yg-report-actions{grid-column:1/-1!important}
+}
+@media(max-width:560px){
+ #app main#main .yg-report-filter-grid,
+ #app main#main .yg-report-search-grid{grid-template-columns:minmax(0,1fr)!important}
+ #app main#main .yg-report-search-grid>.fld:first-child,
+ #app main#main .yg-report-search-grid>.yg-report-actions{grid-column:auto!important}
+}
 </style>
 
 
@@ -2614,46 +2662,6 @@ function laporan(m){
 }
 
 
-/* Tahap 10 — samakan garis pembagian kolom pada kedua baris filter. */
-#app main#main .yg-report-filter-grid,
-#app main#main .yg-report-search-grid{
- display:grid!important;
- grid-template-columns:repeat(4,minmax(0,1fr))!important;
- column-gap:14px!important;
- row-gap:14px!important;
- width:100%!important;
- box-sizing:border-box!important;
-}
-#app main#main .yg-report-filter-grid>.fld,
-#app main#main .yg-report-search-grid>.fld{
- min-width:0!important;width:100%!important;margin:0!important;
-}
-#app main#main .yg-report-filter-grid select,
-#app main#main .yg-report-search-grid input{
- display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
- height:42px!important;min-height:42px!important;box-sizing:border-box!important;
-}
-#app main#main .yg-report-search-grid>.yg-report-actions{
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
- gap:14px!important;min-width:0!important;width:100%!important;align-self:end!important;
-}
-#app main#main .yg-report-search-grid>.yg-report-actions>button{
- display:flex!important;align-items:center!important;justify-content:center!important;
- width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;
- padding:0 8px!important;box-sizing:border-box!important;white-space:nowrap!important;
-}
-@media(max-width:1050px){
- #app main#main .yg-report-filter-grid,
- #app main#main .yg-report-search-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- #app main#main .yg-report-search-grid>.fld:first-child,
- #app main#main .yg-report-search-grid>.yg-report-actions{grid-column:1/-1!important}
-}
-@media(max-width:560px){
- #app main#main .yg-report-filter-grid,
- #app main#main .yg-report-search-grid{grid-template-columns:minmax(0,1fr)!important}
- #app main#main .yg-report-search-grid>.fld:first-child,
- #app main#main .yg-report-search-grid>.yg-report-actions{grid-column:auto!important}
-}
 </style></head><body><h1>LPK YOSHIDA GAKKOU</h1><h2>${esc(TT)}</h2><p>${esc(subSel)}</p><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
  $('#rprintselected').onclick=printSelected;
  $('#rpdfselected').onclick=async()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}try{await refreshDisciplineWeeklyCache();const live=chosen.map(x=>({...x,a:an(x.n,rng)}));const subSel=makeSubtitle(live)+'  |  Siswa dipilih: '+live.length;pdf(TT,subSel,[{head,rows:live.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}};
