@@ -1824,6 +1824,15 @@ function render(){
     {label:'PENGELOLAAN',ids:['siswa','kelas','sensei','log']}
   ].map(group=>({...group,items:group.ids.map(id=>tabs.find(t=>t[0]===id)).filter(Boolean)})).filter(group=>group.items.length);
   desktopNav.innerHTML=navRows.map(group=>`<section class="yg-desktop-nav-row"><div class="yg-desktop-nav-label">${group.label}</div><div class="yg-desktop-nav-items">${group.items.map(t=>`<button type="button" class="yg-desktop-nav-item ${view===t[0]?'on':''}" data-nav-view="${t[0]}" aria-current="${view===t[0]?'page':'false'}"><span>${IC[t[0]]||IC.file}</span><b>${t[0]==='dash'?'Dashboard':t[1]}</b></button>`).join('')}</div></section>`).join('');
+  if(isMaster()||isPengawas()){
+    const surveyLink=document.createElement('a');
+    surveyLink.href='angket_pengawas.html';
+    surveyLink.className='yg-desktop-nav-item';
+    surveyLink.style.textDecoration='none';
+    surveyLink.innerHTML='<span>'+svgIcon('star')+'</span><b>Kelola Angket</b>';
+    surveyLink.setAttribute('aria-label','Buka pengelolaan Angket Sensei');
+    desktopNav.appendChild(surveyLink);
+  }
   const pageHeading=m.querySelector('.ph');
   if(pageHeading)pageHeading.insertAdjacentElement('afterend',desktopNav);else m.insertAdjacentElement('afterbegin',desktopNav);
   desktopNav.querySelectorAll('[data-nav-view]').forEach(tab=>tab.addEventListener('click',()=>{
