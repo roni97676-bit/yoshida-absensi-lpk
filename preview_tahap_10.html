@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preview Tahap 10 — Navigasi Dua Baris</title>
+<style>
+:root{--navy:#061d39;--blue:#174f98;--blue2:#eaf2ff;--ink:#182b49;--muted:#64748b;--line:#dce6f2;--bg:#f3f6fc;--card:#fff;--gold:#e0b84f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,Arial,sans-serif}
+header{min-height:88px;background:var(--navy);color:#fff;padding:15px clamp(18px,3vw,42px);display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}.logo{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--navy);font-size:27px}.brand h1{font-size:20px;line-height:1.2;margin:0}.brand p{font-size:11px;color:#c8d7ed;margin:4px 0 0}
+.actions{display:flex;align-items:center;gap:10px}.profile,.action{border:1px solid #315477;border-radius:13px;background:#0c315d;color:#fff;padding:11px 14px}.profile{font-size:12px}.action{font-weight:650}
+main{max-width:1600px;margin:auto;padding:22px clamp(16px,2vw,30px) 45px}
+.navbox{background:#fff;border:1px solid var(--line);border-radius:17px;padding:13px 15px;margin-bottom:22px;box-shadow:0 5px 18px #18375e0d}
+.navrow{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:12px}.navrow+.navrow{border-top:1px solid var(--line);padding-top:11px;margin-top:11px}
+.rowlabel{font-size:10px;font-weight:850;letter-spacing:.14em;color:#73839b}
+.navitems{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.navrow:nth-child(2) .navitems{grid-template-columns:repeat(4,minmax(0,1fr))}
+.navitems button{min-width:0;min-height:46px;border:1px solid transparent;border-radius:11px;background:transparent;color:#596b84;display:flex;align-items:center;gap:9px;padding:9px 11px;text-align:left;font:650 12px/1.25 inherit;cursor:pointer}
+.navitems button .ico{width:24px;height:24px;flex:none;display:grid;place-items:center;color:var(--blue);font-size:20px}
+.navitems button:hover{background:#f2f6fd;border-color:#dce6f2}.navitems button.active{background:var(--blue2);border-color:#a9c4e8;color:var(--blue);font-weight:800}
+.hero{min-height:235px;border-radius:18px;overflow:hidden;position:relative;background:radial-gradient(circle at 78% 30%,#f4c86d 0 5%,transparent 5.5%),linear-gradient(112deg,#092e61,#2366a6 55%,#d68a50);color:white;display:flex;align-items:center;padding:32px 5%;box-shadow:0 12px 30px #1a3e7020}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#06244fe8,#06244f30 70%)}.hero-copy{position:relative;max-width:600px}.hero small{letter-spacing:.14em;font-weight:800}.hero h2{font-size:clamp(28px,4vw,48px);line-height:1.05;margin:12px 0}.hero strong{color:#ffd85e}.hero p{margin:0;font-size:clamp(13px,1.6vw,19px);color:#edf5ff}
+.section-title{font-size:16px;margin:23px 0 11px}.shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.shortcut{display:flex;align-items:center;gap:14px;text-align:left;padding:17px;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:15px;background:white;color:var(--ink);cursor:pointer;box-shadow:0 4px 15px #173d7010}.shortcut:nth-child(2){border-top-color:#e2a21a}.shortcut:nth-child(3){border-top-color:#16865b}.shortcut .ico{width:48px;height:48px;flex:none;border-radius:14px;background:#eaf2ff;display:grid;place-items:center;color:var(--blue);font-size:24px}.shortcut b{display:block;font-size:15px}.shortcut small{display:block;color:var(--muted);margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}.stat{padding:15px;background:#fff;border:1px solid var(--line);border-radius:13px}.stat small{color:var(--muted)}.stat b{display:block;font-size:24px;color:var(--blue);margin-top:5px}
+.notice{margin-top:17px;padding:12px 14px;border-radius:10px;background:#fff8e8;color:#79602a;font-size:12px}
+@media(max-width:1050px){.navrow{grid-template-columns:1fr;gap:5px}.navitems,.navrow:nth-child(2) .navitems{grid-template-columns:repeat(3,minmax(0,1fr))}.shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){header{align-items:flex-start}.actions .profile{display:none}.brand h1{font-size:16px}.navbox{padding:10px}.navrow{gap:6px}.navitems,.navrow:nth-child(2) .navitems{grid-template-columns:repeat(2,minmax(0,1fr))}.navitems button{font-size:11px;padding:8px}.hero{min-height:180px}.shortcuts,.stats{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">吉</div><div><h1>ABSENSI <span style="color:#f4ce55">YOSHIDA GAKKOU</span></h1><p>Sistem Manajemen Absensi & Akademik LPK Yoshida Gakkou</p></div></div><div class="actions"><div class="profile">MASTER ADMIN YOSHIDA<br><small>Preview tampilan</small></div><button class="action">▦　Kalender & Agenda</button><button class="action">☰　Menu</button></div></header>
+<main>
+<nav class="navbox" aria-label="Navigasi dua baris">
+<section class="navrow"><div class="rowlabel">AKTIVITAS</div><div class="navitems">
+<button class="active" data-page="Dashboard"><span class="ico">⌂</span>Dashboard</button><button data-page="Absensi Harian"><span class="ico">▦</span>Absensi Harian</button><button data-page="Penilaian"><span class="ico">☆</span>Penilaian</button><button data-page="Monitoring"><span class="ico">▥</span>Monitoring</button><button data-page="Rekap Laporan"><span class="ico">▤</span>Rekap Laporan</button>
+</div></section>
+<section class="navrow"><div class="rowlabel">PENGELOLAAN</div><div class="navitems">
+<button data-page="Data Siswa"><span class="ico">♙</span>Data Siswa</button><button data-page="Data Kelas & Batch"><span class="ico">⌂</span>Data Kelas & Batch</button><button data-page="Sensei & Akses"><span class="ico">♧</span>Sensei & Akses</button><button data-page="Riwayat Perubahan"><span class="ico">◷</span>Riwayat Perubahan</button>
+</div></section></nav>
+<section class="hero"><div class="hero-copy"><small>LEMBAGA PELATIHAN KERJA</small><h2>YOSHIDA <strong>GAKKOU</strong></h2><p>日本語を力に、夢を現実に</p></div></section>
+<h3 class="section-title" id="activeTitle">Akses Cepat</h3><section class="shortcuts">
+<button class="shortcut" data-page="Absensi Harian"><span class="ico">▦</span><span><b>Absensi Harian</b><small>Kelola kehadiran siswa per kelas</small></span></button>
+<button class="shortcut" data-page="Penilaian"><span class="ico">☆</span><span><b>Penilaian</b><small>Kelola nilai dan perkembangan siswa</small></span></button>
+<button class="shortcut" data-page="Monitoring"><span class="ico">▥</span><span><b>Monitoring</b><small>Pantau proses belajar dan kedisiplinan</small></span></button>
+</section>
+<h3 class="section-title">Ringkasan</h3><section class="stats"><div class="stat"><small>Total Siswa</small><b>—</b></div><div class="stat"><small>Siswa Aktif</small><b>—</b></div><div class="stat"><small>Total Kelas</small><b>—</b></div><div class="stat"><small>Total Pengguna</small><b>—</b></div></section>
+<div class="notice">Preview visual navigasi dua baris. Data dan fungsi transaksi tidak terhubung pada halaman demo ini.</div>
+</main>
+<script>
+document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.navitems button').forEach(x=>x.classList.toggle('active',x.dataset.page===button.dataset.page));document.getElementById('activeTitle').textContent=button.dataset.page==='Dashboard'?'Akses Cepat':button.dataset.page+' · Preview navigasi';}));
+</script></body></html>

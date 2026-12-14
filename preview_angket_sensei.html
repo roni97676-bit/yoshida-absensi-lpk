@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preview Angket Sensei — Yoshida Gakkou</title>
+<style>
+:root{--navy:#10365f;--blue:#174f83;--blue2:#e9f1f8;--ink:#202a36;--muted:#697586;--line:#dedfe2;--bg:#f6f7f9;--white:#fff;--green:#16834a;--gold:#d8a63c;--red:#c54b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(180deg,#dce5ed 0,#153e68 48%,#10365f 100%);color:#fff;padding:18px max(20px,calc((100% - 1180px)/2));}
+header h1{font-size:21px;margin:0;font-weight:750}header p{margin:3px 0 0;color:#e4edf5;font-size:12px}
+.wrap{max-width:1180px;margin:22px auto;padding:0 18px}.top{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.pill{display:inline-block;background:#e7f5ec;color:#167a42;border-radius:20px;padding:4px 11px;font-size:12px;font-weight:700}
+.rolebar,.tabs{display:flex;gap:8px;flex-wrap:wrap}.rolebar button,.tabs button{border:1px solid var(--line);background:white;padding:9px 13px;border-radius:9px;color:var(--ink);cursor:pointer;font:inherit}.rolebar button.active,.tabs button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px;margin:14px 0;box-shadow:0 2px 9px #162c4210}
+h2{font-size:19px;margin:0 0 15px}h3{font-size:16px;margin:20px 0 9px}
+.muted{color:var(--muted);font-size:12px}.identity{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:8px 12px 16px}.identity span{display:block;color:var(--muted);font-size:12px}.identity b{display:block;font-size:15px;margin-top:4px}
+select,input[type=text],textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit}
+.question{border:1px solid var(--line);border-radius:9px;padding:14px;margin:10px 0 12px}.question strong{font-size:15px}.scale{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}.scale label{display:flex;gap:7px;align-items:center;cursor:pointer}.scale input{width:19px;height:19px;accent-color:var(--blue)}
+.btn{border:0;background:var(--blue);color:#fff;padding:10px 16px;border-radius:8px;font:650 14px inherit;cursor:pointer}.btn.secondary{background:#edf2f7;color:var(--blue);border:1px solid #d4dfeb}.btn.danger{background:#fff0f0;color:#a73333;border:1px solid #f0cccc}.btn:disabled{opacity:.5}
+.field{margin:13px 0}.field label{display:block;font-weight:650;margin-bottom:6px}
+.adminrow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border:1px solid var(--line);padding:12px;border-radius:9px;margin:9px 0}.adminrow .actions{display:flex;gap:6px;flex-wrap:wrap}.adminrow small{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{border:1px solid var(--line);border-radius:10px;padding:14px}.stat span{color:var(--muted);font-size:12px}.stat b{display:block;font-size:25px;color:var(--blue);margin-top:4px}
+.barline{display:grid;grid-template-columns:150px 1fr 45px;gap:12px;align-items:center;margin:13px 0}.bar{height:11px;border-radius:20px;background:#edf0f3;overflow:hidden}.bar i{display:block;height:100%;background:#3479ae;border-radius:20px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{background:#f1f5f8;color:#34516d;font-size:12px}
+.hidden{display:none!important}.note{background:#fff8e7;border:1px solid #f0dfb6;padding:11px 13px;border-radius:9px;color:#755b22;font-size:12px;margin-top:14px}
+@media(max-width:700px){.identity,.stats{grid-template-columns:1fr 1fr}.panel{padding:15px}.barline{grid-template-columns:100px 1fr 38px}.adminrow{grid-template-columns:1fr}.wrap{padding:0 12px}}
+</style></head><body>
+<header><h1>ANGKET PENILAIAN SENSEI</h1><p>LPK YOSHIDA GAKKOU · Preview rancangan halaman</p></header>
+<div class="wrap">
+<div class="top"><span class="pill">Periode aktif · Contoh</span><div class="rolebar" aria-label="Simulasi tampilan"><button class="active" data-role="student">Tampilan Siswa</button><button data-role="admin">Tampilan Pengawas</button><button data-role="results">Dashboard Hasil</button></div></div>
+<section id="student">
+<div class="panel"><h2>Identitas siswa</h2><div class="identity"><div><span>Kode siswa</span><b>YG014</b></div><div><span>Nama siswa</span><b>Ardi Arya Pratama</b></div><div><span>Kelas</span><b>Kelas Osaka</b></div></div>
+<div class="field"><label for="sensei">Pilih Sensei yang ingin dinilai</label><select id="sensei"><option>Sensei Tanaka</option><option>Sensei Sato</option><option>Sensei Yamada</option></select></div>
+<h3>Berikan penilaian</h3><p class="muted">1 = Sangat kurang · 5 = Sangat baik</p><div id="studentQuestions"></div>
+<div class="field"><label for="comment">Komentar atau saran (opsional)</label><textarea id="comment" rows="3" placeholder="Tuliskan masukan untuk Sensei..."></textarea></div>
+<button class="btn" id="submit">Kirim Penilaian</button><p class="muted" id="submitMsg"></p></div>
+<div class="note">Contoh tampilan. Identitas siswa dan daftar Sensei masih berupa data simulasi, belum terhubung ke akun atau database.</div>
+</section>
+<section id="admin" class="hidden"><div class="panel"><div class="top"><div><h2>Pengelolaan Pertanyaan Angket</h2><p class="muted">Pengawas dapat menambah, mengubah, menghapus, mengurutkan, dan menonaktifkan pertanyaan.</p></div><button class="btn" id="addQuestion">＋ Tambah Pertanyaan</button></div><div id="questionList"></div><div class="note">Pertanyaan yang dinonaktifkan tidak muncul pada formulir siswa. Perubahan pertanyaan disimpan per periode agar hasil periode sebelumnya tetap utuh.</div></div></section>
+<section id="results" class="hidden"><div class="panel"><div class="top"><div><h2>Dashboard Hasil Angket</h2><p class="muted">Akses khusus Master Admin dan Pengawas · Data simulasi</p></div><select style="max-width:220px"><option>Periode Nov–Des 2026</option><option>Periode Sep–Okt 2026</option></select></div>
+<div class="stats"><div class="stat"><span>Total siswa eligible</span><b>48</b></div><div class="stat"><span>Responden</span><b>39</b></div><div class="stat"><span>Partisipasi</span><b>81%</b></div><div class="stat"><span>Rata-rata keseluruhan</span><b>4,32</b></div></div>
+<h3>Nilai per Sensei</h3><div class="barline"><b>Tanaka</b><div class="bar"><i style="width:91%"></i></div><b>4,55</b></div><div class="barline"><b>Sato</b><div class="bar"><i style="width:86%"></i></div><b>4,30</b></div><div class="barline"><b>Yamada</b><div class="bar"><i style="width:82%"></i></div><b>4,10</b></div>
+<h3>Perbandingan antarperiode</h3><div class="tw"><table><thead><tr><th>Sensei</th><th>Sep–Okt</th><th>Nov–Des</th><th>Perubahan</th><th>Responden</th></tr></thead><tbody><tr><td>Tanaka</td><td>4,40</td><td>4,55</td><td>+0,15</td><td>15</td></tr><tr><td>Sato</td><td>4,25</td><td>4,30</td><td>+0,05</td><td>13</td></tr><tr><td>Yamada</td><td>4,20</td><td>4,10</td><td>−0,10</td><td>11</td></tr></tbody></table></div>
+<h3>Detail indikator dan komentar</h3><p class="muted">Dashboard final akan menyediakan rincian skor untuk setiap pertanyaan, identitas siswa, komentar, serta ekspor Excel/PDF.</p><button class="btn secondary" onclick="alert('Fitur ekspor akan dihubungkan pada tahap integrasi.')">Ekspor Excel / PDF</button></div>
+<div class="note">Angka, nama, dan grafik di halaman ini hanya contoh untuk menilai rancangan antarmuka. Bukan hasil angket sebenarnya.</div></section>
+</div>
+<script>
+const initial=[
+"Sensei menjelaskan materi dengan jelas.",
+"Sensei menguasai materi pelajaran.",
+"Sensei bersikap disiplin dan adil.",
+"Sensei berkomunikasi dengan baik kepada siswa.",
+"Sensei memberikan kesempatan kepada siswa untuk bertanya.",
+"Sensei membantu siswa yang mengalami kesulitan belajar.",
+"Sensei memberikan masukan yang membantu perkembangan siswa.",
+"Sensei menggunakan metode pembelajaran yang mudah dipahami.",
+"Sensei hadir dan memulai pembelajaran sesuai jadwal.",
+"Secara keseluruhan, saya puas dengan pembelajaran Sensei."
+];
+let questions=initial.map((text,i)=>({id:i+1,text,active:true}));
+function renderStudent(){const host=document.getElementById('studentQuestions');host.innerHTML='';questions.filter(q=>q.active).forEach((q,i)=>{const box=document.createElement('div');box.className='question';box.innerHTML='<strong>'+(i+1)+'. '+escapeHtml(q.text)+'</strong><div class="scale">'+[1,2,3,4,5].map(n=>'<label><input type="radio" name="q'+q.id+'" value="'+n+'"> '+n+'</label>').join('')+'</div>';host.appendChild(box);});}
+function renderAdmin(){const host=document.getElementById('questionList');host.innerHTML='';questions.forEach((q,i)=>{const row=document.createElement('div');row.className='adminrow';row.innerHTML='<div><b>'+(i+1)+'. '+escapeHtml(q.text)+'</b><br><small>'+(q.active?'Aktif · tampil di formulir':'Nonaktif · tidak tampil di formulir')+'</small></div><div class="actions"><button class="btn secondary" data-act="edit" data-id="'+q.id+'">Edit</button><button class="btn secondary" data-act="toggle" data-id="'+q.id+'">'+(q.active?'Nonaktifkan':'Aktifkan')+'</button><button class="btn secondary" data-act="up" data-id="'+q.id+'">↑</button><button class="btn secondary" data-act="down" data-id="'+q.id+'">↓</button><button class="btn danger" data-act="delete" data-id="'+q.id+'">Hapus</button></div>';host.appendChild(row);});}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.querySelectorAll('[data-role]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('active',x===b));['student','admin','results'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.role));}));
+document.getElementById('addQuestion').onclick=()=>{const value=prompt('Tulis pertanyaan baru:');if(value&&value.trim()){questions.push({id:Math.max(0,...questions.map(q=>q.id))+1,text:value.trim(),active:true});renderAll();}};
+document.getElementById('questionList').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const i=questions.findIndex(q=>q.id===Number(b.dataset.id));if(i<0)return;const act=b.dataset.act;if(act==='edit'){const v=prompt('Edit pertanyaan:',questions[i].text);if(v&&v.trim())questions[i].text=v.trim();}if(act==='toggle')questions[i].active=!questions[i].active;if(act==='delete'){if(confirm('Hapus pertanyaan ini?'))questions.splice(i,1);}if(act==='up'&&i>0)[questions[i-1],questions[i]]=[questions[i],questions[i-1]];if(act==='down'&&i<questions.length-1)[questions[i+1],questions[i]]=[questions[i],questions[i+1]];renderAll();});
+document.getElementById('submit').onclick=()=>{const active=questions.filter(q=>q.active);const missing=active.filter(q=>!document.querySelector('input[name="q'+q.id+'"]:checked'));const msg=document.getElementById('submitMsg');if(missing.length){msg.textContent='Masih ada '+missing.length+' pertanyaan yang belum dijawab.';return;}msg.textContent='Simulasi berhasil: jawaban siap dikirim. Belum tersimpan ke database.';};
+function renderAll(){renderStudent();renderAdmin()}renderAll();
+</script></body></html>
