@@ -1411,6 +1411,25 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #app .yg-mobile-nav button span{display:grid;place-items:center}
 #app .yg-mobile-menu-links button span{display:grid;place-items:center;color:var(--pr)}
 </style>
+<style id="yg-tahap10-header-and-lower-layout">
+/* Header responsive breakpoints and dashboard composition */
+@media(max-width:1280px) and (min-width:821px){#root #app .yg-dashboard-ph .yg-cal-launch{width:58px!important;min-width:58px!important;max-width:58px!important;flex:0 0 58px!important;justify-content:center!important;padding:10px!important}#root #app .yg-dashboard-ph .yg-cal-label{display:none!important}}
+@media(max-width:1100px) and (min-width:821px){#root #app .yg-dashboard-ph .yg-ph-account-stack .usr{width:58px!important;min-width:58px!important;max-width:58px!important;flex:0 0 58px!important;justify-content:center!important;padding:7px!important}#root #app .yg-dashboard-ph .yg-ph-account-stack .usr>div{display:none!important}#root #app .yg-dashboard-ph .yg-theme-toggle{width:76px!important;min-width:76px!important}}
+#root #app .yg-mobile-menu-links button.on{background:var(--pr2)!important;border-color:var(--pr)!important;color:var(--pr)!important;font-weight:750!important}
+#root #app main#main:has(.yg-dashboard-recap){display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(360px,.75fr)!important;column-gap:14px!important;row-gap:0!important;align-content:start!important}
+#root #app main#main:has(.yg-dashboard-recap)>.ph,
+#root #app main#main:has(.yg-dashboard-recap)>.yg-dashboard-hero,
+#root #app main#main:has(.yg-dashboard-recap)>.yg-t10-shortcuts,
+#root #app main#main:has(.yg-dashboard-recap)>.yg-dashboard-filter-card,
+#root #app main#main:has(.yg-dashboard-recap)>.sc5{grid-column:1/-1!important}
+#root #app main#main:has(.yg-dashboard-recap)>.yg-dashboard-recap{grid-column:1!important;grid-row:6!important;min-width:0!important}
+#root #app main#main:has(.yg-dashboard-recap)>.two{display:contents!important}
+#root #app main#main:has(.yg-dashboard-recap)>.two>.card:first-child{grid-column:1!important;grid-row:7!important;min-width:0!important}
+#root #app main#main:has(.yg-dashboard-recap)>.two>.card:last-child{grid-column:2!important;grid-row:6 / span 2!important;min-width:0!important}
+#root #app .yg-dashboard-recap table{min-width:0}
+#root #app .yg-dashboard-recap .tw{overflow-x:auto}
+@media(max-width:1050px){#root #app main#main:has(.yg-dashboard-recap){display:block!important}#root #app main#main:has(.yg-dashboard-recap)>.two{display:grid!important;grid-template-columns:1fr!important}#root #app main#main:has(.yg-dashboard-recap)>.two>.card:first-child,#root #app main#main:has(.yg-dashboard-recap)>.two>.card:last-child{grid-column:auto!important;grid-row:auto!important}}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
@@ -1544,7 +1563,7 @@ function render(){
   const preferredMobile=['dash','abs','siswa','rekap'];
   const mobileItems=[...preferredMobile.map(id=>tabs.find(t=>t[0]===id)).filter(Boolean),...tabs.filter(t=>!preferredMobile.includes(t[0]))].filter((t,i,a)=>a.findIndex(x=>x[0]===t[0])===i).slice(0,4);
   const menuItems=tabs;
-  $("#root").innerHTML=`<div id="app" class="yg-app-shell"><main id="main"></main><nav class="yg-mobile-nav" aria-label="Navigasi cepat">${mobileItems.map(t=>`<button type="button" class="${view===t[0]?"on":""}" data-v="${t[0]}" aria-label="${t[1]}"><span>${IC[t[0]]||'•'}</span><small>${t[0]==='dash'?'Beranda':t[1].replace(' Harian','').replace('Rekap Laporan','Laporan').replace('Data ','')}</small></button>`).join("")}<button type="button" id="ygMobileMenuBtn" aria-label="Buka menu"><span>☰</span><small>Menu</small></button></nav><div class="yg-mobile-menu-backdrop" id="ygMobileMenuBackdrop"></div><section class="yg-mobile-menu" id="ygMobileMenu" aria-label="Menu aplikasi" aria-hidden="true"><div class="yg-mobile-menu-head"><b>Menu Yoshida Gakkou</b><button type="button" id="ygMobileMenuClose" aria-label="Tutup menu">×</button></div><div class="yg-mobile-menu-links">${menuItems.map(t=>`<button type="button" data-v="${t[0]}"><span>${IC[t[0]]||'•'}</span>${t[1]}</button>`).join("")}</div><div class="yg-mobile-menu-actions"><button type="button" id="ygMobileCpw">Ganti Password</button><button type="button" id="ygMobileOut">Keluar</button></div></section></div>`;
+  $("#root").innerHTML=`<div id="app" class="yg-app-shell"><main id="main"></main><nav class="yg-mobile-nav" aria-label="Navigasi cepat">${mobileItems.map(t=>`<button type="button" class="${view===t[0]?"on":""}" data-v="${t[0]}" aria-label="${t[1]}"><span>${IC[t[0]]||'•'}</span><small>${t[0]==='dash'?'Beranda':t[1].replace(' Harian','').replace('Rekap Laporan','Laporan').replace('Data ','')}</small></button>`).join("")}<button type="button" id="ygMobileMenuBtn" aria-label="Buka menu"><span>☰</span><small>Menu</small></button></nav><div class="yg-mobile-menu-backdrop" id="ygMobileMenuBackdrop"></div><section class="yg-mobile-menu" id="ygMobileMenu" aria-label="Menu aplikasi" aria-hidden="true"><div class="yg-mobile-menu-head"><b>Menu Yoshida Gakkou</b><button type="button" id="ygMobileMenuClose" aria-label="Tutup menu">×</button></div><div class="yg-mobile-menu-links">${menuItems.map(t=>`<button type="button" class="${view===t[0]?'on':''}" data-v="${t[0]}"><span>${IC[t[0]]||'•'}</span>${t[1]}</button>`).join("")}</div><div class="yg-mobile-menu-actions"><button type="button" id="ygMobileCpw">Ganti Password</button><button type="button" id="ygMobileOut">Keluar</button></div></section></div>`;
   const closeT10Menu=()=>{$("#ygMobileMenu")?.classList.remove("open");$("#ygMobileMenuBackdrop")?.classList.remove("open");$("#ygMobileMenu")?.setAttribute("aria-hidden","true")};
   const openT10Menu=()=>{$("#ygMobileMenu").classList.add("open");$("#ygMobileMenuBackdrop").classList.add("open");$("#ygMobileMenu").setAttribute("aria-hidden","false")};
   document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;dirty=false;closeT10Menu();render()});
