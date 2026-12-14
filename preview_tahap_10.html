@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Preview Tahap 10 — Yoshida Gakkou</title>
+<style>
+:root{--bg:#f3f6fc;--card:#fff;--ink:#172b4d;--muted:#64748b;--line:#dfe7f2;--blue:#174a91;--pale:#eaf1fb;--gold:#c7a45a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.layout{min-height:100vh;display:flex}.side{width:250px;flex:none;background:linear-gradient(165deg,#12366e,#1b579e);color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:20px}.brand{padding:6px 10px 18px;border-bottom:1px solid #ffffff30}.brand b{display:block;font-family:Georgia,serif;font-size:17px;letter-spacing:.04em}.brand small{color:#c9daf3}.group{margin:3px 0 15px}.group small{display:block;color:#c4d5ef;font-size:10px;letter-spacing:.14em;font-weight:800;padding:0 10px 7px;text-transform:uppercase}.links{display:grid;gap:4px}.links button{border:0;border-radius:10px;padding:10px 12px;text-align:left;color:#e8f0ff;background:transparent;font:inherit;cursor:pointer}.links button.active,.links button:hover{background:#fff;color:#173e79;font-weight:700}.sidefoot{margin-top:auto;border-top:1px solid #ffffff30;padding-top:12px;color:#c9daf3;font-size:12px}
+main{flex:1;min-width:0;max-width:1440px;margin:auto;padding:26px 30px 42px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}.eyebrow{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.12em}.top h1{margin:2px 0 0;font:600 28px Georgia,serif;color:var(--blue)}.pill{padding:7px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted);font-size:12px}
+.hero{height:210px;position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(110deg,#12366e,#4079b6);box-shadow:0 12px 30px #1a3e7020}.hero img{width:100%;height:100%;object-fit:cover;display:block}.hero-copy{position:absolute;inset:auto 24px 20px;color:#fff;text-shadow:0 2px 12px #102c55}.hero-copy small{display:block;font-size:11px;letter-spacing:.15em;font-weight:800}.hero-copy b{display:block;font:600 24px Georgia,serif;margin-top:4px}
+.section-title{margin:24px 0 12px;font-size:15px}.shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.shortcut{display:flex;align-items:center;gap:12px;padding:15px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);text-align:left;cursor:pointer;box-shadow:0 4px 15px #173d7010}.shortcut:hover{border-color:#8ba9d3;transform:translateY(-1px)}.ico{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--pale);font-size:20px}.shortcut b{display:block}.shortcut small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:15px}.stat small{color:var(--muted)}.stat b{display:block;font-size:24px;margin-top:6px}
+.note{margin-top:16px;padding:13px 15px;border:1px dashed #b6c8df;border-radius:12px;color:var(--muted);background:#ffffff90;font-size:12px}
+.mobilebar,.backdrop,.sheet{display:none}
+@media(max-width:850px){.side{display:none}main{padding:20px 16px 100px}.top h1{font-size:24px}.hero{height:180px}.shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mobilebar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:10;bottom:0;left:0;right:0;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -5px 20px #173d7014}.mobilebar button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:10px;display:grid;justify-items:center;gap:3px}.mobilebar span{font-size:19px}.mobilebar button.active{color:var(--blue);font-weight:800}.backdrop{display:block;position:fixed;inset:0;background:#0b1b32a8;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}.backdrop.open{opacity:1;pointer-events:auto}.sheet{display:block;position:fixed;z-index:21;left:0;right:0;bottom:0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:#fff;transform:translateY(105%);transition:transform .22s;box-shadow:0 -12px 40px #0003}.sheet.open{transform:translateY(0)}.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sheethead button{border:0;border-radius:9px;padding:6px 12px;background:var(--pale);color:var(--blue);font-size:18px}.sheetgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.sheetgrid button{border:1px solid var(--line);border-radius:10px;padding:12px;text-align:left;background:#f8faff;color:var(--ink);font:inherit}}
+@media(max-width:420px){.shortcuts{grid-template-columns:1fr}.hero{height:150px}.hero-copy b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.shortcut:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="side"><div class="brand"><b>LPK YOSHIDA GAKKOU</b><small>吉田学校 · Sistem Pembelajaran</small></div>
+<div>
+<div class="group"><small>Utama</small><div class="links"><button class="active" data-page="Dashboard">⌂　Dashboard</button></div></div>
+<div class="group"><small>Akademik</small><div class="links"><button data-page="Absensi Harian">▦　Absensi Harian</button><button data-page="Penilaian">☆　Penilaian</button><button data-page="Monitoring">▤　Monitoring</button></div></div>
+<div class="group"><small>Evaluasi</small><div class="links"><button data-page="Rekap Laporan">▧　Rekap Laporan</button></div></div>
+<div class="group"><small>Pengelolaan</small><div class="links"><button data-page="Data Siswa">♙　Data Siswa</button><button data-page="Data Kelas & Batch">▦　Data Kelas & Batch</button></div></div>
+</div><div class="sidefoot">Preview UI Tahap 10<br>Antarmuka demo · tanpa koneksi data</div></aside>
+<main><div class="top"><div><div class="eyebrow">LPK YOSHIDA GAKKOU · PREVIEW TAHAP 10</div><h1 id="pageTitle">Dashboard</h1></div><span class="pill">UI Preview · Data tidak terhubung</span></div>
+<section class="hero"><img src="dashboard-yoshida-banner.webp" alt="Banner Yoshida Gakkou" onerror="this.style.display='none'"><div class="hero-copy"><small>吉田学校 · YOSHIDA GAKKOU</small><b>Belajar, Bertumbuh, dan Melangkah ke Masa Depan</b></div></section>
+<h2 class="section-title">Akses Cepat</h2><section class="shortcuts">
+<button class="shortcut" data-page="Absensi Harian"><span class="ico">▦</span><span><b>Absensi Harian</b><small>Catat kehadiran siswa</small></span></button>
+<button class="shortcut" data-page="Penilaian"><span class="ico">☆</span><span><b>Penilaian</b><small>Input dan tinjau nilai</small></span></button>
+<button class="shortcut" data-page="Monitoring"><span class="ico">▤</span><span><b>Monitoring</b><small>Pantau perkembangan</small></span></button>
+<button class="shortcut" data-page="Rekap Laporan"><span class="ico">▧</span><span><b>Rekap Laporan</b><small>Ringkasan pembelajaran</small></span></button>
+<button class="shortcut" data-page="Data Siswa"><span class="ico">♙</span><span><b>Data Siswa</b><small>Informasi siswa</small></span></button>
+<button class="shortcut" data-page="Data Kelas & Batch"><span class="ico">▦</span><span><b>Data Kelas & Batch</b><small>Kelola kelas dan batch</small></span></button>
+</section>
+<h2 class="section-title">Ringkasan</h2><section class="stats"><div class="stat"><small>Total Siswa</small><b>—</b></div><div class="stat"><small>Siswa Aktif</small><b>—</b></div><div class="stat"><small>Total Kelas</small><b>—</b></div><div class="stat"><small>Total Pengguna</small><b>—</b></div></section>
+<div class="note">Prototype ini tidak membaca atau mengubah data. Implementasi aplikasi memakai route dan hak akses yang sudah ada di repository; menu pada demo ini hanya menunjukkan arah visual, bukan matriks izin final.</div>
+</main></div>
+<nav class="mobilebar" aria-label="Navigasi mobile"><button class="active" data-page="Dashboard"><span>⌂</span>Beranda</button><button data-page="Absensi Harian"><span>▦</span>Absensi</button><button data-page="Data Siswa"><span>♙</span>Siswa</button><button data-page="Rekap Laporan"><span>▧</span>Laporan</button><button id="openMenu"><span>☰</span>Menu</button></nav>
+<div class="backdrop" id="backdrop"></div><section class="sheet" id="sheet" aria-hidden="true"><div class="sheethead"><b>Menu Yoshida Gakkou</b><button id="closeMenu" aria-label="Tutup menu">×</button></div><div class="sheetgrid"><button data-page="Penilaian">☆　Penilaian</button><button data-page="Monitoring">▤　Monitoring</button><button data-page="Data Kelas & Batch">▦　Data Kelas & Batch</button></div></section>
+<script>
+const title=document.getElementById('pageTitle');
+function choose(page){title.textContent=page;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));close();}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.page)));
+const sheet=document.getElementById('sheet'),backdrop=document.getElementById('backdrop');
+function open(){sheet.classList.add('open');backdrop.classList.add('open');sheet.setAttribute('aria-hidden','false')}
+function close(){sheet.classList.remove('open');backdrop.classList.remove('open');sheet.setAttribute('aria-hidden','true')}
+document.getElementById('openMenu').addEventListener('click',open);document.getElementById('closeMenu').addEventListener('click',close);backdrop.addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+</script>
+</body></html>
