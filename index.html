@@ -2405,7 +2405,7 @@ function laporan(m){
  const op=(v,l,s)=>`<option value='${esc(v)}' ${s?'selected':''}>${esc(l)}</option>`;
  const rangeStart=r.m==='rentang'?(r.from||addD(today(),-13)):r.m==='2minggu'?pl(r.w):r.m==='bulan'?(r.mo?`${r.mo}-01`:today().slice(0,7)+'-01'):ds[0]||today();
  const rangeEnd=r.m==='rentang'?(r.to||today()):r.m==='2minggu'?addD(pl(r.w),13):r.m==='bulan'?(r.mo?addD(addM(r.mo+'-01',1),0):today()):today();
- m.innerHTML=`<h2>Rekap Laporan</h2><div class='card'>
+ m.innerHTML=`${ph('Rekap Laporan')}<div class='card'>
  <div class='grid yg-report-filter-grid' style='grid-template-columns:repeat(4,minmax(130px,1fr));gap:8px;margin-bottom:10px'>
  <label class='fld'><span>Jenis laporan</span><select id='rt'>${op('gab','Absensi dan Nilai',r.t==='gab')}${op('abs','Absensi',r.t==='abs')}${op('nilai','Nilai',r.t==='nilai')}</select></label>
  <label class='fld'><span>Batch</span><select id='rbatch'>${op('','Semua Batch',!r.batch)}${bs.map(b=>op(b,bName(b),b===r.batch)).join('')}</select></label>
