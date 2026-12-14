@@ -1,28 +1,49 @@
-# Tahap 10 — implementasi UI Preview
+# Tahap 10 — implementasi dashboard tanpa sidebar
 
 Branch kerja: `preview_tahap_10`  
 Basis: `main`  
-Status: belum di-merge dan belum di-deploy Production.
+Status: perubahan berada di branch Preview; belum di-merge ke `main` dan belum di-deploy Production.
 
-## Perubahan
+## Desain yang diterapkan
 
-- Dashboard: menambahkan enam akses cepat yang menuju modul aplikasi yang memang sudah tersedia: Absensi Harian, Penilaian, Monitoring, Rekap Laporan, Data Siswa, serta Data Kelas & Batch.
-- Akses cepat mengikuti izin yang sama dengan tab aplikasi yang sudah ada (`can('rekap')`, `can('siswa')`, dan pembatasan Pengawas). Tidak menambah role atau permission.
-- Sidebar: mengelompokkan menu yang tersedia menjadi Utama, Akademik, Evaluasi, Pengelolaan, dan Sistem. Daftar menu tetap berasal dari hasil filter akses yang sudah ada.
-- Mobile: menambahkan bottom navigation yang mengambil halaman dari daftar tab yang boleh diakses, serta bottom sheet untuk menu lainnya, ganti password, dan logout.
-- Responsif, safe-area mobile, dan reduced-motion.
-- `preview_tahap_10.html` adalah prototype visual statis. Angka ringkasan sengaja ditampilkan sebagai tanda em dash dan tidak terhubung ke data.
+- Sidebar desktop dihapus sepenuhnya dari markup aplikasi.
+- Header terpadu menampilkan logo, judul halaman, profil, kalender/agenda, kontrol tema pada Dashboard, dan tombol Menu.
+- Menu terpadu membuka daftar halaman yang diizinkan oleh role aktif, serta Ganti Password dan Keluar.
+- Navigasi bawah hanya muncul pada lebar layar hingga 820px; Menu mobile membuka bottom sheet.
+- Dashboard memakai enam kartu akses cepat; kartu menggunakan button yang bisa difokus dan dipakai dengan keyboard.
+- Statistik dirapikan dengan ukuran, label, dan slot persentase yang konsisten.
+- Filter periode, batch, dan kelas disatukan. Filter yang sama mengendalikan statistik, tabel rekap kelas, dan daftar perhatian siswa; filter rekap terpisah dihapus.
+- Ikon navigasi dan akses cepat memakai SVG garis satu warna.
+- Panel rekap kelas, rekap kehadiran, dan siswa perlu perhatian disusun responsif.
+- Banner Yoshida Gakkou dan kalender/agenda yang sudah ada tetap dipertahankan.
+
+## Navigasi dan hak akses
+
+- Kartu mengarah ke renderer/route yang sama dengan navigasi aplikasi; tidak menduplikasi logika halaman.
+- Menu dan kartu mengikuti daftar tab hasil filter izin yang sudah ada.
+- Master Admin tetap ditentukan oleh `is_master`; izin pengguna lain tetap menggunakan `perms`; pembatasan Pengawas tetap berlaku.
+- Tidak menambahkan modul Angket Sensei atau Notifikasi karena route/fungsi tersebut belum ditemukan pada aplikasi yang diaudit.
 
 ## Batasan yang dipertahankan
 
-- Tidak mengubah Supabase adapter, Auth, schema, migration, RLS, policy, function, trigger, maupun data.
-- Tidak mengubah fungsi halaman absensi, penilaian, monitoring, laporan, siswa, kelas, atau administrasi akun.
-- Tidak menambahkan menu Angket Sensei atau Notifikasi karena belum ada route/modul terkait pada aplikasi yang diaudit. Tidak membuat tautan palsu.
-- Master Admin tetap ditentukan oleh `is_master`; izin akun lain tetap memakai `perms`; Pengawas tetap dibatasi ke Dashboard, Monitoring, dan Rekap Laporan sesuai implementasi yang ada.
+- Tidak mengubah Supabase adapter, Auth, schema, migration, RLS, policy, Edge Function, trigger, atau data.
+- Tidak mengubah fungsi CRUD modul absensi, penilaian, monitoring, laporan, siswa, kelas, maupun administrasi.
+- Tidak melakukan operasi tulis/hapus untuk pengujian. Preview dan Production menggunakan proyek Supabase yang sama menurut README repository.
 
-## Validasi
+## Validasi statis
 
-- JavaScript inline `index.html`: lolos pemeriksaan sintaks dengan `new Function`.
-- JavaScript prototype `preview_tahap_10.html`: lolos pemeriksaan sintaks.
-- Pemeriksaan diff: hanya `index.html` dan file prototype ini yang berubah pada branch.
-- Belum dilakukan uji browser end-to-end atau pengujian login/CRUD. Jangan menguji operasi tulis pada data aktif: dokumentasi proyek menyatakan Preview dan Production menggunakan proyek Supabase yang sama.
+- Kedua blok JavaScript inline `index.html` lolos pemeriksaan sintaks dengan `new Function`.
+- Pemeriksaan statis mengonfirmasi sidebar desktop tidak lagi ada di markup.
+- Navigasi mobile disembunyikan secara default dan diaktifkan pada breakpoint 820px.
+- Kartu dashboard dipasang event handler setelah Dashboard dirender.
+- Filter ganda `rb/rc` dihapus; baris rekap memakai filter global `F.b/F.c`.
+- Perubahan branch dibanding `main` hanya mencakup `index.html`, `preview_tahap_10.html`, dan dokumen catatan ini.
+
+## Belum diverifikasi
+
+- Uji visual browser pada desktop/tablet/mobile.
+- Klik langsung di Cloudflare Pages Preview.
+- Uji login dan fungsi modul dengan akun Sensei/Pengawas.
+- Keberhasilan build/deployment Cloudflare Pages setelah commit terakhir.
+
+Jangan merge atau deploy Production sebelum pemeriksaan browser dan persetujuan pengguna.
