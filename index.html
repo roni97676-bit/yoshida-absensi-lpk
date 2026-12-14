@@ -1818,6 +1818,82 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  #root #app main#main .stat,#root #app main#main .sc,#root #app main#main .yg-grade-period-stats>div{background:linear-gradient(145deg,#1b2b3b,#172535)!important;border-color:#35495e!important}
 }
 </style>
+
+<style id="yg-nav-final-equal-layout">
+@media(min-width:821px){
+ #root #app main#main nav.yg-desktop-nav{
+  display:flex!important;flex-direction:column!important;gap:12px!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  padding:0!important;margin:0 0 20px!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;
+  overflow:visible!important
+ }
+ #root #app main#main nav.yg-desktop-nav>.yg-desktop-nav-row{
+  display:grid!important;grid-template-columns:168px minmax(0,1fr)!important;
+  align-items:center!important;gap:16px!important;
+  width:100%!important;min-width:0!important;box-sizing:border-box!important;
+  margin:0!important;padding:14px 18px!important;
+  border:1px solid #dce4ee!important;border-radius:15px!important;
+  background:#fff!important;box-shadow:0 4px 14px rgba(22,54,93,.055)!important
+ }
+ #root #app main#main nav.yg-desktop-nav>.yg-desktop-nav-row+.yg-desktop-nav-row{
+  padding-top:14px!important;border-top:1px solid #dce4ee!important
+ }
+ #root #app main#main .yg-desktop-nav-label{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  width:100%!important;min-height:42px!important;box-sizing:border-box!important;
+  padding:0 12px!important;border:0!important;border-right:1px solid #dce4ee!important;
+  color:#174879!important;font:750 12px/1.3 system-ui,sans-serif!important;
+  letter-spacing:.035em!important;white-space:nowrap!important
+ }
+ #root #app main#main .yg-desktop-nav-items{
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:stretch!important;gap:10px!important;width:100%!important;
+  min-width:0!important;margin:0!important;padding:0!important
+ }
+ #root #app main#main .yg-desktop-nav-item,
+ #root #app main#main .yg-desktop-nav-item:link,
+ #root #app main#main .yg-desktop-nav-item:visited{
+  appearance:none!important;-webkit-appearance:none!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;gap:10px!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+  min-height:54px!important;height:54px!important;box-sizing:border-box!important;
+  margin:0!important;padding:9px 12px!important;
+  border:1px solid #dce4ee!important;border-radius:11px!important;
+  background:#f3f6fb!important;color:#52647b!important;
+  font:650 12px/1.25 system-ui,sans-serif!important;
+  text-align:left!important;text-decoration:none!important;
+  white-space:normal!important;box-shadow:none!important
+ }
+ #root #app main#main .yg-desktop-nav-item>span{
+  display:grid!important;place-items:center!important;flex:0 0 24px!important;
+  width:24px!important;height:24px!important;margin:0!important;color:#245b94!important
+ }
+ #root #app main#main .yg-desktop-nav-item>span svg{
+  display:block!important;width:22px!important;height:22px!important;
+  stroke:currentColor!important;fill:none!important
+ }
+ #root #app main#main .yg-desktop-nav-item>b{
+  display:block!important;flex:1 1 auto!important;min-width:0!important;
+  margin:0!important;color:inherit!important;font:inherit!important;
+  overflow-wrap:anywhere!important
+ }
+ #root #app main#main .yg-desktop-nav-item:hover{
+  background:#eaf1fb!important;border-color:#a9bfd9!important;color:#174879!important
+ }
+ #root #app main#main .yg-desktop-nav-item.on,
+ #root #app main#main .yg-desktop-nav-item[aria-current="page"]{
+  background:#e5eefb!important;border-color:#245b94!important;color:#174879!important;
+  font-weight:800!important
+ }
+}
+@media(min-width:821px) and (max-width:1100px){
+ #root #app main#main nav.yg-desktop-nav>.yg-desktop-nav-row{grid-template-columns:1fr!important;gap:9px!important}
+ #root #app main#main .yg-desktop-nav-label{min-height:28px!important;border-right:0!important;border-bottom:1px solid #dce4ee!important;padding:0 0 8px!important}
+ #root #app main#main .yg-desktop-nav-items{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
