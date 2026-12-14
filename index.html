@@ -2439,11 +2439,11 @@ function laporan(m){
  <label class='fld'><span>Kelas</span><select id='rk'>${op('','Semua Kelas',!r.cid)}${classes.map(([i,c])=>op(i,c.name,i===r.cid)).join('')}</select></label>
  <label class='fld'><span>Periode</span><select id='rm'>${op('2minggu','Per 2 minggu',r.m==='2minggu')}${op('bulan','Per 1 bulan',r.m==='bulan')}${op('batch','Per batch / periode',r.m==='batch')}${op('semua','Keseluruhan',r.m==='semua')}${op('rentang','Rentang tanggal',r.m==='rentang')}</select></label>
  </div>
- <div class='grid yg-report-search-grid' style='grid-template-columns:repeat(3,minmax(0,1fr)) 112px 156px;gap:10px;align-items:end;margin:0'>
+ <div class='grid yg-report-search-grid' style='grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end;margin:0'>
  <label class='fld'><span>Pencarian siswa</span><input id='rq' type='search' placeholder='Cari nama siswa atau NIS...' value='${esc(r.q||'')}'></label>
  <label class='fld'><span>Dari tanggal</span><input id='rfrom' type='date' value='${esc(rangeStart)}'></label>
  <label class='fld'><span>Sampai tanggal</span><input id='rto' type='date' value='${esc(rangeEnd)}'></label>
- <button class='g' id='pr'>Cetak</button>${can('export')?`<button class='b' id='pd'>Unduh PDF</button>`:''}
+ <div class='yg-report-actions'><button class='g' id='pr'>Cetak</button>${can('export')?`<button class='b' id='pd'>Unduh PDF</button>`:``}</div>
  </div>
  <div class='yg-recap-summary' aria-label='Ringkasan laporan'><div class='yg-recap-summary-title'><span>📋</span><b>Informasi<br>Rekap</b></div><div class='yg-recap-summary-card yg-recap-batch'><small><i>🗂️</i>Batch</small><b>${esc(summary.batch)}</b></div><div class='yg-recap-summary-card yg-recap-class'><small><i>👥</i>Kelas</small><b>${esc(summary.className)}</b></div><div class='yg-recap-summary-card yg-recap-period'><small><i>🗓️</i>Periode</small><b>${esc(summary.period)}</b></div><div class='yg-recap-summary-card yg-recap-students'><small><i>🎓</i>Jumlah Siswa</small><b>${summary.students}</b></div><div class='yg-recap-summary-card yg-recap-attendance'><small><i>✅</i>Rata-rata Kehadiran</small><b>${esc(summary.attendance)}</b></div><div class='yg-recap-summary-card yg-recap-academic'><small><i>🏅</i>Rata-rata Akademik</small><b>${esc(summary.academic)}</b></div></div>
 <div class='row' style='gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0'>
@@ -2613,6 +2613,47 @@ function laporan(m){
  }
 }
 
+
+/* Tahap 10 — samakan garis pembagian kolom pada kedua baris filter. */
+#app main#main .yg-report-filter-grid,
+#app main#main .yg-report-search-grid{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ column-gap:14px!important;
+ row-gap:14px!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+}
+#app main#main .yg-report-filter-grid>.fld,
+#app main#main .yg-report-search-grid>.fld{
+ min-width:0!important;width:100%!important;margin:0!important;
+}
+#app main#main .yg-report-filter-grid select,
+#app main#main .yg-report-search-grid input{
+ display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ height:42px!important;min-height:42px!important;box-sizing:border-box!important;
+}
+#app main#main .yg-report-search-grid>.yg-report-actions{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:14px!important;min-width:0!important;width:100%!important;align-self:end!important;
+}
+#app main#main .yg-report-search-grid>.yg-report-actions>button{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;
+ padding:0 8px!important;box-sizing:border-box!important;white-space:nowrap!important;
+}
+@media(max-width:1050px){
+ #app main#main .yg-report-filter-grid,
+ #app main#main .yg-report-search-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app main#main .yg-report-search-grid>.fld:first-child,
+ #app main#main .yg-report-search-grid>.yg-report-actions{grid-column:1/-1!important}
+}
+@media(max-width:560px){
+ #app main#main .yg-report-filter-grid,
+ #app main#main .yg-report-search-grid{grid-template-columns:minmax(0,1fr)!important}
+ #app main#main .yg-report-search-grid>.fld:first-child,
+ #app main#main .yg-report-search-grid>.yg-report-actions{grid-column:auto!important}
+}
 </style></head><body><h1>LPK YOSHIDA GAKKOU</h1><h2>${esc(TT)}</h2><p>${esc(subSel)}</p><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
  $('#rprintselected').onclick=printSelected;
  $('#rpdfselected').onclick=async()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}try{await refreshDisciplineWeeklyCache();const live=chosen.map(x=>({...x,a:an(x.n,rng)}));const subSel=makeSubtitle(live)+'  |  Siswa dipilih: '+live.length;pdf(TT,subSel,[{head,rows:live.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}};
