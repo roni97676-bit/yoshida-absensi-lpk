@@ -2092,6 +2092,29 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  #app main#main #rprintselected,#app main#main #rpdfselected{flex:1 1 130px!important}
 }
 </style>
+<style id="yg-recap-final-action-column-fix">
+/* FINAL FIX: tombol mengisi penuh track kolom keempat, berdampingan. */
+@media (min-width:1051px){
+ #root #app main#main .yg-report-search-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  column-gap:14px!important;width:100%!important;
+ }
+ #root #app main#main .yg-report-search-grid>.fld{min-width:0!important;width:100%!important}
+ #root #app main#main .yg-report-search-grid>.yg-report-actions{
+  display:grid!important;grid-column:4!important;grid-row:1!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+  align-self:end!important;justify-self:stretch!important;box-sizing:border-box!important;
+ }
+ #root #app main#main .yg-report-search-grid>.yg-report-actions>button{
+  display:flex!important;width:100%!important;min-width:0!important;max-width:none!important;
+  flex:none!important;justify-self:stretch!important;align-self:end!important;
+  height:42px!important;min-height:42px!important;margin:0!important;padding:0 8px!important;
+  box-sizing:border-box!important;white-space:nowrap!important;
+ }
+}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
