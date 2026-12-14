@@ -1671,6 +1671,42 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 @media(max-width:820px){#root #app main#main nav.yg-desktop-nav{display:none!important}}
 @media(prefers-reduced-motion:reduce){#root #app .yg-desktop-nav-item{transition:none!important}}
 </style>
+
+<style id="yg-nav-panels-consistent">
+/* Navigation groups follow the same card system as dashboard information panels. */
+@media(min-width:821px){
+ #root #app main#main nav.yg-desktop-nav{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;
+  position:relative!important;inset:auto!important;float:none!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;
+  margin:0 0 20px!important;padding:0!important;overflow:visible!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ }
+ #root #app .yg-desktop-nav-row{
+  display:grid!important;grid-template-columns:130px minmax(0,1fr)!important;align-items:center!important;
+  gap:16px!important;min-width:0!important;margin:0!important;padding:16px 18px!important;
+  background:var(--card)!important;border:1px solid var(--bd)!important;border-radius:14px!important;
+  box-shadow:var(--shadow,0 4px 16px rgba(24,48,78,.055))!important;
+ }
+ #root #app .yg-desktop-nav-row+.yg-desktop-nav-row{padding-top:16px!important;border-top:1px solid var(--bd)!important}
+ #root #app .yg-desktop-nav-label{
+  display:flex!important;align-items:center!important;min-height:40px!important;
+  padding:0 12px!important;border-right:1px solid var(--bd)!important;
+  font:700 12px/1.4 system-ui,sans-serif!important;letter-spacing:.04em!important;
+  color:var(--pr)!important;white-space:normal!important;
+ }
+ #root #app .yg-desktop-nav-items{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;min-width:0!important}
+ #root #app .yg-desktop-nav-row:nth-child(2) .yg-desktop-nav-items{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ #root #app .yg-desktop-nav-item{min-height:48px!important;padding:9px 10px!important;border:1px solid var(--bd)!important;border-radius:10px!important;background:var(--bg)!important}
+ #root #app .yg-desktop-nav-item:hover{background:var(--pr2)!important;border-color:var(--pr)!important}
+ #root #app .yg-desktop-nav-item.on{background:var(--pr2)!important;border-color:var(--pr)!important}
+}
+@media(min-width:821px) and (max-width:1100px){
+ #root #app .yg-desktop-nav-row{grid-template-columns:1fr!important;gap:8px!important}
+ #root #app .yg-desktop-nav-label{border-right:0!important;border-bottom:1px solid var(--bd)!important;padding:0 0 8px!important;min-height:0!important}
+ #root #app .yg-desktop-nav-items,#root #app .yg-desktop-nav-row:nth-child(2) .yg-desktop-nav-items{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
@@ -1831,7 +1867,9 @@ function render(){
     surveyLink.style.textDecoration='none';
     surveyLink.innerHTML='<span>'+svgIcon('star')+'</span><b>Kelola Angket</b>';
     surveyLink.setAttribute('aria-label','Buka pengelolaan Angket Sensei');
-    desktopNav.appendChild(surveyLink);
+    const managementItems=desktopNav.querySelector('.yg-desktop-nav-row:nth-child(2) .yg-desktop-nav-items');
+    if(managementItems)managementItems.appendChild(surveyLink);
+    else desktopNav.appendChild(surveyLink);
   }
   const pageHeading=m.querySelector('.ph');
   if(pageHeading)pageHeading.insertAdjacentElement('afterend',desktopNav);else m.insertAdjacentElement('afterbegin',desktopNav);
