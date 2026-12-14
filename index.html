@@ -1454,6 +1454,67 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #root #app main#main .yg-desktop-tab:focus-visible{outline:3px solid #d4ad58!important;outline-offset:2px!important}
 @media(max-width:820px){#root #app main#main .yg-desktop-tabs{display:none!important}}
 </style>
+<style id="yg-tahap10-nav-hotfix">
+/* Hotfix: desktop tabs are a horizontal in-flow toolbar, never a sidebar/overlay */
+html body #root #app main#main nav.yg-desktop-tabs{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ position:relative!important;
+ inset:auto!important;
+ top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+ float:none!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ margin:0 0 18px!important;
+ padding:0 0 10px!important;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ background:transparent!important;
+ background-image:none!important;
+ color:var(--tx)!important;
+ border:0!important;
+ border-bottom:1px solid var(--bd)!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ transform:none!important;
+ opacity:1!important;
+ visibility:visible!important;
+ pointer-events:auto!important;
+ z-index:1!important;
+}
+html body #root #app main#main nav.yg-desktop-tabs>.yg-desktop-tab{
+ display:inline-flex!important;
+ flex:0 0 auto!important;
+ flex-direction:row!important;
+ position:relative!important;
+ width:auto!important;
+ min-width:max-content!important;
+ max-width:none!important;
+ height:auto!important;
+ min-height:42px!important;
+ margin:0!important;
+}
+html body #root #app .yg-mobile-menu,
+html body #root #app .yg-mobile-menu-backdrop{
+ display:none!important;
+}
+html body #root #app .yg-mobile-menu.open{
+ display:block!important;
+}
+html body #root #app .yg-mobile-menu-backdrop.open{
+ display:block!important;
+}
+@media(max-width:820px){
+ html body #root #app main#main nav.yg-desktop-tabs{display:none!important}
+}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
