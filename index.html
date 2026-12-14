@@ -1894,6 +1894,129 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  #root #app main#main .yg-desktop-nav-items{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 </style>
+
+<style id="yg-recap-reference-redesign">
+/* Rekap Laporan — layout aligned to the supplied reference image. */
+#app main#main{min-width:0;overflow-x:hidden}
+#app main#main>h2{
+ margin:0 0 18px!important;padding:0 0 12px!important;
+ color:#173b67!important;border-bottom:1px solid #d9e2ec!important;
+ font:800 27px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif!important;
+ letter-spacing:-.02em!important
+}
+#app main#main>.card:has(.yg-recap-summary){
+ padding:22px!important;border:1px solid #dce3eb!important;
+ border-radius:16px!important;background:#fff!important;
+ box-shadow:0 4px 16px rgba(22,48,78,.055)!important
+}
+#app main#main .yg-report-filter-grid{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:14px!important;margin:0 0 12px!important
+}
+#app main#main .yg-report-filter-grid>.fld,
+#app main#main .yg-report-search-grid>.fld{display:flex!important;flex-direction:column!important;gap:6px!important;min-width:0!important}
+#app main#main .yg-report-filter-grid>.fld>span,
+#app main#main .yg-report-search-grid>.fld>span{
+ display:block!important;color:#53647a!important;font-size:11px!important;
+ font-weight:700!important;line-height:1.2!important
+}
+#app main#main .yg-report-filter-grid select,
+#app main#main .yg-report-search-grid input{
+ width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;
+ box-sizing:border-box!important;padding:0 12px!important;
+ border:1px solid #d3dce6!important;border-radius:9px!important;
+ background:#fff!important;color:#26384d!important;font-size:13px!important;
+ font-weight:500!important;box-shadow:none!important
+}
+#app main#main .yg-report-search-grid{
+ display:grid!important;
+ grid-template-columns:minmax(180px,1.08fr) minmax(150px,1.08fr) minmax(150px,1.08fr) minmax(112px,.52fr) minmax(130px,.62fr)!important;
+ gap:14px!important;align-items:end!important;margin:0!important
+}
+#app main#main .yg-report-search-grid>button{
+ width:100%!important;height:42px!important;min-height:42px!important;
+ box-sizing:border-box!important;align-self:end!important;
+ border-radius:9px!important;font-size:13px!important;font-weight:700!important
+}
+#app main#main .yg-report-search-grid>#pr{
+ background:#f3f6fa!important;color:#214b76!important;
+ border:1px solid #d2dce8!important;box-shadow:none!important
+}
+#app main#main .yg-report-search-grid>#pd{
+ background:linear-gradient(110deg,#174b80,#1c5d99)!important;
+ border:1px solid #174b80!important;color:#fff!important
+}
+#app main#main .yg-recap-summary{
+ display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
+ gap:12px!important;margin:18px 0 14px!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important
+}
+#app main#main .yg-recap-summary-title,
+#app main#main .yg-recap-summary-card{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;gap:7px!important;min-width:0!important;
+ min-height:110px!important;height:110px!important;box-sizing:border-box!important;
+ padding:13px 14px!important;border:0!important;border-radius:12px!important;
+ box-shadow:none!important
+}
+#app main#main .yg-recap-summary-title{
+ flex-direction:row!important;align-items:center!important;justify-content:center!important;
+ gap:10px!important;background:linear-gradient(145deg,#2257dc,#1743b7)!important;color:#fff!important
+}
+#app main#main .yg-recap-summary-title span{font-size:24px!important;line-height:1!important}
+#app main#main .yg-recap-summary-title b{font-size:14px!important;line-height:1.3!important;color:#fff!important}
+#app main#main .yg-recap-summary-card small{
+ display:flex!important;align-items:center!important;gap:7px!important;
+ margin:0!important;color:#526174!important;font-size:12px!important;font-weight:500!important;line-height:1.25!important
+}
+#app main#main .yg-recap-summary-card small i{font-size:17px!important;font-style:normal!important}
+#app main#main .yg-recap-summary-card b{
+ display:block!important;margin:0!important;color:#1b3556!important;
+ font-size:18px!important;font-weight:800!important;line-height:1.25!important;overflow-wrap:anywhere!important
+}
+#app main#main .yg-recap-batch{background:#dceeff!important}
+#app main#main .yg-recap-class{background:#eee7ff!important}
+#app main#main .yg-recap-period{background:#d9f7e8!important}
+#app main#main .yg-recap-students{background:#ffedcf!important}
+#app main#main .yg-recap-attendance{background:#dcefff!important}
+#app main#main .yg-recap-academic{background:#ffe3ec!important}
+#app main#main .yg-recap-summary+.row{
+ display:flex!important;align-items:center!important;gap:12px!important;
+ flex-wrap:wrap!important;margin:12px 0 0!important;padding:0!important
+}
+#app main#main #rselectall{width:16px!important;height:16px!important;min-height:16px!important;accent-color:#1d5792!important}
+#app main#main #rselectedcount{color:#5b6c80!important;font-size:12px!important}
+#app main#main #rprintselected,#app main#main #rpdfselected{
+ min-height:36px!important;height:36px!important;padding:0 13px!important;
+ border-radius:8px!important;font-size:12px!important
+}
+#app main#main .yg-recap-summary~.tw{
+ margin-top:14px!important;border:1px solid #dce4ed!important;border-radius:11px!important
+}
+@media(max-width:1250px){
+ #app main#main .yg-recap-summary{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #app main#main .yg-report-search-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #app main#main .yg-report-search-grid>button{width:100%!important}
+}
+@media(max-width:760px){
+ #app main#main>.card:has(.yg-recap-summary){padding:15px!important}
+ #app main#main .yg-report-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #app main#main .yg-report-search-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #app main#main .yg-report-search-grid>.fld:first-child{grid-column:1/-1!important}
+ #app main#main .yg-recap-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #app main#main .yg-recap-summary-title,#app main#main .yg-recap-summary-card{height:auto!important;min-height:86px!important;padding:11px!important}
+ #app main#main .yg-recap-summary-title{grid-column:1/-1!important;min-height:66px!important}
+}
+@media(max-width:480px){
+ #app main#main>h2{font-size:23px!important}
+ #app main#main .yg-report-filter-grid,
+ #app main#main .yg-report-search-grid{grid-template-columns:minmax(0,1fr)!important}
+ #app main#main .yg-report-search-grid>.fld:first-child{grid-column:auto!important}
+ #app main#main .yg-recap-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app main#main .yg-recap-summary-card b{font-size:16px!important}
+ #app main#main #rprintselected,#app main#main #rpdfselected{flex:1 1 130px!important}
+}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
