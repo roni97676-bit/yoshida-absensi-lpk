@@ -818,11 +818,31 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 
 
 <style id="yg-recap-approved-preview-fix">
-/* Rekap Laporan — mengikuti preview yang disetujui */
+/* Rekap Laporan — ukuran filter disamakan dengan screenshot referensi */
+#app main#main .yg-report-filter-grid{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:14px!important;
+ align-items:stretch!important;
+ width:100%!important;
+}
+#app main#main .yg-report-filter-grid>.fld{
+ min-width:0!important;
+ width:100%!important;
+ margin:0!important;
+}
+#app main#main .yg-report-filter-grid select{
+ display:block!important;
+ width:100%!important;
+ min-width:0!important;
+ height:42px!important;
+ min-height:42px!important;
+ box-sizing:border-box!important;
+}
 #app main#main .yg-report-search-grid{
  display:grid!important;
- grid-template-columns:repeat(3,minmax(0,1fr)) 112px 156px!important;
- gap:10px!important;
+ grid-template-columns:repeat(3,minmax(0,1fr)) repeat(2,144px)!important;
+ gap:14px!important;
  align-items:end!important;
  width:100%!important;
 }
@@ -837,15 +857,19 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
  display:block!important;
  width:100%!important;
  min-width:0!important;
- height:46px!important;
- min-height:46px!important;
+ height:42px!important;
+ min-height:42px!important;
  box-sizing:border-box!important;
 }
 #app main#main .yg-report-search-grid>button{
+ display:flex!important;
+ justify-content:center!important;
+ align-items:center!important;
  width:100%!important;
  min-width:0!important;
- height:46px!important;
- min-height:46px!important;
+ height:42px!important;
+ min-height:42px!important;
+ padding:0 12px!important;
  box-sizing:border-box!important;
  align-self:end!important;
  white-space:nowrap!important;
@@ -938,12 +962,15 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
  #app main#main .yg-recap-summary-title{grid-column:1/-1!important}
 }
 @media(max-width:900px){
+ #app main#main .yg-report-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  #app main#main .yg-report-search-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  #app main#main .yg-report-search-grid>.fld:first-child{grid-column:1/-1!important}
+ #app main#main .yg-report-search-grid>button{min-width:0!important}
  #app main#main .yg-recap-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  #app main#main .yg-recap-summary-title{grid-column:1/-1!important}
 }
 @media(max-width:560px){
+ #app main#main .yg-report-filter-grid{grid-template-columns:minmax(0,1fr)!important}
  #app main#main .yg-report-search-grid{grid-template-columns:minmax(0,1fr)!important}
  #app main#main .yg-report-search-grid>.fld:first-child{grid-column:auto!important}
  #app main#main .yg-recap-summary{grid-template-columns:minmax(0,1fr)!important}
