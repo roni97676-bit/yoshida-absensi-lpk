@@ -1443,6 +1443,17 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #root #app .yg-module-ph .yg-header-menu{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:42px!important;padding:10px 15px!important;border:1px solid #cbd8e8!important;border-radius:11px!important;background:#edf3fb!important;color:#174f91!important;font:700 13px system-ui,sans-serif!important;cursor:pointer!important;opacity:1!important;visibility:visible!important}
 #root #app .yg-module-ph .yg-header-menu:hover{background:#dfeafb!important;border-color:#8eadd4!important}
 </style>
+<style id="yg-tahap10-persistent-tabs">
+/* Persistent page tabs — desktop navigation remains visible after every route change */
+#root #app main#main .yg-desktop-tabs{display:flex!important;align-items:center!important;gap:7px!important;width:100%!important;min-width:0!important;margin:0 0 18px!important;padding:0 0 11px!important;overflow-x:auto!important;overflow-y:hidden!important;border-bottom:1px solid var(--bd)!important;scrollbar-width:thin!important}
+#root #app main#main .yg-desktop-tab{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;flex:0 0 auto!important;min-height:42px!important;padding:9px 14px!important;border:1px solid transparent!important;border-radius:11px!important;background:transparent!important;color:var(--mu)!important;font:600 12px/1.2 system-ui,sans-serif!important;white-space:nowrap!important;cursor:pointer!important;transition:background .15s,border-color .15s,color .15s!important}
+#root #app main#main .yg-desktop-tab>span{display:grid!important;place-items:center!important;width:20px!important;height:20px!important;color:currentColor!important}
+#root #app main#main .yg-desktop-tab svg{width:19px!important;height:19px!important;stroke:currentColor!important;fill:none!important}
+#root #app main#main .yg-desktop-tab:hover{background:var(--pr2)!important;color:var(--pr)!important}
+#root #app main#main .yg-desktop-tab.on{background:var(--pr2)!important;border-color:color-mix(in srgb,var(--pr) 24%,transparent)!important;color:var(--pr)!important;font-weight:800!important}
+#root #app main#main .yg-desktop-tab:focus-visible{outline:3px solid #d4ad58!important;outline-offset:2px!important}
+@media(max-width:820px){#root #app main#main .yg-desktop-tabs{display:none!important}}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
@@ -1587,6 +1598,18 @@ function render(){
   $("#ygMobileCpw").onclick=changeT10Password;$("#ygMobileOut").onclick=signOutT10;
   const m=$("#main");m.oninput=()=>{if(view!=="abs"||0)dirty=true};
   ({dash:dash4,abs,nilai:nilaiv3,mon:mon3,rekap:laporan,siswa,kelas:kelas2,sensei,log:logv})[view](m);
+  // Persistent desktop tabs: keep page switching and Dashboard return visible on every module.
+  const desktopTabs=document.createElement('nav');
+  desktopTabs.className='yg-desktop-tabs';
+  desktopTabs.setAttribute('aria-label','Navigasi halaman');
+  desktopTabs.innerHTML=tabs.map(t=>`<button type="button" class="yg-desktop-tab ${view===t[0]?'on':''}" data-tab-view="${t[0]}" aria-current="${view===t[0]?'page':'false'}"><span>${IC[t[0]]||IC.file}</span><b>${t[0]==='dash'?'Dashboard':t[1]}</b></button>`).join('');
+  const pageHeading=m.querySelector('.ph');
+  if(pageHeading)pageHeading.insertAdjacentElement('afterend',desktopTabs);else m.insertAdjacentElement('afterbegin',desktopTabs);
+  desktopTabs.querySelectorAll('[data-tab-view]').forEach(tab=>tab.addEventListener('click',()=>{
+    const target=tab.dataset.tabView;
+    if(!tabs.some(t=>t[0]===target))return;
+    view=target;dirty=false;render();
+  }));
   m.querySelector('#ygDesktopMenuBtn')?.addEventListener('click',openT10Menu);
   // Dashboard cards are rendered after the shell navigation; bind them after page render.
   m.querySelectorAll('.yg-t10-shortcut[data-v]').forEach(card=>{
