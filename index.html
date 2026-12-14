@@ -2115,6 +2115,53 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  }
 }
 </style>
+<style id="yg-navigation-single-blue-active-state">
+/* Satu identitas warna biru untuk seluruh navigasi; status aktif konsisten di semua halaman. */
+@media(min-width:821px){
+ #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item,
+ #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item:link,
+ #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item:visited{
+  background:#e8f1ff!important;
+  border-color:#d5e4f8!important;
+  color:#294c75!important;
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease!important;
+ }
+ #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item>span{
+  color:#245b94!important;
+ }
+ #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item:hover{
+  background:#d7e7ff!important;
+  border-color:#8fb4e4!important;
+  color:#173f70!important;
+ }
+ #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item.on,
+ #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item[aria-current="page"]{
+  background:#2457c5!important;
+  border-color:#2457c5!important;
+  color:#fff!important;
+  font-weight:800!important;
+  box-shadow:0 3px 10px rgba(36,87,197,.20)!important;
+ }
+ #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item.on>span,
+ #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item[aria-current="page"]>span{
+  color:#fff!important;
+ }
+ #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item.on>b,
+ #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item[aria-current="page"]>b{
+  color:#fff!important;
+ }
+}
+#root #app .yg-mobile-nav button.on,
+#root #app .yg-mobile-menu-links button.on{
+ background:#2457c5!important;
+ border-color:#2457c5!important;
+ color:#fff!important;
+}
+#root #app .yg-mobile-nav button.on span,
+#root #app .yg-mobile-menu-links button.on span{
+ color:#fff!important;
+}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
