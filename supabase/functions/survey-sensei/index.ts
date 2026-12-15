@@ -32,11 +32,12 @@ Deno.serve(async (req: Request) => {
     if (!url || !key) return reply({ error: "Konfigurasi server belum lengkap." }, 500);
     const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
     const sourceIp = (req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0] || "").trim();
-    if (!sourceIp) return reply({ error: "Permintaan tidak dapat diverifikasi. Coba lagi melalui jaringan biasa." }, 400);
-    const rateKey = await sha256(sourceIp);
-    const { data: allowed, error: rateErr } = await db.rpc("yg_survey_allow_request", { p_key_hash: rateKey });
-    if (rateErr) throw rateErr;
-    if (allowed !== true) return reply({ error: "Terlalu banyak percobaan. Tunggu 15 menit sebelum mencoba lagi." }, 429);
+    if (sourceIp) {
+      const rateKey = await sha256(sourceIp);
+      const { data: allowed, error: rateErr } = await db.rpc("yg_survey_allow_request", { p_key_hash: rateKey });
+      if (rateErr) throw rateErr;
+      if (allowed !== true) return reply({ error: "Terlalu banyak percobaan. Tunggu 15 menit sebelum mencoba lagi." }, 429);
+    }
     const body: unknown = await req.json();
     if (!isRecord(body)) return reply({ error: "Format permintaan tidak valid." }, 400);
     const action = String(body.action || "");
