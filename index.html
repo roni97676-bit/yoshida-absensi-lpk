@@ -2223,7 +2223,8 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 .yg-profile-history-panel>summary{
  line-height:1.4;
 }
-.yg-profile-table-scroll{
+.yg-profile-table-scroll,
+.yg-profile-content-scroll{
  height:360px;
  max-height:360px;
  min-width:0;
@@ -2232,6 +2233,16 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  border-radius:9px;
  scrollbar-width:thin;
 }
+.yg-profile-content-scroll{
+ padding:12px;
+ line-height:1.55;
+ scrollbar-width:thin;
+ border:1px solid var(--bd);
+ border-radius:9px;
+ overflow-wrap:anywhere;
+}
+.yg-profile-content-scroll ul{padding-left:20px}
+.yg-profile-content-scroll li{margin:6px 0}
 .yg-profile-table-scroll table{
  width:100%;
  border-collapse:collapse;
@@ -2995,12 +3006,23 @@ function monDetail(n,mo,pl_){
    ${limited(gradeRows.length,'penilaian')}
   </details>
  </div>
- <details class='card'><summary style='cursor:pointer;font-weight:700'>Riwayat Kedisiplinan Mingguan (${disciplineRows.length})</summary>
-  <div class='tw' style='margin-top:10px'><table><tr><th>Minggu pembelajaran</th><th>Nilai</th><th>Diperbarui oleh</th><th>Tanggal pembaruan</th></tr>${disciplineHTML}</table></div>${limited(disciplineRows.length,'nilai kedisiplinan')}
- </details>
- <details class='card' open><summary style='cursor:pointer;font-weight:700'>Catatan dan Rekomendasi</summary>
-  <div style='margin-top:10px'><b>Catatan terbaru</b>${latestNotes.map(x=>`<p style='margin:7px 0'><span class='mu'>${esc(formatDateDMY(x.date))} · ${esc(x.source)} · ${esc(x.by)}</span><br>${esc(x.text)}</p>`).join('')||`<p class='mu'>Belum ada catatan guru.</p>`}</div>
-  <b>Rekomendasi</b><ul>${rec(a).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+
+ <div class='yg-profile-history-grid yg-profile-secondary-grid'>
+  <details class='card yg-profile-history-panel' open>
+   <summary style='cursor:pointer;font-weight:700'>Riwayat Kedisiplinan Mingguan (${disciplineRows.length})</summary>
+   <div class='yg-profile-table-scroll' style='margin-top:10px'>
+    <table class='yg-profile-discipline-table'><tr><th>Minggu pembelajaran</th><th>Nilai</th><th>Diperbarui oleh</th><th>Tanggal pembaruan</th></tr>${disciplineHTML}</table>
+   </div>
+   ${limited(disciplineRows.length,'nilai kedisiplinan')}
+  </details>
+  <details class='card yg-profile-history-panel' open>
+   <summary style='cursor:pointer;font-weight:700'>Catatan dan Rekomendasi</summary>
+   <div class='yg-profile-content-scroll' style='margin-top:10px'>
+    <b>Catatan terbaru</b>${latestNotes.map(x=>`<p style='margin:7px 0'><span class='mu'>${esc(formatDateDMY(x.date))} · ${esc(x.source)} · ${esc(x.by)}</span><br>${esc(x.text)}</p>`).join('')||`<p class='mu'>Belum ada catatan guru.</p>`}
+    <b>Rekomendasi</b><ul>${rec(a).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   </div>
+  </details>
+ </div>
  </details>`;
 }
 function senseiForClass(classId){
