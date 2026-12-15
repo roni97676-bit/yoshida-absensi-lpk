@@ -1,2 +1,8 @@
 [functions.admin-users]
 verify_jwt = true
+
+[functions.survey-sensei]
+verify_jwt = false
+
+[functions.survey-admin]
+verify_jwt = false
