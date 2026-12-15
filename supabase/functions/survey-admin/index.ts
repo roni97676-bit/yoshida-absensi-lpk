@@ -49,6 +49,14 @@ Deno.serve(async req=>{
    const {data:opened,error:oe}=await db.from("survey_periods").select("id").eq("status","open").limit(1);if(oe)throw oe;if(opened?.length)return out({error:"Tutup periode yang sedang terbuka sebelum membuat periode baru."},409);
    const {data,error}=await db.from("survey_periods").insert({name,starts_on:start,ends_on:end,status:"draft",created_by:me.id}).select().single();if(error)throw error;return out({period:data});
   }
+  if(a==="period_rename"){
+   if(!master)return out({error:"Hanya Master Admin yang dapat mengubah nama angket."},403);
+   const id=String(b.id||""),name=String(b.name||"").trim();
+   if(!id||!name||name.length>120)return out({error:"Nama angket wajib diisi dan maksimal 120 karakter."},400);
+   const {data,error}=await db.from("survey_periods").update({name,updated_at:new Date().toISOString()}).eq("id",id).select("id,name,status,starts_on,ends_on").maybeSingle();
+   if(error)throw error;if(!data)return out({error:"Periode tidak ditemukan."},404);
+   return out({period:data});
+  }
   if(a==="period_delete"){
    if(!master)return out({error:"Hanya Master Admin yang dapat menghapus periode."},403);
    const id=String(b.id||"");if(!id)return out({error:"Periode wajib dipilih."},400);
