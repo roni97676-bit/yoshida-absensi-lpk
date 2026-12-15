@@ -72,7 +72,7 @@ async function disciplineRows(db) {
     if (!data || data.length < PAGE) return all;
   }
 }
-function normalizeRequest(input) {
+export function normalizeRequest(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Parameter laporan tidak valid.');
   const type = String(input.reportType || '');
   const periodType = String(input.periodType || '');
@@ -95,7 +95,7 @@ function normalizeRequest(input) {
   if (batchId.length > 160 || classId.length > 160 || search.length > 100) throw new Error('Filter laporan terlalu panjang.');
   return { type, periodType, gradeType, month, weekIndex, from, to, batchId, classId, search };
 }
-function buildReport(data, r, today) {
+export function buildReport(data, r, today) {
   const students = Object.fromEntries(data.students.map(x => [x.id, itemData(x)]));
   const classes = Object.fromEntries(data.classes.map(x => [x.id, itemData(x)]));
   const batches = Object.fromEntries(data.batches.map(x => [x.id, itemData(x)]));
@@ -283,7 +283,7 @@ async function makePdf(report) {
   }
   return await pdf.save();
 }
-Deno.serve(async req => {
+if (import.meta.main) Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok',{headers:cors(req)});
   if (req.method !== 'POST') return reply(req,{error:'Method not allowed.'},405);
   if (Number(req.headers.get('Content-Length') || '0') > 16000) return reply(req,{error:'Parameter laporan terlalu besar.'},413);
