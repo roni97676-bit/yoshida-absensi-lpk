@@ -4277,13 +4277,14 @@ function pengirimanLaporan(m){
   let previewWindow=null;
   try{
    if(!data.length){toast('Tidak ada data siswa untuk dibuatkan PDF.');return}
+   previewWindow=window.open('about:blank','_blank');
    const config=window.YOSHIDA_CONFIG||{};
    const supabaseUrl=String(config.SUPABASE_URL||'').replace(/\/+$/,'');
    const publishableKey=String(config.SUPABASE_ANON_KEY||'');
-   if(!supabaseUrl||!publishableKey||!window.ygSupabase){toast('Konfigurasi Supabase belum siap.');return}
+   if(!supabaseUrl||!publishableKey||!window.ygSupabase){if(previewWindow&&!previewWindow.closed)previewWindow.close();toast('Konfigurasi Supabase belum siap.');return}
    const {data:sessionData,error:sessionError}=await window.ygSupabase.auth.getSession();
    const accessToken=sessionData?.session?.access_token;
-   if(sessionError||!accessToken){toast('Sesi login tidak tersedia. Silakan login kembali.');return}
+   if(sessionError||!accessToken){if(previewWindow&&!previewWindow.closed)previewWindow.close();toast('Sesi login tidak tersedia. Silakan login kembali.');return}
    const periodType={bulan:'month', '2minggu':'twoWeeks', batch:'batch', semua:'all', rentang:'range'}[st.period];
    if(!periodType){toast('Periode laporan tidak valid.');return}
    const range=normRange();
@@ -4292,7 +4293,6 @@ function pengirimanLaporan(m){
     month:st.month,weekIndex:Number(st.week),from:range.from,to:range.to,
     gradeType:st.gradeType,search:st.search
    };
-   previewWindow=window.open('about:blank','_blank');
    if(button){button.disabled=true;button.textContent='Membuat PDF...'}
    const response=await fetch(supabaseUrl+'/functions/v1/report-preview',{
     method:'POST',
