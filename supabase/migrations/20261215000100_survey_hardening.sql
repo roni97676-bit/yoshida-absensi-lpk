@@ -26,7 +26,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $rate$
 declare
   v_window timestamptz := date_bin('15 minutes', now(), timestamptz '2000-01-01');
   v_hits integer;
@@ -41,7 +41,7 @@ begin
   returning hit_count into v_hits;
   return v_hits <= 30;
 end;
-$;
+$rate$;
 revoke all on function public.yg_survey_allow_request(text) from public, anon, authenticated;
 grant execute on function public.yg_survey_allow_request(text) to service_role;
 
