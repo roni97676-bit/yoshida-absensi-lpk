@@ -53,7 +53,6 @@ Deno.serve(async req=>{
   if(a==="period_create"){
    const name=String(b.name||"").trim(),start=String(b.starts_on||""),end=String(b.ends_on||"");
    if(!name||!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||end<start)return out({error:"Nama dan tanggal periode tidak valid."},400);
-   const {data:opened,error:oe}=await db.from("survey_periods").select("id").eq("status","open").limit(1);if(oe)throw oe;if(opened?.length)return out({error:"Tutup periode yang sedang terbuka sebelum membuat periode baru."},409);
    const {data,error}=await db.from("survey_periods").insert({name,starts_on:start,ends_on:end,status:"draft",created_by:me.id}).select().single();if(error)throw error;const rows=DEFAULT_SURVEY_QUESTIONS.map((question_text:string,i:number)=>({period_id:data.id,question_text,position:i+1,is_active:true,is_required:true,created_by:me.id,updated_by:me.id}));const seeded=await db.from("survey_questions").insert(rows);if(seeded.error){await db.from("survey_periods").delete().eq("id",data.id);throw seeded.error;}return out({period:data,default_questions:rows.length});
   }
   if(a==="period_rename"){
