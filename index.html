@@ -3985,14 +3985,14 @@ function laporan(m){
  <label class='fld'><span>Pencarian siswa</span><input id='rq' type='search' placeholder='Cari nama siswa atau NIS...' value='${esc(r.q||'')}'></label>
  <label class='fld'><span>Dari tanggal</span><input id='rfrom' type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' value='${esc(rangeStart)}'></label>
  <label class='fld'><span>Sampai tanggal</span><input id='rto' type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' value='${esc(rangeEnd)}'></label>
- <div class='yg-report-actions'><button class='g' id='pr'>Cetak</button>${can('export')?`<button class='b' id='pd'>Unduh PDF</button>`:``}</div>
+ <div class='yg-report-actions'><button class='g' id='pr'>Cetak Semua</button>${can('export')?`<button class='b' id='pd'>PDF Semua</button>`:``}</div>
  </div>
  <div class='yg-recap-summary' aria-label='Ringkasan laporan'><div class='yg-recap-summary-title'><span>📋</span><b>Informasi<br>Rekap</b></div><div class='yg-recap-summary-card yg-recap-batch'><small><i>🗂️</i>Batch</small><b>${esc(summary.batch)}</b></div><div class='yg-recap-summary-card yg-recap-class'><small><i>👥</i>Kelas</small><b>${esc(summary.className)}</b></div><div class='yg-recap-summary-card yg-recap-period'><small><i>🗓️</i>Periode</small><b>${esc(summary.period)}</b></div><div class='yg-recap-summary-card yg-recap-students'><small><i>🎓</i>Jumlah Siswa</small><b>${summary.students}</b></div><div class='yg-recap-summary-card yg-recap-attendance'><small><i>✅</i>Rata-rata Kehadiran</small><b>${esc(summary.attendance)}</b></div><div class='yg-recap-summary-card yg-recap-academic'><small><i>🏅</i>Rata-rata Akademik</small><b>${esc(summary.academic)}</b></div></div>
 <div class='row' style='gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0'>
   <label style='display:flex;align-items:center;gap:7px'><input type='checkbox' id='rselectall' ${allSelected?'checked':''}> Pilih semua siswa yang tampil</label>
   <span class='mu' id='rselectedcount'>${selected.length} siswa dipilih</span>
-  <button class='g' id='rprintselected' ${selected.length?'':'disabled'}>Cetak pilihan</button>
-  <button class='b' id='rpdfselected' ${selected.length&&can('export')?'':'disabled'}>Unduh PDF pilihan</button>
+  <button class='g' id='rprintselected' ${selected.length?'':'disabled'}>Cetak Siswa Terpilih</button>
+  <button class='b' id='rpdfselected' ${selected.length&&can('export')?'':'disabled'}>PDF Siswa Terpilih</button>
  </div>
  <div class='tw'><table><tr><th style='width:42px'>Pilih</th>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${A.map((x,i)=>`<tr><td><input type='checkbox' class='rstudentcheck' data-rnis='${esc(x.n)}' ${r.selected[x.n]?'checked':''} aria-label='Pilih ${esc(x.s.name)}'></td>${rows[i].map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan='${head.length+1}' class='mu'>Tidak ada siswa yang cocok dengan filter.</td></tr>`}</table></div></div>`;
  const updateSelectionUI=()=>{const n=A.filter(x=>!!r.selected[x.n]).length;const count=$('#rselectedcount'),all=$('#rselectall'),pr=$('#rprintselected'),pd=$('#rpdfselected');if(count)count.textContent=n+' siswa dipilih';if(all)all.checked=A.length>0&&n===A.length;if(pr)pr.disabled=!n;if(pd)pd.disabled=!n||!can('export')};
