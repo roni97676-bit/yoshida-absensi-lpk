@@ -86,7 +86,7 @@ Deno.serve(async req=>{
    const period_id=String(b.period_id||"");
    if(!period_id||!Array.isArray(b.ids)||b.ids.some((id:any)=>typeof id!=="string"))return out({error:"Urutan tidak valid."},400);
    const {data:p,error:pe}=await db.from("survey_periods").select("status").eq("id",period_id).single();if(pe)throw pe;if(p.status==="closed")return out({error:"Periode sudah ditutup."},409);
-   const {error}=await db.rpc("yg_survey_reorder_questions",{p_period_id:period_id,p_question_ids:b.ids});if(error){if(error.message?.includes("INVALID_ORDER"))return out({error:"Daftar urutan pertanyaan tidak valid."},400);if(error.message?.includes("PERIOD_CLOSED"))return out({error:"Periode sudah ditutup."},409);throw error;}return out({success:true});
+   const {error}=await db.rpc("yg_survey_reorder_questions",{p_period_id:period_id,p_question_ids:b.ids,p_updated_by:me.id});if(error){if(error.message?.includes("INVALID_ORDER"))return out({error:"Daftar urutan pertanyaan tidak valid."},400);if(error.message?.includes("PERIOD_CLOSED"))return out({error:"Periode sudah ditutup."},409);throw error;}return out({success:true});
   }
   return out({error:"Aksi tidak dikenal."},400);
  }catch(e){console.error("survey-admin",e);return out({error:"Kesalahan server saat mengelola angket."},500);}
