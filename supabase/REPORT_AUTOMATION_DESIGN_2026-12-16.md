@@ -167,3 +167,36 @@ Dokumentasi resmi: Google Apps Script MailApp (attachment dan sender options), A
 - Alamat mailbox sengaja tidak ditanam di repository atau source code. Nilai sender akan dikonfigurasi pada provider setelah proses otorisasi akun diselesaikan.
 - Status: alamat calon pengirim sudah diberikan; izin penggunaan untuk pengiriman laporan LPK, akses Apps Script, deployment Web App, dan uji kirim masih belum dilakukan.
 - Tidak ada akses ke mailbox yang diperoleh hanya dari penyebutan alamat. Jangan menganggap akun telah terhubung atau mengirim email.
+
+
+## 13. Keputusan final mode pengiriman: manual atas tindakan Master Admin
+Keputusan pengguna (16 Desember 2026): **pengiriman tidak memakai jadwal otomatis**. Jadwal berkala/cron dibatalkan untuk fitur 4D. Sistem tidak boleh mengirim laporan hanya karena waktu tertentu tiba. Laporan hanya dikirim setelah Master Admin menekan tombol pengiriman dan mengonfirmasi ringkasan pengiriman.
+
+### Posisi antarmuka
+Buat halaman/menu baru **Pengiriman Laporan**, hanya tampil untuk Master Admin aktif. Menu ini terpisah dari menu **Rekap Laporan** yang sudah ada, agar alur cetak/unduh manual yang lama tidak berubah.
+
+Isi halaman:
+1. **Pilih laporan**: jenis (Absensi, Nilai, Absensi + Nilai), Batch, Kelas, Periode, Jenis Penilaian, lalu tampilkan ringkasan penerima dan jumlah siswa.
+2. **Pratinjau / Buat PDF**: membuat atau mempratinjau file tanpa mengirim email.
+3. Tombol utama **Kirim Laporan Sekarang**: diletakkan di bawah pratinjau/ringkasan laporan. Tombol dinonaktifkan sampai filter valid, PDF siap, dan penerima terverifikasi. Klik membuka konfirmasi yang menampilkan jenis laporan, rentang periode, jumlah siswa, dan seluruh alamat penerima. Email baru dikirim setelah konfirmasi kedua.
+4. **Pengaturan Email & Uji Kirim**: kartu terpisah untuk mengelola penerima. Tombol **Kirim Tes Email** ditempatkan di kartu ini dan hanya mengirim pesan uji tanpa data siswa ke mailbox pengirim/admin yang disetujui. Tombol ini bukan tombol pengiriman laporan aktual.
+5. **Riwayat Pengiriman**: daftar seluruh percobaan aktual dan tes, penerima, waktu, status, detail error, serta aksi kirim ulang hanya untuk delivery yang gagal.
+
+### Arsitektur yang diperbarui
+- Hapus kebutuhan Worker Cron Trigger dan fungsi scheduler berkala dari scope 4D.
+- PDF generator server-side, penyimpanan private, pengiriman provider Gmail, audit/riwayat, dan retry untuk delivery yang gagal tetap diperlukan.
+- Endpoint pengiriman dipanggil hanya oleh tindakan pengguna Master Admin aktif. Validasi JWT melalui `auth.getUser(token)` dan verifikasi `app_users.is_master = true` serta `active = true` dilakukan di sisi server; jangan percaya role dari browser.
+- Pengiriman massal memakai snapshot parameter/filter, recipients, dan periode yang dikonfirmasi sebelum proses. Idempotency key mencegah klik ganda mengirim dua kali; retry memakai delivery yang gagal saja dan tidak mengirim ulang penerima yang sudah sukses.
+- Sediakan batas konfirmasi dan tampilkan hasil per penerima setelah proses selesai. Jangan melakukan pengiriman tersembunyi atau latar belakang terjadwal.
+- Email test wajib dibedakan dari email laporan; isinya hanya pesan uji dan lampiran PDF contoh tanpa data siswa.
+- Riwayat tetap menyimpan siapa yang menekan tombol, waktu, filter/periode, penerima, hasil, dan alasan kegagalan.
+
+### Perubahan model data
+Tabel konfigurasi tidak lagi membutuhkan kolom cron/next_run/recurrence. Simpan konfigurasi default dan daftar penerima secara terpisah dari setiap eksekusi manual. `yg_report_runs` dan `yg_report_deliveries` tetap dipakai untuk audit dan idempotensi. Nama tabel final dan migration masih perlu review sebelum dibuat.
+
+### Status
+- Mode pengiriman otomatis berkala: **dibatalkan**.
+- Mode pengiriman manual oleh Master Admin: **diputuskan**.
+- Tombol laporan aktual: halaman **Pengiriman Laporan**, di bawah pratinjau dan ringkasan.
+- Tombol uji email: kartu **Pengaturan Email & Uji Kirim**.
+- Belum ada UI, tabel, Storage bucket, fungsi, integrasi Gmail, atau email aktual yang dibuat.
