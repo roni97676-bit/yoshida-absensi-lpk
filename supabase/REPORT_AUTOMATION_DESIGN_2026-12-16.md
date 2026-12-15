@@ -227,3 +227,9 @@ Tanggal: 16 Desember 2026
 - Verifikasi statis terakhir: script utama lolos parsing sintaks JavaScript; menu tetap dibatasi untuk Master Admin.
 - **Batas penting:** PDF saat ini adalah generator pratinjau sisi browser untuk memvalidasi isi dan kesetaraan perhitungan, bukan generator server-side final yang akan dipakai layanan email. Tahap backend berikutnya masih perlu membuat renderer tepercaya, penyimpanan private, riwayat, dan endpoint pengiriman yang memvalidasi Master Admin di server.
 - Tidak ada DDL, migration, operasi tulis, perubahan RLS, Storage bucket, secret, Edge Function live, atau data siswa yang diubah. Branch produksi `main` tidak disentuh.
+
+
+### Catatan verifikasi tambahan
+- Filter Batch pada menu baru disamakan dengan opsi `bListActive()` yang digunakan Rekap Laporan, tanpa menambah opsi baru yang dapat menghasilkan cakupan berbeda.
+- Sebelum PDF dibuat, halaman memanggil `refreshDisciplineWeeklyCache()`, lalu menghitung ulang hasil dari snapshot disiplin terbaru; ini mengikuti perilaku tombol cetak/PDF pada Rekap Laporan.
+- Penerima yang diketik hanya menjadi state halaman dan belum bersifat persisten; tombol kirim tetap nonaktif.
