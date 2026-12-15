@@ -3292,6 +3292,160 @@ html body #root #app .yg-mobile-menu-backdrop.open{
   border-color:#d3dce6!important;
 }
 </style>
+<style id="yg-tahap11-recap-grid-alignment">
+/* Tahap 11 — Rekap Laporan: sejajarkan grid filter dan pencarian.
+   DOM aktif: 3 field pencarian/tanggal + satu wadah .yg-report-actions.
+   Setiap kolom atas dibagi menjadi dua subkolom pada baris bawah. */
+#root #app main#main .yg-report-filter-grid,
+#root #app main#main .yg-report-search-grid{
+  display:grid!important;
+  gap:12px!important;
+  align-items:end!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  margin-top:0!important;
+}
+#root #app main#main .yg-report-filter-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  margin-bottom:12px!important;
+}
+#root #app main#main .yg-report-filter-grid:has(>.fld:nth-child(5)){
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+}
+#root #app main#main .yg-report-search-grid{
+  grid-template-columns:repeat(8,minmax(0,1fr))!important;
+  margin-bottom:0!important;
+}
+#root #app main#main .yg-report-filter-grid:has(>.fld:nth-child(5))+.yg-report-search-grid{
+  grid-template-columns:repeat(10,minmax(0,1fr))!important;
+}
+
+/* Baris bawah: pencarian = 2 kolom atas, setiap tanggal = 1 kolom atas,
+   dan tombol Cetak/Unduh PDF berbagi kolom atas terakhir. */
+#root #app main#main .yg-report-search-grid>.fld:nth-child(1){
+  grid-column:span 4!important;
+}
+#root #app main#main .yg-report-search-grid>.fld:nth-child(2),
+#root #app main#main .yg-report-search-grid>.fld:nth-child(3){
+  grid-column:span 2!important;
+}
+#root #app main#main .yg-report-search-grid>.yg-report-actions{
+  grid-column:span 2!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:flex-end!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+}
+#root #app main#main .yg-report-search-grid>.yg-report-actions>button{
+  display:flex!important;
+  flex:1 1 0!important;
+  justify-content:center!important;
+  align-items:center!important;
+  width:0!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:44px!important;
+  min-height:44px!important;
+  margin:0!important;
+  padding:0 8px!important;
+  box-sizing:border-box!important;
+  align-self:end!important;
+  white-space:nowrap!important;
+}
+
+/* Semua label dan kontrol berukuran sama dan tidak mendorong lebar kolom. */
+#root #app main#main .yg-report-filter-grid>.fld,
+#root #app main#main .yg-report-search-grid>.fld{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-end!important;
+  gap:6px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+}
+#root #app main#main .yg-report-filter-grid>.fld>span,
+#root #app main#main .yg-report-search-grid>.fld>span{
+  display:block!important;
+  min-width:0!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+#root #app main#main .yg-report-filter-grid select,
+#root #app main#main .yg-report-search-grid input,
+#root #app main#main .yg-report-search-grid>.yg-report-actions>button{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  height:44px!important;
+  min-height:44px!important;
+  margin:0!important;
+  border-radius:10px!important;
+}
+#root #app main#main .yg-report-search-grid input{
+  padding-left:12px!important;
+  padding-right:12px!important;
+}
+#root #app main#main .yg-report-search-grid>.yg-report-actions>button{
+  width:0!important;
+}
+
+/* Tablet: filter dua kolom; pencarian penuh, tanggal berdampingan,
+   tombol berbagi satu baris penuh. */
+@media(max-width:1100px){
+  #root #app main#main .yg-report-filter-grid,
+  #root #app main#main .yg-report-filter-grid:has(>.fld:nth-child(5)){
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  #root #app main#main .yg-report-filter-grid:has(>.fld:nth-child(5))>.fld:nth-child(5){
+    grid-column:1/-1!important;
+  }
+  #root #app main#main .yg-report-search-grid,
+  #root #app main#main .yg-report-filter-grid:has(>.fld:nth-child(5))+.yg-report-search-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  #root #app main#main .yg-report-search-grid>.fld:nth-child(1),
+  #root #app main#main .yg-report-search-grid>.yg-report-actions{
+    grid-column:1/-1!important;
+  }
+  #root #app main#main .yg-report-search-grid>.fld:nth-child(2),
+  #root #app main#main .yg-report-search-grid>.fld:nth-child(3){
+    grid-column:span 1!important;
+  }
+}
+
+/* HP: satu kolom; kedua tombol tetap berdampingan bila tersedia. */
+@media(max-width:560px){
+  #root #app main#main .yg-report-filter-grid,
+  #root #app main#main .yg-report-filter-grid:has(>.fld:nth-child(5)),
+  #root #app main#main .yg-report-search-grid,
+  #root #app main#main .yg-report-filter-grid:has(>.fld:nth-child(5))+.yg-report-search-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  #root #app main#main .yg-report-filter-grid:has(>.fld:nth-child(5))>.fld:nth-child(5),
+  #root #app main#main .yg-report-search-grid>.fld:nth-child(1),
+  #root #app main#main .yg-report-search-grid>.fld:nth-child(2),
+  #root #app main#main .yg-report-search-grid>.fld:nth-child(3),
+  #root #app main#main .yg-report-search-grid>.yg-report-actions{
+    grid-column:1/-1!important;
+  }
+  #root #app main#main .yg-report-search-grid>.yg-report-actions{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  #root #app main#main .yg-report-search-grid>.yg-report-actions>button:only-child{
+    grid-column:1/-1!important;
+  }
+}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
