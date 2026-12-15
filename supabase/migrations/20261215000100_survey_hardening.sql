@@ -51,7 +51,8 @@ grant all on public.survey_student_tokens to service_role;
 
 create or replace function public.yg_survey_reorder_questions(
   p_period_id uuid,
-  p_question_ids uuid[]
+  p_question_ids uuid[],
+  p_updated_by uuid
 ) returns void
 language plpgsql
 security definer
@@ -93,6 +94,7 @@ begin
   -- Move all rows to a collision-free positive range before assigning 1..N.
   update public.survey_questions q
   set position = v_max + ranked.ordinality,
+      updated_by = p_updated_by,
       updated_at = now()
   from unnest(p_question_ids) with ordinality as ranked(id, ordinality)
   where q.id = ranked.id and q.period_id = p_period_id;
@@ -195,7 +197,7 @@ begin
 end;
 $$;
 
-revoke all on function public.yg_survey_reorder_questions(uuid, uuid[]) from public, anon, authenticated;
-grant execute on function public.yg_survey_reorder_questions(uuid, uuid[]) to service_role;
+revoke all on function public.yg_survey_reorder_questions(uuid, uuid[], uuid) from public, anon, authenticated;
+grant execute on function public.yg_survey_reorder_questions(uuid, uuid[], uuid) to service_role;
 revoke all on function public.yg_survey_submit_response(uuid, text, text, text, text, text, text, text, jsonb) from public, anon, authenticated;
 grant execute on function public.yg_survey_submit_response(uuid, text, text, text, text, text, text, text, jsonb) to service_role;
