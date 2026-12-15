@@ -3593,7 +3593,7 @@ function laporan(m){
  $('#rprintselected').onclick=printSelected;
  $('#rpdfselected').onclick=async()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}try{await refreshDisciplineWeeklyCache();const live=chosen.map(x=>({...x,a:reportAnalysis(x.n,rng)}));const subSel=makeSubtitle(live)+'  |  Siswa dipilih: '+live.length;pdf(TT,subSel,[{head,rows:live.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}};
  const apply=()=>{dirty=false;render()};
- $('#rt').onchange=e=>{r.t=e.target.value;r.selected={};apply()};
+ $('#rt').onchange=e=>{r.t=e.target.value;if(r.t==='abs')r.kind='all';r.selected={};apply()};
  $('#rbatch').onchange=e=>{r.batch=e.target.value;r.cid='';r.selected={};apply()};
  $('#rk').onchange=e=>{r.cid=e.target.value;r.selected={};apply()};
  $('#rm').onchange=e=>{r.m=e.target.value;r.selected={};if(r.m==='rentang'){r.from=rangeStart;r.to=rangeEnd}apply()};
