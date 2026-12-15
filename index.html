@@ -4327,7 +4327,7 @@ const NAT=(a,b)=>String(a).localeCompare(String(b),'id',{numeric:true});
 const bList=()=>Object.entries(S.batches||{}).sort((a,b)=>NAT(a[1].name,b[1].name));
 const bName=id=>S.batches?.[id]?.name||'Tanpa batch';
 const noB=c=>!(c.batchId&&S.batches?.[c.batchId]);
-const classPeriodEnded=c=>{const end=String(c?.endDate||'').slice(0,10);return /^\\d{4}-\\d{2}-\\d{2}$/.test(end)&&end<today()};
+const classPeriodEnded=c=>{const end=String(c?.endDate||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(end)&&end<today()};
 const classIsActive=c=>!!c&&c.active!==false&&!classPeriodEnded(c);
 const classesInAll=bid=>Object.entries(S.classes||{}).filter(([,c])=>!bid||(bid==='_none'?noB(c):c.batchId===bid)).sort((a,b)=>NAT(noB(a[1])?'zzzz':bName(a[1].batchId),noB(b[1])?'zzzz':bName(b[1].batchId))||NAT(a[1].name,b[1].name));
 const classesIn=bid=>classesInAll(bid).filter(([,c])=>classIsActive(c));
@@ -5067,7 +5067,7 @@ function mon3(m){
  const monitorCOpts=(bid,sel,all)=>(all?`<option value=''>${all}</option>`:'')+monitorClassesIn(bid).map(([id,c])=>`<option value='${id}' ${id===sel?'selected':''}>${esc(c.name)}</option>`).join('');
  if(M.b&&M.b!=='_none'&&!monitorBatches.some(([id])=>id===M.b))M.b='';if(M.b==='_none'&&!monitorHasNoBatch)M.b='';if(M.c&&!monitorClassesIn(M.b).some(([id])=>id===M.c))M.c='';
  const {r:rng,label:pl_}=perRange(M.p);
- const sel=window._mset=window._mset||{};Object.keys(sel).forEach(k=>{if(!S.students[k]||!canViewStudentRecord(S.students[k]))delete sel[k]});
+ const sel=window._mset=window._mset||{};Object.keys(sel).forEach(k=>{const student=S.students[k];if(!student||!canViewStudentRecord(student)||!classIsActive(S.classes[student.classId]))delete sel[k]});
  const q=M.q.toLowerCase().trim();
  const fl=scopeS(M.b,M.c).filter(([n,s])=>canViewStudentRecord(s)&&(!q||(n+' '+s.name).toLowerCase().includes(q))).sort((a,b)=>NAT(ckey(a[1].classId),ckey(b[1].classId))||byName(a,b));
  const pageSize=50,pageCount=Math.max(1,Math.ceil(fl.length/pageSize));
