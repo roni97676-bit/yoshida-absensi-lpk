@@ -2978,21 +2978,23 @@ function monDetail(n,mo,pl_){
   <div class='row' style='margin:10px 0 0;gap:7px'>${ST.map(k=>`<span class='tag' style='background:${SC[k]}'>${SN[k]}: ${a.at[k]}</span>`).join(' ')}</div>
  </div>
 
+
+ const categoryHTML=Object.entries(a.cats).map(([c,v])=>'<tr><td>'+esc(c)+'</td><td>'+fm(v)+'</td><td>'+gl(v)+'</td></tr>').join('')||'<tr><td colspan="3" class="mu">Belum ada nilai.</td></tr>';
  <div class='yg-profile-history-grid'>
   <details class='card yg-profile-history-panel' open>
-   <summary style='cursor:pointer;font-weight:700'>Riwayat Absensi (\${attendanceRows.length})</summary>
+   <summary style='cursor:pointer;font-weight:700'>Riwayat Absensi (${attendanceRows.length})</summary>
    <div class='yg-profile-table-scroll' style='margin-top:10px'>
-    <table class='yg-profile-attendance-table'><tr><th>Tanggal</th><th>Status</th><th>Catatan</th><th>Dicatat oleh</th></tr>\${attHTML}</table>
+    <table class='yg-profile-attendance-table'><tr><th>Tanggal</th><th>Status</th><th>Catatan</th><th>Dicatat oleh</th></tr>${attHTML}</table>
    </div>
-   \${limited(attendanceRows.length,'riwayat absensi')}
+   ${limited(attendanceRows.length,'riwayat absensi')}
   </details>
   <details class='card yg-profile-history-panel' open>
-   <summary style='cursor:pointer;font-weight:700'>Riwayat Penilaian Akademik (\${gradeRows.length})</summary>
+   <summary style='cursor:pointer;font-weight:700'>Riwayat Penilaian Akademik (${gradeRows.length})</summary>
    <div class='yg-profile-table-scroll' style='margin-top:10px'>
-    <table class='yg-profile-grade-table'><tr><th>Tanggal</th><th>Kategori</th><th>Jenis</th><th>Ujian / Materi</th><th>Nilai</th><th>Catatan</th><th>Dinilai oleh</th></tr>\${gradeHTML}</table>
-    <div style='margin-top:12px;padding:0 8px 8px'><b>Rata-rata per kategori</b><div class='tw'><table><tr><th>Kategori</th><th>Rata-rata</th><th>Predikat</th></tr>\${Object.entries(a.cats).map(([c,v])=>\`<tr><td>\${esc(c)}</td><td>\${fm(v)}</td><td>\${gl(v)}</td></tr>\`).join('')||\`<tr><td colspan='3' class='mu'>Belum ada nilai.</td></tr>\`}</table></div></div>
+    <table class='yg-profile-grade-table'><tr><th>Tanggal</th><th>Kategori</th><th>Jenis</th><th>Ujian / Materi</th><th>Nilai</th><th>Catatan</th><th>Dinilai oleh</th></tr>${gradeHTML}</table>
    </div>
-   \${limited(gradeRows.length,'penilaian')}
+   <div style='margin-top:12px;padding:0 8px 8px'><b>Rata-rata per kategori</b><div class='tw'><table><tr><th>Kategori</th><th>Rata-rata</th><th>Predikat</th></tr>${categoryHTML}</table></div></div>
+   ${limited(gradeRows.length,'penilaian')}
   </details>
  </div>
  <details class='card'><summary style='cursor:pointer;font-weight:700'>Riwayat Kedisiplinan Mingguan (${disciplineRows.length})</summary>
