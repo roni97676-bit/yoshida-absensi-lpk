@@ -134,3 +134,29 @@ Karena itu, Gmail API tidak dipilih sebagai solusi produksi default tanpa akun G
 - Provider: belum diaktifkan; Cloudflare Email Service tetap kandidat setelah domain tersedia.
 - Tidak ada perubahan kode, database, RLS, secrets, DNS, atau email aktual pada addendum ini.
 - Pekerjaan non-email (server-side report rendering, konfigurasi jadwal, riwayat, retry, dan pengujian internal/dry-run) dapat dilanjutkan di `preview_tahap_12`, tetapi fitur pengiriman produksi harus tetap nonaktif sampai domain dan sender disetujui.
+
+
+## 11. Addendum — opsi pengiriman tanpa domain: Google Apps Script MailApp (16 Desember 2026)
+Karena organisasi belum memiliki domain pengirim, alternatif sementara yang lebih ringan daripada Gmail API langsung adalah **Google Apps Script MailApp**, dengan prasyarat satu mailbox Gmail khusus/yang disetujui LPK.
+
+Fakta layanan menurut dokumentasi Google:
+- `MailApp.sendEmail()` mendukung attachment, HTML body, CC/BCC, nama pengirim, dan reply-to. `MailApp` hanya berfungsi mengirim; tidak mendapat akses membaca inbox.
+- Kuota yang dipublikasikan: akun konsumen Gmail sampai 100 penerima per hari; Google Workspace sampai 1.500 penerima per hari. Batas lainnya termasuk 50 penerima per pesan, total attachment 25 MB per pesan, dan waktu eksekusi 6 menit per eksekusi. Kuota dapat berubah dan harus dipantau sebelum produksi.
+- Apps Script dapat dijalankan sebagai pemilik/deployer web app; untuk endpoint yang dapat dipanggil sistem luar, autentikasi request wajib dirancang sendiri dengan signature/HMAC, timestamp, dan perlindungan replay. Rahasia disimpan pada Script Properties/secret store yang sesuai, tidak di URL, HTML, atau repository.
+- Pengiriman akan tampil dari alamat Gmail mailbox yang mengotorisasi script. Mengubah nama tampilan tidak mengubah alamat pengirim. Opsi no-reply khusus MailApp hanya tersedia untuk akun Google Workspace, bukan akun Gmail konsumen.
+
+Rancangan sementara yang disarankan:
+1. Pertahankan Cloudflare Worker Cron dan Supabase Edge Function scheduler/renderer.
+2. Tambahkan adapter provider terpisah yang meneruskan permintaan pengiriman ke Apps Script Web App yang berjalan sebagai pemilik mailbox LPK.
+3. Apps Script memvalidasi signature/timestamp/nonce sebelum memanggil MailApp; hasil provider dikembalikan dan dicatat per penerima.
+4. Batasi ukuran lampiran, penerima, dan laju pengiriman; baca kuota tersisa sebelum mengirim dan tandai delivery tertunda saat kuota habis.
+5. Email provider dibuat sebagai konfigurasi yang dapat diganti. Setelah LPK memiliki domain, adapter Apps Script dapat diganti dengan Cloudflare Email Sending tanpa mengubah modul laporan, jadwal, atau riwayat.
+
+### Status dan batas aktivasi
+- Opsi sementara terpilih untuk evaluasi: Apps Script MailApp — **belum dibuat atau diotorisasi**.
+- Gmail API langsung tidak dipilih sebagai default karena scope `gmail.send` termasuk sensitive scope dan setup OAuth eksternal menambah beban verifikasi/token. Penggunaan Apps Script MailApp menghindari kebutuhan Gmail API langsung, tetapi tetap memerlukan persetujuan dan otorisasi pemilik mailbox.
+- Sebelum implementasi konektor, LPK perlu menunjuk mailbox Gmail khusus/resmi yang boleh menjadi alamat pengirim dan pemiliknya bersedia mengotorisasi Apps Script. Jangan memakai akun pribadi staf tanpa persetujuan.
+- Belum ada email yang dikirim, Apps Script yang dibuat, token/secret disimpan, atau konfigurasi akun Google yang diubah.
+- Batas 100 penerima/hari untuk Gmail konsumen dapat cukup untuk pengiriman laporan berkala berskala kecil, tetapi harus dibandingkan dengan jumlah penerima aktual sebelum persetujuan produksi.
+
+Dokumentasi resmi: Google Apps Script MailApp (attachment dan sender options), Apps Script quotas, Apps Script web app execution identity, Gmail API scope classification, dan Cloudflare Email Sending domain onboarding.
