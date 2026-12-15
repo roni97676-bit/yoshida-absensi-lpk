@@ -111,8 +111,10 @@ Deno.serve(async (req: Request) => {
     const answers = body.answers;
     const activeIds = new Set(questions.map((q: any) => String(q.id)));
     for (const [id, raw] of Object.entries(answers)) {
-      if (!activeIds.has(id) || !Number.isInteger(raw) || Number(raw) < 1 || Number(raw) > 5) {
-        return reply({ error: "Jawaban tidak valid. Periksa kembali nilai setiap pertanyaan." }, 400);
+      if (!activeIds.has(id) || !isRecord(raw) || !Number.isInteger(raw.score) || Number(raw.score) < 1 || Number(raw.score) > 5
+        || (raw.reason !== undefined && typeof raw.reason !== "string")
+        || (typeof raw.reason === "string" && raw.reason.length > 2000)) {
+        return reply({ error: "Jawaban tidak valid. Periksa kembali nilai dan alasan setiap pertanyaan." }, 400);
       }
     }
     for (const q of questions as any[]) {
