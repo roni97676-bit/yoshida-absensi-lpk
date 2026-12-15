@@ -4142,7 +4142,7 @@ function pengirimanLaporan(m){
  const students=Object.entries(S.students||{}).filter(([nis,student])=>
   activeClassIds.has(student.classId)&&
   (!st.classId||student.classId===st.classId)&&
-  (!st.batch||(st.batch==='_none'?!S.classes[student.classId]?.batchId:S.classes[student.classId]?.batchId===st.batch))&&
+  (!st.batch||S.classes[student.classId]?.batchId===st.batch)&&
   (!query||String(nis).toLocaleLowerCase('id').includes(query)||String(student.name||'').toLocaleLowerCase('id').includes(query))
  ).sort((a,b)=>String(a[1].name||'').localeCompare(String(b[1].name||''),'id'));
  const reportAnalysis=(nis)=>{
@@ -4191,7 +4191,6 @@ function pengirimanLaporan(m){
  const recipientLabel=recipients.length?(invalidRecipients.length?invalidRecipients.length+' alamat perlu diperiksa':recipients.length+' alamat penerima'): 'Belum ada penerima';
  const options=(items,value)=>items.map(([v,label])=>'<option value="'+esc(v)+'" '+(String(v)===String(value)?'selected':'')+'>'+esc(label)+'</option>').join('');
  const batchItems=[['','Semua Batch'],...bListActive().map(([id,b])=>[id,b.name])];
- if(hasNone())batchItems.push(['_none','Tanpa batch']);
  const classItems=[['','Semua Kelas'],...classOptions.map(([id,c])=>[id,c.name])];
  const periodItems=[['bulan','Per 1 bulan'],['2minggu','Per 2 minggu'],['batch','Per batch / periode'],['semua','Keseluruhan'],['rentang','Rentang tanggal']];
  const periodField=st.period==='bulan'
