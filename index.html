@@ -3589,7 +3589,58 @@ function laporan(m){
 }
 
 
-</style></head><body><h1>LPK YOSHIDA GAKKOU</h1><h2>${esc(TT)}</h2><p>${esc(subSel)}</p><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
+</style>
+<style id="yg-tahap11-global-dark-contrast">
+/* Tahap 11 — palet kontras mode gelap untuk seluruh halaman. */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --tx:#f4f7ff;
+  --mu:#c0ccdc;
+  --pr:#82adff;
+  --H:#75d6a0;
+  --I:#83c3ff;
+  --S:#ffd38c;
+  --A:#ff909b;
+}
+
+/* Placeholder form tetap terbaca di semua halaman. */
+:root[data-theme="dark"] #root #app input::placeholder,
+:root[data-theme="dark"] #root #app textarea::placeholder{
+  color:#c0ccdc!important;
+  opacity:1!important;
+}
+
+/* Tombol utama: latar cukup gelap untuk teks putih. */
+:root[data-theme="dark"] button.b{
+  background:#245b97!important;
+  border-color:#3976b8!important;
+  color:#fff!important;
+}
+:root[data-theme="dark"] #root #app main#main button.b{
+  background:linear-gradient(110deg,#174777,#245b97)!important;
+  border-color:#3976b8!important;
+  color:#fff!important;
+}
+:root[data-theme="dark"] #root #app .yg-cal-add{
+  background:#245b97!important;
+  color:#fff!important;
+}
+
+/* Teks di atas bidang biru terang dibuat gelap agar kontras terjaga. */
+:root[data-theme="dark"] #root #app .yg-cal-day.selected,
+:root[data-theme="dark"] #root #app .yg-date-day.selected,
+:root[data-theme="dark"] #toast{
+  color:#10243d!important;
+}
+
+/* Avatar header modul. */
+:root[data-theme="dark"] #root #app main#main .yg-module-ph .av{
+  background:#765541!important;
+  color:#fff!important;
+}
+</style>
+
+</head><body><h1>LPK YOSHIDA GAKKOU</h1><h2>${esc(TT)}</h2><p>${esc(subSel)}</p><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
  $('#rprintselected').onclick=printSelected;
  $('#rpdfselected').onclick=async()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}try{await refreshDisciplineWeeklyCache();const live=chosen.map(x=>({...x,a:reportAnalysis(x.n,rng)}));const subSel=makeSubtitle(live)+'  |  Siswa dipilih: '+live.length;pdf(TT,subSel,[{head,rows:live.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}};
  const apply=()=>{dirty=false;render()};
