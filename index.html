@@ -2208,6 +2208,75 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  #app main#main .yg-report-search-grid>.yg-report-actions{grid-column:auto!important}
 }
 </style>
+<style id="yg-profile-layout-4b">
+/* Profil siswa 4B: riwayat absensi dan akademik berdampingan */
+.yg-profile-history-grid{
+ display:grid;
+ grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
+ gap:14px;
+ align-items:stretch;
+}
+.yg-profile-history-grid>.yg-profile-history-panel{
+ min-width:0;
+ margin-bottom:14px;
+}
+.yg-profile-history-panel>summary{
+ line-height:1.4;
+}
+.yg-profile-table-scroll{
+ height:360px;
+ max-height:360px;
+ min-width:0;
+ overflow:auto;
+ border:1px solid var(--bd);
+ border-radius:9px;
+ scrollbar-width:thin;
+}
+.yg-profile-table-scroll table{
+ width:100%;
+ border-collapse:collapse;
+ table-layout:fixed;
+}
+.yg-profile-table-scroll th,
+.yg-profile-table-scroll td{
+ padding:7px 8px;
+ font-size:12px;
+ line-height:1.4;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ vertical-align:top;
+}
+.yg-profile-table-scroll th{
+ position:sticky;
+ top:0;
+ z-index:2;
+}
+.yg-profile-attendance-table{min-width:410px}
+.yg-profile-attendance-table th:nth-child(1),
+.yg-profile-attendance-table td:nth-child(1){width:88px}
+.yg-profile-attendance-table th:nth-child(2),
+.yg-profile-attendance-table td:nth-child(2){width:76px}
+.yg-profile-attendance-table th:nth-child(4),
+.yg-profile-attendance-table td:nth-child(4){width:105px}
+.yg-profile-grade-table{min-width:610px}
+.yg-profile-grade-table th:nth-child(1),
+.yg-profile-grade-table td:nth-child(1){width:82px}
+.yg-profile-grade-table th:nth-child(2),
+.yg-profile-grade-table td:nth-child(2){width:85px}
+.yg-profile-grade-table th:nth-child(3),
+.yg-profile-grade-table td:nth-child(3){width:72px}
+.yg-profile-grade-table th:nth-child(4),
+.yg-profile-grade-table td:nth-child(4){width:125px}
+.yg-profile-grade-table th:nth-child(5),
+.yg-profile-grade-table td:nth-child(5){width:55px;text-align:center}
+.yg-profile-grade-table th:nth-child(7),
+.yg-profile-grade-table td:nth-child(7){width:105px}
+@media(max-width:960px){
+ .yg-profile-history-grid{grid-template-columns:minmax(0,1fr)}
+ .yg-profile-history-grid>.yg-profile-history-panel{margin-bottom:0}
+}
+</style>
+
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
@@ -2908,11 +2977,24 @@ function monDetail(n,mo,pl_){
   </div>
   <div class='row' style='margin:10px 0 0;gap:7px'>${ST.map(k=>`<span class='tag' style='background:${SC[k]}'>${SN[k]}: ${a.at[k]}</span>`).join(' ')}</div>
  </div>
- <details class='card' open><summary style='cursor:pointer;font-weight:700'>Riwayat Absensi (${attendanceRows.length})</summary><div class='tw' style='margin-top:10px'><table><tr><th>Tanggal</th><th>Status</th><th>Catatan</th><th>Dicatat oleh</th></tr>${attHTML}</table></div>${limited(attendanceRows.length,'riwayat absensi')}</details>
- <details class='card' open><summary style='cursor:pointer;font-weight:700'>Riwayat Penilaian Akademik (${gradeRows.length})</summary>
-  <div class='tw' style='margin-top:10px'><table><tr><th>Tanggal</th><th>Kategori</th><th>Jenis</th><th>Ujian / Materi</th><th>Nilai</th><th>Catatan</th><th>Dinilai oleh</th></tr>${gradeHTML}</table></div>${limited(gradeRows.length,'penilaian')}
-  <div style='margin-top:12px'><b>Rata-rata per kategori</b><div class='tw'><table><tr><th>Kategori</th><th>Rata-rata</th><th>Predikat</th></tr>${Object.entries(a.cats).map(([c,v])=>`<tr><td>${esc(c)}</td><td>${fm(v)}</td><td>${gl(v)}</td></tr>`).join('')||`<tr><td colspan='3' class='mu'>Belum ada nilai.</td></tr>`}</table></div></div>
- </details>
+
+ <div class='yg-profile-history-grid'>
+  <details class='card yg-profile-history-panel' open>
+   <summary style='cursor:pointer;font-weight:700'>Riwayat Absensi (\${attendanceRows.length})</summary>
+   <div class='yg-profile-table-scroll' style='margin-top:10px'>
+    <table class='yg-profile-attendance-table'><tr><th>Tanggal</th><th>Status</th><th>Catatan</th><th>Dicatat oleh</th></tr>\${attHTML}</table>
+   </div>
+   \${limited(attendanceRows.length,'riwayat absensi')}
+  </details>
+  <details class='card yg-profile-history-panel' open>
+   <summary style='cursor:pointer;font-weight:700'>Riwayat Penilaian Akademik (\${gradeRows.length})</summary>
+   <div class='yg-profile-table-scroll' style='margin-top:10px'>
+    <table class='yg-profile-grade-table'><tr><th>Tanggal</th><th>Kategori</th><th>Jenis</th><th>Ujian / Materi</th><th>Nilai</th><th>Catatan</th><th>Dinilai oleh</th></tr>\${gradeHTML}</table>
+    <div style='margin-top:12px;padding:0 8px 8px'><b>Rata-rata per kategori</b><div class='tw'><table><tr><th>Kategori</th><th>Rata-rata</th><th>Predikat</th></tr>\${Object.entries(a.cats).map(([c,v])=>\`<tr><td>\${esc(c)}</td><td>\${fm(v)}</td><td>\${gl(v)}</td></tr>\`).join('')||\`<tr><td colspan='3' class='mu'>Belum ada nilai.</td></tr>\`}</table></div></div>
+   </div>
+   \${limited(gradeRows.length,'penilaian')}
+  </details>
+ </div>
  <details class='card'><summary style='cursor:pointer;font-weight:700'>Riwayat Kedisiplinan Mingguan (${disciplineRows.length})</summary>
   <div class='tw' style='margin-top:10px'><table><tr><th>Minggu pembelajaran</th><th>Nilai</th><th>Diperbarui oleh</th><th>Tanggal pembaruan</th></tr>${disciplineHTML}</table></div>${limited(disciplineRows.length,'nilai kedisiplinan')}
  </details>
