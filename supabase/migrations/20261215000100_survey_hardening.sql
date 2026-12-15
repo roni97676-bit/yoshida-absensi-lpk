@@ -90,7 +90,7 @@ declare
   v_response_id uuid;
   v_active_count integer;
 begin
-  if jsonb_typeof(p_answers) <> 'object' then
+  if p_answers is null or jsonb_typeof(p_answers) <> 'object' then
     raise exception 'INVALID_ANSWERS';
   end if;
 
