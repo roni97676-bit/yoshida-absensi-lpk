@@ -3998,169 +3998,87 @@ function laporan(m){
  const updateSelectionUI=()=>{const n=A.filter(x=>!!r.selected[x.n]).length;const count=$('#rselectedcount'),all=$('#rselectall'),pr=$('#rprintselected'),pd=$('#rpdfselected');if(count)count.textContent=n+' siswa dipilih';if(all)all.checked=A.length>0&&n===A.length;if(pr)pr.disabled=!n;if(pd)pd.disabled=!n||!can('export')};
  $('#rselectall').onchange=e=>{A.forEach(x=>{if(e.target.checked)r.selected[x.n]=true;else delete r.selected[x.n]});m.querySelectorAll('.rstudentcheck').forEach(x=>x.checked=e.target.checked);updateSelectionUI()};
  m.querySelectorAll('.rstudentcheck').forEach(x=>x.onchange=e=>{if(e.target.checked)r.selected[e.target.dataset.rnis]=true;else delete r.selected[e.target.dataset.rnis];updateSelectionUI()});
- const printSelected=()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}const body=chosen.map(x=>row(x)),subSel=makeSubtitle(chosen)+'  |  Siswa dipilih: '+chosen.length;const w=window.open('','_blank');if(!w){toast('Izinkan pop-up untuk mencetak laporan.');return}w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>${esc(TT)}</title><style>body{font:12px Arial,sans-serif;padding:24px;color:#1f2937}h1{font-size:18px}p{color:#475569}table{border-collapse:collapse;width:100%;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#e8eef5}@media print{button{display:none}}
-/* REVISI TAHAP 5 — fixed sidebar, independently scrollable menu, hamburger */
-#app{min-height:100vh}
-#app>nav.np{
- position:fixed!important;left:0;top:0;bottom:0;width:310px!important;height:100dvh!important;
- box-sizing:border-box;z-index:1000;display:flex!important;flex-direction:column!important;
- overflow:hidden!important;padding:18px 10px 10px!important;
- transition:transform .22s ease,width .22s ease;overscroll-behavior:contain;
-}
-#app>nav.np .brand{flex:0 0 auto;margin-bottom:12px!important}
-#app>nav.np .sidebar-menu{
- flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
- display:flex;flex-direction:column;gap:2px;padding:2px 0 8px;
- scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain;
-}
-#app>nav.np .sidebar-menu::-webkit-scrollbar{display:none;width:0;height:0}
-#app>nav.np .sidebar-menu>button{flex:0 0 auto}
-#app>nav.np .sidebar-bottom{flex:0 0 auto;display:flex;flex-direction:column;min-height:0;padding-top:4px}
-#app>nav.np .sidebar-bottom .navart{flex:0 1 116px;height:116px;min-height:0;margin:0 -10px 6px!important;overflow:hidden}
-#app>nav.np .sidebar-bottom .navart .sidebar-scenic{width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block}
-#app>nav.np .sidebar-bottom .navuser{order:3;margin:8px 6px 2px}
-#app>nav.np .sidebar-bottom #cpw{order:1;flex:0 0 auto}
-#app>nav.np .sidebar-bottom #out{order:2;flex:0 0 auto}
-#app>main#main{margin-left:310px;max-width:none;width:calc(100% - 310px);min-width:0;transition:margin-left .22s ease,width .22s ease}
-.sidebar-toggle{
- position:fixed;z-index:1102;top:14px;left:250px;width:38px;height:38px;border:1px solid var(--bd);
- border-radius:10px;background:var(--card);color:var(--pr);font-size:20px;line-height:1;cursor:pointer;
- box-shadow:0 2px 10px rgba(0,0,0,.12);transition:left .22s ease
-}
-.sidebar-backdrop{display:none}
-#app.sidebar-collapsed>nav.np{transform:translateX(-100%)}
-#app.sidebar-collapsed>main#main{margin-left:0;width:100%}
-#app.sidebar-collapsed .sidebar-toggle{left:14px}
-@media(max-width:760px){
- #app>nav.np{width:min(290px,84vw)!important;transform:translateX(-100%)}
- #app>main#main{margin-left:0;width:100%;padding:64px 14px 18px}
- #app:not(.sidebar-collapsed)>nav.np{transform:translateX(0)}
- #app:not(.sidebar-collapsed) .sidebar-backdrop{display:block;position:fixed;inset:0;z-index:999;background:rgba(10,20,35,.45)}
- .sidebar-toggle{left:14px;top:12px}
- #app:not(.sidebar-collapsed) .sidebar-toggle{left:min(300px,calc(84vw + 10px))}
- #app>nav.np .sidebar-bottom .navart{display:none}
-}
-@media(min-width:761px){
- #app>nav.np .sidebar-bottom .navart{display:block}
-}
-
-
-/* Revisi Tahap 8 — konsistensi kontrol form dan ringkasan laporan */
-#app main#main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-#app main#main select,
-#app main#main textarea{
- min-height:42px;
- padding:9px 12px;
- border:1px solid color-mix(in srgb,var(--pr) 20%,var(--bd));
- border-radius:10px;
- background:linear-gradient(180deg,var(--card) 0%,var(--pr2) 100%);
- color:var(--tx);
- font-size:13px;
- font-weight:550;
- line-height:1.35;
- font-family:inherit;
- box-shadow:0 2px 6px rgba(35,55,75,.045);
- transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
-}
-#app main#main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):hover,
-#app main#main select:hover,
-#app main#main textarea:hover{
- border-color:color-mix(in srgb,var(--pr) 42%,var(--bd));
-}
-#app main#main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
-#app main#main select:focus,
-#app main#main textarea:focus{
- outline:none;
- border-color:var(--pr);
- background:var(--card);
- box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 16%,transparent);
-}
-#app main#main input[type="checkbox"],
-#app main#main input[type="radio"]{accent-color:var(--pr)}
-#app main#main .fld{min-width:0}
-#app main#main .tb>.fld{
- flex:1 1 185px;
- min-width:min(100%,165px);
-}
-#app main#main .tb>.fld input,
-#app main#main .tb>.fld select,
-#app main#main .tb>.fld textarea,
-#app main#main .grid>.fld input,
-#app main#main .grid>.fld select{width:100%;min-width:0}
-#app main#main .tw input:not([type="checkbox"]):not([type="radio"]),
-#app main#main .tw select{
- width:auto;
- min-width:72px;
- min-height:34px;
- padding:5px 8px;
- border-radius:8px;
-}
-#app main#main .yg-report-filter-grid{
- grid-template-columns:repeat(4,minmax(0,1fr))!important;
- gap:10px!important;
-}
-#app main#main .yg-report-search-grid{grid-template-columns:repeat(3,minmax(0,1fr)) 90px 120px!important;gap:10px!important;align-items:stretch!important}
-#app main#main .yg-report-search-grid .fld{min-width:0;width:100%}
-#app main#main .yg-report-search-grid>button{
- min-width:0;
- min-height:42px;
- align-self:end;
- white-space:nowrap;
-}
-#app main#main .yg-assessment-field>span{display:none!important}
-#app main#main .yg-assessment-info-row>.fld{
- flex:0 1 175px;
- min-width:145px;
- max-width:205px;
-}
-#app main#main .yg-assessment-detail-row>.fld{
- flex:0 1 150px;
- min-width:130px;
- max-width:180px;
-}
-#app main#main .yg-assessment-detail-row>.yg-assessment-title-field{
- flex:0 1 245px;
- width:245px;
- min-width:200px;
- max-width:245px;
-}
-#app main#main .yg-assessment-detail-row>.yg-assessment-note-field{
- flex:1 1 220px;
- min-width:200px;
- max-width:none;
-}
-#app main#main .yg-recap-summary{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;margin:14px 0 12px;padding:10px;border:1px solid color-mix(in srgb,var(--pr) 18%,var(--bd));border-radius:15px;background:linear-gradient(135deg,color-mix(in srgb,var(--pr2) 76%,var(--card)),var(--card));box-shadow:0 4px 15px rgba(35,55,75,.06)}
-#app main#main .yg-recap-summary-title,#app main#main .yg-recap-summary-card{min-width:0;min-height:88px;box-sizing:border-box;border-radius:12px;display:flex;flex-direction:column;justify-content:center;padding:12px 13px}
-#app main#main .yg-recap-summary-title{flex-direction:row;align-items:center;gap:10px;background:linear-gradient(145deg,#1559b7,#0d3f8e);color:#fff}
-#app main#main .yg-recap-summary-title span{font-size:25px;line-height:1}#app main#main .yg-recap-summary-title b{font-size:15px;line-height:1.25;color:#fff}
-#app main#main .yg-recap-summary-card small{display:flex;align-items:center;gap:6px;margin-bottom:7px;color:#516680;font-size:11px;font-weight:750;line-height:1.25}#app main#main .yg-recap-summary-card small i{font-style:normal;font-size:17px}
-#app main#main .yg-recap-summary-card b{color:#17365f;font-size:17px;font-weight:850;line-height:1.2;overflow-wrap:anywhere}
-#app main#main .yg-recap-batch{background:#e1f0ff}#app main#main .yg-recap-class{background:#eee9ff}#app main#main .yg-recap-period{background:#def7e9}#app main#main .yg-recap-students{background:#fff1d9}#app main#main .yg-recap-attendance{background:#dff1ff}#app main#main .yg-recap-academic{background:#ffe8f0}
-@media(max-width:1050px){#app main#main .yg-report-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#app main#main .yg-report-search-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#app main#main .yg-report-search-grid .fld:first-child{grid-column:1/-1}#app main#main .yg-report-search-grid>button{width:100%}#app main#main .yg-recap-summary{grid-template-columns:repeat(4,minmax(0,1fr))}#app main#main .yg-recap-summary-title{grid-column:1/-1}}
-@media(max-width:760px){#app main#main .yg-recap-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){
- #app main#main .yg-report-filter-grid,
- #app main#main .yg-report-search-grid{grid-template-columns:minmax(0,1fr)!important}
- #app main#main .yg-report-search-grid .fld:first-child{grid-column:auto}
- #app main#main .yg-report-search-grid>button{width:100%}
- #app main#main .yg-recap-summary{grid-template-columns:minmax(0,1fr);padding:9px}#app main#main .yg-recap-summary-title{grid-column:auto;min-height:66px}#app main#main .yg-recap-summary-card{min-height:66px}
- #app main#main .yg-assessment-info-row>.fld,
- #app main#main .yg-assessment-detail-row>.fld,
- #app main#main .yg-assessment-detail-row>.yg-assessment-title-field,
- #app main#main .yg-assessment-detail-row>.yg-assessment-note-field{
-  flex:1 1 100%;
-  width:100%;
-  min-width:100%;
-  max-width:100%;
- }
-}
-
-
-</style>
-
-
-</head><body><h1>LPK YOSHIDA GAKKOU</h1><h2>${esc(TT)}</h2><p>${esc(subSel)}</p><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
- $('#rprintselected').onclick=printSelected;
+ const renderRecapPrint=(w,list,extra='')=>{
+  const summary=recapSummary(list),sign=recapSignatureMeta(list);
+  const subtitle=makeSubtitle(list)+(extra?'  |  '+extra:'');
+  const reportDate=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Tokyo',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+  const metric=(label,value)=>`<div class="metric"><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
+  const summaryHtml=[
+   metric('Batch',summary.batch),
+   metric('Kelas',summary.className),
+   metric('Periode',summary.period),
+   metric('Jumlah Siswa',String(summary.students)),
+   metric('Rata-rata Kehadiran',summary.attendance),
+   metric('Rata-rata Akademik',String(summary.academic))
+  ].join('');
+  const headHtml=head.map(h=>`<th>${esc(h)}</th>`).join('');
+  const rowsHtml=list.length?list.map(item=>`<tr>${row(item).map(value=>`<td>${esc(value)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${head.length}" class="empty">Tidak ada data siswa yang sesuai dengan filter.</td></tr>`;
+  const signatureHtml=`<section class="signatures">
+   <div><span>Sensei Penanggung Jawab</span><b>${esc(sign.senseiName||'Belum ditugaskan')}</b><i></i></div>
+   <div><span>Mengetahui,</span><span>Kepala Sensei</span><b>${esc(sign.headSenseiName||'M Roni Setiawan')}</b><i></i></div>
+  </section>`;
+  w.document.open();
+  w.document.write(`<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(TT)}</title>
+<style>
+@page{size:A4 landscape;margin:12mm}
+*{box-sizing:border-box}
+body{margin:0;color:#1f2937;font:10pt/1.4 Arial,Helvetica,sans-serif;background:#fff}
+.report{width:100%;margin:0 auto}
+.header{border-bottom:2px solid #1e4fa3;padding-bottom:9px;margin-bottom:11px}
+.brand{font-size:17pt;font-weight:800;letter-spacing:.3px;color:#15397a}
+.title{font-size:13pt;font-weight:700;margin-top:3px;color:#1d3557}
+.subtitle{font-size:8.5pt;color:#526174;margin-top:6px;line-height:1.45}
+.meta{display:flex;justify-content:space-between;gap:12px;margin-top:7px;font-size:8pt;color:#687588}
+.summary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:10px 0 12px}
+.metric{border:1px solid #dbe5f1;border-radius:7px;padding:8px 9px;min-height:48px;background:#f5f8fc;break-inside:avoid}
+.metric span{display:block;font-size:7.5pt;color:#62718c;font-weight:700;margin-bottom:4px}
+.metric b{display:block;font-size:9.5pt;color:#17365f;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;table-layout:auto;font-size:8pt}
+thead{display:table-header-group}
+tfoot{display:table-footer-group}
+th,td{border:1px solid #cbd5e1;padding:5px 6px;text-align:left;vertical-align:top}
+th{background:#1e4fa3;color:#fff;font-weight:700}
+tbody tr:nth-child(even){background:#f3f7fc}
+tr{break-inside:avoid;page-break-inside:avoid}
+.empty{text-align:center;color:#64748b;padding:14px}
+.signatures{display:grid;grid-template-columns:1fr 1fr;gap:35px;margin:25px 4px 0;break-inside:avoid;page-break-inside:avoid}
+.signatures>div{display:flex;flex-direction:column;min-height:70px;font-size:8.5pt}
+.signatures span{margin-bottom:3px}
+.signatures b{font-weight:700;margin-top:4px}
+.signatures i{display:block;border-bottom:1px solid #64748b;margin-top:auto;width:80%;height:24px}
+.footer{margin-top:12px;padding-top:6px;border-top:1px solid #dbe5f1;color:#7b8797;font-size:7.5pt}
+@media screen{body{padding:18px;background:#f1f5f9}.report{max-width:1100px;background:#fff;padding:22px;box-shadow:0 2px 12px #00000014}}
+@media print{body{padding:0}.report{max-width:none}.footer{position:fixed;bottom:-6mm;left:0;right:0}}
+</style></head><body>
+<main class="report">
+ <header class="header">
+  <div class="brand">LPK YOSHIDA GAKKOU</div>
+  <div class="title">${esc(TT)}</div>
+  <div class="subtitle">${esc(subtitle)}</div>
+  <div class="meta"><span>Tanggal cetak: ${esc(reportDate)}</span><span>Dicetak oleh: ${esc(me?.name||'')}</span></div>
+ </header>
+ <section class="summary" aria-label="Ringkasan laporan">${summaryHtml}</section>
+ <table><thead><tr>${headHtml}</tr></thead><tbody>${rowsHtml}</tbody></table>
+ ${signatureHtml}
+ <div class="footer">LPK Yoshida Gakkou · ${esc(TT)}</div>
+</main>
+<script>window.onload=()=>{window.focus();window.print()}<\/script>
+</body></html>`);
+  w.document.close();
+ };
+ const printSelected=async()=>{
+  const chosen=A.filter(x=>!!r.selected[x.n]);
+  if(!chosen.length){toast('Pilih minimal satu siswa.');return}
+  const w=window.open('','_blank');
+  if(!w){toast('Izinkan pop-up untuk mencetak laporan.');return}
+  try{
+   await refreshDisciplineWeeklyCache();
+   const live=chosen.map(x=>({...x,a:reportAnalysis(x.n,rng)}));
+   renderRecapPrint(w,live,'Siswa terpilih: '+live.length);
+  }catch(e){w.close();toast('Gagal menyiapkan laporan cetak: '+(e.message||e))}
+ }; $('#rprintselected').onclick=printSelected;
  $('#rpdfselected').onclick=async()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}try{await refreshDisciplineWeeklyCache();const live=chosen.map(x=>({...x,a:reportAnalysis(x.n,rng)}));const subSel=makeSubtitle(live)+'  |  Siswa dipilih: '+live.length;pdf(TT,subSel,[{head,rows:live.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}};
  const apply=()=>{dirty=false;render()};
  $('#rt').onchange=e=>{r.t=e.target.value;if(r.t==='abs')r.kind='all';r.selected={};apply()};
@@ -4171,7 +4089,15 @@ function laporan(m){
  $('#rq').oninput=e=>{r.q=e.target.value;r.selected={};const pos=e.target.selectionStart;render();const n=$('#rq');if(n){n.focus();n.setSelectionRange(pos,pos)}};
  $('#rfrom').onchange=e=>{r.from=e.target.value;r.m='rentang';r.selected={};apply()};
  $('#rto').onchange=e=>{r.to=e.target.value;r.m='rentang';r.selected={};apply()};
- $('#pr').onclick=()=>print();
+ $('#pr').onclick=async()=>{
+  const w=window.open('','_blank');
+  if(!w){toast('Izinkan pop-up untuk mencetak laporan.');return}
+  try{
+   await refreshDisciplineWeeklyCache();
+   const live=A.map(x=>({...x,a:reportAnalysis(x.n,rng)}));
+   renderRecapPrint(w,live,'');
+  }catch(e){w.close();toast('Gagal menyiapkan laporan cetak: '+(e.message||e))}
+ };
  if($('#pd'))$('#pd').onclick=async()=>{try{await refreshDisciplineWeeklyCache();const live=A.map(x=>({...x,a:reportAnalysis(x.n,rng)}));pdf(TT,makeSubtitle(live),[{head,rows:live.map(row)}],'Laporan-'+r.t+'-'+r.m+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}}
 }
 const BL={januari:1,februari:2,maret:3,april:4,mei:5,juni:6,juli:7,agustus:8,september:9,oktober:10,november:11,desember:12};
