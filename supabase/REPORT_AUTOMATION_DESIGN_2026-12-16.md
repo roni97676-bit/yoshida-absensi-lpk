@@ -233,3 +233,36 @@ Tanggal: 16 Desember 2026
 - Filter Batch pada menu baru disamakan dengan opsi `bListActive()` yang digunakan Rekap Laporan, tanpa menambah opsi baru yang dapat menghasilkan cakupan berbeda.
 - Sebelum PDF dibuat, halaman memanggil `refreshDisciplineWeeklyCache()`, lalu menghitung ulang hasil dari snapshot disiplin terbaru; ini mengikuti perilaku tombol cetak/PDF pada Rekap Laporan.
 - Penerima yang diketik hanya menjadi state halaman dan belum bersifat persisten; tombol kirim tetap nonaktif.
+
+
+## 16. Konfirmasi hasil perbandingan dan persiapan backend pratinjau
+Tanggal: 16 Desember 2026
+
+### Konfirmasi pengguna
+- Pengguna membandingkan PDF dari **Pengiriman Laporan** dengan PDF **Rekap Laporan** menggunakan filter yang sama: Nilai, Semua Batch, Kelas Osaka, Desember 2026, Semua jenis.
+- Pengguna mengonfirmasi hasilnya **sama**. Uji kesamaan hasil PDF browser untuk konfigurasi tersebut dinyatakan lulus oleh pengguna.
+
+### Source code backend yang ditambahkan
+Ditambahkan folder `supabase/functions/report-preview/`:
+- `index.ts`: endpoint POST untuk membuat PDF pada sisi server.
+- `deno.json`: dependency map khusus function; `pdf-lib@1.17.1` dipin.
+- `index_test.ts`: empat test Deno untuk validasi filter, kesetaraan rumus/angka, kelas kedaluwarsa, pencarian, rentang tanggal, dan minggu libur.
+- `README.md`: kontrak request/response dan petunjuk validasi lokal.
+
+Endpoint dirancang:
+- Memerlukan JWT valid dan memvalidasi token kembali menggunakan Supabase Auth.
+- Memastikan profil `app_users` adalah Master Admin aktif (`is_master=true`, `active=true`).
+- Hanya membaca koleksi `students`, `classes`, `batches`, `attendance`, `grades`, `calendar`, tabel `yg_discipline_weekly_scores`, dan profil `app_users`.
+- Menggunakan filter dan perhitungan yang sama dengan Rekap Laporan: status absensi, filter jenis penilaian, rerata, predikat, disiplin mingguan dengan pengecualian libur penuh, serta penanggung jawab Sensei.
+- Menghasilkan response `application/pdf`; tidak mengirim email atau menulis data ke database.
+- Membatasi satu pratinjau hingga 2.000 siswa dan masing-masing sumber data hingga 50.000 baris.
+- `supabase/config.toml` menambahkan `[functions.report-preview] verify_jwt = true`.
+
+### Validasi dan batas aktivasi
+- Pemeriksaan parsing JavaScript terhadap function source (setelah melepas import/guard Deno) berhasil.
+- Marker otorisasi Master Admin, JWT, read-only, dan dependency PDF terpin ditemukan.
+- **Deno runtime/CLI tidak tersedia pada lingkungan pengerjaan ini.** Empat test Deno sudah ditambahkan tetapi belum dapat dieksekusi, dan dependency PDF belum dapat diunduh untuk runtime test. Karena itu, type-check, test Deno, dan pembuatan PDF server-side belum diklaim lulus.
+- Function **belum di-deploy** ke proyek Supabase. Perubahan config dan source pada repository tidak mengubah function yang sedang berjalan.
+- Belum ada migration, tabel laporan, Storage bucket, secrets, OAuth/Gmail, atau pengiriman email.
+- Preview dan Production masih memakai proyek Supabase yang sama. Sebelum endpoint di-deploy atau tabel/Storage dibuat, perlu database preview yang terisolasi dan validasi biaya/konfigurasi. Jangan menjalankan function baru terhadap data siswa aktif tanpa persetujuan pengujian.
+- PDF yang saat ini dapat dihasilkan dari UI tetap PDF browser. Endpoint server-side adalah source code persiapan, belum menjadi jalur aktif pada tombol **Pratinjau / Buat PDF**.
