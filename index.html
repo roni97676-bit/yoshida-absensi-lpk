@@ -2242,6 +2242,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  overflow-wrap:anywhere;
 }
 .yg-profile-content-scroll ul{padding-left:20px}
+.yg-profile-note-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.yg-profile-note-item>div{min-width:0;flex:1;overflow-wrap:anywhere}
+.yg-profile-note-edit{flex:none;padding:4px 10px;font-size:12px}
+@media(max-width:520px){.yg-profile-note-item{gap:8px}.yg-profile-note-edit{padding:4px 8px}}
 .yg-profile-content-scroll li{margin:6px 0}
 .yg-profile-table-scroll table{
  width:100%;
@@ -2946,7 +2950,7 @@ function monDetail(n,mo,pl_){
  const s=S.students[n];
  if(!s||!canViewStudentRecord(s))return `<div class='card'><b>Profil tidak tersedia.</b><p class='mu'>Siswa tidak ditemukan atau tidak termasuk kelas yang dapat Anda lihat.</p></div>`;
  const a=an(n,mo),classData=S.classes?.[s.classId]||{},teacherNames=senseiForClass(s.classId);
- const attendanceRows=Object.values(S.att).filter(x=>x.nis===n&&inM(x.date,mo)).sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.at||'').localeCompare(String(x.at||'')));
+ const attendanceRows=Object.entries(S.att).filter(([id,x])=>x.nis===n&&inM(x.date,mo)).map(([id,x])=>({...x,id})).sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.at||'').localeCompare(String(x.at||'')));
  const gradeRows=a.G.slice().sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.at||'').localeCompare(String(x.at||'')));
  let disciplineRange=null;
  if(typeof mo==='string'&&/^\\d{4}-\\d{2}$/.test(mo)){
@@ -2956,9 +2960,10 @@ function monDetail(n,mo,pl_){
  else if(mo&&typeof mo==='object'&&mo.from&&mo.to)disciplineRange={from:mo.from,to:mo.to};
  const disciplineRows=(S.disciplineWeeks||[]).filter(x=>x.nis===n&&ygCalWeekHasLearningDay(String(x.week_start))&&(!disciplineRange||(String(x.week_start)<=disciplineRange.to&&weekEndOf(String(x.week_start))>=disciplineRange.from))).sort((x,y)=>String(y.week_start).localeCompare(String(x.week_start)));
  const latestNotes=[
-  ...gradeRows.filter(x=>x.note).map(x=>({date:x.date,source:'Penilaian',text:x.note,by:x.by||'-'})),
-  ...attendanceRows.filter(x=>x.note).map(x=>({date:x.date,source:'Absensi',text:x.note,by:x.by||'-'}))
+  ...gradeRows.filter(x=>String(x.note||'').trim()).map(x=>({id:x.id,collection:'grades',date:x.date,source:'Penilaian',text:x.note,by:x.by||'-'})),
+  ...attendanceRows.filter(x=>String(x.note||'').trim()).map(x=>({id:x.id,collection:'attendance',date:x.date,source:'Absensi',text:x.note,by:x.by||'-'}))
  ].sort((x,y)=>String(y.date).localeCompare(String(x.date))).slice(0,12);
+ const allowProfileNoteEdit=canEditProfileNotes()&&canViewStudentRecord(s);
  const maxRows=50;
  const attHTML=attendanceRows.slice(0,maxRows).map(x=>`<tr><td>${esc(formatDateDMY(x.date))}</td><td><span class='tag' style='background:${SC[x.status]||'#6b7280'}'>${esc(SN[x.status]||x.status||'-')}</span></td><td>${esc(x.note||'-')}</td><td>${esc(x.by||'-')}</td></tr>`).join('')||`<tr><td colspan='4' class='mu'>Belum ada riwayat absensi pada periode ini.</td></tr>`;
  const gradeHTML=gradeRows.slice(0,maxRows).map(x=>`<tr><td>${esc(formatDateDMY(x.date))}</td><td>${esc(x.category||'-')}</td><td>${esc(x.type||'-')}</td><td>${esc(x.title||'-')}</td><td><b>${esc(x.score)}</b></td><td>${esc(x.note||'-')}</td><td>${esc(x.by||'-')}</td></tr>`).join('')||`<tr><td colspan='7' class='mu'>Belum ada riwayat penilaian akademik pada periode ini.</td></tr>`;
@@ -3018,7 +3023,7 @@ function monDetail(n,mo,pl_){
   <details class='card yg-profile-history-panel' open>
    <summary style='cursor:pointer;font-weight:700'>Catatan dan Rekomendasi</summary>
    <div class='yg-profile-content-scroll' style='margin-top:10px'>
-    <b>Catatan terbaru</b>${latestNotes.map(x=>`<p style='margin:7px 0'><span class='mu'>${esc(formatDateDMY(x.date))} · ${esc(x.source)} · ${esc(x.by)}</span><br>${esc(x.text)}</p>`).join('')||`<p class='mu'>Belum ada catatan guru.</p>`}
+    <b>Catatan terbaru</b>${latestNotes.map(x=>`<div class='yg-profile-note-item'><div><span class='mu'>${esc(formatDateDMY(x.date))} · ${esc(x.source)} · ${esc(x.by)}</span><br><span>${esc(x.text)}</span></div>${allowProfileNoteEdit?`<button type='button' class='g yg-profile-note-edit np' data-profile-note-edit='${esc(x.collection)}' data-note-id='${esc(x.id)}' data-note-nis='${esc(n)}'>Edit</button>`:''}</div>`).join('')||`<p class='mu'>Belum ada catatan guru.</p>`}
     <b>Rekomendasi</b><ul>${rec(a).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    </div>
   </details>
@@ -3596,6 +3601,75 @@ async function loadDisciplinePanel(){
   host.innerHTML=`<span class='bad'>Gagal memuat nilai kedisiplinan: ${esc(e.message||e.code||e)}</span>`;
  }
 }
+
+function editUnifiedProfileNote(collection,id,nis){
+ if(!canEditProfileNotes()){
+  toast('Hanya Admin dan Sensei yang dapat mengedit catatan.');
+  return;
+ }
+ const student=S.students[nis];
+ if(!student||!canViewStudentRecord(student)){
+  toast('Siswa tidak termasuk dalam kelas yang dapat Anda akses.');
+  return;
+ }
+ if(!['attendance','grades'].includes(collection)){
+  toast('Sumber catatan tidak valid.');
+  return;
+ }
+ const bucket=collection==='attendance'?S.att:S.grades;
+ const record=bucket?.[id];
+ if(!record||record.nis!==nis){
+  toast('Catatan tidak ditemukan. Muat ulang halaman lalu coba lagi.');
+  return;
+ }
+
+ const oldModal=document.getElementById('yg-profile-note-editor');
+ if(oldModal)oldModal.remove();
+ const modal=document.createElement('div');
+ modal.id='yg-profile-note-editor';
+ modal.className='ov';
+ modal.innerHTML='<div class="md" role="dialog" aria-modal="true" aria-labelledby="yg-profile-note-title" style="max-width:560px"><h3 id="yg-profile-note-title">Edit Catatan Terbaru</h3><p class="mu" style="font-size:13px;margin-bottom:12px">'+esc(student.name||nis)+' · '+esc(collection==='attendance'?'Absensi':'Penilaian')+' · '+esc(formatDateDMY(record.date))+'</p><label for="yg-profile-note-input" style="display:block;font-weight:600;margin-bottom:6px">Isi catatan</label><textarea id="yg-profile-note-input" rows="6" style="width:100%;resize:vertical"></textarea><div class="row" style="justify-content:flex-end;margin:14px 0 0"><button type="button" class="g" id="yg-profile-note-cancel">Batal</button><button type="button" class="b" id="yg-profile-note-save">Simpan Catatan</button></div></div>';
+ document.body.appendChild(modal);
+ const input=modal.querySelector('#yg-profile-note-input');
+ input.value=record.note||'';
+ input.focus();
+ input.setSelectionRange(input.value.length,input.value.length);
+ const close=()=>modal.remove();
+ modal.querySelector('#yg-profile-note-cancel').onclick=close;
+ modal.addEventListener('click',e=>{if(e.target===modal)close()});
+ modal.querySelector('#yg-profile-note-save').onclick=async()=>{
+  const btn=modal.querySelector('#yg-profile-note-save');
+  const nextNote=input.value.trim();
+  if(!nextNote){
+   toast('Catatan tidak boleh kosong. Hapus isi jika memang ingin mengosongkan catatan?');
+   return;
+  }
+  btn.disabled=true;
+  btn.textContent='Menyimpan...';
+  try{
+   if(!canEditProfileNotes()||!canViewStudentRecord(S.students[nis])){
+    throw new Error('Hak akses berubah. Catatan tidak disimpan.');
+   }
+   const current=(collection==='attendance'?S.att:S.grades)?.[id];
+   if(!current||current.nis!==nis)throw new Error('Catatan sudah tidak tersedia. Muat ulang halaman.');
+   const updatedAt=new Date().toISOString();
+   await db.collection(collection).doc(id).update({note:nextNote,updatedAt});
+   const updated={...current,note:nextNote,updatedAt};
+   if(collection==='attendance')S.att[id]=updated;
+   else S.grades[id]=updated;
+   await log(collection==='attendance'?'absensi':'nilai','Edit catatan profil siswa '+(student.name||nis)+' · '+formatDateDMY(current.date));
+   close();
+   dirty=false;
+   toast('Catatan berhasil diperbarui.');
+   render();
+  }catch(e){
+   btn.disabled=false;
+   btn.textContent='Simpan Catatan';
+   toast('Gagal menyimpan catatan: '+(e.message||e.code||e));
+  }
+ };
+}
+
 function mon3(m){
  const M=window._M=window._M||{b:'',c:'',q:'',p:{k:'all'}};
  const restrictedViewer=!isMaster()&&!isPengawas();
@@ -3623,6 +3697,11 @@ function mon3(m){
  <div class='card'><div class='tb yg-monitor-filter-row'><div class='fld'><span>Batch</span><select id='mb'>${monitorBOpts(M.b,'Semua batch')}</select></div><div class='fld'><span>Kelas</span><select id='mc'>${monitorCOpts(M.b,M.c,'Semua kelas')}</select></div><div class='fld'><span>Periode</span>${perHTML(M.p,'mp')}</div><div class='fld'><span>Cari siswa</span><input id='mq' placeholder='Nama atau NIS' value='${esc(M.q)}' style='width:190px'></div></div></div>
  <div class='card'><div class='row' style='justify-content:space-between;margin-bottom:8px'><b style='font-size:17px'>Daftar Siswa <span class='mu' style='font-weight:400'>${fl.length} siswa · ${ns.length} dipilih</span></b><span class='mu' style='font-size:12px'>Pilih satu siswa untuk membuka Profil Siswa Terpadu.</span><div class='row np' style='margin:0'><button class='g' id='ma'>Pilih semua hasil filter</button><button class='g' id='mx'>Kosongkan pilihan</button>${ns.length&&can('export')?`<button class='b' id='mpf'>Unduh PDF (${ns.length})</button>`:''}</div></div>
  <div class='tw' style='max-height:380px;overflow:auto'><table><tr><th></th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Kehadiran</th><th>Rata-rata Akademik</th><th>Predikat</th><th>Rata-rata Disiplin</th></tr>${shown.map(([n,s])=>{const a=inf[n];return `<tr class='clk ${sel[n]?'sel':''}' data-ms='${esc(n)}'><td><input type='checkbox' ${sel[n]?'checked':''} style='pointer-events:none'></td><td>${esc(n)}</td><td><b>${esc(s.name)}</b></td><td>${esc(cls(s.classId))}</td><td>${a.pct===null?'–':fm(a.pct)+'%'}</td><td>${fm(a.av)}</td><td>${gl(a.av)}</td><td>${a.discipline??'-'}</td></tr>`}).join('')||"<tr><td colspan='7' class='mu'>Tidak ada siswa yang cocok.</td></tr>"}</table></div><div class='row np' style='justify-content:space-between;align-items:center;margin-top:10px'><span class='mu'>Menampilkan ${fl.length? pageStart+1:0}–${Math.min(pageStart+pageSize,fl.length)} dari ${fl.length} siswa · Halaman ${M.page+1}/${pageCount}</span><div class='row np' style='margin:0'><button class='g' id='mPrev' ${M.page===0?'disabled':''}>‹ Sebelumnya</button><button class='g' id='mNext' ${M.page>=pageCount-1?'disabled':''}>Berikutnya ›</button></div></div></div>${body}`;
+
+ m.querySelectorAll('[data-profile-note-edit]').forEach(btn=>btn.onclick=()=>{
+  editUnifiedProfileNote(btn.dataset.profileNoteEdit,btn.dataset.noteId,btn.dataset.noteNis);
+ });
+
  $('#mb').onchange=e=>{M.b=e.target.value;M.c='';M.page=0;dirty=false;render()};$('#mc').onchange=e=>{M.c=e.target.value;M.page=0;dirty=false;render()};
  perBind(M.p,'mp',()=>{dirty=false;render()});
  $('#mq').oninput=e=>{M.q=e.target.value;M.page=0;const p=e.target.selectionStart;dirty=false;render();const x=$('#mq');x.focus();x.setSelectionRange(p,p)};
