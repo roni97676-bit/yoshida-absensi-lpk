@@ -1,0 +1,109 @@
+# Desain Sistem Laporan Otomatis — Tahap 12
+Tanggal audit: 16 Desember 2026
+Branch dasar: `main` @ `1b5ace6d2b71a0efeefcc7b810b7bf363dcfd3a4`
+Status: desain teknis; belum ada perubahan aplikasi, database, atau pengiriman email.
+
+## 1. Keputusan yang sudah ditetapkan
+- Media distribusi laporan: **Email**.
+- Jadwal, jenis laporan, penerima, zona waktu, dan format akhir masih perlu diatur oleh Master Admin; tidak ada nilai default operasional yang ditanam berdasarkan asumsi.
+- Production branch tetap `main`. Semua implementasi Tahap 12 dikerjakan di `preview_tahap_12`.
+
+## 2. Audit modul Rekap Laporan saat ini
+File utama: `index.html`.
+
+Fungsi/komponen yang teridentifikasi:
+- `laporan()`: state filter dan daftar siswa laporan.
+- `reportAnalysis()`: menyatukan perhitungan kehadiran, akademik, dan disiplin.
+- `recapSummary()`: jumlah siswa dan ringkasan kelas/periode.
+- `row()`: pemetaan kolom ke data laporan.
+- `pdf()`: membentuk PDF melalui jsPDF dan AutoTable di browser.
+- `renderRecapPrint()`: membentuk dokumen cetak HTML di browser.
+
+Filter laporan yang tersedia:
+- Jenis laporan: Absensi, Nilai, atau Absensi dan Nilai.
+- Batch dan Kelas.
+- Periode: dua minggu, satu bulan, batch/periode, keseluruhan, atau rentang tanggal.
+- Jenis penilaian.
+- Pencarian siswa.
+
+Konsekuensi: proses otomatis tidak boleh memanggil fungsi browser yang bergantung pada `window`, `document`, state halaman, atau aksi unduh. Perhitungan dan penyusunan PDF perlu dipindahkan/direplikasi di sisi server dengan definisi dan pengujian kesetaraan terhadap laporan sekarang.
+
+## 3. Audit infrastruktur terverifikasi
+### GitHub dan Pages
+- Repository: `roni97676-bit/yoshida-absensi-lpk`.
+- Branch kerja `preview_tahap_12` dibuat dari commit `1b5ace6d2b71a0efeefcc7b810b7bf363dcfd3a4`.
+- Cloudflare Pages project: `yoshida-absensi-lpk`.
+- Production branch: `main`; deployment preview branch berhasil.
+- Belum ada custom domain yang terpasang ke Pages project.
+
+### Supabase
+- Project: `Yoshida Gakkou`, PostgreSQL 17.
+- Data aplikasi disimpan di `public.app_docs`; profil/role di `public.app_users`.
+- `pg_cron` dan `pg_net` tidak terpasang; schema `cron` belum ada.
+- Tidak ada Storage bucket saat audit.
+- Edge Functions aktif: `admin-users`, `survey-admin`, `survey-sensei`, `swift-responder`.
+- `admin-users` sudah memperlihatkan pola validasi JWT, pemeriksaan profil `app_users`, lalu penggunaan server secret setelah Master Admin aktif tervalidasi. Pola otorisasi setara perlu dipakai untuk pengaturan laporan.
+
+### Cloudflare Email Service
+- Akun Cloudflare saat ini belum memiliki Zone/domain pada akun yang terhubung.
+- Pages project tidak memiliki custom domain.
+- Email Sending API menunjukkan `recipient_mode: verified_only`; akun saat ini belum disiapkan untuk mengirim ke alamat umum yang belum diverifikasi.
+- Email Sending memerlukan domain milik organisasi yang menggunakan Cloudflare DNS dan telah di-onboard untuk Email Sending. Domain `pages.dev` bukan pengganti domain pengirim yang dimiliki organisasi.
+- Workers Free hanya dapat mengirim ke penerima yang diverifikasi. Pengiriman ke penerima umum memerlukan Workers Paid menurut dokumentasi Cloudflare saat audit.
+- REST API Cloudflare Email Sending mendukung teks/HTML dan lampiran base64; total pesan tetap tunduk pada batas ukuran layanan.
+
+**Prasyarat yang belum terpenuhi:** domain pengirim yang dimiliki organisasi dan dapat dikelola DNS-nya melalui Cloudflare. Jangan mengaktifkan domain, mengubah nameserver/DNS, membuat token, atau mengirim email sebelum domain dan akses pengirim disepakati.
+
+## 4. Arsitektur yang direkomendasikan
+1. **Cloudflare Worker Cron Trigger** berjalan pada interval teknis tetap (misalnya setiap 5 menit), bukan satu cron trigger untuk setiap jadwal pengguna. Worker hanya memanggil endpoint internal scheduler Supabase.
+2. **Supabase Edge Function scheduler** memeriksa jadwal aktif yang sudah jatuh tempo, mengklaim pekerjaan secara aman, dan menjalankan laporan yang belum pernah dibuat untuk periode itu.
+3. **Supabase Edge Function report renderer** membaca data sumber melalui server-side Supabase client, menerapkan filter yang tersimpan, menghitung ringkasan, dan membentuk PDF. Definisi kolom dan perhitungan harus dibandingkan dengan `laporan()` yang sekarang.
+4. PDF disimpan pada **Supabase Storage private bucket**. Email membawa PDF sebagai attachment atau tautan bertanda tangan sesuai pilihan implementasi/ukuran.
+5. **Cloudflare Email Sending REST API** dipanggil dari server function memakai API token dengan izin minimum. Token hanya disimpan sebagai Supabase Function Secret, bukan di HTML, `config.js`, GitHub, atau log.
+6. Setiap run dan setiap penerima dicatat terpisah. Kegagalan satu penerima tidak boleh menghapus hasil PDF atau menggagalkan pengiriman kepada penerima lainnya.
+7. Endpoint admin untuk konfigurasi jadwal hanya dapat dipakai oleh Master Admin aktif setelah JWT dan profil `app_users` divalidasi.
+
+Alasan pemisahan: Supabase tetap menjadi sumber data/otorisasi aplikasi, Cloudflare Cron menjalankan pemicu berkala tanpa memasang `pg_cron`, dan Cloudflare Email Service menangani email melalui API resmi.
+
+## 5. Rancangan data (belum diterapkan)
+Tiga tabel khusus lebih tepat daripada memakai `app_docs`, karena policy `app_docs` saat ini tidak memberi jalur tulis khusus untuk konfigurasi dan riwayat laporan.
+
+- `yg_report_schedules`: jenis laporan, filter, periode, zona waktu, daftar penerima, status aktif, jadwal berikutnya, pembuat, dan waktu perubahan.
+- `yg_report_runs`: satu eksekusi per konfigurasi/periode, status render, path PDF, snapshot filter/periode, waktu mulai/selesai, error, dan kunci idempotensi unik.
+- `yg_report_deliveries`: hasil per penerima, status, percobaan, ID pesan provider, waktu kirim, dan error terakhir.
+
+Rancangan wajib sebelum migration:
+- Unique idempotency key untuk schedule + periode laporan.
+- Unique key untuk run + alamat penerima yang dinormalisasi.
+- Klaim pekerjaan atomik agar dua trigger tidak memproses jadwal yang sama.
+- Status terpisah: pending, processing, sent/success, failed, retrying, dan skipped/cancelled sesuai kebutuhan akhir.
+- Retry hanya untuk error sementara; validasi alamat, domain, suppression, atau error request tidak boleh di-retry tanpa koreksi.
+- RLS ketat dan akses hanya untuk Master Admin aktif; jangan membuka tabel kepada browser tanpa policy yang dirancang dan diuji.
+- Simpan PDF di bucket private, bukan bucket publik. Tetapkan retensi dan cara akses sebelum implementasi.
+- Tidak membuat migration atau mengubah schema produksi sebelum SQL dan dampaknya ditinjau. Preview dan Production memakai proyek Supabase yang sama.
+
+## 6. Idempotensi dan retry
+- Kunci periode dibentuk dari schedule ID, jenis laporan, filter yang dinormalisasi, dan awal/akhir periode.
+- Retry pengiriman memakai baris delivery yang sama; retry tidak boleh membentuk ulang run atau mengirim ulang kepada penerima yang sudah sukses.
+- Catat respons provider, HTTP status, dan ID pesan tanpa menyimpan token atau isi PDF di log.
+- Gunakan backoff terbatas untuk kegagalan sementara; kegagalan permanen memerlukan koreksi administrator.
+- Cegah run bersamaan dengan claim/lock pada database, bukan hanya pemeriksaan di Worker.
+
+## 7. Pengujian yang wajib
+1. Unit test perhitungan dan mapping kolom untuk ketiga jenis laporan, termasuk filter Batch/Kelas/Periode/Jenis Penilaian.
+2. Bandingkan hasil server-side dengan PDF manual untuk sampel data yang sama.
+3. Uji data kosong, siswa nonaktif, periode batas, tanggal tanpa absensi, nilai kosong, disiplin kosong, dan filter kelas/batch.
+4. Uji pembuatan PDF dan file di private Storage.
+5. Uji scheduler dengan jadwal dummy yang disetujui; jangan mengubah data siswa aktif.
+6. Uji email ke alamat milik tim yang telah diverifikasi, lalu cek inbox dan attachment.
+7. Uji kegagalan provider, retry, duplikasi trigger, satu penerima gagal, dan pembatasan hak akses.
+8. Uji halaman lain yang memakai data sumber tidak berubah.
+
+## 8. Hal yang masih harus dipastikan
+- Domain pengirim milik organisasi yang dapat dikelola melalui Cloudflare DNS.
+- Apakah penerima hanya alamat yang dapat diverifikasi pada akun saat ini, atau perlu pengiriman ke alamat umum (mempengaruhi kebutuhan Workers Paid).
+- Nama/alamat pengirim setelah domain tersedia.
+- Jenis laporan, jadwal, zona waktu, penerima, dan retensi arsip ditentukan melalui pengaturan aplikasi, bukan asumsi saat coding.
+
+## 9. Batasan tahap ini
+Dokumen ini hanya hasil audit dan desain. Belum ada tabel, bucket, function, Worker, secret, DNS, email, atau perubahan antarmuka yang dibuat. Tidak ada perubahan Production dan tidak ada operasi tulis pada data siswa.
