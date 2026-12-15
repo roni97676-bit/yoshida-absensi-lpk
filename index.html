@@ -2777,6 +2777,35 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 @media(max-width:520px){.yg-ews-heading{align-items:flex-start;flex-direction:column}.yg-ews-summary{gap:8px}.yg-ews-stat{min-height:88px;padding:10px}.yg-ews-stat b{font-size:23px}}
 </style>
 
+
+<style id="yg-early-warning-layout-fix-4c">
+/* Early Warning must span the full dashboard grid, not just the left column. */
+#root #app main#main:has(.yg-dashboard-recap)>.yg-early-warning-card{
+  grid-column:1/-1!important;
+  grid-row:7!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  justify-self:stretch!important;
+  box-sizing:border-box!important;
+}
+#root #app main#main:has(.yg-dashboard-recap)>.yg-dashboard-attendance{
+  min-width:0!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+#root #app main#main:has(.yg-dashboard-recap)>.yg-early-warning-card .yg-ews-table-wrap{
+  width:100%!important;
+  min-width:0!important;
+}
+@media(max-width:900px){
+  #root #app main#main:has(.yg-dashboard-recap)>.yg-early-warning-card{
+    grid-column:1/-1!important;
+    grid-row:auto!important;
+  }
+}
+</style>
+
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
