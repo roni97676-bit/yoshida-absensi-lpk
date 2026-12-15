@@ -65,7 +65,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
    $("studentInfo").classList.remove("hidden");
    $("periodName").textContent=current.period.name+" · "+current.period.starts_on+" sampai "+current.period.ends_on;
    $("sensei").innerHTML='<option value="">-- Pilih Sensei --</option>'+current.senseis.map(s=>'<option value="'+esc(s.email)+'">'+esc(s.name)+'</option>').join("");
-   $("questions").innerHTML=current.questions.map((q,i)=>'<div class="question"><div class="qtitle">'+(i+1)+'. '+esc(q.question_text)+(q.is_required?' <span class="muted">(wajib)</span>':'')+'</div><div class="scale">'+[1,2,3,4,5].map(n=>'<label><input type="radio" name="q_'+esc(q.id)+'" value="'+n+'">'+n+'<br>'+['Sangat kurang','Kurang','Cukup','Baik','Sangat baik'][n-1]+'</label>').join("")+'</div></div>').join("");
+   $("questions").innerHTML=current.questions.map((q,i)=>'<div class="question"><div class="qtitle">'+(i+1)+'. '+esc(q.question_text)+(q.is_required?' <span class="muted">(wajib)</span>':'')+'</div><div class="scale">'+[1,2,3,4,5].map(n=>'<label><input type="radio" name="q_'+esc(q.id)+'" value="'+n+'">'+n+'<br>'+['Sangat kurang','Kurang','Cukup','Baik','Sangat baik'][n-1]+'</label>').join("")+'</div><label for="reason_'+esc(q.id)+'">Alasan / penjelasan jawaban</label><textarea id="reason_'+esc(q.id)+'" rows="2" maxlength="2000" placeholder="Tuliskan alasan penilaian (opsional)..."></textarea></div>').join("");
    if(!current.senseis.length)throw new Error("Belum ada Sensei yang ditugaskan pada kelas ini.");
    $("surveyCard").classList.remove("hidden");status("lookupStatus","Token valid. Silakan lanjutkan pengisian.");
   }catch(e){current=null;status("lookupStatus",e.message,"error")}
@@ -75,7 +75,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
   if(busy||!current)return;
   const sensei=$("sensei").value;if(!sensei){status("submitStatus","Pilih Sensei yang akan dinilai.","error");return}
   const answers={};let missing=false;
-  current.questions.forEach(q=>{const picked=document.querySelector('input[name="q_'+CSS.escape(q.id)+'"]:checked');if(picked)answers[q.id]=Number(picked.value);else if(q.is_required)missing=true});
+  current.questions.forEach(q=>{const picked=document.querySelector('input[name="q_'+CSS.escape(q.id)+'"]:checked');if(picked)answers[q.id]={score:Number(picked.value),reason:$("reason_"+q.id).value.trim()};else if(q.is_required)missing=true});
   if(missing){status("submitStatus","Masih ada pertanyaan wajib yang belum dijawab.","error");return}
   busy=true;$("submitBtn").disabled=true;$("submitBtn").textContent="Mengirim...";
   try{
