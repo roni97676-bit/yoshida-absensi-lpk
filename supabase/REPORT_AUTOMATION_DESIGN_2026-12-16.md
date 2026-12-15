@@ -199,4 +199,15 @@ Tabel konfigurasi tidak lagi membutuhkan kolom cron/next_run/recurrence. Simpan 
 - Mode pengiriman manual oleh Master Admin: **diputuskan**.
 - Tombol laporan aktual: halaman **Pengiriman Laporan**, di bawah pratinjau dan ringkasan.
 - Tombol uji email: kartu **Pengaturan Email & Uji Kirim**.
-- Belum ada UI, tabel, Storage bucket, fungsi, integrasi Gmail, atau email aktual yang dibuat.
+- UI awal menu **Pengiriman Laporan** sudah ditambahkan pada `index.html` di branch `preview_tahap_12`; tampilan saat ini merupakan kerangka antarmuka saja. Filter, PDF, penerima, tombol uji/kirim, dan riwayat masih dinonaktifkan sampai backend selesai. Belum ada tabel, Storage bucket, fungsi backend, integrasi Gmail, atau email aktual yang dibuat.
+
+
+## 14. Implementasi UI awal menu Pengiriman Laporan
+Tanggal: 16 Desember 2026
+- Menu **Pengiriman Laporan** ditambahkan terpisah dari **Rekap Laporan**.
+- Menu disaring secara eksplisit memakai `isMaster()` dan hanya diberikan kepada profil dengan `app_users.is_master = true`. Role Sensei, Pengawas, dan Tester tidak menerima tab ini.
+- Menu tersedia di navigasi desktop dan di daftar menu pada navigasi mobile.
+- Halaman awal menampilkan mode manual, area pilih laporan/penerima, area akun Gmail & tes email, dan tabel riwayat kosong.
+- Seluruh tombol dan field yang belum memiliki fungsi server dinonaktifkan serta diberi keterangan. Tidak ada klaim pengiriman aktif.
+- Verifikasi statis: seluruh marker menu, route, role gate, dan page function ditemukan tepat satu kali; script utama lolos pemeriksaan sintaks JavaScript `new Function(...)`.
+- Belum ada perubahan Supabase, konfigurasi Gmail, Storage, secret, atau pengiriman email. Production `main` tetap tidak diubah.
