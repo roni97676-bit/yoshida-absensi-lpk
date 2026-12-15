@@ -4261,7 +4261,7 @@ function pengirimanLaporan(m){
   <div style="font-size:16px;font-weight:750">03 · Riwayat Pengiriman</div><div class="mu" style="font-size:12px">Riwayat akan aktif setelah penyimpanan dan pengiriman server selesai dibuat.</div>
   <div style="padding:20px;text-align:center" class="mu">Belum ada riwayat pengiriman.</div>
  </section>`;
- const refresh=()=>{window._sendReportPdfUrl=null;pengirimanLaporan(m)};
+ const refresh=()=>{if(window._sendReportPdfUrl){URL.revokeObjectURL(window._sendReportPdfUrl);window._sendReportPdfUrl=null}pengirimanLaporan(m)};
  $('#sendType').onchange=e=>{st.type=e.target.value;if(st.type==='abs')st.gradeType='all';refresh()};
  $('#sendBatch').onchange=e=>{st.batch=e.target.value;st.classId='';refresh()};
  $('#sendClass').onchange=e=>{st.classId=e.target.value;refresh()};
