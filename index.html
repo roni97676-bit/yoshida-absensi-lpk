@@ -2262,6 +2262,7 @@ const senseiAssignedToClass=(classData,user=me)=>{
  const aliases=[user?.id,user?.email].filter(Boolean).map(v=>String(v).trim().toLowerCase());
  return refs.some(v=>aliases.includes(String(v??'').trim().toLowerCase()));
 };
+const canViewStudentRecord=student=>!!student&&(isMaster()||isPengawas()||senseiAssignedToClass(S.classes?.[student.classId]));
 document.addEventListener('click',e=>{
  const b=e.target.closest('#ygThemeToggle');if(!b)return;
  const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
@@ -2861,11 +2862,65 @@ async function impFile(ev){
  }catch(e){toast('Gagal membaca file: '+(e.message||e.code||e))}}
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
-function monDetail(n,mo,pl_){const s=S.students[n],a=an(n,mo),notes=a.G.filter(g=>g.note).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,5);
- return `<div class='card'><div class='grid' style='margin:0'><div><span class='mu'>NIS</span><br><b>${esc(n)}</b></div><div><span class='mu'>Kelas</span><br><b>${esc(cls(s.classId))}</b></div><div><span class='mu'>Jenis kelamin</span><br><b>${esc(s.gender)}</b></div><div><span class='mu'>Periode</span><br><b>${esc(formatDateDMY(s.joined))}</b></div><div><span class='mu'>Selesai</span><br><b>${esc(formatDateDMY(s.ended))}</b></div><div><span class='mu'>Status</span><br><b>${esc(s.status)}</b></div></div></div>
- <div class='card'><b>Absensi</b> <span class='mu'>(${pl_||'semua periode'})</span><div class='row' style='margin:10px 0 0'>${ST.map(k=>`<span class='tag' style='background:${SC[k]}'>${SN[k]} ${a.at[k]}</span>`).join(' ')} <b>Kehadiran: ${a.pct===null?'-':a.pct+'%'}</b> ${a.pct===null?'':cat(a.pct)}</div></div>
- <div class='card'><b>Nilai per kategori</b><div class='tw'><table><tr><th>Kategori</th><th>Rata-rata</th><th>Predikat</th><th></th></tr>${Object.entries(a.cats).map(([c,v])=>`<tr><td>${esc(c)}</td><td>${v}</td><td>${gl(v)}</td><td>${bar(v)}</td></tr>`).join('')||`<tr><td colspan='4' class='mu'>Belum ada nilai.</td></tr>`}</table></div><p>Rata-rata akademik: <b>${a.av??'-'}</b> (${gl(a.av)})</p></div><div class='card'><b>Nilai Kedisiplinan</b><p>Rata-rata mingguan: <b>${a.discipline??'Belum dinilai'}</b> / 10 <span class='mu'>(${a.disciplineWeeks||0} minggu dinilai)</span></p></div>
- <div class='card'><b>Catatan guru terakhir</b>${notes.map(g=>`<p>${esc(g.date)} - ${esc(g.category)}: ${esc(g.note)} <span class='mu'>(${esc(g.by)})</span></p>`).join('')||`<p class='mu'>Belum ada catatan.</p>`}<b>Rekomendasi</b><ul>${rec(a).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
+function monDetail(n,mo,pl_){
+ const s=S.students[n];
+ if(!s||!canViewStudentRecord(s))return `<div class='card'><b>Profil tidak tersedia.</b><p class='mu'>Siswa tidak ditemukan atau tidak termasuk kelas yang dapat Anda lihat.</p></div>`;
+ const a=an(n,mo),classData=S.classes?.[s.classId]||{},teacherNames=senseiForClass(s.classId);
+ const attendanceRows=Object.values(S.att).filter(x=>x.nis===n&&inM(x.date,mo)).sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.at||'').localeCompare(String(x.at||'')));
+ const gradeRows=a.G.slice().sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.at||'').localeCompare(String(x.at||'')));
+ let disciplineRange=null;
+ if(typeof mo==='string'&&/^\\d{4}-\\d{2}$/.test(mo)){
+  const [yy,mm]=mo.split('-').map(Number),last=new Date(Date.UTC(yy,mm,0)).getUTCDate();
+  disciplineRange={from:mo+'-01',to:mo+'-'+String(last).padStart(2,'0')};
+ }else if(typeof mo==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(mo))disciplineRange={from:mo,to:mo};
+ else if(mo&&typeof mo==='object'&&mo.from&&mo.to)disciplineRange={from:mo.from,to:mo.to};
+ const disciplineRows=(S.disciplineWeeks||[]).filter(x=>x.nis===n&&ygCalWeekHasLearningDay(String(x.week_start))&&(!disciplineRange||(String(x.week_start)<=disciplineRange.to&&weekEndOf(String(x.week_start))>=disciplineRange.from))).sort((x,y)=>String(y.week_start).localeCompare(String(x.week_start)));
+ const latestNotes=[
+  ...gradeRows.filter(x=>x.note).map(x=>({date:x.date,source:'Penilaian',text:x.note,by:x.by||'-'})),
+  ...attendanceRows.filter(x=>x.note).map(x=>({date:x.date,source:'Absensi',text:x.note,by:x.by||'-'}))
+ ].sort((x,y)=>String(y.date).localeCompare(String(x.date))).slice(0,12);
+ const maxRows=50;
+ const attHTML=attendanceRows.slice(0,maxRows).map(x=>`<tr><td>${esc(formatDateDMY(x.date))}</td><td><span class='tag' style='background:${SC[x.status]||'#6b7280'}'>${esc(SN[x.status]||x.status||'-')}</span></td><td>${esc(x.note||'-')}</td><td>${esc(x.by||'-')}</td></tr>`).join('')||`<tr><td colspan='4' class='mu'>Belum ada riwayat absensi pada periode ini.</td></tr>`;
+ const gradeHTML=gradeRows.slice(0,maxRows).map(x=>`<tr><td>${esc(formatDateDMY(x.date))}</td><td>${esc(x.category||'-')}</td><td>${esc(x.type||'-')}</td><td>${esc(x.title||'-')}</td><td><b>${esc(x.score)}</b></td><td>${esc(x.note||'-')}</td><td>${esc(x.by||'-')}</td></tr>`).join('')||`<tr><td colspan='7' class='mu'>Belum ada riwayat penilaian akademik pada periode ini.</td></tr>`;
+ const disciplineHTML=disciplineRows.slice(0,maxRows).map(x=>`<tr><td>${esc(weekLabel(String(x.week_start)))}</td><td><b>${esc(x.score)}</b> / 10</td><td>${esc(x.updated_by_name||'-')}</td><td>${esc(x.updated_at?formatDateDMY(String(x.updated_at).slice(0,10)):'-')}</td></tr>`).join('')||`<tr><td colspan='4' class='mu'>Belum ada nilai kedisiplinan pada periode ini.</td></tr>`;
+ const limited=(rows,label)=>rows>maxRows?`<p class='mu' style='font-size:12px'>Menampilkan ${maxRows} ${label} terbaru dari ${rows} data.</p>`: '';
+ return `
+ <div class='card' id='ygUnifiedStudentProfile'>
+  <div class='row' style='justify-content:space-between;align-items:flex-start'>
+   <div><span class='mu' style='font-size:12px'>PROFIL SISWA TERPADU</span><h3 style='margin:3px 0 0;font-size:22px;color:var(--pr)'>${esc(s.name||'-')}</h3><span class='mu'>NIS: ${esc(n)}</span></div>
+   <span class='tag' style='background:${s.status==='Nonaktif'?'#6b7280':'#16834b'}'>${esc(s.status||'Aktif')}</span>
+  </div>
+  <div class='grid' style='margin:14px 0 0;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))'>
+   <div><span class='mu'>Jenis kelamin</span><br><b>${esc(s.gender||'-')}</b></div>
+   <div><span class='mu'>Batch</span><br><b>${esc(classData.batchId?bName(classData.batchId):'Tanpa batch')}</b></div>
+   <div><span class='mu'>Kelas</span><br><b>${esc(classData.name||'-')}</b></div>
+   <div><span class='mu'>Sensei penanggung jawab</span><br><b>${esc(teacherNames.join(', ')||'Belum ditugaskan')}</b></div>
+   <div><span class='mu'>Mulai belajar</span><br><b>${esc(formatDateDMY(s.joined))}</b></div>
+   <div><span class='mu'>Tanggal selesai</span><br><b>${esc(formatDateDMY(s.ended))}</b></div>
+  </div>
+  ${s.note?`<div style='margin-top:12px;padding:10px 12px;background:var(--pr2);border-radius:9px'><b style='font-size:12px'>Keterangan siswa</b><div>${esc(s.note)}</div></div>`:''}
+ </div>
+ <div class='card'><b>Ringkasan Perkembangan</b><span class='mu'> · ${esc(pl_||'semua periode')}</span>
+  <div class='grid' style='margin:12px 0 0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))'>
+   <div class='stat'><span>Kehadiran</span><b>${a.pct===null?'–':fm(a.pct)+'%'}</b><small>${a.at.H} hadir · ${a.at.I} izin · ${a.at.S} sakit · ${a.at.A} alpa</small></div>
+   <div class='stat'><span>Rata-rata akademik</span><b>${a.av===null?'–':fm(a.av)}</b><small>${a.G.length} penilaian · ${gl(a.av)}</small></div>
+   <div class='stat'><span>Kedisiplinan</span><b>${a.discipline===null?'–':fm(a.discipline)+'/10'}</b><small>${a.disciplineWeeks||0} minggu dinilai</small></div>
+  </div>
+  <div class='row' style='margin:10px 0 0;gap:7px'>${ST.map(k=>`<span class='tag' style='background:${SC[k]}'>${SN[k]}: ${a.at[k]}</span>`).join(' ')}</div>
+ </div>
+ <details class='card' open><summary style='cursor:pointer;font-weight:700'>Riwayat Absensi (${attendanceRows.length})</summary><div class='tw' style='margin-top:10px'><table><tr><th>Tanggal</th><th>Status</th><th>Catatan</th><th>Dicatat oleh</th></tr>${attHTML}</table></div>${limited(attendanceRows.length,'riwayat absensi')}</details>
+ <details class='card' open><summary style='cursor:pointer;font-weight:700'>Riwayat Penilaian Akademik (${gradeRows.length})</summary>
+  <div class='tw' style='margin-top:10px'><table><tr><th>Tanggal</th><th>Kategori</th><th>Jenis</th><th>Ujian / Materi</th><th>Nilai</th><th>Catatan</th><th>Dinilai oleh</th></tr>${gradeHTML}</table></div>${limited(gradeRows.length,'penilaian')}
+  <div style='margin-top:12px'><b>Rata-rata per kategori</b><div class='tw'><table><tr><th>Kategori</th><th>Rata-rata</th><th>Predikat</th></tr>${Object.entries(a.cats).map(([c,v])=>`<tr><td>${esc(c)}</td><td>${fm(v)}</td><td>${gl(v)}</td></tr>`).join('')||`<tr><td colspan='3' class='mu'>Belum ada nilai.</td></tr>`}</table></div></div>
+ </details>
+ <details class='card'><summary style='cursor:pointer;font-weight:700'>Riwayat Kedisiplinan Mingguan (${disciplineRows.length})</summary>
+  <div class='tw' style='margin-top:10px'><table><tr><th>Minggu pembelajaran</th><th>Nilai</th><th>Diperbarui oleh</th><th>Tanggal pembaruan</th></tr>${disciplineHTML}</table></div>${limited(disciplineRows.length,'nilai kedisiplinan')}
+ </details>
+ <details class='card' open><summary style='cursor:pointer;font-weight:700'>Catatan dan Rekomendasi</summary>
+  <div style='margin-top:10px'><b>Catatan terbaru</b>${latestNotes.map(x=>`<p style='margin:7px 0'><span class='mu'>${esc(formatDateDMY(x.date))} · ${esc(x.source)} · ${esc(x.by)}</span><br>${esc(x.text)}</p>`).join('')||`<p class='mu'>Belum ada catatan guru.</p>`}</div>
+  <b>Rekomendasi</b><ul>${rec(a).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ </details>`;
+}
 function senseiForClass(classId){
  const ids=Array.isArray(S.classes?.[classId]?.senseiIds)?S.classes[classId].senseiIds:[];
  return ids.map(id=>S.users?.[id]?.name||Object.values(S.users||{}).find(u=>String(u?.id||'').toLowerCase()===String(id).toLowerCase()||String(u?.email||'').toLowerCase()===String(id).toLowerCase())?.name||'').filter(Boolean);
@@ -3441,9 +3496,9 @@ function mon3(m){
  const M=window._M=window._M||{b:'',c:'',q:'',p:{k:'all'}};
  if(M.b&&M.b!=='_none'&&!S.batches?.[M.b])M.b='';if(M.c&&!S.classes[M.c])M.c='';if(M.c&&M.b&&!classesIn(M.b).find(x=>x[0]===M.c))M.c='';
  const {r:rng,label:pl_}=perRange(M.p);
- const sel=window._mset=window._mset||{};Object.keys(sel).forEach(k=>{if(!S.students[k])delete sel[k]});
+ const sel=window._mset=window._mset||{};Object.keys(sel).forEach(k=>{if(!S.students[k]||!canViewStudentRecord(S.students[k]))delete sel[k]});
  const q=M.q.toLowerCase().trim();
- const fl=scopeS(M.b,M.c).filter(([n,s])=>!q||(n+' '+s.name).toLowerCase().includes(q)).sort((a,b)=>NAT(ckey(a[1].classId),ckey(b[1].classId))||byName(a,b));
+ const fl=scopeS(M.b,M.c).filter(([n,s])=>canViewStudentRecord(s)&&(!q||(n+' '+s.name).toLowerCase().includes(q))).sort((a,b)=>NAT(ckey(a[1].classId),ckey(b[1].classId))||byName(a,b));
  const pageSize=50,pageCount=Math.max(1,Math.ceil(fl.length/pageSize));
  M.page=Math.min(Math.max(0,Number(M.page)||0),pageCount-1);
  const pageStart=M.page*pageSize,shown=fl.slice(pageStart,pageStart+pageSize),inf={};shown.forEach(([n])=>inf[n]=an(n,rng));
@@ -3453,7 +3508,7 @@ function mon3(m){
  else if(DD.length>1)body=`<div class='card'><b style='font-size:17px'>Perbandingan ${DD.length} siswa</b> <span class='mu'>(${esc(pl_)})</span><div class='tw'><table><tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>H</th><th>I</th><th>S</th><th>A</th><th>L</th><th>% Hadir</th><th>Rata-rata Akademik</th><th>Predikat</th><th>Rata-rata Disiplin</th></tr>${DD.map(({n,s,a})=>`<tr><td>${esc(n)}</td><td>${esc(s.name)}</td><td>${esc(cls(s.classId))}</td><td>${a.at.H}</td><td>${a.at.I}</td><td>${a.at.S}</td><td>${a.at.A}</td><td>${a.at.L}</td><td>${a.pct===null?'-':fm(a.pct)+'%'}</td><td>${fm(a.av)}</td><td>${gl(a.av)}</td><td>${a.discipline??'-'}</td></tr>`).join('')}</table></div></div>`+DD.map(({n,s,a})=>`<details style='margin-bottom:14px'><summary class='card' style='cursor:pointer;margin-bottom:8px'><b>${esc(s.name)}</b> <span class='mu'>${esc(n)} - ${esc(cls(s.classId))}</span> ${a.av===null?"Belum ada nilai akademik":"Rata-rata "+fm(a.av)}</summary>${monDetail(n,rng,pl_)}</details>`).join('');
  m.innerHTML=`${ph('Monitoring Siswa')}
  <div class='card'><div class='tb yg-monitor-filter-row'><div class='fld'><span>Batch</span><select id='mb'>${bOpts(M.b,'Semua batch')}</select></div><div class='fld'><span>Kelas</span><select id='mc'>${cOpts(M.b,M.c,'Semua kelas')}</select></div><div class='fld'><span>Periode</span>${perHTML(M.p,'mp')}</div><div class='fld'><span>Cari siswa</span><input id='mq' placeholder='Nama atau NIS' value='${esc(M.q)}' style='width:190px'></div></div></div>
- <div class='card'><div class='row' style='justify-content:space-between;margin-bottom:8px'><b style='font-size:17px'>Daftar Siswa <span class='mu' style='font-weight:400'>${fl.length} siswa · ${ns.length} dipilih</span></b><div class='row np' style='margin:0'><button class='g' id='ma'>Pilih semua hasil filter</button><button class='g' id='mx'>Kosongkan pilihan</button>${ns.length&&can('export')?`<button class='b' id='mpf'>Unduh PDF (${ns.length})</button>`:''}</div></div>
+ <div class='card'><div class='row' style='justify-content:space-between;margin-bottom:8px'><b style='font-size:17px'>Daftar Siswa <span class='mu' style='font-weight:400'>${fl.length} siswa · ${ns.length} dipilih</span></b><span class='mu' style='font-size:12px'>Pilih satu siswa untuk membuka Profil Siswa Terpadu.</span><div class='row np' style='margin:0'><button class='g' id='ma'>Pilih semua hasil filter</button><button class='g' id='mx'>Kosongkan pilihan</button>${ns.length&&can('export')?`<button class='b' id='mpf'>Unduh PDF (${ns.length})</button>`:''}</div></div>
  <div class='tw' style='max-height:380px;overflow:auto'><table><tr><th></th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Kehadiran</th><th>Rata-rata Akademik</th><th>Predikat</th><th>Rata-rata Disiplin</th></tr>${shown.map(([n,s])=>{const a=inf[n];return `<tr class='clk ${sel[n]?'sel':''}' data-ms='${esc(n)}'><td><input type='checkbox' ${sel[n]?'checked':''} style='pointer-events:none'></td><td>${esc(n)}</td><td><b>${esc(s.name)}</b></td><td>${esc(cls(s.classId))}</td><td>${a.pct===null?'–':fm(a.pct)+'%'}</td><td>${fm(a.av)}</td><td>${gl(a.av)}</td><td>${a.discipline??'-'}</td></tr>`}).join('')||"<tr><td colspan='7' class='mu'>Tidak ada siswa yang cocok.</td></tr>"}</table></div><div class='row np' style='justify-content:space-between;align-items:center;margin-top:10px'><span class='mu'>Menampilkan ${fl.length? pageStart+1:0}–${Math.min(pageStart+pageSize,fl.length)} dari ${fl.length} siswa · Halaman ${M.page+1}/${pageCount}</span><div class='row np' style='margin:0'><button class='g' id='mPrev' ${M.page===0?'disabled':''}>‹ Sebelumnya</button><button class='g' id='mNext' ${M.page>=pageCount-1?'disabled':''}>Berikutnya ›</button></div></div></div>${body}`;
  $('#mb').onchange=e=>{M.b=e.target.value;M.c='';M.page=0;dirty=false;render()};$('#mc').onchange=e=>{M.c=e.target.value;M.page=0;dirty=false;render()};
  perBind(M.p,'mp',()=>{dirty=false;render()});
