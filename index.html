@@ -3591,52 +3591,353 @@ function laporan(m){
 
 </style>
 <style id="yg-tahap11-global-dark-contrast">
-/* Tahap 11 — palet kontras mode gelap untuk seluruh halaman. */
+/*
+  Tahap 11 — satu sumber tema untuk seluruh komponen.
+  Semua override mengikuti html[data-theme], bukan hanya preferensi OS.
+*/
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f7fc;
+  --card:#fff;
+  --tx:#1c2a44;
+  --mu:#62718c;
+  --bd:#dce5f1;
+  --pr:#1e4fa3;
+  --pr2:#e8f0fb;
+  --H:#16834f;
+  --I:#2563b9;
+  --S:#9a6100;
+  --A:#b4233a;
+}
 :root[data-theme="dark"]{
   color-scheme:dark;
+  --bg:#0d1727;
+  --card:#17243a;
   --tx:#f4f7ff;
   --mu:#c0ccdc;
-  --pr:#82adff;
+  --bd:#30415d;
+  --pr:#93b8ff;
+  --pr2:#243752;
   --H:#75d6a0;
   --I:#83c3ff;
   --S:#ffd38c;
   --A:#ff909b;
+  --L:#b4c2d5;
 }
 
-/* Placeholder form tetap terbaca di semua halaman. */
-:root[data-theme="dark"] #root #app input::placeholder,
-:root[data-theme="dark"] #root #app textarea::placeholder{
+/* Form controls: override old light-only !important rules. */
+:root[data-theme="dark"] #root #app main#main input,
+:root[data-theme="dark"] #root #app main#main select,
+:root[data-theme="dark"] #root #app main#main textarea{
+  background:#132238!important;
+  color:#f4f7ff!important;
+  border-color:#49617e!important;
+  caret-color:#f4f7ff!important;
+}
+:root[data-theme="dark"] #root #app main#main input::placeholder,
+:root[data-theme="dark"] #root #app main#main textarea::placeholder{
   color:#c0ccdc!important;
   opacity:1!important;
 }
+:root[data-theme="dark"] #root #app main#main input:focus,
+:root[data-theme="dark"] #root #app main#main select:focus,
+:root[data-theme="dark"] #root #app main#main textarea:focus{
+  background:#172a43!important;
+  border-color:#82adff!important;
+  outline:3px solid rgba(130,173,255,.22)!important;
+}
 
-/* Tombol utama: latar cukup gelap untuk teks putih. */
-:root[data-theme="dark"] button.b{
+/* Shared module card headings and step bars. */
+:root[data-theme="dark"] #root #app main#main>.card>.step{
+  background:linear-gradient(90deg,#20364c,#1a2b3c)!important;
+  color:#eaf2ff!important;
+  border-bottom-color:#354c66!important;
+}
+:root[data-theme="dark"] #root #app main#main>.card>.step i{
   background:#245b97!important;
-  border-color:#3976b8!important;
   color:#fff!important;
 }
-:root[data-theme="dark"] #root #app main#main button.b{
+:root[data-theme="dark"] #root #app main#main>.card>h3,
+:root[data-theme="dark"] #root #app main#main>.card>.row>b,
+:root[data-theme="dark"] #root #app main#main>.card>.yg-grade-period-head b{
+  color:#eaf2ff!important;
+}
+
+/* Tables on all modules, including Rekap Laporan. */
+:root[data-theme="dark"] #root #app main#main table th{
+  background:#294a6b!important;
+  color:#f4f7ff!important;
+  border-color:#405a78!important;
+}
+:root[data-theme="dark"] #root #app main#main table td{
+  background:#17263b!important;
+  color:#eaf1fc!important;
+  border-color:#354b65!important;
+}
+:root[data-theme="dark"] #root #app main#main table tr:nth-child(even) td{
+  background:#1d3048!important;
+}
+
+/* Dashboard stats and grade-period cards. */
+:root[data-theme="dark"] #root #app main#main .stat,
+:root[data-theme="dark"] #root #app main#main .sc,
+:root[data-theme="dark"] #root #app main#main .yg-grade-period-stats>div{
+  background:linear-gradient(145deg,#1b2b3f,#172538)!important;
+  border-color:#3b526e!important;
+  color:#f1f6ff!important;
+}
+:root[data-theme="dark"] #root #app main#main .stat span,
+:root[data-theme="dark"] #root #app main#main .sc small,
+:root[data-theme="dark"] #root #app main#main .yg-grade-period-stats span{
+  color:#c7d4e7!important;
+}
+:root[data-theme="dark"] #root #app main#main .stat b,
+:root[data-theme="dark"] #root #app main#main .sc b,
+:root[data-theme="dark"] #root #app main#main .yg-grade-period-stats b{
+  color:#a8c8ff!important;
+}
+
+/* Neutral secondary buttons and primary buttons. */
+:root[data-theme="dark"] #root #app main#main button.g{
+  background:#203448!important;
+  color:#e8f0fb!important;
+  border-color:#46617d!important;
+}
+:root[data-theme="dark"] #root #app main#main button.b,
+:root[data-theme="dark"] #root #app .yg-cal-add{
   background:linear-gradient(110deg,#174777,#245b97)!important;
   border-color:#3976b8!important;
   color:#fff!important;
 }
-:root[data-theme="dark"] #root #app .yg-cal-add{
-  background:#245b97!important;
+
+/* Desktop two-row navigation, including inactive items. */
+:root[data-theme="dark"] #root #app main#main nav.yg-desktop-nav>.yg-desktop-nav-row{
+  background:#17263b!important;
+  border-color:#354b66!important;
+  box-shadow:0 4px 16px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="dark"] #root #app main#main .yg-desktop-nav-row+.yg-desktop-nav-row{
+  border-top-color:#354b66!important;
+}
+:root[data-theme="dark"] #root #app main#main .yg-desktop-nav-label{
+  color:#d7e5f7!important;
+  border-color:#405773!important;
+}
+:root[data-theme="dark"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item,
+:root[data-theme="dark"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item:link,
+:root[data-theme="dark"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item:visited{
+  background:#22364f!important;
+  border-color:#3b5573!important;
+  color:#dce8f8!important;
+}
+:root[data-theme="dark"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item>span{
+  color:#a8c8ff!important;
+}
+:root[data-theme="dark"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item:hover{
+  background:#2b4667!important;
+  border-color:#779ac5!important;
+  color:#fff!important;
+}
+:root[data-theme="dark"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item.on,
+:root[data-theme="dark"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item[aria-current="page"]{
+  background:#2457a8!important;
+  border-color:#76a7e8!important;
+  color:#fff!important;
+}
+:root[data-theme="dark"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item.on>span,
+:root[data-theme="dark"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item[aria-current="page"]>span{
   color:#fff!important;
 }
 
-/* Teks di atas bidang biru terang dibuat gelap agar kontras terjaga. */
-:root[data-theme="dark"] #root #app .yg-cal-day.selected,
-:root[data-theme="dark"] #root #app .yg-date-day.selected,
-:root[data-theme="dark"] #toast{
-  color:#10243d!important;
+/* Rekap Laporan headings, filter labels, inputs and print controls. */
+:root[data-theme="dark"] #app main#main>h2{
+  color:#eaf2ff!important;
+  border-bottom-color:#354b66!important;
+}
+:root[data-theme="dark"] #app main#main>.card:has(.yg-recap-summary){
+  background:#17243a!important;
+  border-color:#354b66!important;
+}
+:root[data-theme="dark"] #app main#main .yg-report-filter-grid>.fld>span,
+:root[data-theme="dark"] #app main#main .yg-report-search-grid>.fld>span{
+  color:#d4dfed!important;
+}
+:root[data-theme="dark"] #app main#main .yg-report-filter-grid select,
+:root[data-theme="dark"] #app main#main .yg-report-search-grid input{
+  background:#132238!important;
+  color:#f4f7ff!important;
+  border-color:#49617e!important;
+}
+:root[data-theme="dark"] #app main#main .yg-report-search-grid>#pr{
+  background:#263a53!important;
+  color:#e5efff!important;
+  border-color:#49617e!important;
+}
+:root[data-theme="dark"] #app main#main .yg-report-search-grid>#pd{
+  background:linear-gradient(110deg,#174777,#245b97)!important;
+  color:#fff!important;
+  border-color:#3976b8!important;
+}
+:root[data-theme="dark"] #app main#main .yg-recap-summary-title{
+  background:linear-gradient(145deg,#2457a8,#173f7c)!important;
+  color:#fff!important;
+}
+:root[data-theme="dark"] #app main#main .yg-recap-summary-title b{
+  color:#fff!important;
+}
+:root[data-theme="dark"] #app main#main .yg-recap-summary-card small{
+  color:#d6e2f1!important;
+}
+:root[data-theme="dark"] #app main#main .yg-recap-summary-card b{
+  color:#f4f7ff!important;
+}
+:root[data-theme="dark"] #app main#main .yg-recap-batch{background:#213d5b!important}
+:root[data-theme="dark"] #app main#main .yg-recap-class{background:#342d58!important}
+:root[data-theme="dark"] #app main#main .yg-recap-period{background:#1d493d!important}
+:root[data-theme="dark"] #app main#main .yg-recap-students{background:#51402a!important}
+:root[data-theme="dark"] #app main#main .yg-recap-attendance{background:#1d4058!important}
+:root[data-theme="dark"] #app main#main .yg-recap-academic{background:#512f40!important}
+:root[data-theme="dark"] #app main#main #rselectedcount{
+  color:#d3deec!important;
+}
+:root[data-theme="dark"] #app main#main .yg-recap-summary~.tw{
+  border-color:#3b526e!important;
 }
 
-/* Avatar header modul. */
-:root[data-theme="dark"] #root #app main#main .yg-module-ph .av{
-  background:#765541!important;
+/* Date input had a hard-coded white background in the previous theme CSS. */
+:root[data-theme="dark"] #app main#main .yg-date-input{
+  background-color:#132238!important;
+  color:#f4f7ff!important;
+  border-color:#49617e!important;
+}
+
+/* Dropdown menu opened from the header. */
+:root[data-theme="dark"] body #root #app .yg-mobile-menu{
+  background:#17263b!important;
+  color:#f4f7ff!important;
+  border-color:#405773!important;
+}
+:root[data-theme="dark"] body #root #app .yg-mobile-menu-head{
+  border-bottom-color:#405773!important;
+}
+:root[data-theme="dark"] body #root #app .yg-mobile-menu-head b{
+  color:#f4f7ff!important;
+}
+:root[data-theme="dark"] body #root #app .yg-mobile-menu-head button{
+  background:#263d59!important;
+  border-color:#4a6584!important;
+  color:#e5efff!important;
+}
+:root[data-theme="dark"] body #root #app .yg-mobile-menu-links button{
+  background:#20334b!important;
+  border-color:#405773!important;
+  color:#e5efff!important;
+}
+:root[data-theme="dark"] body #root #app .yg-mobile-menu-links button>span{
+  background:#2b4667!important;
+  color:#b9d4ff!important;
+}
+:root[data-theme="dark"] body #root #app .yg-mobile-menu-links button.on{
+  background:#2457a8!important;
+  border-color:#76a7e8!important;
   color:#fff!important;
+}
+:root[data-theme="dark"] body #root #app .yg-mobile-menu-actions{
+  border-top-color:#405773!important;
+}
+:root[data-theme="dark"] body #root #app .yg-mobile-menu-actions button{
+  background:#263a53!important;
+  border-color:#49617e!important;
+  color:#e5efff!important;
+}
+
+/* Explicit light theme wins even when the operating system is set to dark. */
+:root[data-theme="light"] #root #app main#main>.card>.step{
+  background:linear-gradient(90deg,#eaf1f9 0%,#f5f8fc 100%)!important;
+  color:#153f70!important;
+}
+:root[data-theme="light"] #root #app main#main>.card>h3,
+:root[data-theme="light"] #root #app main#main>.card>.row>b,
+:root[data-theme="light"] #root #app main#main>.card>.yg-grade-period-head b{
+  color:#153f70!important;
+}
+:root[data-theme="light"] #root #app main#main input,
+:root[data-theme="light"] #root #app main#main select,
+:root[data-theme="light"] #root #app main#main textarea{
+  background:#fff!important;
+  color:#1c2a44!important;
+  border-color:#d4deea!important;
+}
+:root[data-theme="light"] #root #app main#main button.g{
+  background:#f4f7fb!important;
+  color:#244a70!important;
+  border-color:#cbd8e6!important;
+}
+:root[data-theme="light"] #root #app main#main table th{
+  background:#eaf1f9!important;
+  color:#174879!important;
+  border-color:#d2deeb!important;
+}
+:root[data-theme="light"] #root #app main#main table td{
+  background:#fff!important;
+  color:#1c2a44!important;
+  border-color:#e5ebf1!important;
+}
+:root[data-theme="light"] #root #app main#main table tr:nth-child(even) td{
+  background:#f8fafd!important;
+}
+:root[data-theme="light"] #root #app main#main .stat,
+:root[data-theme="light"] #root #app main#main .sc,
+:root[data-theme="light"] #root #app main#main .yg-grade-period-stats>div{
+  background:linear-gradient(145deg,#fff,#f6f9fd)!important;
+  border-color:#dce5ef!important;
+}
+:root[data-theme="light"] #root #app main#main nav.yg-desktop-nav>.yg-desktop-nav-row{
+  background:#fff!important;
+  border-color:#dce4ee!important;
+}
+:root[data-theme="light"] #root #app main#main .yg-desktop-nav-label{
+  color:#174879!important;
+}
+:root[data-theme="light"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item,
+:root[data-theme="light"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item:link,
+:root[data-theme="light"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item:visited{
+  background:#e8f1ff!important;
+  border-color:#d5e4f8!important;
+  color:#294c75!important;
+}
+:root[data-theme="light"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item.on,
+:root[data-theme="light"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item[aria-current="page"]{
+  background:#2457c5!important;
+  border-color:#2457c5!important;
+  color:#fff!important;
+}
+:root[data-theme="light"] #root #app main#main .yg-report-filter-grid>.fld>span,
+:root[data-theme="light"] #root #app main#main .yg-report-search-grid>.fld>span{
+  color:#53647a!important;
+}
+:root[data-theme="light"] #root #app main#main .yg-report-filter-grid select,
+:root[data-theme="light"] #root #app main#main .yg-report-search-grid input{
+  background:#fff!important;
+  color:#26384d!important;
+  border-color:#d3dce6!important;
+}
+:root[data-theme="light"] #app main#main>.card:has(.yg-recap-summary){
+  background:#fff!important;
+}
+:root[data-theme="light"] #app main#main .yg-recap-summary-card small{
+  color:#526174!important;
+}
+:root[data-theme="light"] #app main#main .yg-recap-summary-card b{
+  color:#1b3556!important;
+}
+:root[data-theme="light"] #app main#main .yg-recap-summary~.tw{
+  border-color:#dce4ed!important;
+}
+:root[data-theme="light"] #app main#main .yg-date-input{
+  background-color:#fff!important;
+  color:#1c2a44!important;
+  border-color:#d3dce6!important;
 }
 </style>
 
