@@ -2806,6 +2806,80 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 }
 </style>
 
+
+<style id="yg-assessment-one-row-layout">
+/* Penilaian — satukan semua kontrol Informasi Ujian dalam satu grid desktop. */
+#app main#main .card:has(>.step + .yg-assessment-info-row){
+  display:grid!important;
+  grid-template-columns:
+    minmax(170px,1.25fr)
+    minmax(90px,.65fr)
+    minmax(120px,.9fr)
+    minmax(95px,.7fr)
+    minmax(100px,.78fr)
+    minmax(155px,1.15fr)
+    minmax(155px,1.15fr)!important;
+  column-gap:12px!important;
+  row-gap:8px!important;
+  align-items:end!important;
+}
+#app main#main .card:has(>.step + .yg-assessment-info-row)>.step{
+  grid-column:1/-1!important;
+  margin:0 0 4px!important;
+}
+#app main#main .card:has(>.step + .yg-assessment-info-row)>.yg-assessment-info-row,
+#app main#main .card:has(>.step + .yg-assessment-info-row)>.yg-assessment-detail-row{
+  display:contents!important;
+}
+#app main#main .card:has(>.step + .yg-assessment-info-row)>.yg-assessment-info-row>.fld,
+#app main#main .card:has(>.step + .yg-assessment-info-row)>.yg-assessment-detail-row>.fld{
+  display:flex!important;
+  flex:initial!important;
+  flex-direction:column!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+#app main#main .card:has(>.step + .yg-assessment-info-row)>.yg-assessment-info-row input,
+#app main#main .card:has(>.step + .yg-assessment-info-row)>.yg-assessment-info-row select,
+#app main#main .card:has(>.step + .yg-assessment-info-row)>.yg-assessment-detail-row input,
+#app main#main .card:has(>.step + .yg-assessment-info-row)>.yg-assessment-detail-row select{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
+#app main#main .card:has(>.step + .yg-assessment-info-row)>.yg-assessment-detail-row>.yg-assessment-title-field,
+#app main#main .card:has(>.step + .yg-assessment-info-row)>.yg-assessment-detail-row>.yg-assessment-note-field{
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+}
+@media(max-width:1100px){
+  #app main#main .card:has(>.step + .yg-assessment-info-row){
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:700px){
+  #app main#main .card:has(>.step + .yg-assessment-info-row){
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    column-gap:10px!important;
+  }
+  #app main#main .card:has(>.step + .yg-assessment-info-row)>.yg-assessment-info-row>.fld,
+  #app main#main .card:has(>.step + .yg-assessment-info-row)>.yg-assessment-detail-row>.fld{
+    width:100%!important;min-width:0!important;max-width:none!important;
+  }
+}
+@media(max-width:420px){
+  #app main#main .card:has(>.step + .yg-assessment-info-row){
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
+</style>
+
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
