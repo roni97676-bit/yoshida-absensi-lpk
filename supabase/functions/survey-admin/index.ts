@@ -4,6 +4,7 @@ const out=(d:unknown,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{.
 const jakartaDate=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const sha256=async(value:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");};
 const newAccessToken=()=>{const bytes=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");};
+const DEFAULT_SURVEY_QUESTIONS=["Apakah Sensei menjelaskan materi pelajaran dengan jelas dan mudah dipahami?","Apakah Sensei menguasai materi yang diajarkan?","Apakah Sensei mengajar sesuai jadwal dan menggunakan waktu belajar dengan baik?","Apakah Sensei memberikan kesempatan kepada siswa untuk bertanya?","Apakah Sensei menjawab pertanyaan siswa dengan jelas dan sabar?","Apakah Sensei memperlakukan seluruh siswa secara adil tanpa membeda-bedakan?","Apakah Sensei bersikap sopan, ramah, dan menghargai siswa?","Apakah Sensei memberikan koreksi dan arahan ketika siswa melakukan kesalahan?","Apakah Sensei membantu meningkatkan kemampuan Bahasa Jepang dan pemahaman siswa?","Apakah metode mengajar Sensei membuat siswa termotivasi untuk belajar?"];
 
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
@@ -42,12 +43,18 @@ Deno.serve(async req=>{
    const summary=[...groups.values()].map(g=>({sensei_id:g.sensei_id,sensei_name:g.sensei_name,response_count:g.response_count,average:g.count?Number((g.total/g.count).toFixed(2)):0,question_scores:Object.values(g.questions).map((q:any)=>({question_id:q.question_id,question_text:q.question_text,average:Number((q.total/q.count).toFixed(2)),answer_count:q.count,reasons:q.reasons}))}));
    return out({period:pRes.data,questions:qRes.data||[],summary});
   }
+  if(a==="response_delete_period"){
+   if(!master)return out({error:"Hanya Master Admin yang dapat menghapus hasil angket."},403);
+   const periodId=String(b.period_id||"");if(!periodId)return out({error:"Periode wajib dipilih."},400);
+   const {data:period,error:periodError}=await db.from("survey_periods").select("id,name").eq("id",periodId).maybeSingle();if(periodError)throw periodError;if(!period)return out({error:"Periode tidak ditemukan."},404);
+   const {data:deleted,error}=await db.from("survey_responses").delete().eq("period_id",periodId).select("id");if(error)throw error;return out({success:true,deleted_count:deleted?.length||0,period_name:period.name});
+  }
   if(a.startsWith("period_")&&!master)return out({error:"Hanya Master Admin yang dapat mengelola periode."},403);
   if(a==="period_create"){
    const name=String(b.name||"").trim(),start=String(b.starts_on||""),end=String(b.ends_on||"");
    if(!name||!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||end<start)return out({error:"Nama dan tanggal periode tidak valid."},400);
    const {data:opened,error:oe}=await db.from("survey_periods").select("id").eq("status","open").limit(1);if(oe)throw oe;if(opened?.length)return out({error:"Tutup periode yang sedang terbuka sebelum membuat periode baru."},409);
-   const {data,error}=await db.from("survey_periods").insert({name,starts_on:start,ends_on:end,status:"draft",created_by:me.id}).select().single();if(error)throw error;return out({period:data});
+   const {data,error}=await db.from("survey_periods").insert({name,starts_on:start,ends_on:end,status:"draft",created_by:me.id}).select().single();if(error)throw error;const rows=DEFAULT_SURVEY_QUESTIONS.map((question_text:string,i:number)=>({period_id:data.id,question_text,position:i+1,is_active:true,is_required:true,created_by:me.id,updated_by:me.id}));const seeded=await db.from("survey_questions").insert(rows);if(seeded.error){await db.from("survey_periods").delete().eq("id",data.id);throw seeded.error;}return out({period:data,default_questions:rows.length});
   }
   if(a==="period_rename"){
    if(!master)return out({error:"Hanya Master Admin yang dapat mengubah nama angket."},403);
@@ -74,7 +81,7 @@ Deno.serve(async req=>{
    const period_id=String(b.period_id||"");if(!period_id)return out({error:"Periode wajib dipilih."},400);
    const {data:p,error:pe}=await db.from("survey_periods").select("status").eq("id",period_id).maybeSingle();if(pe)throw pe;if(!p)return out({error:"Periode tidak ditemukan."},404);if(p.status==="closed")return out({error:"Periode sudah ditutup."},409);
    const {count,error:ce}=await db.from("survey_questions").select("id",{count:"exact",head:true}).eq("period_id",period_id);if(ce)throw ce;if((count||0)>0)return out({error:"Periode ini sudah memiliki pertanyaan. Pertanyaan standar hanya dapat dimasukkan jika masih kosong."},409);
-   const defaults=["Apakah Sensei menjelaskan materi pelajaran dengan jelas dan mudah dipahami?","Apakah Sensei menguasai materi yang diajarkan?","Apakah Sensei mengajar sesuai jadwal dan menggunakan waktu belajar dengan baik?","Apakah Sensei memberikan kesempatan kepada siswa untuk bertanya?","Apakah Sensei menjawab pertanyaan siswa dengan jelas dan sabar?","Apakah Sensei memperlakukan seluruh siswa secara adil tanpa membeda-bedakan?","Apakah Sensei bersikap sopan, ramah, dan menghargai siswa?","Apakah Sensei memberikan koreksi dan arahan ketika siswa melakukan kesalahan?","Apakah Sensei membantu meningkatkan kemampuan Bahasa Jepang dan pemahaman siswa?","Apakah metode mengajar Sensei membuat siswa termotivasi untuk belajar?"];
+   const defaults=DEFAULT_SURVEY_QUESTIONS;
    const rows=defaults.map((question_text:string,i:number)=>({period_id,question_text,position:i+1,is_active:true,is_required:true,created_by:me.id,updated_by:me.id}));
    const {data,error}=await db.from("survey_questions").insert(rows).select();if(error)throw error;return out({success:true,count:data?.length||0});
   }
