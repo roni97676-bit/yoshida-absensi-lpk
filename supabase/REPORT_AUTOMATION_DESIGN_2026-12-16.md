@@ -107,3 +107,30 @@ Rancangan wajib sebelum migration:
 
 ## 9. Batasan tahap ini
 Dokumen ini hanya hasil audit dan desain. Belum ada tabel, bucket, function, Worker, secret, DNS, email, atau perubahan antarmuka yang dibuat. Tidak ada perubahan Production dan tidak ada operasi tulis pada data siswa.
+
+
+## 10. Addendum — belum memiliki domain pengirim (16 Desember 2026)
+Pemilik proyek mengonfirmasi bahwa LPK belum memiliki domain sendiri. Ini mengubah status integrasi email dari "tinggal konfigurasi" menjadi **prasyarat produksi belum tersedia**.
+
+### Evaluasi Gmail API sebagai pengganti sementara
+Gmail API secara teknis dapat mengirim atas nama mailbox yang sudah memberi izin OAuth `gmail.send`. Namun, ini bukan jalur produksi yang bersih untuk scheduler tanpa pengawasan:
+- `gmail.send` termasuk OAuth sensitive scope dan memerlukan proses verifikasi OAuth untuk aplikasi eksternal yang dipublikasikan.
+- Aplikasi OAuth external yang masih berstatus Testing hanya menghasilkan refresh token berumur 7 hari untuk scope selain identitas dasar; itu tidak cocok untuk pengiriman otomatis berkelanjutan.
+- Google mengharuskan domain yang dipakai pada homepage, privacy policy, redirect URI, dan JavaScript origins pada proses verifikasi dimiliki dan diverifikasi oleh pemilik aplikasi.
+- Gmail API tetap tunduk pada batas pengiriman mailbox dan token dapat dicabut/kadaluarsa.
+Karena itu, Gmail API tidak dipilih sebagai solusi produksi default tanpa akun Google Workspace internal yang sesuai dan konfigurasi OAuth yang dapat dipenuhi.
+
+### Keputusan arsitektur yang diperbarui
+- Pertahankan Email sebagai media distribusi yang dipilih.
+- Pertahankan generator PDF, penjadwalan, riwayat run, idempotensi, dan delivery log sebagai komponen independen dari provider email.
+- Cloudflare Email Sending tetap menjadi kandidat utama setelah domain organisasi dibeli, ditambahkan ke akun Cloudflare, menggunakan Cloudflare DNS, dan Email Sending domain berhasil di-onboard.
+- Cloudflare Email Sending memang mewajibkan domain pengirim yang sudah di-onboard. Akun saat ini belum mempunyai Zone dan Email Sending masih berada pada mode penerima terverifikasi saja.
+- Untuk pengiriman kepada penerima umum, periksa entitlement/plan Cloudflare yang berlaku saat aktivasi; jangan mengasumsikan mode verified-only cukup untuk operasional LPK.
+- Jangan membuat sender Gmail gratis melalui provider pihak ketiga sebagai workaround produksi. Brevo memperingatkan bahwa sender domain gratis seperti gmail.com tidak dapat diautentikasi dan dapat diganti dengan domain layanan atau ditolak oleh penerima.
+
+### Perubahan status
+- Media: Email — diputuskan.
+- Domain pengirim: belum ada — blocker untuk produksi email.
+- Provider: belum diaktifkan; Cloudflare Email Service tetap kandidat setelah domain tersedia.
+- Tidak ada perubahan kode, database, RLS, secrets, DNS, atau email aktual pada addendum ini.
+- Pekerjaan non-email (server-side report rendering, konfigurasi jadwal, riwayat, retry, dan pengujian internal/dry-run) dapat dilanjutkan di `preview_tahap_12`, tetapi fitur pengiriman produksi harus tetap nonaktif sampai domain dan sender disetujui.
