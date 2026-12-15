@@ -3457,6 +3457,56 @@ html body #root #app .yg-mobile-menu-backdrop.open{
   gap:0!important;
 }
 </style>
+<style id="yg-tahap11-dashboard-nav-same-size">
+/* Tahap 11 — samakan bentang dan ukuran navigasi Dashboard dengan halaman modul.
+   Isi Dashboard tetap memakai grid dua kolom; navigasinya harus membentang penuh. */
+@media(min-width:821px){
+  #root #app main#main:has(.yg-dashboard-recap)>nav.yg-desktop-nav{
+    grid-column:1/-1!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    justify-self:stretch!important;
+    align-self:stretch!important;
+  }
+  #root #app main#main:has(.yg-dashboard-recap)>nav.yg-desktop-nav>.yg-desktop-nav-row{
+    display:grid!important;
+    grid-template-columns:168px minmax(0,1fr)!important;
+    align-items:center!important;
+    gap:16px!important;
+    width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+    padding:14px 18px!important;
+  }
+  #root #app main#main:has(.yg-dashboard-recap)>nav.yg-desktop-nav .yg-desktop-nav-items{
+    display:grid!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    gap:10px!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  #root #app main#main:has(.yg-dashboard-recap)>nav.yg-desktop-nav .yg-desktop-nav-item,
+  #root #app main#main:has(.yg-dashboard-recap)>nav.yg-desktop-nav .yg-desktop-nav-item:link,
+  #root #app main#main:has(.yg-dashboard-recap)>nav.yg-desktop-nav .yg-desktop-nav-item:visited{
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:10px!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    min-height:54px!important;
+    height:54px!important;
+    box-sizing:border-box!important;
+    margin:0!important;
+    padding:9px 12px!important;
+    white-space:normal!important;
+  }
+}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
