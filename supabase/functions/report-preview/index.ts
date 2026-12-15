@@ -219,7 +219,7 @@ function wrapText(text, font, size, maxWidth) {
 }
 async function makePdf(report) {
   const pdf = await PDFDocument.create();
-  pdf.setTitle(report.title); pdf.setAuthor('LPK Yoshida Gakkou'); pdf.setSubject(report.subtitle);
+  pdf.setTitle(report.title); pdf.setAuthor('LPK Yoshida Gakkou'); pdf.setSubject('Student report preview');
   const regular = await pdf.embedFont(StandardFonts.Helvetica), bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const W = 841.89, H = 595.28, margin = 32, inner = W - margin * 2;
   const blue = rgb(30/255,79/255,163/255), navy = rgb(21/255,57/255,122/255);
