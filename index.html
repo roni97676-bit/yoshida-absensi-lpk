@@ -3677,14 +3677,14 @@ function render(){
   if(me&&S.users[me.email]?.active===false){window.ygSupabase.auth.signOut();me=null}
   if(me&&S.users[me.email])me={...S.users[me.email],email:me.email,phone:S.users[me.email].phone||me.phone};
   if(!me)return loginView();if(me.mustChange||window._cpw)return pwView();
-  const allTabs=[["dash","Dashboard"],["abs","Absensi Harian"],["nilai","Penilaian"],["mon","Monitoring","rekap"],["rekap","Rekap Laporan","rekap"],["siswa","Data Siswa","siswa"],["kelas","Data Kelas & Batch","siswa"],["sensei","Sensei & Akses","admin"],["log","Riwayat Perubahan","admin"]];
+  const allTabs=[["dash","Dashboard"],["abs","Absensi Harian"],["nilai","Penilaian"],["mon","Monitoring","rekap"],["rekap","Rekap Laporan","rekap"],["send","Pengiriman Laporan","master"],["siswa","Data Siswa","siswa"],["kelas","Data Kelas & Batch","siswa"],["sensei","Sensei & Akses","admin"],["log","Riwayat Perubahan","admin"]];
   const pengawasViews=["dash","mon","rekap"];
-  const tabs=allTabs.filter(t=>(!t[2]||(t[2]==="admin"?isMaster():can(t[2])))&&(!isPengawas()||pengawasViews.includes(t[0])));
+  const tabs=allTabs.filter(t=>(!t[2]||(t[2]==="admin"||t[2]==="master"?isMaster():can(t[2])))&&(!isPengawas()||pengawasViews.includes(t[0])));
   if(isPengawas()&&!pengawasViews.includes(view))view="dash";
   if(!tabs.find(t=>t[0]===view))view=isPengawas()?"dash":"abs";
   const iconPaths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>',chart:'<path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',school:'<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-6h6v6M3 10h18"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
   const svgIcon=name=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name]||iconPaths.file}</svg>`;
-  const IC={dash:svgIcon('home'),abs:svgIcon('calendar'),nilai:svgIcon('star'),mon:svgIcon('chart'),rekap:svgIcon('file'),siswa:svgIcon('users'),kelas:svgIcon('school'),sensei:svgIcon('user'),user:svgIcon('user'),log:svgIcon('clock')};
+  const IC={dash:svgIcon('home'),abs:svgIcon('calendar'),nilai:svgIcon('star'),mon:svgIcon('chart'),rekap:svgIcon('file'),send:svgIcon('file'),siswa:svgIcon('users'),kelas:svgIcon('school'),sensei:svgIcon('user'),user:svgIcon('user'),log:svgIcon('clock')};
   const navGroups=[{label:'Utama',ids:['dash']},{label:'Akademik',ids:['abs','nilai','mon']},{label:'Evaluasi',ids:['rekap']},{label:'Pengelolaan',ids:['siswa','kelas']},{label:'Sistem',ids:['sensei','log']}].map(g=>({...g,items:g.ids.map(id=>tabs.find(t=>t[0]===id)).filter(Boolean)})).filter(g=>g.items.length);
   const preferredMobile=['dash','abs','siswa','rekap'];
   const mobileItems=[...preferredMobile.map(id=>tabs.find(t=>t[0]===id)).filter(Boolean),...tabs.filter(t=>!preferredMobile.includes(t[0]))].filter((t,i,a)=>a.findIndex(x=>x[0]===t[0])===i).slice(0,4);
@@ -3699,14 +3699,14 @@ function render(){
   const signOutT10=async()=>{closeT10Menu();if(me)db.collection('presence').doc(me.email).delete().catch(()=>{});await window.ygSupabase.auth.signOut();me=null;render()};
   $("#ygMobileCpw").onclick=changeT10Password;$("#ygMobileOut").onclick=signOutT10;
   const m=$("#main");m.oninput=()=>{if(view!=="abs"||0)dirty=true};
-  ({dash:dash4,abs,nilai:nilaiv3,mon:mon3,rekap:laporan,siswa,kelas:kelas2,sensei,log:logv})[view](m);
+  ({dash:dash4,abs,nilai:nilaiv3,mon:mon3,rekap:laporan,send:pengirimanLaporan,siswa,kelas:kelas2,sensei,log:logv})[view](m);
   // Desktop navigation: two visible rows, sourced only from the existing role-filtered tabs.
   const desktopNav=document.createElement('nav');
   desktopNav.className='yg-desktop-nav';
   desktopNav.setAttribute('aria-label','Navigasi utama');
   const navRows=[
     {label:'AKTIVITAS',ids:['dash','abs','nilai','mon','rekap']},
-    {label:'PENGELOLAAN',ids:['siswa','kelas','sensei','log']}
+    {label:'PENGELOLAAN',ids:['siswa','kelas','send','sensei','log']}
   ].map(group=>({...group,items:group.ids.map(id=>tabs.find(t=>t[0]===id)).filter(Boolean)})).filter(group=>group.items.length);
   desktopNav.innerHTML=navRows.map(group=>`<section class="yg-desktop-nav-row"><div class="yg-desktop-nav-label">${group.label}</div><div class="yg-desktop-nav-items">${group.items.map(t=>`<button type="button" class="yg-desktop-nav-item ${view===t[0]?'on':''}" data-nav-view="${t[0]}" aria-current="${view===t[0]?'page':'false'}"><span>${IC[t[0]]||IC.file}</span><b>${t[0]==='dash'?'Dashboard':t[1]}</b></button>`).join('')}</div></section>`).join('');
   if(isMaster()||isPengawas()){
@@ -4100,6 +4100,75 @@ tr{break-inside:avoid;page-break-inside:avoid}
  };
  if($('#pd'))$('#pd').onclick=async()=>{try{await refreshDisciplineWeeklyCache();const live=A.map(x=>({...x,a:reportAnalysis(x.n,rng)}));pdf(TT,makeSubtitle(live),[{head,rows:live.map(row)}],'Laporan-'+r.t+'-'+r.m+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}}
 }
+
+function pengirimanLaporan(m){
+ if(!isMaster()){view='abs';dirty=false;render();return}
+ const sender='roni97676@gmail.com';
+ const statusStyle='display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--pr2);color:var(--pr)';
+ const mutedBox='padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--card,transparent)';
+ m.innerHTML=`${ph('Pengiriman Laporan')}
+ <section class="card" style="margin-bottom:12px">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap">
+   <div style="min-width:220px;flex:1">
+    <div style="font-size:17px;font-weight:750;margin-bottom:5px">Pengiriman dilakukan secara manual</div>
+    <div class="mu">Tidak ada jadwal otomatis. Laporan hanya dikirim saat Master Admin memilih laporan dan menekan tombol kirim.</div>
+   </div>
+   <span style="${statusStyle}">Mode manual</span>
+  </div>
+ </section>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;align-items:stretch">
+  <section class="card" style="margin:0">
+   <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">
+    <span style="font-size:20px;font-weight:800;color:var(--pr)">01</span>
+    <div><div style="font-size:16px;font-weight:750">Buat pengiriman laporan</div><div class="mu" style="font-size:12px">Pilih isi laporan sebelum mengirim.</div></div>
+   </div>
+   <div style="display:grid;grid-template-columns:1fr;gap:9px;margin-top:14px">
+    <label class="fld"><span>Jenis laporan</span><select disabled><option>Absensi dan Nilai</option><option>Absensi</option><option>Nilai</option></select></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+     <label class="fld"><span>Batch</span><select disabled><option>Semua Batch</option></select></label>
+     <label class="fld"><span>Kelas</span><select disabled><option>Semua Kelas</option></select></label>
+    </div>
+    <label class="fld"><span>Periode laporan</span><select disabled><option>Pilih periode laporan</option><option>2 minggu</option><option>1 bulan</option><option>Per batch</option><option>Keseluruhan</option><option>Rentang tanggal</option></select></label>
+    <label class="fld"><span>Penerima email</span><textarea rows="2" disabled placeholder="Alamat email penerima akan diatur di sini."></textarea></label>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+    <button class="g" type="button" disabled>Pratinjau / Buat PDF</button>
+    <button class="b" type="button" disabled>Kirim Laporan Sekarang</button>
+   </div>
+   <div class="mu" style="font-size:12px;margin-top:9px">Pilihan laporan, generator PDF, daftar penerima, dan pengiriman belum diaktifkan. Tombol akan dihubungkan setelah backend siap.</div>
+  </section>
+  <section class="card" style="margin:0">
+   <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">
+    <span style="font-size:20px;font-weight:800;color:var(--pr)">02</span>
+    <div><div style="font-size:16px;font-weight:750">Akun pengirim dan uji email</div><div class="mu" style="font-size:12px">Periksa koneksi sebelum mengirim laporan.</div></div>
+   </div>
+   <div style="${mutedBox};margin-top:14px">
+    <div class="mu" style="font-size:12px;margin-bottom:4px">Akun Gmail yang dipilih</div>
+    <div style="font-weight:750;overflow-wrap:anywhere">${sender}</div>
+    <div style="margin-top:9px"><span style="display:inline-flex;padding:4px 9px;border-radius:999px;background:#fff3cd;color:#805b00;font-size:12px;font-weight:650">Belum diotorisasi</span></div>
+   </div>
+   <button class="g" type="button" disabled style="margin-top:12px">Kirim Tes Email</button>
+   <p class="mu" style="font-size:12px;margin-top:9px">Tes email hanya akan mengirim pesan uji tanpa data siswa. Fitur tersedia setelah akun Gmail dihubungkan dan diotorisasi.</p>
+   <div style="border-top:1px solid var(--bd);margin-top:14px;padding-top:12px">
+    <div style="font-weight:700;margin-bottom:4px">Kontrol anti-spam</div>
+    <div class="mu" style="font-size:12px">Setiap pengiriman memerlukan tindakan dan konfirmasi Master Admin. Sistem tidak mengirim laporan berulang secara otomatis.</div>
+   </div>
+  </section>
+ </div>
+ <section class="card" style="margin-top:12px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+   <div><div style="font-size:16px;font-weight:750">03 · Riwayat Pengiriman</div><div class="mu" style="font-size:12px">Catatan laporan yang dikirim dan hasil untuk setiap penerima.</div></div>
+   <span class="mu" style="font-size:12px">Belum tersedia</span>
+  </div>
+  <div style="overflow-x:auto;margin-top:12px">
+   <table style="width:100%;border-collapse:collapse;min-width:580px">
+    <thead><tr><th style="text-align:left;padding:9px;border-bottom:1px solid var(--bd)">Waktu</th><th style="text-align:left;padding:9px;border-bottom:1px solid var(--bd)">Jenis laporan</th><th style="text-align:left;padding:9px;border-bottom:1px solid var(--bd)">Penerima</th><th style="text-align:left;padding:9px;border-bottom:1px solid var(--bd)">Status</th></tr></thead>
+    <tbody><tr><td colspan="4" style="text-align:center;padding:22px" class="mu">Belum ada riwayat pengiriman.</td></tr></tbody>
+   </table>
+  </div>
+ </section>`;
+}
+
 const BL={januari:1,februari:2,maret:3,april:4,mei:5,juni:6,juli:7,agustus:8,september:9,oktober:10,november:11,desember:12};
 function nd(v){v=String(v??'').trim();if(!v)return '';let m;if(m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');if(m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/)){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}if(m=v.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/)){const k=BL[m[2].toLowerCase()];if(k)return m[3]+'-'+String(k).padStart(2,'0')+'-'+m[1].padStart(2,'0')}return ''}
 function mapCols(h){const f=(re,ex)=>h.findIndex(c=>re.test(c)&&!(ex&&ex.test(c)));return{nis:f(/\bnis\b|no\.? ?induk|nomor induk/i),name:f(/nama/i,/guru|sensei|ortu|orang tua/i),gender:f(/jenis kelamin|^jk$|^l\/p$|gender/i),cls:f(/kelas/i),joined:f(/(tanggal|tgl)\.? ?masuk|^masuk|^periode/i),ended:f(/(tanggal|tgl)\.? ?(keluar|selesai|lulus)|^keluar|^selesai/i),status:f(/^status/i),note:f(/keterangan|catatan/i)}}
