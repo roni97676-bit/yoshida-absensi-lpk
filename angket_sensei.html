@@ -24,7 +24,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 <section class="card" id="lookupCard">
 <h2>Identitas Siswa</h2>
 <p class="muted">Masukkan NIS yang terdaftar. Nama dan kelas akan ditampilkan otomatis oleh sistem.</p>
-<div class="row"><div><label for="nis">Nomor Induk Siswa (NIS)</label><input id="nis" autocomplete="off" placeholder="Contoh: YG023" maxlength="40"></div><button id="lookupBtn">Periksa NIS</button></div>
+<div class="row"><div><label for="nis">Nomor Induk Siswa (NIS)</label><input id="nis" autocomplete="off" placeholder="Contoh: YG023" maxlength="40"></div><button id="lookupBtn">Periksa Token</button></div>
 <div id="lookupStatus" class="status hidden"></div>
 <div id="studentInfo" class="student hidden"><div><span class="muted">Nama siswa</span><br><b id="studentName"></b></div><div><span class="muted">Kelas</span><br><b id="className"></b></div></div>
 </section>
@@ -67,7 +67,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
    $("sensei").innerHTML='<option value="">-- Pilih Sensei --</option>'+current.senseis.map(s=>'<option value="'+esc(s.email)+'">'+esc(s.name)+'</option>').join("");
    $("questions").innerHTML=current.questions.map((q,i)=>'<div class="question"><div class="qtitle">'+(i+1)+'. '+esc(q.question_text)+(q.is_required?' <span class="muted">(wajib)</span>':'')+'</div><div class="scale">'+[1,2,3,4,5].map(n=>'<label><input type="radio" name="q_'+esc(q.id)+'" value="'+n+'">'+n+'<br>'+['Sangat kurang','Kurang','Cukup','Baik','Sangat baik'][n-1]+'</label>').join("")+'</div></div>').join("");
    if(!current.senseis.length)throw new Error("Belum ada Sensei yang ditugaskan pada kelas ini.");
-   $("surveyCard").classList.remove("hidden");status("lookupStatus","NIS ditemukan. Silakan lanjutkan pengisian.");
+   $("surveyCard").classList.remove("hidden");status("lookupStatus","Token valid. Silakan lanjutkan pengisian.");
   }catch(e){current=null;status("lookupStatus",e.message,"error")}
   finally{busy=false;$("lookupBtn").disabled=false;$("lookupBtn").textContent="Periksa NIS"}
  };
