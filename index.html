@@ -4274,19 +4274,18 @@ function pengirimanLaporan(m){
  $('#sendRecipients').onchange=e=>{st.recipients=e.target.value;refresh()};
  $('#sendMakePdf').onclick=async()=>{
   const button=$('#sendMakePdf');
-  let previewWindow=null;
+  const result=$('#sendPdfResult');
   try{
    if(!data.length){toast('Tidak ada data siswa untuk dibuatkan PDF.');return}
-   previewWindow=window.open('about:blank','_blank');
    const config=window.YOSHIDA_CONFIG||{};
    const supabaseUrl=String(config.SUPABASE_URL||'').replace(/\/+$/,'');
    const publishableKey=String(config.SUPABASE_ANON_KEY||'');
-   if(!supabaseUrl||!publishableKey||!window.ygSupabase){if(previewWindow&&!previewWindow.closed)previewWindow.close();toast('Konfigurasi Supabase belum siap.');return}
+   if(!supabaseUrl||!publishableKey||!window.ygSupabase)throw new Error('Konfigurasi Supabase belum siap.');
    const {data:sessionData,error:sessionError}=await window.ygSupabase.auth.getSession();
    const accessToken=sessionData?.session?.access_token;
-   if(sessionError||!accessToken){if(previewWindow&&!previewWindow.closed)previewWindow.close();toast('Sesi login tidak tersedia. Silakan login kembali.');return}
+   if(sessionError||!accessToken)throw new Error('Sesi login tidak tersedia. Silakan login kembali.');
    const periodType={bulan:'month', '2minggu':'twoWeeks', batch:'batch', semua:'all', rentang:'range'}[st.period];
-   if(!periodType){toast('Periode laporan tidak valid.');return}
+   if(!periodType)throw new Error('Periode laporan tidak valid.');
    const range=normRange();
    const payload={
     reportType:st.type,batchId:st.batch,classId:st.classId,periodType,
@@ -4294,12 +4293,19 @@ function pengirimanLaporan(m){
     gradeType:st.gradeType,search:st.search
    };
    if(button){button.disabled=true;button.textContent='Membuat PDF...'}
-   const response=await fetch(supabaseUrl+'/functions/v1/report-preview',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','apikey':publishableKey,'Authorization':'Bearer '+accessToken},
-    body:JSON.stringify(payload),
-    cache:'no-store'
-   });
+   if(result)result.textContent='Meminta PDF dari server...';
+   const controller=new AbortController();
+   const timeoutId=setTimeout(()=>controller.abort(),120000);
+   let response;
+   try{
+    response=await fetch(supabaseUrl+'/functions/v1/report-preview',{
+     method:'POST',
+     headers:{'Content-Type':'application/json','apikey':publishableKey,'Authorization':'Bearer '+accessToken},
+     body:JSON.stringify(payload),
+     cache:'no-store',
+     signal:controller.signal
+    });
+   }finally{clearTimeout(timeoutId)}
    if(!response.ok){
     let message='Server gagal membuat PDF (HTTP '+response.status+').';
     try{const body=await response.json();if(body?.error)message=body.error}catch{}
@@ -4317,20 +4323,24 @@ function pengirimanLaporan(m){
    const countMessage=Number.isFinite(serverCount)&&serverCount!==data.length
     ?' Data terbaru di server berisi '+serverCount+' siswa; ringkasan layar saat ini berisi '+data.length+'.'
     :'';
-   const result=$('#sendPdfResult');
-   result.innerHTML='<a id="sendPdfOpen" href="'+url+'" target="_blank" rel="noopener">Buka PDF</a> · <a id="sendPdfDownload" href="'+url+'" download="'+esc(filename)+'">Unduh PDF</a> <span class="mu">PDF berhasil dibuat oleh server dan belum dikirim.'+esc(countMessage)+'</span>';
-   if(previewWindow&&!previewWindow.closed)previewWindow.location.href=url;
-   else toast('PDF selesai dibuat. Gunakan tautan Buka PDF atau Unduh PDF.');
+   if(result){
+    result.innerHTML='<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><a id="sendPdfDownload" class="b" href="'+url+'" download="'+esc(filename)+'">Unduh PDF</a><span class="mu">PDF berhasil dibuat oleh server dan belum dikirim.'+esc(countMessage)+'</span></div><iframe id="sendPdfFrame" title="Pratinjau PDF Laporan" style="display:block;width:100%;height:min(76vh,900px);min-height:520px;border:1px solid var(--bd);border-radius:10px;background:#fff" referrerpolicy="no-referrer"></iframe>';
+    const frame=$('#sendPdfFrame');
+    if(frame)frame.src=url;
+    result.scrollIntoView({behavior:'smooth',block:'start'});
+   }else{
+    const link=document.createElement('a');link.href=url;link.download=filename;link.click();
+   }
    toast('PDF berhasil dibuat oleh server.');
   }catch(error){
-   if(previewWindow&&!previewWindow.closed)previewWindow.close();
    console.error('Gagal membuat PDF laporan:',error);
-   toast('Gagal membuat PDF: '+(error?.message||error));
+   const message=error?.name==='AbortError'?'Server terlalu lama membuat PDF. Coba persempit filter laporan.':(error?.message||'Terjadi kesalahan saat membuat PDF.');
+   if(result)result.textContent='Gagal membuat PDF: '+message;
+   toast('Gagal membuat PDF: '+message);
   }finally{
    if(button){button.disabled=false;button.textContent='Pratinjau / Buat PDF'}
   }
- };
-};
+ }};
 const BL={januari:1,februari:2,maret:3,april:4,mei:5,juni:6,juli:7,agustus:8,september:9,oktober:10,november:11,desember:12};
 function nd(v){v=String(v??'').trim();if(!v)return '';let m;if(m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');if(m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/)){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}if(m=v.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/)){const k=BL[m[2].toLowerCase()];if(k)return m[3]+'-'+String(k).padStart(2,'0')+'-'+m[1].padStart(2,'0')}return ''}
 function mapCols(h){const f=(re,ex)=>h.findIndex(c=>re.test(c)&&!(ex&&ex.test(c)));return{nis:f(/\bnis\b|no\.? ?induk|nomor induk/i),name:f(/nama/i,/guru|sensei|ortu|orang tua/i),gender:f(/jenis kelamin|^jk$|^l\/p$|gender/i),cls:f(/kelas/i),joined:f(/(tanggal|tgl)\.? ?masuk|^masuk|^periode/i),ended:f(/(tanggal|tgl)\.? ?(keluar|selesai|lulus)|^keluar|^selesai/i),status:f(/^status/i),note:f(/keterangan|catatan/i)}}
