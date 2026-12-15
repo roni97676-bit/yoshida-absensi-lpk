@@ -1,0 +1,268 @@
+# Desain Sistem Laporan Otomatis — Tahap 12
+Tanggal audit: 16 Desember 2026
+Branch dasar: `main` @ `1b5ace6d2b71a0efeefcc7b810b7bf363dcfd3a4`
+Status: desain teknis; belum ada perubahan aplikasi, database, atau pengiriman email.
+
+## 1. Keputusan yang sudah ditetapkan
+- Media distribusi laporan: **Email**.
+- Jadwal, jenis laporan, penerima, zona waktu, dan format akhir masih perlu diatur oleh Master Admin; tidak ada nilai default operasional yang ditanam berdasarkan asumsi.
+- Production branch tetap `main`. Semua implementasi Tahap 12 dikerjakan di `preview_tahap_12`.
+
+## 2. Audit modul Rekap Laporan saat ini
+File utama: `index.html`.
+
+Fungsi/komponen yang teridentifikasi:
+- `laporan()`: state filter dan daftar siswa laporan.
+- `reportAnalysis()`: menyatukan perhitungan kehadiran, akademik, dan disiplin.
+- `recapSummary()`: jumlah siswa dan ringkasan kelas/periode.
+- `row()`: pemetaan kolom ke data laporan.
+- `pdf()`: membentuk PDF melalui jsPDF dan AutoTable di browser.
+- `renderRecapPrint()`: membentuk dokumen cetak HTML di browser.
+
+Filter laporan yang tersedia:
+- Jenis laporan: Absensi, Nilai, atau Absensi dan Nilai.
+- Batch dan Kelas.
+- Periode: dua minggu, satu bulan, batch/periode, keseluruhan, atau rentang tanggal.
+- Jenis penilaian.
+- Pencarian siswa.
+
+Konsekuensi: proses otomatis tidak boleh memanggil fungsi browser yang bergantung pada `window`, `document`, state halaman, atau aksi unduh. Perhitungan dan penyusunan PDF perlu dipindahkan/direplikasi di sisi server dengan definisi dan pengujian kesetaraan terhadap laporan sekarang.
+
+## 3. Audit infrastruktur terverifikasi
+### GitHub dan Pages
+- Repository: `roni97676-bit/yoshida-absensi-lpk`.
+- Branch kerja `preview_tahap_12` dibuat dari commit `1b5ace6d2b71a0efeefcc7b810b7bf363dcfd3a4`.
+- Cloudflare Pages project: `yoshida-absensi-lpk`.
+- Production branch: `main`; deployment preview branch berhasil.
+- Belum ada custom domain yang terpasang ke Pages project.
+
+### Supabase
+- Project: `Yoshida Gakkou`, PostgreSQL 17.
+- Data aplikasi disimpan di `public.app_docs`; profil/role di `public.app_users`.
+- `pg_cron` dan `pg_net` tidak terpasang; schema `cron` belum ada.
+- Tidak ada Storage bucket saat audit.
+- Edge Functions aktif: `admin-users`, `survey-admin`, `survey-sensei`, `swift-responder`.
+- `admin-users` sudah memperlihatkan pola validasi JWT, pemeriksaan profil `app_users`, lalu penggunaan server secret setelah Master Admin aktif tervalidasi. Pola otorisasi setara perlu dipakai untuk pengaturan laporan.
+
+### Cloudflare Email Service
+- Akun Cloudflare saat ini belum memiliki Zone/domain pada akun yang terhubung.
+- Pages project tidak memiliki custom domain.
+- Email Sending API menunjukkan `recipient_mode: verified_only`; akun saat ini belum disiapkan untuk mengirim ke alamat umum yang belum diverifikasi.
+- Email Sending memerlukan domain milik organisasi yang menggunakan Cloudflare DNS dan telah di-onboard untuk Email Sending. Domain `pages.dev` bukan pengganti domain pengirim yang dimiliki organisasi.
+- Workers Free hanya dapat mengirim ke penerima yang diverifikasi. Pengiriman ke penerima umum memerlukan Workers Paid menurut dokumentasi Cloudflare saat audit.
+- REST API Cloudflare Email Sending mendukung teks/HTML dan lampiran base64; total pesan tetap tunduk pada batas ukuran layanan.
+
+**Prasyarat yang belum terpenuhi:** domain pengirim yang dimiliki organisasi dan dapat dikelola DNS-nya melalui Cloudflare. Jangan mengaktifkan domain, mengubah nameserver/DNS, membuat token, atau mengirim email sebelum domain dan akses pengirim disepakati.
+
+## 4. Arsitektur yang direkomendasikan
+1. **Cloudflare Worker Cron Trigger** berjalan pada interval teknis tetap (misalnya setiap 5 menit), bukan satu cron trigger untuk setiap jadwal pengguna. Worker hanya memanggil endpoint internal scheduler Supabase.
+2. **Supabase Edge Function scheduler** memeriksa jadwal aktif yang sudah jatuh tempo, mengklaim pekerjaan secara aman, dan menjalankan laporan yang belum pernah dibuat untuk periode itu.
+3. **Supabase Edge Function report renderer** membaca data sumber melalui server-side Supabase client, menerapkan filter yang tersimpan, menghitung ringkasan, dan membentuk PDF. Definisi kolom dan perhitungan harus dibandingkan dengan `laporan()` yang sekarang.
+4. PDF disimpan pada **Supabase Storage private bucket**. Email membawa PDF sebagai attachment atau tautan bertanda tangan sesuai pilihan implementasi/ukuran.
+5. **Cloudflare Email Sending REST API** dipanggil dari server function memakai API token dengan izin minimum. Token hanya disimpan sebagai Supabase Function Secret, bukan di HTML, `config.js`, GitHub, atau log.
+6. Setiap run dan setiap penerima dicatat terpisah. Kegagalan satu penerima tidak boleh menghapus hasil PDF atau menggagalkan pengiriman kepada penerima lainnya.
+7. Endpoint admin untuk konfigurasi jadwal hanya dapat dipakai oleh Master Admin aktif setelah JWT dan profil `app_users` divalidasi.
+
+Alasan pemisahan: Supabase tetap menjadi sumber data/otorisasi aplikasi, Cloudflare Cron menjalankan pemicu berkala tanpa memasang `pg_cron`, dan Cloudflare Email Service menangani email melalui API resmi.
+
+## 5. Rancangan data (belum diterapkan)
+Tiga tabel khusus lebih tepat daripada memakai `app_docs`, karena policy `app_docs` saat ini tidak memberi jalur tulis khusus untuk konfigurasi dan riwayat laporan.
+
+- `yg_report_schedules`: jenis laporan, filter, periode, zona waktu, daftar penerima, status aktif, jadwal berikutnya, pembuat, dan waktu perubahan.
+- `yg_report_runs`: satu eksekusi per konfigurasi/periode, status render, path PDF, snapshot filter/periode, waktu mulai/selesai, error, dan kunci idempotensi unik.
+- `yg_report_deliveries`: hasil per penerima, status, percobaan, ID pesan provider, waktu kirim, dan error terakhir.
+
+Rancangan wajib sebelum migration:
+- Unique idempotency key untuk schedule + periode laporan.
+- Unique key untuk run + alamat penerima yang dinormalisasi.
+- Klaim pekerjaan atomik agar dua trigger tidak memproses jadwal yang sama.
+- Status terpisah: pending, processing, sent/success, failed, retrying, dan skipped/cancelled sesuai kebutuhan akhir.
+- Retry hanya untuk error sementara; validasi alamat, domain, suppression, atau error request tidak boleh di-retry tanpa koreksi.
+- RLS ketat dan akses hanya untuk Master Admin aktif; jangan membuka tabel kepada browser tanpa policy yang dirancang dan diuji.
+- Simpan PDF di bucket private, bukan bucket publik. Tetapkan retensi dan cara akses sebelum implementasi.
+- Tidak membuat migration atau mengubah schema produksi sebelum SQL dan dampaknya ditinjau. Preview dan Production memakai proyek Supabase yang sama.
+
+## 6. Idempotensi dan retry
+- Kunci periode dibentuk dari schedule ID, jenis laporan, filter yang dinormalisasi, dan awal/akhir periode.
+- Retry pengiriman memakai baris delivery yang sama; retry tidak boleh membentuk ulang run atau mengirim ulang kepada penerima yang sudah sukses.
+- Catat respons provider, HTTP status, dan ID pesan tanpa menyimpan token atau isi PDF di log.
+- Gunakan backoff terbatas untuk kegagalan sementara; kegagalan permanen memerlukan koreksi administrator.
+- Cegah run bersamaan dengan claim/lock pada database, bukan hanya pemeriksaan di Worker.
+
+## 7. Pengujian yang wajib
+1. Unit test perhitungan dan mapping kolom untuk ketiga jenis laporan, termasuk filter Batch/Kelas/Periode/Jenis Penilaian.
+2. Bandingkan hasil server-side dengan PDF manual untuk sampel data yang sama.
+3. Uji data kosong, siswa nonaktif, periode batas, tanggal tanpa absensi, nilai kosong, disiplin kosong, dan filter kelas/batch.
+4. Uji pembuatan PDF dan file di private Storage.
+5. Uji scheduler dengan jadwal dummy yang disetujui; jangan mengubah data siswa aktif.
+6. Uji email ke alamat milik tim yang telah diverifikasi, lalu cek inbox dan attachment.
+7. Uji kegagalan provider, retry, duplikasi trigger, satu penerima gagal, dan pembatasan hak akses.
+8. Uji halaman lain yang memakai data sumber tidak berubah.
+
+## 8. Hal yang masih harus dipastikan
+- Domain pengirim milik organisasi yang dapat dikelola melalui Cloudflare DNS.
+- Apakah penerima hanya alamat yang dapat diverifikasi pada akun saat ini, atau perlu pengiriman ke alamat umum (mempengaruhi kebutuhan Workers Paid).
+- Nama/alamat pengirim setelah domain tersedia.
+- Jenis laporan, jadwal, zona waktu, penerima, dan retensi arsip ditentukan melalui pengaturan aplikasi, bukan asumsi saat coding.
+
+## 9. Batasan tahap ini
+Dokumen ini hanya hasil audit dan desain. Belum ada tabel, bucket, function, Worker, secret, DNS, email, atau perubahan antarmuka yang dibuat. Tidak ada perubahan Production dan tidak ada operasi tulis pada data siswa.
+
+
+## 10. Addendum — belum memiliki domain pengirim (16 Desember 2026)
+Pemilik proyek mengonfirmasi bahwa LPK belum memiliki domain sendiri. Ini mengubah status integrasi email dari "tinggal konfigurasi" menjadi **prasyarat produksi belum tersedia**.
+
+### Evaluasi Gmail API sebagai pengganti sementara
+Gmail API secara teknis dapat mengirim atas nama mailbox yang sudah memberi izin OAuth `gmail.send`. Namun, ini bukan jalur produksi yang bersih untuk scheduler tanpa pengawasan:
+- `gmail.send` termasuk OAuth sensitive scope dan memerlukan proses verifikasi OAuth untuk aplikasi eksternal yang dipublikasikan.
+- Aplikasi OAuth external yang masih berstatus Testing hanya menghasilkan refresh token berumur 7 hari untuk scope selain identitas dasar; itu tidak cocok untuk pengiriman otomatis berkelanjutan.
+- Google mengharuskan domain yang dipakai pada homepage, privacy policy, redirect URI, dan JavaScript origins pada proses verifikasi dimiliki dan diverifikasi oleh pemilik aplikasi.
+- Gmail API tetap tunduk pada batas pengiriman mailbox dan token dapat dicabut/kadaluarsa.
+Karena itu, Gmail API tidak dipilih sebagai solusi produksi default tanpa akun Google Workspace internal yang sesuai dan konfigurasi OAuth yang dapat dipenuhi.
+
+### Keputusan arsitektur yang diperbarui
+- Pertahankan Email sebagai media distribusi yang dipilih.
+- Pertahankan generator PDF, penjadwalan, riwayat run, idempotensi, dan delivery log sebagai komponen independen dari provider email.
+- Cloudflare Email Sending tetap menjadi kandidat utama setelah domain organisasi dibeli, ditambahkan ke akun Cloudflare, menggunakan Cloudflare DNS, dan Email Sending domain berhasil di-onboard.
+- Cloudflare Email Sending memang mewajibkan domain pengirim yang sudah di-onboard. Akun saat ini belum mempunyai Zone dan Email Sending masih berada pada mode penerima terverifikasi saja.
+- Untuk pengiriman kepada penerima umum, periksa entitlement/plan Cloudflare yang berlaku saat aktivasi; jangan mengasumsikan mode verified-only cukup untuk operasional LPK.
+- Jangan membuat sender Gmail gratis melalui provider pihak ketiga sebagai workaround produksi. Brevo memperingatkan bahwa sender domain gratis seperti gmail.com tidak dapat diautentikasi dan dapat diganti dengan domain layanan atau ditolak oleh penerima.
+
+### Perubahan status
+- Media: Email — diputuskan.
+- Domain pengirim: belum ada — blocker untuk produksi email.
+- Provider: belum diaktifkan; Cloudflare Email Service tetap kandidat setelah domain tersedia.
+- Tidak ada perubahan kode, database, RLS, secrets, DNS, atau email aktual pada addendum ini.
+- Pekerjaan non-email (server-side report rendering, konfigurasi jadwal, riwayat, retry, dan pengujian internal/dry-run) dapat dilanjutkan di `preview_tahap_12`, tetapi fitur pengiriman produksi harus tetap nonaktif sampai domain dan sender disetujui.
+
+
+## 11. Addendum — opsi pengiriman tanpa domain: Google Apps Script MailApp (16 Desember 2026)
+Karena organisasi belum memiliki domain pengirim, alternatif sementara yang lebih ringan daripada Gmail API langsung adalah **Google Apps Script MailApp**, dengan prasyarat satu mailbox Gmail khusus/yang disetujui LPK.
+
+Fakta layanan menurut dokumentasi Google:
+- `MailApp.sendEmail()` mendukung attachment, HTML body, CC/BCC, nama pengirim, dan reply-to. `MailApp` hanya berfungsi mengirim; tidak mendapat akses membaca inbox.
+- Kuota yang dipublikasikan: akun konsumen Gmail sampai 100 penerima per hari; Google Workspace sampai 1.500 penerima per hari. Batas lainnya termasuk 50 penerima per pesan, total attachment 25 MB per pesan, dan waktu eksekusi 6 menit per eksekusi. Kuota dapat berubah dan harus dipantau sebelum produksi.
+- Apps Script dapat dijalankan sebagai pemilik/deployer web app; untuk endpoint yang dapat dipanggil sistem luar, autentikasi request wajib dirancang sendiri dengan signature/HMAC, timestamp, dan perlindungan replay. Rahasia disimpan pada Script Properties/secret store yang sesuai, tidak di URL, HTML, atau repository.
+- Pengiriman akan tampil dari alamat Gmail mailbox yang mengotorisasi script. Mengubah nama tampilan tidak mengubah alamat pengirim. Opsi no-reply khusus MailApp hanya tersedia untuk akun Google Workspace, bukan akun Gmail konsumen.
+
+Rancangan sementara yang disarankan:
+1. Pertahankan Cloudflare Worker Cron dan Supabase Edge Function scheduler/renderer.
+2. Tambahkan adapter provider terpisah yang meneruskan permintaan pengiriman ke Apps Script Web App yang berjalan sebagai pemilik mailbox LPK.
+3. Apps Script memvalidasi signature/timestamp/nonce sebelum memanggil MailApp; hasil provider dikembalikan dan dicatat per penerima.
+4. Batasi ukuran lampiran, penerima, dan laju pengiriman; baca kuota tersisa sebelum mengirim dan tandai delivery tertunda saat kuota habis.
+5. Email provider dibuat sebagai konfigurasi yang dapat diganti. Setelah LPK memiliki domain, adapter Apps Script dapat diganti dengan Cloudflare Email Sending tanpa mengubah modul laporan, jadwal, atau riwayat.
+
+### Status dan batas aktivasi
+- Opsi sementara terpilih untuk evaluasi: Apps Script MailApp — **belum dibuat atau diotorisasi**.
+- Gmail API langsung tidak dipilih sebagai default karena scope `gmail.send` termasuk sensitive scope dan setup OAuth eksternal menambah beban verifikasi/token. Penggunaan Apps Script MailApp menghindari kebutuhan Gmail API langsung, tetapi tetap memerlukan persetujuan dan otorisasi pemilik mailbox.
+- Sebelum implementasi konektor, LPK perlu menunjuk mailbox Gmail khusus/resmi yang boleh menjadi alamat pengirim dan pemiliknya bersedia mengotorisasi Apps Script. Jangan memakai akun pribadi staf tanpa persetujuan.
+- Belum ada email yang dikirim, Apps Script yang dibuat, token/secret disimpan, atau konfigurasi akun Google yang diubah.
+- Batas 100 penerima/hari untuk Gmail konsumen dapat cukup untuk pengiriman laporan berkala berskala kecil, tetapi harus dibandingkan dengan jumlah penerima aktual sebelum persetujuan produksi.
+
+Dokumentasi resmi: Google Apps Script MailApp (attachment dan sender options), Apps Script quotas, Apps Script web app execution identity, Gmail API scope classification, dan Cloudflare Email Sending domain onboarding.
+
+
+## 12. Status mailbox pengirim (16 Desember 2026)
+- Pengguna menunjuk `roni97676@gmail.com` sebagai calon mailbox pengirim.
+- Alamat mailbox sengaja tidak ditanam di repository atau source code. Nilai sender akan dikonfigurasi pada provider setelah proses otorisasi akun diselesaikan.
+- Status: alamat calon pengirim sudah diberikan; izin penggunaan untuk pengiriman laporan LPK, akses Apps Script, deployment Web App, dan uji kirim masih belum dilakukan.
+- Tidak ada akses ke mailbox yang diperoleh hanya dari penyebutan alamat. Jangan menganggap akun telah terhubung atau mengirim email.
+
+
+## 13. Keputusan final mode pengiriman: manual atas tindakan Master Admin
+Keputusan pengguna (16 Desember 2026): **pengiriman tidak memakai jadwal otomatis**. Jadwal berkala/cron dibatalkan untuk fitur 4D. Sistem tidak boleh mengirim laporan hanya karena waktu tertentu tiba. Laporan hanya dikirim setelah Master Admin menekan tombol pengiriman dan mengonfirmasi ringkasan pengiriman.
+
+### Posisi antarmuka
+Buat halaman/menu baru **Pengiriman Laporan**, hanya tampil untuk Master Admin aktif. Menu ini terpisah dari menu **Rekap Laporan** yang sudah ada, agar alur cetak/unduh manual yang lama tidak berubah.
+
+Isi halaman:
+1. **Pilih laporan**: jenis (Absensi, Nilai, Absensi + Nilai), Batch, Kelas, Periode, Jenis Penilaian, lalu tampilkan ringkasan penerima dan jumlah siswa.
+2. **Pratinjau / Buat PDF**: membuat atau mempratinjau file tanpa mengirim email.
+3. Tombol utama **Kirim Laporan Sekarang**: diletakkan di bawah pratinjau/ringkasan laporan. Tombol dinonaktifkan sampai filter valid, PDF siap, dan penerima terverifikasi. Klik membuka konfirmasi yang menampilkan jenis laporan, rentang periode, jumlah siswa, dan seluruh alamat penerima. Email baru dikirim setelah konfirmasi kedua.
+4. **Pengaturan Email & Uji Kirim**: kartu terpisah untuk mengelola penerima. Tombol **Kirim Tes Email** ditempatkan di kartu ini dan hanya mengirim pesan uji tanpa data siswa ke mailbox pengirim/admin yang disetujui. Tombol ini bukan tombol pengiriman laporan aktual.
+5. **Riwayat Pengiriman**: daftar seluruh percobaan aktual dan tes, penerima, waktu, status, detail error, serta aksi kirim ulang hanya untuk delivery yang gagal.
+
+### Arsitektur yang diperbarui
+- Hapus kebutuhan Worker Cron Trigger dan fungsi scheduler berkala dari scope 4D.
+- PDF generator server-side, penyimpanan private, pengiriman provider Gmail, audit/riwayat, dan retry untuk delivery yang gagal tetap diperlukan.
+- Endpoint pengiriman dipanggil hanya oleh tindakan pengguna Master Admin aktif. Validasi JWT melalui `auth.getUser(token)` dan verifikasi `app_users.is_master = true` serta `active = true` dilakukan di sisi server; jangan percaya role dari browser.
+- Pengiriman massal memakai snapshot parameter/filter, recipients, dan periode yang dikonfirmasi sebelum proses. Idempotency key mencegah klik ganda mengirim dua kali; retry memakai delivery yang gagal saja dan tidak mengirim ulang penerima yang sudah sukses.
+- Sediakan batas konfirmasi dan tampilkan hasil per penerima setelah proses selesai. Jangan melakukan pengiriman tersembunyi atau latar belakang terjadwal.
+- Email test wajib dibedakan dari email laporan; isinya hanya pesan uji dan lampiran PDF contoh tanpa data siswa.
+- Riwayat tetap menyimpan siapa yang menekan tombol, waktu, filter/periode, penerima, hasil, dan alasan kegagalan.
+
+### Perubahan model data
+Tabel konfigurasi tidak lagi membutuhkan kolom cron/next_run/recurrence. Simpan konfigurasi default dan daftar penerima secara terpisah dari setiap eksekusi manual. `yg_report_runs` dan `yg_report_deliveries` tetap dipakai untuk audit dan idempotensi. Nama tabel final dan migration masih perlu review sebelum dibuat.
+
+### Status
+- Mode pengiriman otomatis berkala: **dibatalkan**.
+- Mode pengiriman manual oleh Master Admin: **diputuskan**.
+- Tombol laporan aktual: halaman **Pengiriman Laporan**, di bawah pratinjau dan ringkasan.
+- Tombol uji email: kartu **Pengaturan Email & Uji Kirim**.
+- UI menu **Pengiriman Laporan** sudah ditambahkan pada `index.html` di branch `preview_tahap_12`. Filter laporan dan pratinjau PDF awal telah diaktifkan di browser memakai snapshot data aplikasi. PDF belum dibuat di sisi server; penerima email baru tersimpan pada state halaman. Tombol kirim/uji email serta riwayat belum terhubung. Belum ada tabel, Storage bucket, fungsi backend, integrasi Gmail, atau email aktual yang dibuat.
+
+
+## 14. Implementasi UI awal menu Pengiriman Laporan
+Tanggal: 16 Desember 2026
+- Menu **Pengiriman Laporan** ditambahkan terpisah dari **Rekap Laporan**.
+- Menu disaring secara eksplisit memakai `isMaster()` dan hanya diberikan kepada profil dengan `app_users.is_master = true`. Role Sensei, Pengawas, dan Tester tidak menerima tab ini.
+- Menu tersedia di navigasi desktop dan di daftar menu pada navigasi mobile.
+- Halaman awal menampilkan mode manual, area pilih laporan/penerima, area akun Gmail & tes email, dan tabel riwayat kosong.
+- Seluruh tombol dan field yang belum memiliki fungsi server dinonaktifkan serta diberi keterangan. Tidak ada klaim pengiriman aktif.
+- Verifikasi statis: seluruh marker menu, route, role gate, dan page function ditemukan tepat satu kali; script utama lolos pemeriksaan sintaks JavaScript `new Function(...)`.
+- Belum ada perubahan Supabase, konfigurasi Gmail, Storage, secret, atau pengiriman email. Production `main` tetap tidak diubah.
+
+
+## 15. Implementasi tahap berikut — filter laporan dan PDF pratinjau
+Tanggal: 16 Desember 2026
+- Form laporan pada menu Pengiriman Laporan sekarang mengambil opsi Batch dan Kelas dari snapshot data aplikasi; pilihan jenis laporan: Absensi, Nilai, Absensi + Nilai.
+- Pilihan periode aktif: satu bulan, dua minggu, seluruh periode batch, keseluruhan, dan rentang tanggal.
+- Jenis penilaian dan pencarian nama/NIS mengikuti pola filter pada Rekap Laporan.
+- Ringkasan jumlah siswa, rata-rata kehadiran, dan rata-rata akademik dihitung dari kelompok siswa yang sesuai filter.
+- Pemetaan kolom dan rumus menggunakan helper aplikasi yang sama (`an()`, `avg()`, `gl()`, `catT()`, `CATS`, `TYPES`) serta pemfilteran jenis nilai yang digunakan `laporan()`. PDF memuat seluruh siswa yang lolos filter; tabel di layar hanya menampilkan maksimum 20 baris.
+- Tombol **Pratinjau / Buat PDF** menghasilkan PDF di browser menggunakan jsPDF/AutoTable, membuka tab pratinjau, dan menyediakan tautan unduh. Tanda tangan mengikuti sensei penanggung jawab kelas dan Kepala Sensei seperti laporan manual.
+- URL object PDF lama dibersihkan saat filter berubah.
+- Penerima email dapat dimasukkan untuk rancangan alur; alamat dinormalisasi dan divalidasi formatnya di halaman. Belum disimpan ke database.
+- Tombol **Kirim Laporan Sekarang** dan **Kirim Tes Email** tetap nonaktif. Tidak ada koneksi Gmail, endpoint pengiriman, atau email terkirim.
+- Verifikasi statis terakhir: script utama lolos parsing sintaks JavaScript; menu tetap dibatasi untuk Master Admin.
+- **Batas penting:** PDF saat ini adalah generator pratinjau sisi browser untuk memvalidasi isi dan kesetaraan perhitungan, bukan generator server-side final yang akan dipakai layanan email. Tahap backend berikutnya masih perlu membuat renderer tepercaya, penyimpanan private, riwayat, dan endpoint pengiriman yang memvalidasi Master Admin di server.
+- Tidak ada DDL, migration, operasi tulis, perubahan RLS, Storage bucket, secret, Edge Function live, atau data siswa yang diubah. Branch produksi `main` tidak disentuh.
+
+
+### Catatan verifikasi tambahan
+- Filter Batch pada menu baru disamakan dengan opsi `bListActive()` yang digunakan Rekap Laporan, tanpa menambah opsi baru yang dapat menghasilkan cakupan berbeda.
+- Sebelum PDF dibuat, halaman memanggil `refreshDisciplineWeeklyCache()`, lalu menghitung ulang hasil dari snapshot disiplin terbaru; ini mengikuti perilaku tombol cetak/PDF pada Rekap Laporan.
+- Penerima yang diketik hanya menjadi state halaman dan belum bersifat persisten; tombol kirim tetap nonaktif.
+
+
+## 16. Konfirmasi hasil perbandingan dan persiapan backend pratinjau
+Tanggal: 16 Desember 2026
+
+### Konfirmasi pengguna
+- Pengguna membandingkan PDF dari **Pengiriman Laporan** dengan PDF **Rekap Laporan** menggunakan filter yang sama: Nilai, Semua Batch, Kelas Osaka, Desember 2026, Semua jenis.
+- Pengguna mengonfirmasi hasilnya **sama**. Uji kesamaan hasil PDF browser untuk konfigurasi tersebut dinyatakan lulus oleh pengguna.
+
+### Source code backend yang ditambahkan
+Ditambahkan folder `supabase/functions/report-preview/`:
+- `index.ts`: endpoint POST untuk membuat PDF pada sisi server.
+- `deno.json`: dependency map khusus function; `pdf-lib@1.17.1` dipin.
+- `index_test.ts`: empat test Deno untuk validasi filter, kesetaraan rumus/angka, kelas kedaluwarsa, pencarian, rentang tanggal, dan minggu libur.
+- `README.md`: kontrak request/response dan petunjuk validasi lokal.
+
+Endpoint dirancang:
+- Memerlukan JWT valid dan memvalidasi token kembali menggunakan Supabase Auth.
+- Memastikan profil `app_users` adalah Master Admin aktif (`is_master=true`, `active=true`).
+- Hanya membaca koleksi `students`, `classes`, `batches`, `attendance`, `grades`, `calendar`, tabel `yg_discipline_weekly_scores`, dan profil `app_users`.
+- Menggunakan filter dan perhitungan yang sama dengan Rekap Laporan: status absensi, filter jenis penilaian, rerata, predikat, disiplin mingguan dengan pengecualian libur penuh, serta penanggung jawab Sensei.
+- Menghasilkan response `application/pdf`; tidak mengirim email atau menulis data ke database.
+- Membatasi satu pratinjau hingga 2.000 siswa dan masing-masing sumber data hingga 50.000 baris.
+- `supabase/config.toml` menambahkan `[functions.report-preview] verify_jwt = true`.
+
+### Validasi dan batas aktivasi
+- Pemeriksaan parsing JavaScript terhadap function source (setelah melepas import/guard Deno) berhasil.
+- Marker otorisasi Master Admin, JWT, read-only, dan dependency PDF terpin ditemukan.
+- **Deno runtime/CLI tidak tersedia pada lingkungan pengerjaan ini.** Empat test Deno sudah ditambahkan tetapi belum dapat dieksekusi, dan dependency PDF belum dapat diunduh untuk runtime test. Karena itu, type-check, test Deno, dan pembuatan PDF server-side belum diklaim lulus.
+- Function **belum di-deploy** ke proyek Supabase. Perubahan config dan source pada repository tidak mengubah function yang sedang berjalan.
+- Belum ada migration, tabel laporan, Storage bucket, secrets, OAuth/Gmail, atau pengiriman email.
+- Preview dan Production masih memakai proyek Supabase yang sama. Sebelum endpoint di-deploy atau tabel/Storage dibuat, perlu database preview yang terisolasi dan validasi biaya/konfigurasi. Jangan menjalankan function baru terhadap data siswa aktif tanpa persetujuan pengujian.
+- PDF yang saat ini dapat dihasilkan dari UI tetap PDF browser. Endpoint server-side adalah source code persiapan, belum menjadi jalur aktif pada tombol **Pratinjau / Buat PDF**.
