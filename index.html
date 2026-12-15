@@ -4272,19 +4272,29 @@ function pengirimanLaporan(m){
  $('#sendGradeType').onchange=e=>{st.gradeType=e.target.value;refresh()};
  $('#sendSearch').onchange=e=>{st.search=e.target.value;refresh()};
  $('#sendRecipients').onchange=e=>{st.recipients=e.target.value;refresh()};
- $('#sendMakePdf').onclick=()=>{
+ $('#sendMakePdf').onclick=async()=>{
   try{
    if(!data.length){toast('Tidak ada data siswa untuk dibuatkan PDF.');return}
    if(!window.jspdf?.jsPDF){toast('Komponen PDF belum siap. Muat ulang halaman lalu coba lagi.');return}
+   await refreshDisciplineWeeklyCache();
+   const freshData=students.map(([nis,student])=>({n:nis,s:student,a:reportAnalysis(nis)}));
+   const freshRows=freshData.map(rowFor);
+   const freshHadir=freshData.reduce((sum,x)=>sum+x.a.at.H,0);
+   const freshDays=freshData.reduce((sum,x)=>sum+x.a.at.H+x.a.at.I+x.a.at.S+x.a.at.A,0);
+   const freshGrades=freshData.flatMap(x=>x.a.G.map(g=>Number(g.score)));
+   const freshAttendance=freshDays?Math.round(freshHadir/freshDays*100)+'%':'-';
+   const freshSubtitle='Batch: '+summary.batch+'  |  Kelas: '+summary.className+'  |  Periode: '+summary.period+
+    '  |  Siswa: '+freshData.length+'  |  Rata-rata kehadiran: '+freshAttendance+
+    '  |  Rata-rata akademik: '+(avg(freshGrades)??'-')+'  |  Jenis penilaian: '+(st.gradeType==='all'?'Semua jenis':st.gradeType);
    const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
    const pageWidth=doc.internal.pageSize.getWidth(),pageHeight=doc.internal.pageSize.getHeight();
    doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(21,57,122);doc.text('LPK YOSHIDA GAKKOU',14,15);
    doc.setFontSize(12);doc.text(reportTitle,14,22);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(90,90,90);
-   const subtitleLines=doc.splitTextToSize(subtitle,pageWidth-28);doc.text(subtitleLines,14,28);
+   const subtitleLines=doc.splitTextToSize(freshSubtitle,pageWidth-28);doc.text(subtitleLines,14,28);
    const lineY=30.5+Math.max(0,subtitleLines.length-1)*4;doc.setDrawColor(30,79,163);doc.setLineWidth(.6);doc.line(14,lineY,pageWidth-14,lineY);
-   doc.autoTable({startY:lineY+5,head:[headers],body:rows.length?rows:[['Tidak ada data']],styles:{fontSize:8.2,cellPadding:1.7,lineColor:[219,230,246],lineWidth:.1},headStyles:{fillColor:[30,79,163],textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[241,246,253]},margin:{left:14,right:14,bottom:18}});
+   doc.autoTable({startY:lineY+5,head:[headers],body:freshRows.length?freshRows:[['Tidak ada data']],styles:{fontSize:8.2,cellPadding:1.7,lineColor:[219,230,246],lineWidth:.1},headStyles:{fillColor:[30,79,163],textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[241,246,253]},margin:{left:14,right:14,bottom:18}});
    let y=doc.lastAutoTable.finalY+8;
-   const senseiNames=[...new Set(data.flatMap(x=>senseiForClass(x.s.classId)).filter(Boolean))];
+   const senseiNames=[...new Set(freshData.flatMap(x=>senseiForClass(x.s.classId)).filter(Boolean))];
    if(y+32>pageHeight-14){doc.addPage();y=18}
    const left=14,right=Math.round(pageWidth/2)+5;
    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(40,40,40);
