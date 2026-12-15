@@ -23,8 +23,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 <main>
 <section class="card" id="lookupCard">
 <h2>Identitas Siswa</h2>
-<p class="muted">Masukkan NIS yang terdaftar. Nama dan kelas akan ditampilkan otomatis oleh sistem.</p>
-<div class="row"><div><label for="nis">Nomor Induk Siswa (NIS)</label><input id="nis" autocomplete="off" placeholder="Contoh: YG023" maxlength="40"></div><button id="lookupBtn">Periksa Token</button></div>
+<p class="muted">Masukkan token akses pribadi yang diberikan oleh Pengawas. Nama dan kelas akan ditampilkan otomatis oleh sistem.</p>
+<div class="row"><div><label for="accessToken">Token akses siswa</label><input id="accessToken" autocomplete="off" placeholder="Masukkan token akses pribadi" maxlength="80"></div><button id="lookupBtn">Periksa Token</button></div>
 <div id="lookupStatus" class="status hidden"></div>
 <div id="studentInfo" class="student hidden"><div><span class="muted">Nama siswa</span><br><b id="studentName"></b></div><div><span class="muted">Kelas</span><br><b id="className"></b></div></div>
 </section>
@@ -37,14 +37,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 <button id="submitBtn">Kirim Jawaban</button><div id="submitStatus" class="status hidden"></div>
 </div></section>
 </main>
-<footer>Jawaban akan dicatat berdasarkan NIS siswa. Identitas dan hasil hanya dapat dilihat oleh Master Admin dan Pengawas.</footer>
+<footer>Gunakan token pribadi yang diberikan oleh Pengawas. Jangan membagikan token kepada siswa lain. Identitas dan hasil hanya dapat dilihat oleh Master Admin dan Pengawas.</footer>
 <script src="config.js"></script>
 <script>
 (()=>{
  const cfg=window.YOSHIDA_CONFIG||{};
  const url=cfg.SUPABASE_URL, key=cfg.SUPABASE_ANON_KEY;
  const $=id=>document.getElementById(id);
- let current=null, busy=false;
+ let current=null, busy=false, accessToken="";
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const status=(id,msg,type="")=>{const el=$(id);el.textContent=msg;el.className="status"+(type?" "+type:"");};
  async function api(payload){
@@ -55,12 +55,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
   return data;
  }
  $("lookupBtn").onclick=async()=>{
-  if(busy)return;const nis=$("nis").value.trim().toUpperCase();
-  if(!nis){status("lookupStatus","Masukkan NIS terlebih dahulu.","error");return}
+  if(busy)return;accessToken=$("accessToken").value.trim();
+  if(!accessToken){status("lookupStatus","Masukkan token akses terlebih dahulu.","error");return}
   busy=true;$("lookupBtn").disabled=true;$("lookupBtn").textContent="Memeriksa...";
   $("surveyCard").classList.add("hidden");$("studentInfo").classList.add("hidden");
   try{
-   current=await api({action:"lookup",nis});
+   current=await api({action:"lookup",access_token:accessToken});
    $("studentName").textContent=current.student.name;$("className").textContent=current.student.class_name;
    $("studentInfo").classList.remove("hidden");
    $("periodName").textContent=current.period.name+" · "+current.period.starts_on+" sampai "+current.period.ends_on;
@@ -69,7 +69,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
    if(!current.senseis.length)throw new Error("Belum ada Sensei yang ditugaskan pada kelas ini.");
    $("surveyCard").classList.remove("hidden");status("lookupStatus","Token valid. Silakan lanjutkan pengisian.");
   }catch(e){current=null;status("lookupStatus",e.message,"error")}
-  finally{busy=false;$("lookupBtn").disabled=false;$("lookupBtn").textContent="Periksa NIS"}
+  finally{busy=false;$("lookupBtn").disabled=false;$("lookupBtn").textContent="Periksa Token"}
  };
  $("submitBtn").onclick=async()=>{
   if(busy||!current)return;
@@ -79,13 +79,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
   if(missing){status("submitStatus","Masih ada pertanyaan wajib yang belum dijawab.","error");return}
   busy=true;$("submitBtn").disabled=true;$("submitBtn").textContent="Mengirim...";
   try{
-   const result=await api({action:"submit",nis:current.student.nis,sensei_email:sensei,answers,comment:$("comment").value});
+   const result=await api({action:"submit",access_token:accessToken,sensei_email:sensei,answers,comment:$("comment").value});
    status("submitStatus",result.message,"success");$("submitBtn").classList.add("hidden");
    document.querySelectorAll("#surveyCard input,#surveyCard select,#surveyCard textarea").forEach(el=>el.disabled=true);
   }catch(e){status("submitStatus",e.message,"error")}
   finally{busy=false;$("submitBtn").disabled=false;$("submitBtn").textContent="Kirim Jawaban"}
  };
- $("nis").addEventListener("keydown",e=>{if(e.key==="Enter")$("lookupBtn").click()});
+ $("accessToken").addEventListener("keydown",e=>{if(e.key==="Enter")$("lookupBtn").click()});
 })();
 </script>
 </body></html>
