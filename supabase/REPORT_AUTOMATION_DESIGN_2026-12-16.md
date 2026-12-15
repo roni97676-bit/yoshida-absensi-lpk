@@ -292,3 +292,16 @@ Tanggal: 16 Desember 2026
 - PDF server-side telah di-deploy sebagai endpoint; hasil render aktual masih perlu diuji langsung melalui browser Production. Kesamaan PDF manual yang telah disetujui pengguna sebelumnya berlaku untuk generator browser yang diuji, bukan otomatis bukti visual bahwa renderer server-side identik.
 - Tidak ada migration, tabel baru, RLS, Storage bucket, secret Gmail, atau email yang dibuat/dikirim. Data siswa tidak diubah.
 - GitHub `main` berubah sesuai permintaan pengguna. Production website melakukan deployment dari branch `main`.
+
+
+## 18. Perbaikan permission dan konfirmasi PDF server berhasil
+Tanggal: 16 Desember 2026
+- Pengujian pertama pada Production menunjukkan error `permission denied for table yg_discipline_weekly_scores`.
+- Investigasi menemukan tabel memiliki RLS aktif dan policy SELECT untuk `authenticated`, tetapi role `service_role` belum memiliki privilege SELECT pada tabel tersebut. Ini adalah privilege tabel, bukan kesalahan filter aplikasi.
+- Memperbaiki hanya privilege baca yang diperlukan dengan:
+  `GRANT SELECT ON TABLE public.yg_discipline_weekly_scores TO service_role;`
+- Verifikasi setelah grant: `has_table_privilege('service_role', ..., 'SELECT') = true`; RLS masih aktif; policy tetap satu; role `anon` tetap tidak memperoleh SELECT. Pengujian query sebagai role `service_role` berhasil membaca 14 baris.
+- Pengguna kemudian mengirim screenshot Production yang menunjukkan pesan "PDF berhasil dibuat oleh server dan belum dikirim." PDF gabungan Absensi + Nilai berhasil tampil di iframe, 2 halaman, untuk 28 siswa, ringkasan kehadiran 96%, dan rata-rata akademik 79.5.
+- Status endpoint pratinjau server-side: **berhasil dipanggil dan menghasilkan PDF pada Production**.
+- Email masih belum dikirim; tombol pengiriman laporan dan tes Gmail tetap nonaktif.
+- Perubahan database hanya privilege SELECT untuk `service_role`; tidak mengubah policy/RLS, struktur schema, atau isi data.
