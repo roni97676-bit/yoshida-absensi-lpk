@@ -199,7 +199,7 @@ Tabel konfigurasi tidak lagi membutuhkan kolom cron/next_run/recurrence. Simpan 
 - Mode pengiriman manual oleh Master Admin: **diputuskan**.
 - Tombol laporan aktual: halaman **Pengiriman Laporan**, di bawah pratinjau dan ringkasan.
 - Tombol uji email: kartu **Pengaturan Email & Uji Kirim**.
-- UI awal menu **Pengiriman Laporan** sudah ditambahkan pada `index.html` di branch `preview_tahap_12`; tampilan saat ini merupakan kerangka antarmuka saja. Filter, PDF, penerima, tombol uji/kirim, dan riwayat masih dinonaktifkan sampai backend selesai. Belum ada tabel, Storage bucket, fungsi backend, integrasi Gmail, atau email aktual yang dibuat.
+- UI menu **Pengiriman Laporan** sudah ditambahkan pada `index.html` di branch `preview_tahap_12`. Filter laporan dan pratinjau PDF awal telah diaktifkan di browser memakai snapshot data aplikasi. PDF belum dibuat di sisi server; penerima email baru tersimpan pada state halaman. Tombol kirim/uji email serta riwayat belum terhubung. Belum ada tabel, Storage bucket, fungsi backend, integrasi Gmail, atau email aktual yang dibuat.
 
 
 ## 14. Implementasi UI awal menu Pengiriman Laporan
@@ -211,3 +211,19 @@ Tanggal: 16 Desember 2026
 - Seluruh tombol dan field yang belum memiliki fungsi server dinonaktifkan serta diberi keterangan. Tidak ada klaim pengiriman aktif.
 - Verifikasi statis: seluruh marker menu, route, role gate, dan page function ditemukan tepat satu kali; script utama lolos pemeriksaan sintaks JavaScript `new Function(...)`.
 - Belum ada perubahan Supabase, konfigurasi Gmail, Storage, secret, atau pengiriman email. Production `main` tetap tidak diubah.
+
+
+## 15. Implementasi tahap berikut — filter laporan dan PDF pratinjau
+Tanggal: 16 Desember 2026
+- Form laporan pada menu Pengiriman Laporan sekarang mengambil opsi Batch dan Kelas dari snapshot data aplikasi; pilihan jenis laporan: Absensi, Nilai, Absensi + Nilai.
+- Pilihan periode aktif: satu bulan, dua minggu, seluruh periode batch, keseluruhan, dan rentang tanggal.
+- Jenis penilaian dan pencarian nama/NIS mengikuti pola filter pada Rekap Laporan.
+- Ringkasan jumlah siswa, rata-rata kehadiran, dan rata-rata akademik dihitung dari kelompok siswa yang sesuai filter.
+- Pemetaan kolom dan rumus menggunakan helper aplikasi yang sama (`an()`, `avg()`, `gl()`, `catT()`, `CATS`, `TYPES`) serta pemfilteran jenis nilai yang digunakan `laporan()`. PDF memuat seluruh siswa yang lolos filter; tabel di layar hanya menampilkan maksimum 20 baris.
+- Tombol **Pratinjau / Buat PDF** menghasilkan PDF di browser menggunakan jsPDF/AutoTable, membuka tab pratinjau, dan menyediakan tautan unduh. Tanda tangan mengikuti sensei penanggung jawab kelas dan Kepala Sensei seperti laporan manual.
+- URL object PDF lama dibersihkan saat filter berubah.
+- Penerima email dapat dimasukkan untuk rancangan alur; alamat dinormalisasi dan divalidasi formatnya di halaman. Belum disimpan ke database.
+- Tombol **Kirim Laporan Sekarang** dan **Kirim Tes Email** tetap nonaktif. Tidak ada koneksi Gmail, endpoint pengiriman, atau email terkirim.
+- Verifikasi statis terakhir: script utama lolos parsing sintaks JavaScript; menu tetap dibatasi untuk Master Admin.
+- **Batas penting:** PDF saat ini adalah generator pratinjau sisi browser untuk memvalidasi isi dan kesetaraan perhitungan, bukan generator server-side final yang akan dipakai layanan email. Tahap backend berikutnya masih perlu membuat renderer tepercaya, penyimpanan private, riwayat, dan endpoint pengiriman yang memvalidasi Master Admin di server.
+- Tidak ada DDL, migration, operasi tulis, perubahan RLS, Storage bucket, secret, Edge Function live, atau data siswa yang diubah. Branch produksi `main` tidak disentuh.
