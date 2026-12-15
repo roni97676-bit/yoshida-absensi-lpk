@@ -3446,6 +3446,17 @@ html body #root #app .yg-mobile-menu-backdrop.open{
   }
 }
 </style>
+<style id="yg-tahap11-hide-recap-filter-labels">
+/* Rekap Laporan — hilangkan hanya label di atas kontrol filter dan pencarian. */
+#root #app main#main .yg-report-filter-grid>.fld>span,
+#root #app main#main .yg-report-search-grid>.fld>span{
+  display:none!important;
+}
+#root #app main#main .yg-report-filter-grid>.fld,
+#root #app main#main .yg-report-search-grid>.fld{
+  gap:0!important;
+}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
