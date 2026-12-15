@@ -2348,7 +2348,7 @@ const senseiAssignedToClass=(classData,user=me)=>{
  const aliases=[user?.id,user?.email].filter(Boolean).map(v=>String(v).trim().toLowerCase());
  return refs.some(v=>aliases.includes(String(v??'').trim().toLowerCase()));
 };
-const canViewStudentRecord=student=>!!student&&(isMaster()||isPengawas()||senseiAssignedToClass(S.classes?.[student.classId]));
+const canViewStudentRecord=student=>!!student&&!!me&&(isMaster()||isPengawas()||me.role==='sensei');
 // Catatan terbaru: hanya Master Admin dan Sensei yang dapat mengedit.
 const canEditProfileNotes=()=>!!me&&(isMaster()||me.role==='sensei');
 document.addEventListener('click',e=>{
@@ -3284,7 +3284,7 @@ const dashboardSvgIcon=name=>`<svg viewBox="0 0 24 24" width="22" height="22" fi
 const DASH_IC={dash:dashboardSvgIcon('home'),abs:dashboardSvgIcon('calendar'),nilai:dashboardSvgIcon('star'),mon:dashboardSvgIcon('chart'),rekap:dashboardSvgIcon('file'),siswa:dashboardSvgIcon('users'),kelas:dashboardSvgIcon('school'),sensei:dashboardSvgIcon('user'),user:dashboardSvgIcon('user'),log:dashboardSvgIcon('clock')};
 function dash4(m){
  const F=window._D=window._D||{p:{k:'7d'},b:'',c:'',all:false};
- const masterView=isMaster(),supervisorView=isPengawas(),assignedOnly=!masterView&&!supervisorView;
+ const masterView=isMaster(),supervisorView=isPengawas(),assignedOnly=!masterView&&!supervisorView&&me?.role!=='sensei';
  const isSenseiView=!!me&&me.role==='sensei';
  const assignedClasses=assignedOnly?Object.entries(S.classes).filter(([,c])=>senseiAssignedToClass(c)):[];
  const assignedClassIds=new Set(assignedClasses.map(([id])=>id));
@@ -3756,7 +3756,7 @@ function addUnifiedProfileNote(nis){
 
 function mon3(m){
  const M=window._M=window._M||{b:'',c:'',q:'',p:{k:'all'}};
- const restrictedViewer=!isMaster()&&!isPengawas();
+ const restrictedViewer=!isMaster()&&!isPengawas()&&me?.role!=='sensei';
  const assignedClasses=restrictedViewer?Object.entries(S.classes).filter(([,c])=>senseiAssignedToClass(c)):[];
  const assignedClassIds=new Set(assignedClasses.map(([id])=>id));
  const assignedBatchIds=new Set(assignedClasses.map(([,c])=>c.batchId).filter(Boolean));
