@@ -201,9 +201,14 @@ function buildReport(data, r, today) {
   const subtitle = 'Batch: ' + summary.batch + '  |  Kelas: ' + summary.className + '  |  Periode: ' + summary.period + '  |  Siswa: ' + summary.students + '  |  Rata-rata kehadiran: ' + summary.attendance + '  |  Rata-rata akademik: ' + summary.academic + '  |  Jenis penilaian: ' + (r.gradeType === 'all' ? 'Semua jenis' : r.gradeType);
   return { title, subtitle, headers, rows, summary, senseiName: names.join(' / ') || 'Belum ditugaskan' };
 }
-function cleanText(value) { return String(value ?? '-').replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\u00a0/g, ' '); }
+function cleanText(value, font) {
+  const text = String(value ?? '-').replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\u00a0/g, ' ');
+  if (!font) return text;
+  try { font.encodeText(text); return text; } catch {}
+  return Array.from(text).map(char => { try { font.encodeText(char); return char; } catch { return '?'; } }).join('');
+}
 function wrapText(text, font, size, maxWidth) {
-  const words = cleanText(text).split(/\s+/), lines = []; let line = '';
+  const words = cleanText(text, font).split(/\s+/), lines = []; let line = '';
   for (const word of words) {
     const next = line ? line + ' ' + word : word;
     if (font.widthOfTextAtSize(next, size) <= maxWidth) line = next;
@@ -221,7 +226,7 @@ async function makePdf(report) {
   const pale = rgb(243/255,247/255,252/255), line = rgb(203/255,213/255,225/255), muted = rgb(105/255,115/255,130/255), black = rgb(40/255,40/255,40/255);
   const pages = []; let page = pdf.addPage([W,H]); pages.push(page);
   let cursor = H - 34;
-  const txt = (target, value, x, y, font, size, color = black) => target.drawText(cleanText(value), { x, y, font, size, color });
+  const txt = (target, value, x, y, font, size, color = black) => target.drawText(cleanText(value, font), { x, y, font, size, color });
   const heading = (target, first) => {
     txt(target,'LPK YOSHIDA GAKKOU',margin,H-28,bold,16,navy);
     txt(target,report.title,margin,H-49,bold,12,navy);
@@ -273,7 +278,7 @@ async function makePdf(report) {
   const printed = new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric'}).format(new Date());
   for (let i=0;i<pages.length;i++) {
     pages[i].drawLine({start:{x:margin,y:27},end:{x:W-margin,y:27},thickness:.45,color:line});
-    txt(pages[i],'Dicetak '+printed+' oleh sistem laporan LPK Yoshida Gakkou',margin,15,regular,7.3,muted);
+    txt(pages[i],'Dicetak '+printed+' oleh '+(report.printedBy || 'Master Admin'),margin,15,regular,7.3,muted);
     txt(pages[i],'Halaman '+(i+1)+' / '+pages.length,W-margin-90,15,regular,7.3,muted);
   }
   return await pdf.save();
@@ -293,7 +298,7 @@ Deno.serve(async req => {
     const {data:{user},error:authError}=await auth.auth.getUser(match[1]);
     if (authError || !user) return reply(req,{error:'Sesi login tidak valid atau sudah berakhir.'},401);
     const admin=createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false}});
-    const {data:profile,error:profileError}=await admin.from('app_users').select('id,active,is_master').eq('id',user.id).maybeSingle();
+    const {data:profile,error:profileError}=await admin.from('app_users').select('id,name,active,is_master').eq('id',user.id).maybeSingle();
     if (profileError || !profile || profile.is_master!==true || profile.active!==true) return reply(req,{error:'Akses ditolak: hanya Master Admin aktif yang boleh membuat pratinjau laporan.'},403);
     const body=await req.text();
     if (body.length>16000) return reply(req,{error:'Parameter laporan terlalu besar.'},413);
@@ -305,6 +310,7 @@ Deno.serve(async req => {
       admin.from('app_users').select('id,email,name').then(({data,error})=>{if(error)throw new Error('Gagal membaca data sensei: '+error.message);return data||[];})
     ]);
     const report=buildReport({students,classes,batches,attendance,grades,calendar,discipline,users:usersResult},filters,todayJst());
+    report.printedBy=String(profile.name || 'Master Admin');
     const pdf=await makePdf(report);
     const filename='Laporan-'+filters.type+'-'+todayJst()+'.pdf';
     return new Response(pdf,{status:200,headers:{...cors(req),'Content-Type':'application/pdf','Content-Disposition':'inline; filename="'+filename+'"','Content-Length':String(pdf.length),'X-Report-Student-Count':String(report.summary.students),'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'}});
