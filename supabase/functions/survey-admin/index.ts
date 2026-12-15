@@ -54,8 +54,8 @@ Deno.serve(async req=>{
    for(const c of classes){const refs=Array.isArray(c.data?.senseiIds)?c.data.senseiIds:[];for(const ref of refs){const key=String(ref).trim().toLowerCase();if(!eligible.has(key))eligible.set(key,new Set());for(const s of students){if(String(s.data?.classId||"")===c.id&&String(s.data?.status||"").toLowerCase()==="aktif")eligible.get(key)!.add(s.id);}}}
    const grouped=new Map<string,any>();
    for(const r of responses){const key=String(r.sensei_id).toLowerCase();if(!grouped.has(key))grouped.set(key,{sensei_id:r.sensei_id,sensei_name:r.sensei_name_snapshot,response_count:0,total:0,count:0,questions:{},comments:[],details:[]});const g=grouped.get(key);g.response_count++;g.details.push({nis:r.student_nis,name:r.student_name_snapshot,class_name:r.class_name_snapshot,submitted_at:r.submitted_at});if(r.comment)g.comments.push({nis:r.student_nis,name:r.student_name_snapshot,class_name:r.class_name_snapshot,comment:r.comment,submitted_at:r.submitted_at});}
-   for(const arow of answers){const r=responseById.get(arow.response_id);if(!r)continue;const g=grouped.get(String(r.sensei_id).toLowerCase());if(!g)continue;g.total+=Number(arow.score);g.count++;const qid=String(arow.question_id||arow.question_text_snapshot);if(!g.questions[qid])g.questions[qid]={question_id:arow.question_id,question_text:arow.question_text_snapshot,total:0,count:0};g.questions[qid].total+=Number(arow.score);g.questions[qid].count++;}
-   const summary=[...grouped.values()].map(g=>{const eligibleCount=eligible.get(String(g.sensei_id).toLowerCase())?.size||0;return {sensei_id:g.sensei_id,sensei_name:g.sensei_name,response_count:g.response_count,eligible_students:eligibleCount,participation:eligibleCount?Math.round(g.response_count/eligibleCount*100):0,average:g.count?Number((g.total/g.count).toFixed(2)):0,question_scores:Object.values(g.questions).map((q:any)=>({question_id:q.question_id,question_text:q.question_text,average:Number((q.total/q.count).toFixed(2)),answer_count:q.count})),comments:g.comments,details:g.details};});
+   for(const arow of answers){const r=responseById.get(arow.response_id);if(!r)continue;const g=grouped.get(String(r.sensei_id).toLowerCase());if(!g)continue;g.total+=Number(arow.score);g.count++;const qid=String(arow.question_id||arow.question_text_snapshot);if(!g.questions[qid])g.questions[qid]={question_id:arow.question_id,question_text:arow.question_text_snapshot,total:0,count:0,reasons:[]};g.questions[qid].total+=Number(arow.score);g.questions[qid].count++;if(arow.reason)g.questions[qid].reasons.push({nis:r.student_nis,name:r.student_name_snapshot,class_name:r.class_name_snapshot,reason:arow.reason,submitted_at:r.submitted_at});}
+   const summary=[...grouped.values()].map(g=>{const eligibleCount=eligible.get(String(g.sensei_id).toLowerCase())?.size||0;return {sensei_id:g.sensei_id,sensei_name:g.sensei_name,response_count:g.response_count,eligible_students:eligibleCount,participation:eligibleCount?Math.round(g.response_count/eligibleCount*100):0,average:g.count?Number((g.total/g.count).toFixed(2)):0,question_scores:Object.values(g.questions).map((q:any)=>({question_id:q.question_id,question_text:q.question_text,average:Number((q.total/q.count).toFixed(2)),answer_count:q.count,reasons:q.reasons})),comments:g.comments,details:g.details};});
    return out({period:pRes.data,questions:qRes.data||[],summary});
   }
   if(a.startsWith("period_")&&!master)return out({error:"Hanya Master Admin yang dapat mengelola periode."},403);
@@ -65,10 +65,26 @@ Deno.serve(async req=>{
    const {data:opened,error:oe}=await db.from("survey_periods").select("id").eq("status","open").limit(1);if(oe)throw oe;if(opened?.length)return out({error:"Tutup periode yang sedang terbuka sebelum membuat periode baru."},409);
    const {data,error}=await db.from("survey_periods").insert({name,starts_on:start,ends_on:end,status:"draft",created_by:me.id}).select().single();if(error)throw error;return out({period:data});
   }
+  if(a==="period_delete"){
+   if(!master)return out({error:"Hanya Master Admin yang dapat menghapus periode."},403);
+   const id=String(b.id||"");if(!id)return out({error:"Periode wajib dipilih."},400);
+   const {data:p,error:pe}=await db.from("survey_periods").select("id").eq("id",id).maybeSingle();if(pe)throw pe;if(!p)return out({error:"Periode tidak ditemukan."},404);
+   const {error}=await db.rpc("yg_survey_delete_period",{p_period_id:id});if(error)throw error;
+   return out({success:true});
+  }
   if(a==="period_status"){
    const id=String(b.id||""),status=String(b.status||"");if(!["draft","open","closed"].includes(status))return out({error:"Status tidak valid."},400);
    if(status==="open"){const {data,error}=await db.from("survey_periods").select("id").eq("status","open").neq("id",id).limit(1);if(error)throw error;if(data?.length)return out({error:"Masih ada periode lain yang terbuka."},409);}
    const {data,error}=await db.from("survey_periods").update({status,updated_at:new Date().toISOString()}).eq("id",id).select().single();if(error)throw error;return out({period:data});
+  }
+  if(a==="question_seed_defaults"){
+   if(!master)return out({error:"Hanya Master Admin yang dapat memasukkan pertanyaan standar."},403);
+   const period_id=String(b.period_id||"");if(!period_id)return out({error:"Periode wajib dipilih."},400);
+   const {data:p,error:pe}=await db.from("survey_periods").select("status").eq("id",period_id).maybeSingle();if(pe)throw pe;if(!p)return out({error:"Periode tidak ditemukan."},404);if(p.status==="closed")return out({error:"Periode sudah ditutup."},409);
+   const {count,error:ce}=await db.from("survey_questions").select("id",{count:"exact",head:true}).eq("period_id",period_id);if(ce)throw ce;if((count||0)>0)return out({error:"Periode ini sudah memiliki pertanyaan. Pertanyaan standar hanya dapat dimasukkan jika masih kosong."},409);
+   const defaults=["Apakah Sensei menjelaskan materi pelajaran dengan jelas dan mudah dipahami?","Apakah Sensei menguasai materi yang diajarkan?","Apakah Sensei mengajar sesuai jadwal dan menggunakan waktu belajar dengan baik?","Apakah Sensei memberikan kesempatan kepada siswa untuk bertanya?","Apakah Sensei menjawab pertanyaan siswa dengan jelas dan sabar?","Apakah Sensei memperlakukan seluruh siswa secara adil tanpa membeda-bedakan?","Apakah Sensei bersikap sopan, ramah, dan menghargai siswa?","Apakah Sensei memberikan koreksi dan arahan ketika siswa melakukan kesalahan?","Apakah Sensei membantu meningkatkan kemampuan Bahasa Jepang dan pemahaman siswa?","Apakah metode mengajar Sensei membuat siswa termotivasi untuk belajar?"];
+   const rows=defaults.map((question_text:string,i:number)=>({period_id,question_text,position:i+1,is_active:true,is_required:true,created_by:me.id,updated_by:me.id}));
+   const {data,error}=await db.from("survey_questions").insert(rows).select();if(error)throw error;return out({success:true,count:data?.length||0});
   }
   if(a==="question_save"){
    const id=String(b.id||""),period_id=String(b.period_id||""),question_text=String(b.question_text||"").trim();if(!period_id||!question_text)return out({error:"Pertanyaan dan periode wajib diisi."},400);
@@ -89,5 +105,5 @@ Deno.serve(async req=>{
    const {error}=await db.rpc("yg_survey_reorder_questions",{p_period_id:period_id,p_question_ids:b.ids,p_updated_by:me.id});if(error){if(error.message?.includes("INVALID_ORDER"))return out({error:"Daftar urutan pertanyaan tidak valid."},400);if(error.message?.includes("PERIOD_CLOSED"))return out({error:"Periode sudah ditutup."},409);throw error;}return out({success:true});
   }
   return out({error:"Aksi tidak dikenal."},400);
- }catch(e){console.error("survey-admin",e);return out({error:"Kesalahan server saat mengelola angket."},500);}
+ }catch(e){console.error("survey-admin",e);const message=typeof e?.message==="string"?e.message:"Kesalahan server saat mengelola angket.";return out({error:message.slice(0,300)},500);}
 });
