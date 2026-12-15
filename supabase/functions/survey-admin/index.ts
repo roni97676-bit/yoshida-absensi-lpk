@@ -23,39 +23,23 @@ Deno.serve(async req=>{
    const [p,q]=await Promise.all([db.from("survey_periods").select("*").order("starts_on",{ascending:false}),db.from("survey_questions").select("*").order("position")]);
    if(p.error)throw p.error;if(q.error)throw q.error;return out({periods:p.data||[],questions:q.data||[],master});
   }
-  if(a==="token_issue"){
-   if(!master)return out({error:"Hanya Master Admin yang dapat membuat token akses siswa."},403);
-   const nis=String(b.nis||"").trim().toUpperCase();
-   if(!nis||nis.length>40)return out({error:"NIS tidak valid."},400);
-   const {data:student,error:studentErr}=await db.from("app_docs").select("id,data").eq("collection","students").eq("id",nis).maybeSingle();
-   if(studentErr)throw studentErr;
-   if(!student||String(student.data?.status||"").toLowerCase()!=="aktif")return out({error:"Siswa tidak ditemukan atau tidak aktif."},404);
-   const token=newAccessToken(),token_hash=await sha256(token),now=new Date().toISOString();
-   const {error}=await db.from("survey_student_tokens").upsert({student_nis:nis,token_hash,created_by:me.id,created_at:now,updated_at:now,revoked_at:null},{onConflict:"student_nis"});
-   if(error)throw error;
-   return out({token,student:{nis,name:student.data?.name||"",class_id:student.data?.classId||""},message:"Token dibuat. Simpan dan bagikan secara pribadi kepada siswa; token lama sudah tidak berlaku."});
-  }
   if(a==="report"){
    const periodId=String(b.period_id||"");
    if(!periodId)return out({error:"Pilih periode angket."},400);
-   const [pRes,rRes,qRes,sRes,cRes]=await Promise.all([
+   const [pRes,rRes,qRes]=await Promise.all([
     db.from("survey_periods").select("*").eq("id",periodId).single(),
-    db.from("survey_responses").select("*").eq("period_id",periodId).order("submitted_at",{ascending:false}),
-    db.from("survey_questions").select("*").eq("period_id",periodId).order("position"),
-    db.from("app_docs").select("id,data").eq("collection","students"),
-    db.from("app_docs").select("id,data").eq("collection","classes")
+    db.from("survey_responses").select("id,sensei_id,sensei_name_snapshot,submitted_at").eq("period_id",periodId).order("submitted_at",{ascending:false}),
+    db.from("survey_questions").select("*").eq("period_id",periodId).order("position")
    ]);
-   for(const x of [pRes,rRes,qRes,sRes,cRes])if(x.error)throw x.error;
-   const responses=rRes.data||[],responseIds=responses.map((x:any)=>x.id);
+   for(const x of [pRes,rRes,qRes])if(x.error)throw x.error;
+   const responses=rRes.data||[], ids=responses.map((x:any)=>x.id);
    let answers:any[]=[];
-   if(responseIds.length){const {data,error}=await db.from("survey_answers").select("*").in("response_id",responseIds);if(error)throw error;answers=data||[];}
+   if(ids.length){const {data,error}=await db.from("survey_answers").select("*").in("response_id",ids);if(error)throw error;answers=data||[];}
+   const groups=new Map<string,any>();
+   for(const r of responses){const key=String(r.sensei_id).toLowerCase();if(!groups.has(key))groups.set(key,{sensei_id:r.sensei_id,sensei_name:r.sensei_name_snapshot,response_count:0,total:0,count:0,questions:{}});groups.get(key).response_count++;}
    const responseById=new Map(responses.map((x:any)=>[x.id,x]));
-   const students=sRes.data||[],classes=cRes.data||[],eligible=new Map<string,Set<string>>();
-   for(const c of classes){const refs=Array.isArray(c.data?.senseiIds)?c.data.senseiIds:[];for(const ref of refs){const key=String(ref).trim().toLowerCase();if(!eligible.has(key))eligible.set(key,new Set());for(const s of students){if(String(s.data?.classId||"")===c.id&&String(s.data?.status||"").toLowerCase()==="aktif")eligible.get(key)!.add(s.id);}}}
-   const grouped=new Map<string,any>();
-   for(const r of responses){const key=String(r.sensei_id).toLowerCase();if(!grouped.has(key))grouped.set(key,{sensei_id:r.sensei_id,sensei_name:r.sensei_name_snapshot,response_count:0,total:0,count:0,questions:{},comments:[],details:[]});const g=grouped.get(key);g.response_count++;g.details.push({nis:r.student_nis,name:r.student_name_snapshot,class_name:r.class_name_snapshot,submitted_at:r.submitted_at});if(r.comment)g.comments.push({nis:r.student_nis,name:r.student_name_snapshot,class_name:r.class_name_snapshot,comment:r.comment,submitted_at:r.submitted_at});}
-   for(const arow of answers){const r=responseById.get(arow.response_id);if(!r)continue;const g=grouped.get(String(r.sensei_id).toLowerCase());if(!g)continue;g.total+=Number(arow.score);g.count++;const qid=String(arow.question_id||arow.question_text_snapshot);if(!g.questions[qid])g.questions[qid]={question_id:arow.question_id,question_text:arow.question_text_snapshot,total:0,count:0,reasons:[]};g.questions[qid].total+=Number(arow.score);g.questions[qid].count++;if(arow.reason)g.questions[qid].reasons.push({nis:r.student_nis,name:r.student_name_snapshot,class_name:r.class_name_snapshot,reason:arow.reason,submitted_at:r.submitted_at});}
-   const summary=[...grouped.values()].map(g=>{const eligibleCount=eligible.get(String(g.sensei_id).toLowerCase())?.size||0;return {sensei_id:g.sensei_id,sensei_name:g.sensei_name,response_count:g.response_count,eligible_students:eligibleCount,participation:eligibleCount?Math.round(g.response_count/eligibleCount*100):0,average:g.count?Number((g.total/g.count).toFixed(2)):0,question_scores:Object.values(g.questions).map((q:any)=>({question_id:q.question_id,question_text:q.question_text,average:Number((q.total/q.count).toFixed(2)),answer_count:q.count,reasons:q.reasons})),comments:g.comments,details:g.details};});
+   for(const arow of answers){const r=responseById.get(arow.response_id);if(!r)continue;const g=groups.get(String(r.sensei_id).toLowerCase());if(!g)continue;g.total+=Number(arow.score);g.count++;const key=String(arow.question_id||arow.question_text_snapshot);if(!g.questions[key])g.questions[key]={question_id:arow.question_id,question_text:arow.question_text_snapshot,total:0,count:0,reasons:[]};g.questions[key].total+=Number(arow.score);g.questions[key].count++;if(arow.reason)g.questions[key].reasons.push(arow.reason);}
+   const summary=[...groups.values()].map(g=>({sensei_id:g.sensei_id,sensei_name:g.sensei_name,response_count:g.response_count,average:g.count?Number((g.total/g.count).toFixed(2)):0,question_scores:Object.values(g.questions).map((q:any)=>({question_id:q.question_id,question_text:q.question_text,average:Number((q.total/q.count).toFixed(2)),answer_count:q.count,reasons:q.reasons}))}));
    return out({period:pRes.data,questions:qRes.data||[],summary});
   }
   if(a.startsWith("period_")&&!master)return out({error:"Hanya Master Admin yang dapat mengelola periode."},403);
