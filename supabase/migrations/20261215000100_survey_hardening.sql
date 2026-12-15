@@ -10,6 +10,41 @@ create table if not exists public.survey_student_tokens (
   revoked_at timestamptz
 );
 
+
+create table if not exists public.survey_access_rate_limits (
+  key_hash text not null,
+  window_start timestamptz not null,
+  hit_count integer not null default 1 check (hit_count > 0),
+  primary key (key_hash, window_start)
+);
+alter table public.survey_access_rate_limits enable row level security;
+revoke all on public.survey_access_rate_limits from anon, authenticated;
+grant all on public.survey_access_rate_limits to service_role;
+
+create or replace function public.yg_survey_allow_request(p_key_hash text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare
+  v_window timestamptz := date_bin('15 minutes', now(), timestamptz '2000-01-01');
+  v_hits integer;
+begin
+  if p_key_hash is null or length(p_key_hash) <> 64 then return false; end if;
+  delete from public.survey_access_rate_limits
+  where window_start < now() - interval '1 day';
+  insert into public.survey_access_rate_limits(key_hash, window_start, hit_count)
+  values (p_key_hash, v_window, 1)
+  on conflict (key_hash, window_start)
+  do update set hit_count = public.survey_access_rate_limits.hit_count + 1
+  returning hit_count into v_hits;
+  return v_hits <= 30;
+end;
+$;
+revoke all on function public.yg_survey_allow_request(text) from public, anon, authenticated;
+grant execute on function public.yg_survey_allow_request(text) to service_role;
+
 alter table public.survey_student_tokens enable row level security;
 revoke all on public.survey_student_tokens from anon, authenticated;
 grant all on public.survey_student_tokens to service_role;
