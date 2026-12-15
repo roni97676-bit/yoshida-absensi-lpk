@@ -160,3 +160,10 @@ Rancangan sementara yang disarankan:
 - Batas 100 penerima/hari untuk Gmail konsumen dapat cukup untuk pengiriman laporan berkala berskala kecil, tetapi harus dibandingkan dengan jumlah penerima aktual sebelum persetujuan produksi.
 
 Dokumentasi resmi: Google Apps Script MailApp (attachment dan sender options), Apps Script quotas, Apps Script web app execution identity, Gmail API scope classification, dan Cloudflare Email Sending domain onboarding.
+
+
+## 12. Status mailbox pengirim (16 Desember 2026)
+- Pengguna menunjuk `roni97676@gmail.com` sebagai calon mailbox pengirim.
+- Alamat mailbox sengaja tidak ditanam di repository atau source code. Nilai sender akan dikonfigurasi pada provider setelah proses otorisasi akun diselesaikan.
+- Status: alamat calon pengirim sudah diberikan; izin penggunaan untuk pengiriman laporan LPK, akses Apps Script, deployment Web App, dan uji kirim masih belum dilakukan.
+- Tidak ada akses ke mailbox yang diperoleh hanya dari penyebutan alamat. Jangan menganggap akun telah terhubung atau mengirim email.
