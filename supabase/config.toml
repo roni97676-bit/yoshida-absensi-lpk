@@ -6,3 +6,6 @@ verify_jwt = false
 
 [functions.survey-admin]
 verify_jwt = false
+
+[functions.report-preview]
+verify_jwt = true
