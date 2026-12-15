@@ -4001,7 +4001,7 @@ function laporan(m){
  const renderRecapPrint=(w,list,extra='')=>{
   const summary=recapSummary(list),sign=recapSignatureMeta(list);
   const subtitle=makeSubtitle(list)+(extra?'  |  '+extra:'');
-  const reportDate=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Tokyo',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+  const reportDate=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric'}).format(new Date());
   const metric=(label,value)=>`<div class="metric"><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
   const summaryHtml=[
    metric('Batch',summary.batch),
