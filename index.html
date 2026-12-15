@@ -2347,6 +2347,8 @@ const senseiAssignedToClass=(classData,user=me)=>{
  return refs.some(v=>aliases.includes(String(v??'').trim().toLowerCase()));
 };
 const canViewStudentRecord=student=>!!student&&(isMaster()||isPengawas()||senseiAssignedToClass(S.classes?.[student.classId]));
+// Catatan terbaru: hanya Master Admin dan Sensei yang dapat mengedit.
+const canEditProfileNotes=()=>!!me&&(isMaster()||me.role==='sensei');
 document.addEventListener('click',e=>{
  const b=e.target.closest('#ygThemeToggle');if(!b)return;
  const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
