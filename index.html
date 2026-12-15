@@ -2978,8 +2978,6 @@ function monDetail(n,mo,pl_){
   <div class='row' style='margin:10px 0 0;gap:7px'>${ST.map(k=>`<span class='tag' style='background:${SC[k]}'>${SN[k]}: ${a.at[k]}</span>`).join(' ')}</div>
  </div>
 
-
- const categoryHTML=Object.entries(a.cats).map(([c,v])=>'<tr><td>'+esc(c)+'</td><td>'+fm(v)+'</td><td>'+gl(v)+'</td></tr>').join('')||'<tr><td colspan="3" class="mu">Belum ada nilai.</td></tr>';
  <div class='yg-profile-history-grid'>
   <details class='card yg-profile-history-panel' open>
    <summary style='cursor:pointer;font-weight:700'>Riwayat Absensi (${attendanceRows.length})</summary>
@@ -2993,7 +2991,7 @@ function monDetail(n,mo,pl_){
    <div class='yg-profile-table-scroll' style='margin-top:10px'>
     <table class='yg-profile-grade-table'><tr><th>Tanggal</th><th>Kategori</th><th>Jenis</th><th>Ujian / Materi</th><th>Nilai</th><th>Catatan</th><th>Dinilai oleh</th></tr>${gradeHTML}</table>
    </div>
-   <div style='margin-top:12px;padding:0 8px 8px'><b>Rata-rata per kategori</b><div class='tw'><table><tr><th>Kategori</th><th>Rata-rata</th><th>Predikat</th></tr>${categoryHTML}</table></div></div>
+   <div style='margin-top:12px;padding:0 8px 8px'><b>Rata-rata per kategori</b><div class='tw'><table><tr><th>Kategori</th><th>Rata-rata</th><th>Predikat</th></tr>${Object.entries(a.cats).map(([c,v])=>'<tr><td>'+esc(c)+'</td><td>'+fm(v)+'</td><td>'+gl(v)+'</td></tr>').join('')||'<tr><td colspan="3" class="mu">Belum ada nilai.</td></tr>'}</table></div></div>
    ${limited(gradeRows.length,'penilaian')}
   </details>
  </div>
