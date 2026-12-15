@@ -2880,6 +2880,68 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 }
 </style>
 
+
+<style id="yg-report-type-theme-fix-20261215">
+/* Rekap Laporan: add assessment-type filter without compressing desktop controls. */
+#app main#main .yg-report-filter-grid{
+ display:grid!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ gap:10px!important;
+ align-items:end!important;
+}
+#app main#main .yg-report-filter-grid>.fld{min-width:0!important;width:100%!important}
+#app main#main .yg-report-filter-grid select{width:100%!important;min-width:0!important}
+#app main#main .yg-report-filter-grid select:disabled{opacity:.58!important;cursor:not-allowed!important}
+@media(max-width:1100px){
+ #app main#main .yg-report-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+ #app main#main .yg-report-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:560px){
+ #app main#main .yg-report-filter-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+/* Restore the same accessible light/dark switch on every module header. */
+#root #app main#main .yg-module-ph .yg-theme-toggle{
+ position:relative!important;display:block!important;flex:0 0 96px!important;
+ width:96px!important;min-width:96px!important;max-width:96px!important;
+ height:50px!important;min-height:50px!important;padding:0!important;
+ border:2px solid #214d7d!important;border-radius:999px!important;
+ background:#09284d!important;box-shadow:none!important;cursor:pointer!important;
+ overflow:hidden!important;
+}
+#root #app main#main .yg-module-ph .yg-theme-sun,
+#root #app main#main .yg-module-ph .yg-theme-moon{
+ position:absolute!important;top:50%!important;z-index:1!important;
+ transform:translateY(-50%)!important;font-size:18px!important;line-height:1!important;
+ pointer-events:none!important;
+}
+#root #app main#main .yg-module-ph .yg-theme-sun{left:10px!important;color:#f2c36d!important}
+#root #app main#main .yg-module-ph .yg-theme-moon{right:10px!important;color:#f4f7ff!important}
+#root #app main#main .yg-module-ph .yg-theme-knob{
+ position:absolute!important;z-index:2!important;top:4px!important;left:4px!important;
+ display:block!important;width:38px!important;height:38px!important;border-radius:50%!important;
+ background:#fff!important;box-shadow:0 2px 7px rgba(0,0,0,.2)!important;
+ transition:left .2s ease!important;
+}
+#root #app main#main .yg-module-ph .yg-theme-knob:after{
+ content:"☀";position:absolute!important;inset:0!important;display:grid!important;
+ place-items:center!important;color:#e5a52c!important;font-size:21px!important;line-height:1!important;
+}
+#root #app main#main .yg-module-ph .yg-theme-toggle[data-mode="dark"] .yg-theme-knob{left:50px!important}
+#root #app main#main .yg-module-ph .yg-theme-toggle[data-mode="dark"] .yg-theme-knob:after{content:"☾";color:#193b62!important;font-size:24px!important}
+#root #app main#main .yg-module-ph .yg-theme-toggle[data-mode="dark"] .yg-theme-sun{opacity:.18!important}
+#root #app main#main .yg-module-ph .yg-theme-toggle[data-mode="dark"] .yg-theme-moon{opacity:.9!important}
+@media(max-width:820px){
+ #root #app main#main .yg-module-ph .phr{width:100%!important;justify-content:space-between!important}
+ #root #app main#main .yg-module-ph .yg-theme-toggle{flex:0 0 88px!important;width:88px!important;min-width:88px!important;max-width:88px!important}
+ #root #app main#main .yg-module-ph .yg-theme-toggle[data-mode="dark"] .yg-theme-knob{left:42px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #root #app main#main .yg-module-ph .yg-theme-knob{transition:none!important}
+}
+</style>
+
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
@@ -3202,7 +3264,21 @@ function an(n,mo){
  const discipline=avg(weekly.map(x=>Number(x.score)));
  return{at,pct,G,cats,catCounts,av,discipline,disciplineWeeks:weekly.length};
 }
-function rec(a){const r=[];if(a.pct!==null&&a.pct<80)r.push('Kehadiran di bawah standar 80%: hubungi siswa dan cari penyebab ketidakhadiran.');const lo=Object.entries(a.cats).sort((x,y)=>x[1]-y[1])[0];if(lo&&lo[1]<80)r.push('Perkuat kategori '+lo[0]+' (rata-rata '+lo[1]+'): beri latihan tambahan.');if(!r.length)r.push('Pertahankan kinerja saat ini.');return r}
+function rec(a){
+ const r=[],hasAcademic=Array.isArray(a.G)&&a.G.length>0;
+ if(a.pct!==null&&a.pct<80)r.push('Kehadiran di bawah standar 80%: hubungi siswa dan cari penyebab ketidakhadiran.');
+ if(hasAcademic){
+  const lo=Object.entries(a.cats||{}).filter(([,v])=>Number.isFinite(Number(v))).sort((x,y)=>x[1]-y[1])[0];
+  if(lo&&lo[1]<80)r.push('Perkuat kategori '+lo[0]+' (rata-rata '+lo[1]+'): beri latihan tambahan.');
+ }else{
+  r.push('Data akademik belum cukup untuk memberikan rekomendasi.');
+ }
+ if(!r.length){
+  if(a.pct===null)r.push('Data kehadiran belum tersedia pada periode ini. Kinerja akademik berdasarkan nilai yang tercatat.');
+  else r.push('Pertahankan kinerja saat ini.');
+ }
+ return r;
+}
 
 function pdf(title,sub,secs,fname,ori,meta={}){
  if(!window.jspdf||!dl){toast('PDF belum siap. Muat ulang halaman lalu coba lagi.');return}
@@ -3254,8 +3330,8 @@ const addD=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
 const addM=(d,n)=>{const x=new Date(Date.parse(d));x.setUTCMonth(x.getUTCMonth()+n);return addD(x.toISOString().slice(0,10),-1)};
 const inM=(d,mo)=>!mo||(typeof mo==='string'?d.startsWith(mo):(d>=mo.from&&d<=mo.to));
 function laporan(m){
- const r=window._lr=window._lr||{t:'gab',cid:'',batch:'',m:'bulan',mo:month(),len:4,q:'',selected:{}};
- if(!r.m)r.m='bulan';if(!r.len)r.len=4;if(!r.selected)r.selected={};
+ const r=window._lr=window._lr||{t:'gab',cid:'',batch:'',m:'bulan',mo:month(),len:4,q:'',kind:'all',selected:{}};
+ if(!r.m)r.m='bulan';if(!r.len)r.len=4;if(!r.kind)r.kind='all';if(!r.selected)r.selected={};
  const ds=[...Object.values(S.att).map(a=>a.date),...Object.values(S.grades).filter(g=>g.category!=='Sikap & Kedisiplinan').map(g=>g.date)].sort(),k1=pk(today()),k0=ds.length?Math.min(pk(ds[0]),k1):k1;
  const wk=[];for(let k=k1;k>=Math.max(k0,k1-60);k--)wk.push(k);
  if(r.w===undefined||!wk.includes(r.w))r.w=k1;
@@ -3277,7 +3353,19 @@ function laporan(m){
   (!r.batch||S.classes[s.classId]?.batchId===r.batch)&&
   (!q||String(nis).toLocaleLowerCase('id').includes(q)||String(s.name||'').toLocaleLowerCase('id').includes(q))
  ).sort((a,b)=>a[1].name.localeCompare(b[1].name));
- const A=ss.map(([n,s])=>({n,s,a:an(n,rng)}));
+ const reportAnalysis=(nis,period)=>{
+  const base=an(nis,period);
+  const G=base.G.filter(g=>r.kind==='all'||String(g.type||'')===r.kind);
+  const cats={},catCounts={};
+  G.forEach(g=>{
+   const category=String(g.category||'Lainnya');
+   (cats[category]=cats[category]||[]).push(Number(g.score));
+   catCounts[category]=(catCounts[category]||0)+1;
+  });
+  Object.keys(cats).forEach(k=>cats[k]=avg(cats[k]));
+  return {...base,G,cats,catCounts,av:avg(G.map(g=>Number(g.score)))};
+ };
+ const A=ss.map(([n,s])=>({n,s,a:reportAnalysis(n,rng)}));
  const head=r.t==='abs'?['NIS','Nama','Kelas','H','I','S','A','L','% Hadir','Kategori']:r.t==='nilai'?['NIS','Nama','Kelas',...CATS,'Rata-rata Akademik','Predikat','Rata-rata Disiplin']:['NIS','Nama','Kelas','H','I','S','A','L','% Hadir','Rata-rata Akademik','Predikat','Rata-rata Disiplin'];
  const row=x=>{const a=x.a,b=[x.n,x.s.name,cls(x.s.classId)],pc=a.pct===null?'-':a.pct+'%';return r.t==='abs'?[...b,a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,pc,catT(a.pct)]:r.t==='nilai'?[...b,...CATS.map(c=>a.cats[c]??'-'),a.av??'-',gl(a.av),a.discipline??'-']:[...b,a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,pc,a.av??'-',gl(a.av),a.discipline??'-']};
  const rows=A.map(row);
@@ -3306,7 +3394,8 @@ function laporan(m){
    '  |  Periode: '+v.period+
    '  |  Siswa: '+v.students+
    '  |  Rata-rata kehadiran: '+v.attendance+
-   '  |  Rata-rata akademik: '+v.academic;
+   '  |  Rata-rata akademik: '+v.academic+
+   '  |  Jenis penilaian: '+(r.kind==='all'?'Semua jenis':r.kind);
  };
  const summary=recapSummary(A);
  const sub=makeSubtitle(A);
@@ -3323,6 +3412,7 @@ function laporan(m){
  <label class='fld'><span>Batch</span><select id='rbatch'>${op('','Semua Batch',!r.batch)}${bs.map(b=>op(b,bName(b),b===r.batch)).join('')}</select></label>
  <label class='fld'><span>Kelas</span><select id='rk'>${op('','Semua Kelas',!r.cid)}${classes.map(([i,c])=>op(i,c.name,i===r.cid)).join('')}</select></label>
  <label class='fld'><span>Periode</span><select id='rm'>${op('2minggu','Per 2 minggu',r.m==='2minggu')}${op('bulan','Per 1 bulan',r.m==='bulan')}${op('batch','Per batch / periode',r.m==='batch')}${op('semua','Keseluruhan',r.m==='semua')}${op('rentang','Rentang tanggal',r.m==='rentang')}</select></label>
+ <label class='fld'><span>Jenis penilaian</span><select id='rkind' ${r.t==='abs'?'disabled':''}>${op('all','Semua jenis',r.kind==='all')}${TYPES.map(t=>op(t,t,r.kind===t)).join('')}</select></label>
  </div>
  <div class='grid yg-report-search-grid' style='grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end;margin:0'>
  <label class='fld'><span>Pencarian siswa</span><input id='rq' type='search' placeholder='Cari nama siswa atau NIS...' value='${esc(r.q||'')}'></label>
@@ -3501,17 +3591,18 @@ function laporan(m){
 
 </style></head><body><h1>LPK YOSHIDA GAKKOU</h1><h2>${esc(TT)}</h2><p>${esc(subSel)}</p><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
  $('#rprintselected').onclick=printSelected;
- $('#rpdfselected').onclick=async()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}try{await refreshDisciplineWeeklyCache();const live=chosen.map(x=>({...x,a:an(x.n,rng)}));const subSel=makeSubtitle(live)+'  |  Siswa dipilih: '+live.length;pdf(TT,subSel,[{head,rows:live.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}};
+ $('#rpdfselected').onclick=async()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}try{await refreshDisciplineWeeklyCache();const live=chosen.map(x=>({...x,a:reportAnalysis(x.n,rng)}));const subSel=makeSubtitle(live)+'  |  Siswa dipilih: '+live.length;pdf(TT,subSel,[{head,rows:live.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}};
  const apply=()=>{dirty=false;render()};
  $('#rt').onchange=e=>{r.t=e.target.value;r.selected={};apply()};
  $('#rbatch').onchange=e=>{r.batch=e.target.value;r.cid='';r.selected={};apply()};
  $('#rk').onchange=e=>{r.cid=e.target.value;r.selected={};apply()};
  $('#rm').onchange=e=>{r.m=e.target.value;r.selected={};if(r.m==='rentang'){r.from=rangeStart;r.to=rangeEnd}apply()};
+ $('#rkind').onchange=e=>{r.kind=e.target.value||'all';r.selected={};apply()};
  $('#rq').oninput=e=>{r.q=e.target.value;r.selected={};const pos=e.target.selectionStart;render();const n=$('#rq');if(n){n.focus();n.setSelectionRange(pos,pos)}};
  $('#rfrom').onchange=e=>{r.from=e.target.value;r.m='rentang';r.selected={};apply()};
  $('#rto').onchange=e=>{r.to=e.target.value;r.m='rentang';r.selected={};apply()};
  $('#pr').onclick=()=>print();
- if($('#pd'))$('#pd').onclick=async()=>{try{await refreshDisciplineWeeklyCache();const live=A.map(x=>({...x,a:an(x.n,rng)}));pdf(TT,makeSubtitle(live),[{head,rows:live.map(row)}],'Laporan-'+r.t+'-'+r.m+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}}
+ if($('#pd'))$('#pd').onclick=async()=>{try{await refreshDisciplineWeeklyCache();const live=A.map(x=>({...x,a:reportAnalysis(x.n,rng)}));pdf(TT,makeSubtitle(live),[{head,rows:live.map(row)}],'Laporan-'+r.t+'-'+r.m+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}}
 }
 const BL={januari:1,februari:2,maret:3,april:4,mei:5,juni:6,juli:7,agustus:8,september:9,oktober:10,november:11,desember:12};
 function nd(v){v=String(v??'').trim();if(!v)return '';let m;if(m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');if(m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/)){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}if(m=v.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/)){const k=BL[m[2].toLowerCase()];if(k)return m[3]+'-'+String(k).padStart(2,'0')+'-'+m[1].padStart(2,'0')}return ''}
@@ -3698,7 +3789,7 @@ function ph(t){
    <div class='usr'><span class='av'>${esc((me.name||'?').trim().charAt(0).toUpperCase())}</span><div><b>${esc(me.name)}</b><small>${esc(me.email||roleLabel(me))}</small></div></div>
    ${dashboard?`<button type='button' class='yg-cal-launch' id='ygCalOpen'><span class='yg-cal-icon' aria-hidden='true'><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 3v4M17 3v4M3 10h18M7 14h3M7 17h3M14 14h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class='yg-cal-label'>Kalender & Agenda</span></button>`:''}
   </div>
-  ${dashboard?`<button type='button' class='yg-theme-toggle' id='ygThemeToggle' data-mode='${mode}' role='switch' aria-checked='${mode==='dark'?'true':'false'}' aria-label='Ganti mode terang atau gelap' title='${mode==='dark'?'Mode gelap aktif':'Mode terang aktif'}'><span class='yg-theme-sun' aria-hidden='true'>☀</span><span class='yg-theme-moon' aria-hidden='true'>☾</span><span class='yg-theme-knob' aria-hidden='true'></span></button>`:''}
+  <button type='button' class='yg-theme-toggle' id='ygThemeToggle' data-mode='${mode}' role='switch' aria-checked='${mode==='dark'?'true':'false'}' aria-label='Ganti mode terang atau gelap' title='${mode==='dark'?'Mode gelap aktif':'Mode terang aktif'}'><span class='yg-theme-sun' aria-hidden='true'>☀</span><span class='yg-theme-moon' aria-hidden='true'>☾</span><span class='yg-theme-knob' aria-hidden='true'></span></button>
   <button type='button' id='ygDesktopMenuBtn' class='yg-header-menu' aria-haspopup='dialog' aria-controls='ygMobileMenu'><span aria-hidden='true'>☰</span> Menu</button>
  </div></div>`;
 }
