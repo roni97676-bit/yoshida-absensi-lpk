@@ -4094,7 +4094,24 @@ tr{break-inside:avoid;page-break-inside:avoid}
 .footer{margin-top:12px;padding-top:6px;border-top:1px solid #dbe5f1;color:#7b8797;font-size:7.5pt}
 @media screen{body{padding:18px;background:#f1f5f9}.report{max-width:1100px;background:#fff;padding:22px;box-shadow:0 2px 12px #00000014}}
 @media print{body{padding:0}.report{max-width:none}.footer{position:fixed;bottom:-6mm;left:0;right:0}}
-</style></head><body>
+</style><style id="yg-profile-history-no-inner-scroll-4c">
+/* Riwayat profil: paksa tabel tumbuh mengikuti seluruh baris tanpa scrollbar internal. */
+#ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  overflow-x:visible!important;
+  overflow-y:visible!important;
+  scrollbar-width:none!important;
+}
+#ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll::-webkit-scrollbar{
+  display:none!important;
+  width:0!important;
+  height:0!important;
+}
+</style>
+</head><body>
 <main class="report">
  <header class="header">
   <div class="brand">LPK YOSHIDA GAKKOU</div>
