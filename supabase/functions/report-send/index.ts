@@ -250,8 +250,14 @@ async function sendDeliveries(admin: ReturnType<typeof createClient>, runId: str
       if (isUncertain) uncertain++;
     }
   }
-  const total = sent + failed;
-  const status = sent === total ? 'sent' : sent > 0 ? 'partial' : 'failed';
+  const { data: allDeliveries, error: summaryError } = await admin.from('yg_report_deliveries')
+    .select('status,error_code').eq('run_id', runId);
+  if (summaryError) throw new Error('Email telah diproses tetapi ringkasan riwayat gagal dibaca: ' + summaryError.message);
+  const total = (allDeliveries || []).length;
+  sent = (allDeliveries || []).filter(x => x.status === 'sent').length;
+  failed = (allDeliveries || []).filter(x => x.status === 'failed').length;
+  uncertain = (allDeliveries || []).filter(x => x.status === 'failed' && x.error_code === 'provider_uncertain').length;
+  const status = total > 0 && sent === total ? 'sent' : sent > 0 ? 'partial' : 'failed';
   await admin.from('yg_report_runs').update({
     status, finished_at: new Date().toISOString(), updated_at: new Date().toISOString(),
   }).eq('id', runId);
@@ -277,6 +283,33 @@ Deno.serve(async (req: Request) => {
       const result = await processTest(ctx.admin);
       return json(req, { ok: true, message: 'Email tes berhasil dikirim ke akun pengirim.', ...result });
     }
+    if (action === 'retry-failed') {
+      if (body.confirmed !== true) return json(req, { error: 'Konfirmasi percobaan ulang wajib dilakukan.' }, 400);
+      const runId = String(body.runId || '');
+      if (!/^[0-9a-f-]{32,36}$/i.test(runId)) return json(req, { error: 'ID riwayat laporan tidak valid.' }, 400);
+      const [{ data: run, error: runError }, { data: settings, error: settingsError }] = await Promise.all([
+        ctx.admin.from('yg_report_runs').select('id,status,report_type,filter_snapshot,sender_email,pdf_storage_path').eq('id', runId).maybeSingle(),
+        ctx.admin.from('yg_report_settings').select('sender_email,sender_authorized').eq('singleton_id', 1).single(),
+      ]);
+      if (runError || !run) return json(req, { error: 'Riwayat laporan tidak ditemukan.' }, 404);
+      if (!['partial', 'failed'].includes(run.status)) return json(req, { error: 'Hanya laporan sebagian berhasil atau gagal yang dapat diproses ulang.' }, 409);
+      if (settingsError || !settings || settings.sender_authorized !== true) return json(req, { error: 'Akun Gmail belum terhubung.' }, 409);
+      if (normalizeEmail(run.sender_email) !== normalizeEmail(settings.sender_email)) {
+        return json(req, { error: 'Alamat pengirim berubah sejak laporan dibuat. Periksa ulang pengirim sebelum mencoba lagi.' }, 409);
+      }
+      if (!run.pdf_storage_path) return json(req, { error: 'File PDF asli tidak tersedia untuk dikirim ulang.' }, 409);
+      const filters = validateFilters(run.filter_snapshot);
+      const { data: failedRows, error: deliveriesError } = await ctx.admin.from('yg_report_deliveries')
+        .select('id,recipient_email,status,attempt_count,error_code')
+        .eq('run_id', runId).eq('status', 'failed').eq('error_code', 'provider_error');
+      if (deliveriesError) throw new Error('Gagal membaca pengiriman gagal: ' + deliveriesError.message);
+      if (!failedRows?.length) return json(req, { error: 'Tidak ada pengiriman gagal yang aman untuk dicoba ulang. Status tidak pasti harus diperiksa manual di Gmail Terkirim.' }, 409);
+      const url = await signedPdfUrl(ctx.admin, run.pdf_storage_path);
+      await ctx.admin.from('yg_report_runs').update({ status: 'sending', updated_at: new Date().toISOString() }).eq('id', runId);
+      const outcome = await sendDeliveries(ctx.admin, runId, failedRows, url, filters);
+      return json(req, { ok: true, runId, retried: failedRows.length, ...outcome });
+    }
+
     if (action !== 'send') return json(req, { error: 'Aksi tidak dikenal.' }, 400);
     if (body.confirmed !== true) return json(req, { error: 'Konfirmasi pengiriman wajib dilakukan.' }, 400);
 
