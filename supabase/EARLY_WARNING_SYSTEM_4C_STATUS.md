@@ -4,21 +4,13 @@
 **Tanggal audit:** 16 Desember 2026  
 **Lingkup:** Dashboard, klasifikasi risiko siswa, dan daftar tindak lanjut data yang belum lengkap.
 
-## 1. Fungsi yang tersedia
+## 1. Fungsi yang tersedia saat ini
 
-Early Warning System berada pada Dashboard dan menggunakan filter periode, batch, serta kelas yang sama dengan ringkasan Dashboard. Sistem mengevaluasi tiga aspek: kehadiran, nilai akademik, dan kedisiplinan mingguan. Status Alpa pada hari ini juga menjadi pemicu prioritas.
+Early Warning System berada pada Dashboard dan mengikuti filter periode, batch, serta kelas. Sistem mengevaluasi tiga aspek: pola kehadiran, nilai akademik, dan kedisiplinan mingguan. Ringkasan menampilkan lima kategori: Prioritas tinggi, Risiko sedang, Risiko rendah, Stabil, dan Data belum cukup.
 
-### Kriteria
+Klasifikasi menggunakan sampel minimum per aspek. Absensi satu hari tidak otomatis menjadi risiko kehadiran; Izin/Sakit satu hari tidak menaikkan tingkat risiko, sedangkan Alpa hari ini ditampilkan sebagai tindak lanjut terpisah. Nilai akademik dan kedisiplinan juga membutuhkan jumlah data minimum agar tidak menyimpulkan risiko dari satu penilaian saja.
 
-- **Kehadiran:** persentase hadir = Hadir / (Hadir + Izin + Sakit + Alpa). Status Libur tidak masuk penyebut. Sinyal muncul jika di bawah 80%.
-- **Akademik:** rata-rata nilai akademik pada periode terpilih; kategori `Sikap & Kedisiplinan` dikecualikan. Sinyal muncul jika di bawah 70.
-- **Kedisiplinan:** rata-rata nilai mingguan pada minggu yang beririsan dengan periode; minggu tanpa hari belajar karena libur kalender tidak dihitung. Sinyal muncul jika di bawah 7/10.
-- **Alpa hari ini:** menjadi sinyal tersendiri berdasarkan catatan absensi terbaru untuk hari ini.
-
-**Prioritas tinggi** muncul bila ada minimal dua sinyal, atau salah satu kondisi kritis: kehadiran di bawah 60%, akademik di bawah 50, kedisiplinan di bawah 5/10, atau Alpa hari ini.  
-**Perlu pantauan** muncul bila ada satu sinyal dan tidak memenuhi kondisi prioritas tinggi.  
-**Stabil** hanya diberikan jika tidak ada sinyal dan ketiga aspek memiliki data.  
-**Data belum cukup** berarti satu atau lebih aspek belum tersedia tanpa sinyal lain yang sudah terdeteksi. Status ini tidak dianggap aman.
+Rincian ambang dan cara menghitung ada pada Bagian 5, yang merupakan aturan terbaru untuk Preview.
 
 ## 2. Perubahan tahap ini
 
