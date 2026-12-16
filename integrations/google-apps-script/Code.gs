@@ -175,6 +175,7 @@ function processPayload_(payload) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) throw new Error('Layanan sedang sibuk. Coba lagi.');
   try {
+    pruneOldDeliveryStates_(properties);
     const previous = properties.getProperty(stateKey);
     if (previous && previous.indexOf('sent:') === 0) {
       return jsonOutput_({ ok: true, alreadySent: true, deliveryId: deliveryId });
@@ -217,6 +218,19 @@ function processPayload_(payload) {
     properties.setProperty(stateKey, 'failed:' + new Date().toISOString() + ':' + safeError_(err).slice(0, 300));
     throw err;
   }
+}
+
+function pruneOldDeliveryStates_(properties) {
+  const all = properties.getProperties();
+  const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
+  Object.keys(all).forEach(key => {
+    if (key.indexOf('YG_DELIVERY_') !== 0) return;
+    const value = String(all[key] || '');
+    const match = value.match(/^(sent|failed):(.*)$/);
+    if (!match) return;
+    const time = Date.parse(match[2].split(':').slice(0, 2).join(':'));
+    if (Number.isFinite(time) && time < cutoff) properties.deleteProperty(key);
+  });
 }
 
 function assertSender_() {
