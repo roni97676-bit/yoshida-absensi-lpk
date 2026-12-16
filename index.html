@@ -4104,6 +4104,7 @@ tr{break-inside:avoid;page-break-inside:avoid}
 function pengirimanLaporan(m){
  if(!isMaster()){view='abs';dirty=false;render();return}
  const sender='roni97676@gmail.com';
+ const adminState=window._reportAdminState=window._reportAdminState||{loaded:false,loading:false,settings:null,recipients:[],runs:[],deliveries:[],error:''};
  const st=window._sendReportState=window._sendReportState||{
   type:'gab',batch:'',classId:'',period:'bulan',month:month(),week:pk(today()),
   from:addD(today(),-13),to:today(),gradeType:'all',search:'',recipients:''
@@ -4189,6 +4190,13 @@ function pengirimanLaporan(m){
  const recipients=[...new Set(String(st.recipients||'').split(/[\n,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean))];
  const invalidRecipients=recipients.filter(x=>!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
  const recipientLabel=recipients.length?(invalidRecipients.length?invalidRecipients.length+' alamat perlu diperiksa':recipients.length+' alamat penerima'): 'Belum ada penerima';
+ const senderDisplay=adminState.settings?.sender_email||sender;
+ const senderAuthorized=adminState.settings?.sender_authorized===true;
+ if(adminState.loaded&&!adminState.recipientsInitialized){st.recipients=(adminState.recipients||[]).filter(x=>x.is_active).map(x=>x.email).join('\\n');adminState.recipientsInitialized=true;}
+ const fmtHistoryDate=value=>{try{return new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(value))}catch{return '-'}};
+ const historyStatus={pending:'Menunggu',blocked:'Belum dapat dikirim',sending:'Diproses',sent:'Terkirim',partial:'Sebagian berhasil',failed:'Gagal',cancelled:'Dibatalkan'};
+ const historyRows=(adminState.runs||[]).map(run=>{const deliveries=(adminState.deliveries||[]).filter(x=>x.run_id===run.id);const delivered=deliveries.filter(x=>x.status==='sent').length;const failed=deliveries.filter(x=>x.status==='failed').length;const summary=run.summary_snapshot||{};const period=summary.period||run.filter_snapshot?.period||'-';const deliveryText=deliveries.length?delivered+' berhasil · '+failed+' gagal · '+deliveries.length+' penerima':'Belum ada detail penerima';return '<tr><td>'+esc(fmtHistoryDate(run.created_at))+'</td><td>'+esc(({abs:'Absensi',nilai:'Nilai',gab:'Absensi + Nilai'})[run.report_type]||run.report_type)+'</td><td>'+esc(period)+'</td><td>'+esc(deliveryText)+'</td><td>'+esc(historyStatus[run.status]||run.status)+'</td></tr>'}).join('');
+ const savedRecipientRows=(adminState.recipients||[]).map(x=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd)"><span style="overflow-wrap:anywhere">'+esc(x.email)+'</span><span style="font-size:12px;color:'+(x.is_active?'var(--ok)':'var(--mu)')+'">'+(x.is_active?'Aktif':'Nonaktif')+'</span></div>').join('');
  const options=(items,value)=>items.map(([v,label])=>'<option value="'+esc(v)+'" '+(String(v)===String(value)?'selected':'')+'>'+esc(label)+'</option>').join('');
  const batchItems=[['','Semua Batch'],...bListActive().map(([id,b])=>[id,b.name])];
  const classItems=[['','Semua Kelas'],...classOptions.map(([id,c])=>[id,c.name])];
@@ -4222,7 +4230,9 @@ function pengirimanLaporan(m){
     ${periodField}
     <label class="fld"><span>Jenis penilaian</span><select id="sendGradeType" ${st.type==='abs'?'disabled':''}>${options([['all','Semua jenis'],...TYPES.map(x=>[x,x])],st.gradeType)}</select></label>
     <label class="fld"><span>Pencarian siswa (opsional)</span><input id="sendSearch" type="search" placeholder="Cari nama atau NIS..." value="${esc(st.search)}"></label>
-    <label class="fld"><span>Penerima email (pisahkan dengan koma atau baris baru)</span><textarea id="sendRecipients" rows="3" placeholder="contoh: penerima@contoh.com">${esc(st.recipients)}</textarea></label>
+    <label class="fld"><span>Penerima email tersimpan (pisahkan dengan koma atau baris baru)</span><textarea id="sendRecipients" rows="3" placeholder="contoh: penerima@contoh.com">${esc(st.recipients)}</textarea></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" type="button" id="saveReportRecipients" ${adminState.loading?'disabled':''}>Simpan Daftar Penerima</button><span class="mu" style="font-size:12px;align-self:center">${adminState.loading?'Memuat penerima...':(adminState.recipients||[]).filter(x=>x.is_active).length+' penerima aktif tersimpan'}</span></div>
+    <div style="border:1px solid var(--bd);border-radius:8px;padding:8px;margin-top:2px">${savedRecipientRows||'<span class="mu" style="font-size:12px">Belum ada daftar penerima tersimpan.</span>'}</div>
    </div>
    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px">
     ${metric('Jumlah siswa',String(summary.students))}
@@ -4239,9 +4249,11 @@ function pengirimanLaporan(m){
   <section class="card" style="margin:0">
    <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px"><span style="font-size:20px;font-weight:800;color:var(--pr)">02</span><div><div style="font-size:16px;font-weight:750">Akun pengirim dan uji email</div><div class="mu" style="font-size:12px">Koneksi email belum diotorisasi.</div></div></div>
    <div style="padding:12px;border:1px solid var(--bd);border-radius:10px;margin-top:14px">
-    <div class="mu" style="font-size:12px;margin-bottom:4px">Akun Gmail yang dipilih</div><div style="font-weight:750;overflow-wrap:anywhere">${sender}</div>
-    <div style="margin-top:9px"><span style="display:inline-flex;padding:4px 9px;border-radius:999px;background:#fff3cd;color:#805b00;font-size:12px;font-weight:650">Belum diotorisasi</span></div>
+    <label class="fld"><span>Alamat Gmail pengirim</span><input id="sendSender" type="email" maxlength="254" value="${esc(senderDisplay)}"></label>
+    <div style="margin-top:9px"><span style="display:inline-flex;padding:4px 9px;border-radius:999px;background:${senderAuthorized?'#dcfce7':'#fff3cd'};color:${senderAuthorized?'#166534':'#805b00'};font-size:12px;font-weight:650">${senderAuthorized?'Terotorisasi':'Belum diotorisasi'}</span></div>
+    <div class="mu" style="font-size:12px;margin-top:6px">${esc(adminState.settings?.provider||'google_apps_script')} · Otorisasi belum dilakukan.</div>
    </div>
+   <button class="g" type="button" id="saveReportSender" style="margin-top:10px">Simpan Akun Pengirim</button>
    <button class="g" type="button" disabled style="margin-top:12px">Kirim Tes Email</button>
    <p class="mu" style="font-size:12px;margin-top:9px">Tes email hanya mengirim pesan uji tanpa data siswa. Tombol aktif setelah integrasi Gmail dan otorisasi selesai.</p>
    <div style="border-top:1px solid var(--bd);margin-top:14px;padding-top:12px">
@@ -4257,10 +4269,17 @@ function pengirimanLaporan(m){
   ${data.length>20?'<div class="mu" style="font-size:12px;margin-top:8px">Menampilkan 20 dari '+data.length+' siswa. PDF memuat seluruh data.</div>':''}
  </section>
  <section class="card" style="margin-top:12px">
-  <div style="font-size:16px;font-weight:750">03 · Riwayat Pengiriman</div><div class="mu" style="font-size:12px">Riwayat akan aktif setelah penyimpanan dan pengiriman server selesai dibuat.</div>
-  <div style="padding:20px;text-align:center" class="mu">Belum ada riwayat pengiriman.</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><div style="font-size:16px;font-weight:750">03 · Riwayat Pengiriman</div><div class="mu" style="font-size:12px">Riwayat proses laporan dan hasil per penerima.</div></div><button class="g" type="button" id="reloadReportAdmin">Muat Ulang</button></div>
+  ${adminState.error?'<div style="padding:10px;color:var(--A);font-size:12px">'+esc(adminState.error)+'</div>':''}
+  <div style="overflow-x:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse;min-width:720px"><thead><tr><th style="text-align:left;padding:9px;border-bottom:1px solid var(--bd)">Waktu</th><th style="text-align:left;padding:9px;border-bottom:1px solid var(--bd)">Jenis</th><th style="text-align:left;padding:9px;border-bottom:1px solid var(--bd)">Periode</th><th style="text-align:left;padding:9px;border-bottom:1px solid var(--bd)">Penerima</th><th style="text-align:left;padding:9px;border-bottom:1px solid var(--bd)">Status</th></tr></thead><tbody>${historyRows||'<tr><td colspan="5" style="padding:20px;text-align:center" class="mu">'+(adminState.loading?'Memuat riwayat...':'Belum ada riwayat pengiriman.')+'</td></tr>'}</tbody></table></div>
  </section>`;
  const refresh=()=>{if(window._sendReportPdfUrl){URL.revokeObjectURL(window._sendReportPdfUrl);window._sendReportPdfUrl=null}pengirimanLaporan(m)};
+ const reportAdminApi=async payload=>{const config=window.YOSHIDA_CONFIG||{},base=String(config.SUPABASE_URL||'').replace(/\\/+$/,''),key=String(config.SUPABASE_ANON_KEY||'');if(!base||!key||!window.ygSupabase)throw new Error('Konfigurasi Supabase belum siap.');const {data:sessionData,error:sessionError}=await window.ygSupabase.auth.getSession();const token=sessionData?.session?.access_token;if(sessionError||!token)throw new Error('Sesi login tidak tersedia. Login kembali.');const response=await fetch(base+'/functions/v1/report-admin',{method:'POST',headers:{'Content-Type':'application/json','apikey':key,'Authorization':'Bearer '+token},body:JSON.stringify(payload),cache:'no-store'});const body=await response.json().catch(()=>({}));if(!response.ok)throw new Error(body?.error||'Gagal memproses pengaturan laporan (HTTP '+response.status+').');return body};
+ const loadReportAdmin=async(showToast=false)=>{if(adminState.loading)return;adminState.loading=true;adminState.error='';try{const result=await reportAdminApi({action:'load'});adminState.settings=result.settings;adminState.recipients=result.recipients||[];adminState.runs=result.runs||[];adminState.deliveries=result.deliveries||[];adminState.loaded=true;if(!adminState.recipientsInitialized){st.recipients=adminState.recipients.filter(x=>x.is_active).map(x=>x.email).join('\\n');adminState.recipientsInitialized=true}if(showToast)toast('Pengaturan dan riwayat laporan diperbarui.')}catch(error){adminState.error=error?.message||'Gagal memuat pengaturan laporan.';if(showToast)toast(adminState.error)}finally{adminState.loading=false;pengirimanLaporan(m)}};
+ $('#saveReportRecipients').onclick=async()=>{const button=$('#saveReportRecipients');try{button.disabled=true;const values=String($('#sendRecipients')?.value||'').split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean);const result=await reportAdminApi({action:'save-recipients',recipients:values});adminState.recipients=result.recipients||[];st.recipients=adminState.recipients.filter(x=>x.is_active).map(x=>x.email).join('\\n');adminState.recipientsInitialized=true;adminState.error='';toast('Daftar penerima berhasil disimpan.');pengirimanLaporan(m)}catch(error){toast(error?.message||'Gagal menyimpan penerima.');button.disabled=false}};
+ $('#saveReportSender').onclick=async()=>{const button=$('#saveReportSender');try{button.disabled=true;const result=await reportAdminApi({action:'save-sender',senderEmail:$('#sendSender')?.value||''});adminState.settings=result.settings;toast('Alamat pengirim tersimpan. Gmail masih perlu diotorisasi.');pengirimanLaporan(m)}catch(error){toast(error?.message||'Gagal menyimpan alamat pengirim.');button.disabled=false}};
+ $('#reloadReportAdmin').onclick=()=>loadReportAdmin(true);
+ if(!adminState.loaded&&!adminState.loading)loadReportAdmin(false);
  $('#sendType').onchange=e=>{st.type=e.target.value;if(st.type==='abs')st.gradeType='all';refresh()};
  $('#sendBatch').onchange=e=>{st.batch=e.target.value;st.classId='';refresh()};
  $('#sendClass').onchange=e=>{st.classId=e.target.value;refresh()};
