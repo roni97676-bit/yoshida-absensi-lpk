@@ -9,7 +9,7 @@ Manual delivery endpoint for LPK Yoshida Gakkou. It sends one PDF report per sav
 - `retry-failed`: requires `confirmed: true` and an existing run ID; reuses the original private PDF and retries only deliveries with a definitive `provider_error`. It never retries `provider_uncertain` deliveries.
 
 ## Required Supabase Function Secrets
-Set these under **Supabase Dashboard → Project Settings → Edge Functions → Secrets**:
+Set these under **Supabase Dashboard → Edge Functions → Secrets**:
 - `REPORT_MAIL_BRIDGE_URL`: deployed Apps Script Web App URL ending in `/exec`.
 - `REPORT_MAIL_BRIDGE_HMAC_SECRET`: same high-entropy secret as Apps Script Script Property `YG_HMAC_SECRET`.
 
