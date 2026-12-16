@@ -19,7 +19,7 @@ Bridge ini hanya berjalan di bawah akun Google yang melakukan deployment. Tidak 
 5. Pilih fungsi `authorizeMailApp` pada editor lalu tekan **Run**. Berikan izin pengiriman email kepada akun tersebut. Fungsi ini hanya membaca sisa kuota, tidak mengirim email.
 6. Pilih **Deploy → New deployment → Web app**:
    - Execute as: **Me**
-   - Who has access: **Anyone** (hanya bila akun mengizinkan akses tanpa login; request tetap harus memiliki HMAC valid).
+   - Who has access: pilih akses yang mengizinkan pemanggilan tanpa login Google (secara konsep Apps Script: **ANYONE_ANONYMOUS**). HMAC tetap wajib untuk setiap permintaan. Bila opsi tanpa login tidak tersedia di akun, hentikan di sini; endpoint server-ke-server tidak dapat memanggil deployment yang mensyaratkan login.
 7. Deploy, salin URL Web App yang berakhiran `/exec`. Simpan URL secara rahasia. Jika Google menampilkan opsi akses **Anyone**, gunakan hanya bila tersedia dan diizinkan oleh akun; endpoint tetap hanya menerima HMAC yang valid. Web App harus **Execute as Me** agar MailApp memakai kuota akun pengirim.
 
 ## Konfigurasi server
