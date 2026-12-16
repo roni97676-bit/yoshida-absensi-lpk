@@ -4845,6 +4845,11 @@ function ygEwsDisciplineContext({entries=[],nis,range=null,periodDays=Infinity,a
  let selected;
  if(periodDays<7){
   selected=completed.filter(item=>String(item.week_start)===latestCompletedWeekStart);
+  if(!selected.length&&currentWeekFinished){
+   const fallback=completed.filter(item=>String(item.week_start)<latestCompletedWeekStart)
+    .sort((a,b)=>String(b.week_start).localeCompare(String(a.week_start)))[0];
+   if(fallback)selected=[fallback];
+  }
  }else{
   selected=completed.filter(item=>!range||(String(item.week_start)<=range.to&&weekEndOf(String(item.week_start))>=range.from));
  }
