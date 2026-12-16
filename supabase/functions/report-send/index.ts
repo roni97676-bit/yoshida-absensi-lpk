@@ -231,7 +231,7 @@ async function sendDeliveries(admin: ReturnType<typeof createClient>, runId: str
       sent++;
     } catch (error) {
       const isUncertain = (error as Error & { uncertain?: boolean }).uncertain === true ||
-        /tidak dapat dipastikan|uncertain|redirect/i.test(error instanceof Error ? error.message : String(error));
+        /tidak dapat dipastikan|uncertain|redirect|email terkirim tetapi pencatatan status gagal/i.test(error instanceof Error ? error.message : String(error));
       const message = error instanceof Error ? error.message : 'Pengiriman gagal.';
       await admin.from('yg_report_deliveries').update({
         ...patch,
