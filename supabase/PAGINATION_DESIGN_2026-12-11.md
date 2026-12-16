@@ -93,3 +93,57 @@ Karena banyak tampilan mengasumsikan dataset lengkap, menambahkan LIMIT global p
 - Jumlah record di atas hanya snapshot saat audit.
 - Perubahan aplikasi berikutnya harus dilakukan di branch Preview dan di-merge setelah validasi browser serta persetujuan.
 
+## 7. Status implementasi 3F — Preview, 16 Desember 2026
+
+### Yang sudah diterapkan
+- Adapter `supabase-adapter.js` memiliki `collection('students').page(offset, limit, filters)`.
+- Query daftar siswa Monitoring memakai filter `classIds` dan pencarian NIS/nama di Supabase/PostgREST, bukan mengambil seluruh hasil filter untuk tabel.
+- Ukuran halaman UI: 50 siswa.
+- Respons mengembalikan `total` hasil filter, dokumen halaman aktif, dan `hasMore`.
+- UI Monitoring memiliki status memuat, status gagal + Coba lagi, halaman sebelumnya/berikutnya, filter batch/kelas, dan pencarian dengan jeda 250 ms.
+- Jalur subscription realtime dan semua jalur tulis tidak diubah.
+
+### Batas implementasi yang masih berlaku
+Pagination saat ini membatasi **daftar yang ditampilkan di Monitoring**, bukan seluruh pengambilan data aplikasi. `startSession()` masih memuat penuh `students`, `attendance`, dan `grades` ke cache realtime `S.*`. Cache tersebut masih dipakai Dashboard, Absensi, Penilaian, Rekap, pemilihan semua hasil filter, profil terpadu, dan PDF. Mengubah subscription menjadi terbatas tanpa mengganti seluruh dependensi tersebut akan membuat perhitungan atau ekspor tidak lengkap. Karena itu, implementasi ini belum mengurangi payload awal seluruh aplikasi dan belum boleh disebut optimasi pemuatan global.
+
+Pagination menggunakan offset/range dengan urutan deterministik `classId, name, id`. Ini sesuai kebutuhan saat ini, tetapi bukan keyset pagination. Jika volume data meningkat, evaluasi cursor/keyset dan query plan secara terpisah; jangan menambah index atau mengubah schema tanpa audit dan persetujuan.
+
+### Validasi read-only / statis yang dilakukan
+- Pengujian mock terhadap adapter: 8 dari 8 pemeriksaan lulus, meliputi filter kelas kosong, validasi offset/limit, rentang inklusif, total exact, `hasMore`, dan penanda halaman terakhir.
+- Query PostgreSQL read-only pada collection siswa aktif saat ini menemukan 28 siswa: 16 pada Kelas Osaka dan 12 pada Kelas Tokyo.
+- Simulasi pagination read-only dengan batas 10 menghasilkan 10 + 10 + 8 baris; seluruh 28 ID unik, tanpa pengulangan antarhalaman.
+- Uji pola filter kelas dan pencarian menghasilkan hitungan yang konsisten. Tidak ada INSERT, UPDATE, DELETE, migration, perubahan schema, index, atau RLS.
+- Data saat ini berjumlah kurang dari ukuran halaman UI (28 < 50), sehingga aplikasi hanya memiliki satu halaman nyata. Tombol navigasi halaman kedua belum dapat diuji pada dataset aktif tanpa data dummy; tidak dibuat atau diubah data siswa untuk tujuan tersebut.
+
+### Verifikasi yang masih diperlukan
+- Uji browser memakai akun Master Admin, Pengawas, dan Sensei untuk memastikan izin, filter, pencarian, serta perpindahan halaman berjalan pada sesi nyata.
+- Uji halaman kedua pada dataset lebih besar / data dummy yang disetujui. Preview dan Production masih memakai proyek Supabase yang sama, jadi jangan membuat data uji pada tabel siswa aktif.
+- Uji realtime ketika data siswa berubah dan saat filter sedang dipakai.
+- Ukur payload awal dan waktu muat sebelum menyebut tahap ini optimasi performa global.
+
+**Kesimpulan status:** fitur pagination server-side untuk daftar Monitoring sudah diterapkan dan pemeriksaan query read-only/statis lulus. Tahap 3F belum ditutup sepenuhnya karena verifikasi browser/role dan uji halaman kedua belum tersedia; cache realtime global masih tetap dimuat.
+
+
+## 8. Hasil UAT Monitoring Pagination dan baseline Network — 16 Desember 2026
+
+### UAT browser yang dikonfirmasi pengguna
+- Monitoring diperiksa menggunakan akun Master Admin, Pengawas, dan Sensei.
+- Filter Batch, Kelas, Nama, dan NIS diperiksa.
+- Realtime saat filter sedang digunakan diperiksa.
+- Pilih Semua dan ekspor PDF untuk seluruh hasil filter diperiksa.
+- Seluruh pemeriksaan di atas dikonfirmasi selesai oleh pengguna.
+- Dataset siswa aktif saat pemeriksaan berjumlah 28, sehingga UI menampilkan 1–28 dari 28 siswa (Halaman 1/1). Halaman berikutnya dengan lebih dari 50 siswa **tidak diuji langsung** karena tidak tersedia dataset sebesar itu. Pengguna menerima kondisi saat ini sebagai aman dan tidak ingin menambahkan data dummy pada database aktif. Ini bukan bukti uji batas halaman kedua pada dataset >50.
+
+### Baseline Network dari browser
+Pengguna mengambil pengukuran melalui Chrome DevTools > Network dengan Disable cache aktif dan No throttling:
+- Total: 53 requests; 1.329 kB transferred; 3.812 kB resources; Finish 49,15 detik.
+- Fetch/XHR: 20 requests; 37,5 kB transferred; 226 kB resources.
+- DOMContentLoaded: 2,49 detik.
+- Finish bukan waktu aplikasi siap dipakai karena jaringan juga memuat aktivitas latar belakang dan koneksi realtime/WebSocket yang tetap terbuka. Angka ini dicatat sebagai baseline satu kali, bukan benchmark terkontrol atau bukti peningkatan sebelum/sesudah.
+
+### Status dan batasan akhir 3F
+- Pengujian browser role, filter, realtime, Pilih Semua, dan ekspor PDF dikonfirmasi selesai.
+- Pagination UI tetap membatasi daftar Monitoring ke 50 siswa per halaman; pengambilan cache realtime global `students`, `attendance`, dan `grades` belum dipaginasi.
+- Uji halaman kedua pada dataset >50 belum dilakukan; diterima pengguna sebagai aman untuk saat ini karena data aktif hanya 28 siswa.
+- Baseline Network sudah diukur dan dicatat. Pengukuran pembanding sebelum optimasi tidak tersedia.
+- Tidak ada penambahan data dummy, INSERT, UPDATE, atau DELETE untuk tes ini.
