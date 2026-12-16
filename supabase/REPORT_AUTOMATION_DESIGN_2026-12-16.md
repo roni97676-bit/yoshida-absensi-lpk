@@ -305,3 +305,38 @@ Tanggal: 16 Desember 2026
 - Status endpoint pratinjau server-side: **berhasil dipanggil dan menghasilkan PDF pada Production**.
 - Email masih belum dikirim; tombol pengiriman laporan dan tes Gmail tetap nonaktif.
 - Perubahan database hanya privilege SELECT untuk `service_role`; tidak mengubah policy/RLS, struktur schema, atau isi data.
+
+
+## 19. Tahap 4D — penyimpanan penerima, pengaturan pengirim, dan riwayat
+Tanggal: 16 Desember 2026
+
+### Database Production yang dipakai
+- Mengikuti instruksi pengguna, migration diterapkan pada project Supabase yang sudah ada (`ptxdkdnmeorwzirhbtue`). Tidak dibuat Supabase Branch baru.
+- Tabel dibuat: `yg_report_settings`, `yg_report_recipients`, `yg_report_runs`, dan `yg_report_deliveries`.
+- Keempat tabel memiliki RLS aktif tanpa policy untuk akses browser; `anon` dan `authenticated` tidak diberi privilege tabel. Hanya `service_role` yang memperoleh SELECT/INSERT/UPDATE/DELETE.
+- Seed konfigurasi: sender `roni97676@gmail.com`, `sender_authorized=false`, provider `google_apps_script`.
+- Setelah migration: 1 row settings, 0 recipients, 0 runs, 0 deliveries. Tidak ada laporan atau email lama yang diada-adakan.
+
+### Edge Function `report-admin`
+- Dideploy ke Supabase Production sebagai versi 1, status ACTIVE, JWT wajib.
+- Memverifikasi token lewat Supabase Auth, lalu memastikan `app_users.is_master=true` dan `active=true`.
+- Aksi `load`: mengambil pengaturan sender, daftar penerima, 30 run terbaru, dan maksimum 600 detail delivery.
+- Aksi `save-sender`: menyimpan alamat pengirim; otorisasi selalu dipaksa tetap false.
+- Aksi `save-recipients`: menyimpan set penerima aktif (maksimum 100, dinormalisasi dan dideduplikasi).
+- Aksi `deactivate-recipient`: menonaktifkan penerima tanpa menghapus record agar perubahan tetap terlacak.
+- Function belum mengirim email dan tidak mempunyai action untuk mengubah status sender menjadi authorized.
+
+### UI Preview
+- UI di branch `preview_tahap_12` kini memanggil `report-admin` untuk memuat/memperbarui alamat pengirim, menyimpan daftar penerima, dan membaca riwayat.
+- Daftar penerima yang dikeluarkan dari daftar aktif dinonaktifkan di database, bukan dihapus.
+- Riwayat menampilkan status run dan jumlah delivery yang sukses/gagal. Saat ini masih kosong karena fitur kirim belum aktif.
+- Tombol **Kirim Laporan Sekarang** dan **Kirim Tes Email** tetap nonaktif.
+- Cloudflare Preview berhasil deploy commit `255451e70c5d176925eb2eb660794fc1e599a5be`.
+
+### Batasan dan verifikasi
+- GitHub Production `main` tetap pada `dc994fa20b2dbdbf8484d61948baa9e64a899b74`; perubahan UI terbaru hanya berada di `preview_tahap_12`.
+- Cloudflare Production tidak dideploy ulang. Cloudflare Preview menggunakan branch Preview.
+- Supabase Production memang berubah pada schema karena migration yang diminta; tabel lama dan data siswa/absensi/nilai tidak dimodifikasi.
+- Edge Function `report-admin` sudah aktif dan deployment berhasil. Tes end-to-end melalui sesi browser Master Admin belum dijalankan; perlu verifikasi oleh pengguna pada Preview.
+- Deno CLI tidak tersedia di lingkungan kerja, sehingga file test Deno untuk `report-admin` belum dieksekusi.
+- Gmail/App Script belum diotorisasi; tidak ada email yang dikirim. Pengiriman manual tetap harus menunggu konektor resmi dan pemeriksaan anti-duplikasi per recipient.
