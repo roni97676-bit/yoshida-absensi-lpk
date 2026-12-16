@@ -9,3 +9,6 @@ verify_jwt = false
 
 [functions.report-preview]
 verify_jwt = true
+
+[functions.report-admin]
+verify_jwt = true
