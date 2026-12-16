@@ -340,3 +340,50 @@ Tanggal: 16 Desember 2026
 - Edge Function `report-admin` sudah aktif dan deployment berhasil. Tes end-to-end melalui sesi browser Master Admin belum dijalankan; perlu verifikasi oleh pengguna pada Preview.
 - Deno CLI tidak tersedia di lingkungan kerja, sehingga file test Deno untuk `report-admin` belum dieksekusi.
 - Gmail/App Script belum diotorisasi; tidak ada email yang dikirim. Pengiriman manual tetap harus menunggu konektor resmi dan pemeriksaan anti-duplikasi per recipient.
+
+
+## 20. Integrasi manual Gmail — konektor dan endpoint kirim
+Tanggal: 16 Desember 2026
+
+### Google Apps Script MailApp bridge
+Ditambahkan:
+- integrations/google-apps-script/Code.gs
+- integrations/google-apps-script/SETUP.md
+
+Bridge menggunakan MailApp pada akun pemilik Apps Script, tanpa akses ke inbox. Pengiriman satu penerima per request dan lampiran diambil dari signed URL private Supabase Storage (bukan PDF/base64 yang ditaruh di browser). Pengamanan mencakup:
+- shared HMAC-SHA256 secret yang disimpan di Script Properties dan Supabase Function Secrets, bukan Git;
+- timestamp maksimal 5 menit dan nonce anti-replay;
+- pemastian akun efektif Apps Script sama dengan sender pada pengaturan LPK;
+- tes email hanya boleh ke mailbox sender dan tanpa data siswa;
+- delivery ID idempotent, serta status sending yang tidak pasti tidak otomatis dikirim ulang;
+- PDF harus berasal dari host Storage project LPK yang diizinkan dan maksimum 25 MB.
+
+### Edge Function report-send
+- Source berada di supabase/functions/report-send/ dan disimpan pada branch GitHub Preview.
+- Dideploy ke project Supabase Production ptxdkdnmeorwzirhbtue, versi 2, ACTIVE, JWT wajib.
+- Aksi: connect (ping bridge dan verifikasi sender), test (email tes ke akun sender), dan send (hanya setelah confirmed=true).
+- Aksi send mengambil penerima dari daftar aktif database, membatasi 20 penerima per proses, meminta ulang PDF melalui report-preview, menyimpannya ke bucket privat yg-report-pdfs, mencatat satu report run dan delivery per penerima, lalu mengirim satu email per penerima.
+- Bucket privat dibuat oleh function saat pengiriman pertama; saat dokumentasi ini ditulis bucket belum dibuat.
+- Hasil sukses/gagal per penerima disimpan. Kesalahan jaringan/hasil provider yang tidak pasti diberi error code provider_uncertain untuk mencegah retry buta.
+
+### UI pada Preview
+- Tombol Hubungkan Gmail memanggil report-send/connect.
+- Tombol Kirim Tes Email hanya aktif setelah sender terotorisasi.
+- Tombol Kirim Laporan Sekarang hanya aktif setelah PDF berhasil dipratinjau, sender terotorisasi, dan daftar penerima valid. Sebelum API dipanggil browser meminta konfirmasi eksplisit yang menampilkan periode, Batch, Kelas, jumlah siswa, dan seluruh penerima aktif.
+- Setelah proses kirim, UI memuat ulang riwayat dan menampilkan jumlah sukses/gagal.
+- UI script utama lolos pemeriksaan parsing sintaks JavaScript.
+
+### Prasyarat yang masih harus diselesaikan pemilik akun
+Bridge belum dibuat/deploy di akun Google dan Function Secrets belum disetel. Dua Supabase Function Secrets yang diperlukan:
+- REPORT_MAIL_BRIDGE_URL: URL Apps Script Web App yang berakhir /exec.
+- REPORT_MAIL_BRIDGE_HMAC_SECRET: shared secret yang sama dengan Script Property YG_HMAC_SECRET.
+
+Tambahkan juga Script Properties sesuai SETUP.md: YG_EXPECTED_SENDER_EMAIL, YG_ALLOWED_STORAGE_HOST, dan YG_HMAC_SECRET; jalankan authorizeMailApp, kemudian deploy Web App sebagai Execute as Me. Jangan kirim HMAC secret ke chat atau repository.
+
+### Batas verifikasi
+- report-send ACTIVE di Supabase, tetapi belum dapat melakukan koneksi sampai dua secrets di atas tersedia.
+- Apps Script source lolos pemeriksaan parsing JavaScript; belum dijalankan di akun Google.
+- Deno unit tests tersedia tetapi tidak dieksekusi pada runtime ini.
+- Tidak ada email tes atau laporan yang dikirim.
+- Database recipients/settings/runs/deliveries tetap dikelola melalui service-role Edge Functions. Tidak ada akses langsung anon/authenticated pada tabel laporan.
+- main GitHub tetap pada commit dc994fa20b2dbdbf8484d61948baa9e64a899b74; Cloudflare Production tidak di-deploy ulang. Website baru hanya di Cloudflare Preview branch preview_tahap_12.
