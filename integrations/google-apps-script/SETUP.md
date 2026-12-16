@@ -15,6 +15,7 @@ Bridge ini hanya berjalan di bawah akun Google yang melakukan deployment. Tidak 
 4. Di **Project Settings → Script Properties**, tambahkan:
    - `YG_EXPECTED_SENDER_EMAIL` = `roni97676@gmail.com`
    - `YG_HMAC_SECRET` = secret acak minimal 32 byte. Buat nilainya sendiri. Jangan kirim melalui chat dan jangan simpan di GitHub.
+   - `YG_ALLOWED_STORAGE_HOST` = `ptxdkdnmeorwzirhbtue.supabase.co` (host Storage Production yang diperbolehkan).
 5. Pilih fungsi `authorizeMailApp` pada editor lalu tekan **Run**. Berikan izin pengiriman email kepada akun tersebut. Fungsi ini hanya membaca sisa kuota, tidak mengirim email.
 6. Pilih **Deploy → New deployment → Web app**:
    - Execute as: **Me**
@@ -38,12 +39,12 @@ Supabase akan mengirim POST JSON ke Web App dalam envelope:
   "signature": "hex-hmac-sha256"
 }
 ```
-Signature adalah HMAC-SHA256 dari string `ts + "." + nonce + "." + body`, menggunakan shared secret. Apps Script memeriksa umur tanda tangan (maksimal 5 menit), nonce (10 menit), akun pemilik, dan delivery ID.
+Signature adalah HMAC-SHA256 dari string `ts + "." + nonce + "." + body`, menggunakan shared secret. Apps Script memeriksa umur tanda tangan (maksimal 5 menit), nonce (10 menit), akun pemilik, dan delivery ID. Untuk laporan, Apps Script mengunduh PDF dari signed URL private Supabase Storage; URL harus berasal dari host yang ditetapkan.
 
 Payload setelah diverifikasi:
 - `{ "action": "ping" }` — cek identitas sender dan sisa kuota.
 - `{ "action": "test", "deliveryId": "uuid", "to": "roni97676@gmail.com" }` — tes tanpa data siswa atau lampiran.
-- `{ "action": "send", "deliveryId": "uuid", "to": "...", "subject": "...", "body": "...", "filename": "...pdf", "mimeType": "application/pdf", "pdfBase64": "..." }` — satu penerima, satu PDF.
+- `{ "action": "send", "deliveryId": "uuid", "to": "...", "subject": "...", "body": "...", "filename": "...pdf", "pdfUrl": "https://.../storage/v1/object/sign/..." }` — satu penerima, satu PDF.
 
 Apps Script menggunakan MailApp, yang hanya mengirim email dan tidak dapat membaca inbox Gmail. Content Service mengalihkan respons ke URL satu kali pada `script.googleusercontent.com`; server pemanggil wajib mengikuti redirect.
 
