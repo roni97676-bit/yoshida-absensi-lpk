@@ -4781,7 +4781,7 @@ const YG_EWS_RULES=Object.freeze({
  minAttendanceDays:10,minAttendanceCoverage:0.8,
  lowAbsenceRate:5,mediumAbsenceRate:10,highAbsenceRate:20,
  minAcademicAssessments:2,mediumAcademicBelow:70,highAcademicBelow:50,
- minDisciplineWeeks:2,mediumDisciplineBelow:7,highDisciplineBelow:5,
+ mediumDisciplineBelow:7,highDisciplineBelow:5,
  highCombinedScore:4,mediumCombinedScore:2
 });
 function ygEwsEvaluate(input={}){
@@ -4793,38 +4793,71 @@ function ygEwsEvaluate(input={}){
  const academicAverage=input.academicAverage===null||input.academicAverage===undefined?null:Number(input.academicAverage);
  const disciplineWeeks=Math.max(0,Number(input.disciplineWeeks)||0);
  const disciplineAverage=input.disciplineAverage===null||input.disciplineAverage===undefined?null:Number(input.disciplineAverage);
+ const academicDue=!!input.academicDue,disciplineDue=!!input.disciplineDue;
  const missing=[],signals=[],add=(dimension,points,label)=>signals.push({dimension,points,label});
  const fmt=v=>(Math.round(v*10)/10).toString().replace('.',',');
  let absenceRate=null;
- if(expectedDays<rules.minAttendanceDays){
-  missing.push(expectedDays===0?'Kehadiran (tidak ada hari belajar pada periode terpilih)':'Kehadiran (periode terpilih hanya mencakup '+expectedDays+' hari belajar; perlu minimal '+rules.minAttendanceDays+' hari untuk menilai pola)');
- }else if(recordedDays<Math.ceil(expectedDays*rules.minAttendanceCoverage)){
-  missing.push('Kehadiran (catatan '+recordedDays+'/'+expectedDays+' hari; kelengkapan minimum 80%)');
- }else{
-  absenceRate=absent/expectedDays*100;
-  if(absenceRate>=rules.highAbsenceRate)add('Kehadiran',3,'Tidak hadir '+fmt(absenceRate)+'% ('+absent+'/'+expectedDays+' hari belajar)');
-  else if(absenceRate>=rules.mediumAbsenceRate)add('Kehadiran',2,'Tidak hadir '+fmt(absenceRate)+'% ('+absent+'/'+expectedDays+' hari belajar)');
-  else if(absenceRate>=rules.lowAbsenceRate)add('Kehadiran',1,'Mulai meningkat: tidak hadir '+fmt(absenceRate)+'% ('+absent+'/'+expectedDays+' hari belajar)');
+ const attendanceReady=expectedDays>=rules.minAttendanceDays&&recordedDays>=Math.ceil(expectedDays*rules.minAttendanceCoverage);
+ if(expectedDays>=rules.minAttendanceDays){
+  if(!attendanceReady)missing.push('Kehadiran (catatan '+recordedDays+'/'+expectedDays+' hari belajar; kelengkapan minimum 80%)');
+  else{
+   absenceRate=absent/expectedDays*100;
+   if(absenceRate>=rules.highAbsenceRate)add('Kehadiran',3,'Tidak hadir '+fmt(absenceRate)+'% ('+absent+'/'+expectedDays+' hari belajar)');
+   else if(absenceRate>=rules.mediumAbsenceRate)add('Kehadiran',2,'Tidak hadir '+fmt(absenceRate)+'% ('+absent+'/'+expectedDays+' hari belajar)');
+   else if(absenceRate>=rules.lowAbsenceRate)add('Kehadiran',1,'Mulai meningkat: tidak hadir '+fmt(absenceRate)+'% ('+absent+'/'+expectedDays+' hari belajar)');
+  }
  }
- if(academicCount>=rules.minAcademicAssessments&&academicAverage!==null&&Number.isFinite(academicAverage)){
+ const academicReady=academicCount>=rules.minAcademicAssessments&&academicAverage!==null&&Number.isFinite(academicAverage);
+ if(academicReady){
   if(academicAverage<rules.highAcademicBelow)add('Akademik',3,'Rata-rata akademik sangat rendah: '+fmt(academicAverage)+' ('+academicCount+' penilaian)');
   else if(academicAverage<rules.mediumAcademicBelow)add('Akademik',2,'Rata-rata akademik perlu perbaikan: '+fmt(academicAverage)+' ('+academicCount+' penilaian)');
  }else{
   if(academicCount===1&&academicAverage!==null&&Number.isFinite(academicAverage)&&academicAverage<rules.mediumAcademicBelow)
    add('Akademik',1,'Nilai awal perlu diperhatikan: '+fmt(academicAverage)+' (baru 1 penilaian)');
-  missing.push(academicCount===0?'Akademik (tidak ada nilai pada periode terpilih)':'Akademik (periode ini baru memiliki 1 penilaian; perlu minimal 2 untuk menilai tren)');
+  if(academicDue)missing.push(academicCount===0?'Akademik (belum ada nilai dalam periode minimal 1 minggu)':'Akademik (baru 1 penilaian; perlu minimal 2 untuk menilai tren)');
  }
- if(disciplineWeeks>=rules.minDisciplineWeeks&&disciplineAverage!==null&&Number.isFinite(disciplineAverage)){
-  if(disciplineAverage<rules.highDisciplineBelow)add('Kedisiplinan',3,'Rata-rata kedisiplinan rendah: '+fmt(disciplineAverage)+'/10 ('+disciplineWeeks+' minggu)');
-  else if(disciplineAverage<rules.mediumDisciplineBelow)add('Kedisiplinan',2,'Rata-rata kedisiplinan perlu perhatian: '+fmt(disciplineAverage)+'/10 ('+disciplineWeeks+' minggu)');
- }else{
-  if(disciplineWeeks===1&&disciplineAverage!==null&&Number.isFinite(disciplineAverage)&&disciplineAverage<rules.mediumDisciplineBelow)
-   add('Kedisiplinan',1,'Nilai kedisiplinan minggu ini '+fmt(disciplineAverage)+'/10; perlu dipantau lagi');
-  missing.push(disciplineWeeks===0?'Kedisiplinan (tidak ada skor mingguan pada periode terpilih)':'Kedisiplinan (periode ini baru memiliki 1 minggu penilaian; perlu minimal 2 untuk menilai tren)');
+ const disciplineReady=disciplineWeeks>=1&&disciplineAverage!==null&&Number.isFinite(disciplineAverage);
+ if(disciplineReady){
+  if(disciplineWeeks===1){
+   if(disciplineAverage<rules.mediumDisciplineBelow)add('Kedisiplinan',1,'Nilai kedisiplinan minggu terakhir '+fmt(disciplineAverage)+'/10');
+  }else{
+   if(disciplineAverage<rules.highDisciplineBelow)add('Kedisiplinan',3,'Rata-rata kedisiplinan rendah: '+fmt(disciplineAverage)+'/10 ('+disciplineWeeks+' minggu)');
+   else if(disciplineAverage<rules.mediumDisciplineBelow)add('Kedisiplinan',2,'Rata-rata kedisiplinan perlu perhatian: '+fmt(disciplineAverage)+'/10 ('+disciplineWeeks+' minggu)');
+  }
+ }else if(disciplineDue){
+  missing.push(input.disciplineMissingLabel||'Kedisiplinan (nilai mingguan yang sudah jatuh tempo belum diinput)');
  }
+ const readyCount=[attendanceReady,academicReady,disciplineReady].filter(Boolean).length;
  const score=signals.reduce((sum,item)=>sum+item.points,0),severe=signals.some(item=>item.points===3);
- const level=severe||score>=rules.highCombinedScore?'Prioritas tinggi':score>=rules.mediumCombinedScore?'Sedang':score>0?'Rendah':missing.length?'Data belum cukup':'Stabil';
- return {level,score,signals,missing,absenceRate:absenceRate===null?null:Math.round(absenceRate*10)/10,recordedDays,expectedDays,academicCount,disciplineWeeks};
+ const level=severe||score>=rules.highCombinedScore?'Prioritas tinggi':score>=rules.mediumCombinedScore?'Sedang':score>0?'Rendah':missing.length||readyCount<3?'Data belum cukup':'Stabil';
+ return {level,score,signals,missing,absenceRate:absenceRate===null?null:Math.round(absenceRate*10)/10,
+  recordedDays,expectedDays,academicCount,disciplineWeeks,readyCount,attendanceReady,academicReady,disciplineReady};
+}
+
+function ygEwsDisciplineContext({entries=[],nis,range=null,periodDays=Infinity,asOfDate=today()}={}){
+ const currentWeekStart=weekStartOf(asOfDate),currentWeekEnd=weekEndOf(currentWeekStart);
+ const currentWeekFinished=currentWeekEnd<=asOfDate;
+ const latestCompletedWeekStart=currentWeekFinished?currentWeekStart:addD(currentWeekStart,-7);
+ const studentEntries=entries.filter(item=>item.nis===nis&&/^\d{4}-\d{2}-\d{2}$/.test(String(item.week_start||''))&&
+  Number.isFinite(Number(item.score))&&Number(item.score)>=1&&Number(item.score)<=10&&
+  ygCalWeekHasLearningDay(String(item.week_start)));
+ const completed=studentEntries.filter(item=>weekEndOf(String(item.week_start))<=asOfDate);
+ let selected;
+ if(periodDays<7){
+  selected=completed.filter(item=>String(item.week_start)===latestCompletedWeekStart);
+ }else{
+  selected=completed.filter(item=>!range||(String(item.week_start)<=range.to&&weekEndOf(String(item.week_start))>=range.from));
+ }
+ let dueWeekStart=null;
+ if(periodDays<7){
+  if(currentWeekFinished)dueWeekStart=currentWeekStart;
+ }else if(weekEndOf(latestCompletedWeekStart)<=asOfDate&&
+  (!range||(latestCompletedWeekStart<=range.to&&weekEndOf(latestCompletedWeekStart)>=range.from))){
+  dueWeekStart=latestCompletedWeekStart;
+ }
+ const dueMissing=!!dueWeekStart&&!studentEntries.some(item=>String(item.week_start)===dueWeekStart);
+ return {entries:selected.sort((a,b)=>String(a.week_start).localeCompare(String(b.week_start))),
+  dueMissing,dueWeekStart,currentWeekStart,currentWeekFinished,latestCompletedWeekStart};
 }
 
 function dash4(m){
@@ -4844,6 +4877,9 @@ function dash4(m){
  if(F.b&&F.b!=='_none'&&!availableBatches.some(([id])=>id===F.b))F.b='';if(F.b==='_none'&&!hasAvailableNoBatch)F.b='';
  if(F.c&&!dashClassesIn(F.b).some(([id])=>id===F.c))F.c='';
  const {r:rng,label:pl_}=perRange(F.p),inR=d=>!rng||(d>=rng.from&&d<=rng.to);
+ const periodDays=rng?Math.max(1,Math.round((Date.parse(rng.to+'T00:00:00Z')-Date.parse(rng.from+'T00:00:00Z'))/86400000)+1):Infinity;
+ const academicDue=periodDays>=7;
+ const evaluationDate=rng?.to||today();
  const sc=scopeS(F.b,F.c).filter(([n,s])=>!assignedOnly||assignedClassIds.has(s.classId)),ids=new Set(sc.map(x=>x[0])),nAct=sc.filter(([,s])=>s.status!=='Nonaktif').length;
  const cnt={H:0,I:0,S:0,A:0,L:0};Object.values(S.att).forEach(a=>{if(ids.has(a.nis)&&inR(a.date))cnt[a.status]++});
  const dn=cnt.H+cnt.I+cnt.S+cnt.A,pc=dn?Math.round(cnt.H/dn*1000)/10:null;
@@ -4902,12 +4938,21 @@ function dash4(m){
    return grade.nis===nis&&inR(dt)&&(!joined||dt>=joined)&&(!ended||dt<=ended)&&grade.category!=='Sikap & Kedisiplinan'&&grade.score!==null&&grade.score!==undefined&&String(grade.score).trim()!=='';
   }).map(grade=>Number(grade.score)).filter(value=>Number.isFinite(value)&&value>=0&&value<=100);
   const academicAverage=avg(gradeValues);
-  const disciplineEntries=(S.disciplineWeeks||[]).filter(item=>{
-   const week=String(item.week_start||''),score=Number(item.score);
-   return item.nis===nis&&/^\d{4}-\d{2}-\d{2}$/.test(week)&&Number.isFinite(score)&&score>=1&&score<=10&&ygCalWeekHasLearningDay(week)&&(!rng||(week<=rng.to&&weekEndOf(week)>=rng.from))&&(!joined||weekEndOf(week)>=joined)&&(!ended||week<=ended);
+  const disciplineWindow=ygEwsDisciplineContext({
+   entries:(S.disciplineWeeks||[]).filter(item=>(!joined||weekEndOf(String(item.week_start||''))>=joined)&&(!ended||String(item.week_start||'')<=ended)),
+   nis,range:rng,periodDays,asOfDate:evaluationDate
   });
+  const disciplineEntries=disciplineWindow.entries;
   const disciplineAverage=avg(disciplineEntries.map(item=>Number(item.score)));
-  const assessment=ygEwsEvaluate({attendance,expectedDays,recordedDays,academicCount:gradeValues.length,academicAverage,disciplineWeeks:disciplineEntries.length,disciplineAverage});
+  const disciplineMissingLabel=disciplineWindow.dueWeekStart
+   ?'Kedisiplinan (nilai minggu '+weekLabel(disciplineWindow.dueWeekStart)+' belum diinput)'
+   :'Kedisiplinan (nilai mingguan yang sudah jatuh tempo belum diinput)';
+  const assessment=ygEwsEvaluate({
+   attendance,expectedDays,recordedDays,
+   academicCount:gradeValues.length,academicAverage,academicDue,
+   disciplineWeeks:disciplineEntries.length,disciplineAverage,
+   disciplineDue:disciplineWindow.dueMissing,disciplineMissingLabel
+  });
   return {n:nis,s:student,a,day,flags:assessment.signals.map(item=>item.label),level:assessment.level,score:assessment.score,missing:assessment.missing,assessment,todayAction:!!(day&&day.status==='A')};
  });
  const ewsCounts={
