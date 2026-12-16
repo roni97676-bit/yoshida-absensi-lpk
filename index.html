@@ -2730,6 +2730,24 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 <style id="yg-early-warning-4c">
 .yg-dashboard-attendance{background:linear-gradient(135deg,#eaf2fb,#f6f9fd)!important;border:1px solid #cbd9e8!important;border-top:4px solid #4c759d!important;border-radius:15px!important;box-shadow:0 5px 16px rgba(35,62,91,.07)!important;margin-top:14px!important}
 .yg-early-warning-card{margin-top:14px!important;padding:20px!important;background:linear-gradient(135deg,#edf3fa 0%,#f8fafc 56%,#eef3f8 100%)!important;border:1px solid #c5d3e2!important;border-top:4px solid #365d82!important;border-radius:16px!important;box-shadow:0 6px 18px rgba(31,59,91,.08)!important}
+
+.yg-page-scroll-tools{
+ position:fixed;right:18px;bottom:22px;z-index:19;
+ display:flex;flex-direction:column;gap:7px;padding:6px;
+ border:1px solid var(--bd);border-radius:15px;
+ background:color-mix(in srgb,var(--card) 92%,transparent);
+ box-shadow:0 4px 16px rgba(0,0,0,.22);
+ backdrop-filter:blur(8px)
+}
+.yg-page-scroll-tools button{
+ width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;
+ border:1px solid var(--bd);border-radius:11px;background:var(--pr2);color:var(--tx);
+ font:700 23px/1 system-ui,sans-serif;cursor:pointer;transition:background .15s,transform .15s
+}
+.yg-page-scroll-tools button:hover{background:var(--bd);transform:translateY(-1px)}
+.yg-page-scroll-tools button:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+@media(max-width:760px){.yg-page-scroll-tools{right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));gap:6px;padding:5px}.yg-page-scroll-tools button{width:40px;height:40px}}
+@media print{.yg-page-scroll-tools{display:none!important}}
 .yg-ews-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
 .yg-ews-heading>b,.yg-ews-heading b{font-size:18px;color:#244566}
 .yg-ews-heading p{margin:4px 0 0;font-size:12px}
@@ -3577,6 +3595,21 @@ document.addEventListener('click',e=>{
  b.setAttribute('aria-checked',next==='dark'?'true':'false');
  b.title=next==='dark'?'Mode gelap aktif':'Mode terang aktif';
 });
+function ensureYgPageScrollTools(){
+ if(!document.body||document.getElementById('ygPageScrollTools'))return;
+ const host=document.createElement('div');
+ host.id='ygPageScrollTools';
+ host.className='yg-page-scroll-tools np';
+ host.setAttribute('role','group');
+ host.setAttribute('aria-label','Navigasi gulir halaman');
+ host.innerHTML='<button type="button" data-scroll-page="top" title="Ke bagian atas halaman" aria-label="Gulir ke atas">↑</button><button type="button" data-scroll-page="bottom" title="Ke bagian bawah halaman" aria-label="Gulir ke bawah">↓</button>';
+ host.querySelector('[data-scroll-page="top"]').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+ host.querySelector('[data-scroll-page="bottom"]').addEventListener('click',()=>{
+  const scroller=document.scrollingElement||document.documentElement;
+  window.scrollTo({top:Math.max(0,scroller.scrollHeight-window.innerHeight),behavior:'smooth'});
+ });
+ document.body.appendChild(host);
+}
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2800)}
 function dlg(title,inner,ok,wide){return new Promise(res=>{const o=document.createElement('div');o.className='ov'+(wide?' wide':'');o.innerHTML='<div class="md"><h3>'+title+'</h3><div>'+inner+'</div><div class="row" style="justify-content:flex-end;margin:16px 0 0"><button class="g" id="dn">Batal</button><button class="b" id="dy">'+ok+'</button></div></div>';document.body.appendChild(o);const i=o.querySelector('input'),c=v=>{o.remove();res(v)};o.querySelector('#dn').onclick=()=>c(null);o.querySelector('#dy').onclick=()=>c(i?i.value:true);if(i){i.focus();i.select();i.onkeydown=e=>{if(e.key==='Enter')c(i.value)}}})}
 const confirmX=(t,ok)=>dlg('Konfirmasi','<p>'+esc(t).replace(/\n/g,'<br>')+'</p>',ok||'Ya').then(v=>v===true);
@@ -3676,7 +3709,8 @@ async function init(){
 
 function render(){
   if(typeof window._ygBannerCleanup==='function')window._ygBannerCleanup();
-  if(!me){loginView();return}
+  if(!me){document.getElementById('ygPageScrollTools')?.remove();loginView();return}
+  ensureYgPageScrollTools();
   if(!ok.users||!ok.classes||!ok.students||!ok.attendance||!ok.batches){return}
   if(me&&S.users[me.email]?.active===false){window.ygSupabase.auth.signOut();me=null}
   if(me&&S.users[me.email])me={...S.users[me.email],email:me.email,phone:S.users[me.email].phone||me.phone};
@@ -4794,8 +4828,9 @@ function ygEwsEvaluate(input={}){
 }
 
 function dash4(m){
- const F=window._D=window._D||{p:{k:'7d'},b:'',c:'',all:false,missingAll:false};
+ const F=window._D=window._D||{p:{k:'7d'},b:'',c:'',all:false,missingAll:false,missingOpen:false};
  if(F.missingAll===undefined)F.missingAll=false;
+ if(F.missingOpen===undefined)F.missingOpen=false;
  const masterView=isMaster(),supervisorView=isPengawas(),assignedOnly=!masterView&&!supervisorView&&me?.role!=='sensei';
  const isSenseiView=!!me&&me.role==='sensei';
  const assignedClasses=assignedOnly?Object.entries(S.classes).filter(([,c])=>classIsActive(c)&&senseiAssignedToClass(c)):[];
@@ -4890,7 +4925,7 @@ function dash4(m){
  const incompleteShown=F.missingAll?incompleteRows:incompleteRows.slice(0,8);
  const missingAspects=item=>item.missing.join(' · ')||'-';
  const missingPanel=incompleteRows.length?(
-  '<details class="card" style="margin:10px 0 0;padding:12px;background:var(--bg)">'+
+  '<details id="ygEwsMissingPanel" class="card"'+(F.missingOpen?' open':'')+' style="margin:10px 0 0;padding:12px;background:var(--bg)">'+
   '<summary style="cursor:pointer;font-weight:750">Periksa kelengkapan data ('+incompleteRows.length+')</summary>'+
   '<div class="row" style="justify-content:space-between;margin:8px 0"><b>Aspek yang belum memenuhi jumlah data minimum</b>'+(incompleteRows.length>8?'<button type="button" class="g" id="pMissing">'+(F.missingAll?'Tampilkan 8 pertama':'Lihat semua ('+incompleteRows.length+')')+'</button>':'')+'</div>'+
   '<div class="tw" style="overflow-x:auto"><table style="min-width:620px"><tr><th>Nama siswa</th><th>Kelas</th><th>Status risiko</th><th>Data yang perlu dilengkapi</th><th></th></tr>'+
@@ -4947,6 +4982,8 @@ function dash4(m){
   <div class='row' style='justify-content:space-between;margin:12px 0 8px'><b>Daftar siswa dengan risiko rendah, sedang, atau tinggi</b>${alertRows.length>8?'<button class="g" id="pall">'+(F.all?'Ringkas':'Lihat Semua ('+alertRows.length+')')+'</button>':''}</div>
   <div class='tw yg-ews-table-wrap'><table><tr><th>Level risiko</th><th>Nama siswa</th><th>Kelas</th><th>Indikator terdeteksi</th><th>Kelengkapan data</th><th>Absensi hari ini</th><th></th></tr>${alertShown.map(item=>'<tr><td>'+ewsTag(item.level)+'</td><td><b>'+esc(item.s.name)+'</b><div class="mu">'+esc(item.n)+'</div></td><td>'+esc(cls(item.s.classId))+'</td><td>'+item.flags.map(flag=>'<span class="yg-ews-flag">'+esc(flag)+'</span>').join(' ')+'</td><td>'+(item.missing.length?'<span class="yg-ews-flag">'+item.missing.length+' aspek belum cukup</span>':'<span class="mu">Cukup</span>')+'</td><td>'+ewsToday(item)+'</td><td><button class="g" data-mon="'+esc(item.n)+'" title="Buka profil siswa di Monitoring">Lihat</button></td></tr>').join('')||'<tr><td colspan="7" class="mu">Tidak ada siswa dalam kategori risiko pada periode ini.</td></tr>'}</table></div>
  </div>`;
+ const missingDetails=m.querySelector('#ygEwsMissingPanel');
+ if(missingDetails)missingDetails.addEventListener('toggle',()=>{F.missingOpen=missingDetails.open});
  setupYgAutumnBanner(m);
  bindYgCalendarShared(m);
  perBind(F.p,'dp',()=>{dirty=false;render()});
