@@ -65,4 +65,8 @@ Recipients are always read from the active `yg_report_recipients` database recor
 PDF must fit within 25 MB. MailApp quotas are enforced by Apps Script at send time. A personal Gmail account currently has a published Apps Script quota of 100 recipients/day; quotas can change.
 
 ## Deployment state
-Source is reviewed on GitHub branch `preview_tahap_12`. The function is not deployed until its required secrets and Apps Script deployment are ready. The existing `report-preview` and `report-admin` functions remain separate.
+- `report-send` is deployed to the existing Supabase Production project as version 2 with JWT verification required.
+- The function remains operationally blocked until `REPORT_MAIL_BRIDGE_URL` and `REPORT_MAIL_BRIDGE_HMAC_SECRET` are configured and the Apps Script Web App is deployed.
+- The private `yg-report-pdfs` Storage bucket is created by the function on the first confirmed report send; it has not yet been created.
+- No report email has been sent. The sender setting remains `sender_authorized = false` until the signed `connect` action verifies the Apps Script owner.
+- Source changes stay on GitHub branch `preview_tahap_12`; the website UI is being tested on Cloudflare Preview. Cloudflare Production and GitHub `main` are not changed by this step.
