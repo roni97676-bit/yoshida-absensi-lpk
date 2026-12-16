@@ -262,7 +262,46 @@ Endpoint dirancang:
 - Pemeriksaan parsing JavaScript terhadap function source (setelah melepas import/guard Deno) berhasil.
 - Marker otorisasi Master Admin, JWT, read-only, dan dependency PDF terpin ditemukan.
 - **Deno runtime/CLI tidak tersedia pada lingkungan pengerjaan ini.** Empat test Deno sudah ditambahkan tetapi belum dapat dieksekusi, dan dependency PDF belum dapat diunduh untuk runtime test. Karena itu, type-check, test Deno, dan pembuatan PDF server-side belum diklaim lulus.
-- Function **belum di-deploy** ke proyek Supabase. Perubahan config dan source pada repository tidak mengubah function yang sedang berjalan.
+- Pada saat bagian ini ditulis, function belum di-deploy. Status terbaru setelah deployment Production dicatat pada Bagian 17 di bawah.
 - Belum ada migration, tabel laporan, Storage bucket, secrets, OAuth/Gmail, atau pengiriman email.
 - Preview dan Production masih memakai proyek Supabase yang sama. Sebelum endpoint di-deploy atau tabel/Storage dibuat, perlu database preview yang terisolasi dan validasi biaya/konfigurasi. Jangan menjalankan function baru terhadap data siswa aktif tanpa persetujuan pengujian.
 - PDF yang saat ini dapat dihasilkan dari UI tetap PDF browser. Endpoint server-side adalah source code persiapan, belum menjadi jalur aktif pada tombol **Pratinjau / Buat PDF**.
+
+
+## 17. Rollout langsung pada Production (tanpa Supabase branch berbayar)
+Tanggal: 16 Desember 2026
+
+### Keputusan dan pelaksanaan
+- Mengikuti instruksi pengguna, pekerjaan dilanjutkan pada branch GitHub `main` dan proyek Supabase utama yang sudah ada. Tidak ada Supabase development branch baru yang dibuat. Percobaan create branch sebelumnya dihentikan oleh mekanisme konfirmasi biaya; tidak ada branch atau biaya branch yang dibuat/ditagihkan.
+- Perubahan menu **Pengiriman Laporan** dan pemanggilan endpoint server-side dipindahkan ke `main`.
+- Function `report-preview` telah dideploy langsung ke proyek Supabase Production `ptxdkdnmeorwzirhbtue`, versi 1, status ACTIVE, `verify_jwt=true`.
+- Function memvalidasi access token melalui Supabase Auth, memeriksa `app_users.is_master=true` dan `active=true`, kemudian membaca data laporan. Tidak ada operasi INSERT/UPDATE/DELETE pada function ini.
+- Frontend Production sekarang memanggil `/functions/v1/report-preview`, mengirim token login pengguna, lalu menerima PDF sebagai blob untuk pratinjau/unduh.
+- Tombol **Kirim Laporan Sekarang** serta **Kirim Tes Email** tetap nonaktif. Tidak ada konfigurasi Gmail atau pengiriman email.
+
+### Validasi yang sudah dilakukan
+- Struktur skema Production diverifikasi read-only: `app_docs`, `app_users`, dan `yg_discipline_weekly_scores` tersedia dengan kolom yang diperlukan.
+- Jumlah data pada koleksi Production saat pemeriksaan: students 28, attendance 326, grades 254, classes 2, batches 1, calendar 2.
+- Deploy Edge Function berhasil; metadata Supabase menunjukkan status ACTIVE dan JWT wajib.
+- Pemeriksaan sintaks JavaScript utama `index.html` pada `main` berhasil.
+- Pemeriksaan marker akses Master Admin, panggilan endpoint, pengiriman token login, PDF blob, serta status tombol email nonaktif berhasil.
+- Permintaan HTTP langsung untuk pengujian endpoint tidak dapat dijalankan dari lingkungan eksekusi karena DNS/network eksternal tidak tersedia. Karena itu belum ada verifikasi end-to-end dengan sesi Master Admin pada browser setelah rollout.
+
+### Batasan tersisa
+- Empat test Deno sudah tersedia di `supabase/functions/report-preview/index_test.ts`, tetapi belum dieksekusi karena Deno CLI tidak tersedia pada lingkungan ini.
+- PDF server-side telah di-deploy sebagai endpoint; hasil render aktual masih perlu diuji langsung melalui browser Production. Kesamaan PDF manual yang telah disetujui pengguna sebelumnya berlaku untuk generator browser yang diuji, bukan otomatis bukti visual bahwa renderer server-side identik.
+- Tidak ada migration, tabel baru, RLS, Storage bucket, secret Gmail, atau email yang dibuat/dikirim. Data siswa tidak diubah.
+- GitHub `main` berubah sesuai permintaan pengguna. Production website melakukan deployment dari branch `main`.
+
+
+## 18. Perbaikan permission dan konfirmasi PDF server berhasil
+Tanggal: 16 Desember 2026
+- Pengujian pertama pada Production menunjukkan error `permission denied for table yg_discipline_weekly_scores`.
+- Investigasi menemukan tabel memiliki RLS aktif dan policy SELECT untuk `authenticated`, tetapi role `service_role` belum memiliki privilege SELECT pada tabel tersebut. Ini adalah privilege tabel, bukan kesalahan filter aplikasi.
+- Memperbaiki hanya privilege baca yang diperlukan dengan:
+  `GRANT SELECT ON TABLE public.yg_discipline_weekly_scores TO service_role;`
+- Verifikasi setelah grant: `has_table_privilege('service_role', ..., 'SELECT') = true`; RLS masih aktif; policy tetap satu; role `anon` tetap tidak memperoleh SELECT. Pengujian query sebagai role `service_role` berhasil membaca 14 baris.
+- Pengguna kemudian mengirim screenshot Production yang menunjukkan pesan "PDF berhasil dibuat oleh server dan belum dikirim." PDF gabungan Absensi + Nilai berhasil tampil di iframe, 2 halaman, untuk 28 siswa, ringkasan kehadiran 96%, dan rata-rata akademik 79.5.
+- Status endpoint pratinjau server-side: **berhasil dipanggil dan menghasilkan PDF pada Production**.
+- Email masih belum dikirim; tombol pengiriman laporan dan tes Gmail tetap nonaktif.
+- Perubahan database hanya privilege SELECT untuk `service_role`; tidak mengubah policy/RLS, struktur schema, atau isi data.
