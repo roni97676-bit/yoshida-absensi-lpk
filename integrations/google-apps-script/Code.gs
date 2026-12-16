@@ -87,6 +87,8 @@ function doPost(e) {
  */
 function authorizeMailApp() {
   const sender = assertSender_();
+  const allowedHost = scriptProperty_('YG_ALLOWED_STORAGE_HOST');
+  const probe = UrlFetchApp.fetch('https://' + allowedHost + '/auth/v1/health', { muteHttpExceptions: true });
   const remaining = MailApp.getRemainingDailyQuota();
   console.log('Authorized sender: ' + sender + '; remaining recipient quota: ' + remaining);
   return { sender: sender, remainingDailyQuota: remaining };
@@ -149,7 +151,20 @@ function processPayload_(payload) {
     if (!bytes.length || bytes.length > YG.MAX_PDF_BYTES) {
       throw new Error('Ukuran PDF kosong atau melebihi batas 25 MB.');
     }
-    attachments = [Utilities.newBlob(bytes, 'application/pdf', filename)];
+    const pdfUrl = validatePdfUrl_(payload.pdfUrl);
+    const pdfResponse = UrlFetchApp.fetch(pdfUrl, { method: 'get', muteHttpExceptions: true, followRedirects: true });
+    if (pdfResponse.getResponseCode() !== 200) {
+      throw new Error('Server penyimpanan PDF mengembalikan HTTP ' + pdfResponse.getResponseCode() + '.');
+    }
+    const pdfBlob = pdfResponse.getBlob().setName(filename);
+    const pdfBytes = pdfBlob.getBytes();
+    if (!pdfBytes.length || pdfBytes.length > YG.MAX_PDF_BYTES) {
+      throw new Error('Ukuran PDF kosong atau melebihi batas 25 MB.');
+    }
+    if (pdfBytes[0] !== 37 || pdfBytes[1] !== 80 || pdfBytes[2] !== 68 || pdfBytes[3] !== 70 || pdfBytes[4] !== 45) {
+      throw new Error('File yang diunduh bukan PDF yang valid.');
+    }
+    attachments = [pdfBlob];
   }
 
   // A delivery ID is a stable idempotency key. "sending" is deliberately
@@ -229,6 +244,19 @@ function normalizeEmail_(value) {
 
 function cleanMailText_(value, maxLength) {
   return String(value || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, maxLength);
+}
+
+function validatePdfUrl_(value) {
+  const url = String(value || '');
+  const allowedHost = scriptProperty_('YG_ALLOWED_STORAGE_HOST').toLowerCase();
+  const match = url.match(/^https:\/\/([^/?#]+)\//i);
+  if (!match || match[1].toLowerCase() !== allowedHost) {
+    throw new Error('URL PDF bukan berasal dari host penyimpanan LPK yang diizinkan.');
+  }
+  if (!url.includes('/storage/v1/object/sign/')) {
+    throw new Error('URL PDF tidak memiliki format signed private storage.');
+  }
+  return url;
 }
 
 function cleanFilename_(value) {
