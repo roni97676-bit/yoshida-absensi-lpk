@@ -142,3 +142,40 @@ Bagian Rekomendasi di profil Monitoring dan PDF tetap ada untuk rekomendasi akad
 index (1).html dan ORIGINAL-Claude-Artifact.html adalah salinan HTML lama yang tidak dipanggil atau ditautkan oleh navigasi aplikasi utama. File tersebut dipertahankan sebagai referensi historis, bukan sebagai halaman aktif Yoshida Gakkou. ORIGINAL-Claude-Artifact.html masih memuat label/ambang absensi dari versi lama apabila dibuka langsung melalui URL file; hal tersebut tidak dipakai oleh aplikasi utama saat ini.
 
 **Status:** penghapusan telah diterapkan pada semua tampilan aktif yang ditemukan di audit ini. Perubahan tetap di preview_tahap_12; Production tidak diubah.
+
+
+## 7. Perbaikan panel kelengkapan dan navigasi halaman — Preview
+
+### Arti label kelengkapan data
+
+Pesan pada panel sekarang membedakan periode pengamatan yang terlalu pendek dari data yang memang belum tercatat pada periode tersebut:
+- Kehadiran: contoh "periode terpilih hanya mencakup 1 hari belajar; perlu minimal 10 hari untuk menilai pola" berarti rentang filter hanya memiliki satu hari belajar yang dapat dipakai untuk menilai pola. Ini bukan berarti siswa absen 1 hari atau seluruh histori absensinya hanya satu catatan.
+- Akademik: "tidak ada nilai pada periode terpilih" berarti tidak ditemukan nilai akademik pada rentang filter saat ini, bukan kesimpulan bahwa siswa tidak pernah memiliki nilai.
+- Kedisiplinan: "tidak ada skor mingguan pada periode terpilih" berarti tidak ditemukan skor mingguan yang masuk rentang filter saat ini.
+- Tombol "Lihat semua (16)" memperluas tabel dari 8 baris awal menjadi seluruh 16 baris. Tombol berganti menjadi "Tampilkan 8 pertama" untuk meringkas kembali. Jumlah 16 adalah jumlah siswa dalam panel kelengkapan, bukan jumlah siswa berisiko tinggi.
+
+### Panel tidak lagi otomatis menutup saat data diperbarui
+
+Penyebabnya: fungsi global \`schedule()\` memanggil \`render()\` pada pembaruan realtime, dan render Dashboard mengisi ulang \`innerHTML\` sehingga elemen \`details\` dibuat ulang dalam keadaan tertutup.
+
+Perbaikan:
+- Status buka/tutup disimpan pada state Dashboard \`window._D.missingOpen\`.
+- Saat panel dibuka atau ditutup, statusnya diperbarui melalui event \`toggle\`.
+- Ketika Dashboard dirender ulang atau tombol "Lihat semua" digunakan, elemen panel baru memakai status terakhir yang tersimpan.
+- Perubahan ini tidak mengubah query atau data siswa.
+
+### Kontrol gulir atas/bawah
+
+- Ditambahkan dua tombol mengambang di sisi kanan bawah aplikasi.
+- Panah atas membawa halaman ke bagian paling atas; panah bawah ke bagian paling bawah.
+- Kontrol tersedia pada halaman aplikasi setelah login, tidak hanya Dashboard, dan disembunyikan saat cetak.
+- Tombol memiliki label aksesibilitas dan judul bantuan; pada layar ponsel posisinya menyesuaikan safe-area.
+
+### Pengujian
+
+- Kedua blok JavaScript inline di \`index.html\`: **2/2 lolos pemeriksaan sintaks**.
+- Uji skenario mesin klasifikasi EWS: **18/18 lulus** setelah perubahan teks.
+- Pemeriksaan statis: status panel tersimpan, event toggle terpasang, tombol gulir atas/bawah tersedia, dan handler smooth-scroll ditemukan.
+- Belum dilakukan uji interaksi browser langsung. Perlu UAT untuk memastikan panel tetap terbuka selama update realtime sesungguhnya dan tombol gulir bekerja dengan perangkat pengguna.
+
+**Status:** perubahan tersedia hanya di \`preview_tahap_12\`; Production tidak berubah.
