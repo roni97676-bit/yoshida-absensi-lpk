@@ -52,17 +52,26 @@ async function callBridge(payload: Record<string, unknown>) {
   const body = JSON.stringify(payload);
   const signature = await hmac(secret, ts + '.' + nonce + '.' + body);
   const envelope = JSON.stringify({ ts, nonce, body, signature });
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: envelope,
-    redirect: 'follow',
-    signal: AbortSignal.timeout(120000),
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: envelope,
+      redirect: 'follow',
+      signal: AbortSignal.timeout(120000),
+    });
+  } catch (cause) {
+    const error = new Error('Koneksi ke Apps Script terputus setelah permintaan dikirim; status email belum dapat dipastikan.');
+    (error as Error & { uncertain?: boolean }).uncertain = true;
+    throw error;
+  }
   const text = await response.text();
   let result: Record<string, unknown>;
   try { result = JSON.parse(text); } catch {
-    throw new Error('Apps Script tidak mengembalikan JSON yang valid (HTTP ' + response.status + '). Periksa deployment Web App dan redirect ContentService.');
+    const error = new Error('Apps Script tidak mengembalikan JSON yang valid (HTTP ' + response.status + '). Status email belum dapat dipastikan; periksa folder Terkirim sebelum mengulang.');
+    (error as Error & { uncertain?: boolean }).uncertain = true;
+    throw error;
   }
   if (!response.ok || result.ok !== true) {
     const error = new Error(String(result.error || 'Pengiriman Gmail gagal.'));
@@ -291,6 +300,7 @@ Deno.serve(async (req: Request) => {
       contentType: 'application/pdf', upsert: false, cacheControl: '3600',
     });
     if (upload.error) throw new Error('Gagal menyimpan PDF privat: ' + upload.error.message);
+    const signedUrl = await signedPdfUrl(ctx.admin, path);
 
     const insertRun = await ctx.admin.from('yg_report_runs').insert({
       id: runId,
@@ -317,7 +327,6 @@ Deno.serve(async (req: Request) => {
       throw new Error('Gagal mencatat penerima pengiriman: ' + insertDeliveries.error.message);
     }
 
-    const signedUrl = await signedPdfUrl(ctx.admin, path);
     const outcome = await sendDeliveries(ctx.admin, runId, insertDeliveries.data || [], signedUrl, filters);
     return json(req, { ok: true, runId, sender, students, recipients: list.length, ...outcome });
   } catch (error) {
