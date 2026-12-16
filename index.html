@@ -3677,15 +3677,15 @@ function render(){
   if(me&&S.users[me.email]?.active===false){window.ygSupabase.auth.signOut();me=null}
   if(me&&S.users[me.email])me={...S.users[me.email],email:me.email,phone:S.users[me.email].phone||me.phone};
   if(!me)return loginView();if(me.mustChange||window._cpw)return pwView();
-  const allTabs=[["dash","Dashboard"],["abs","Absensi Harian"],["nilai","Penilaian"],["mon","Monitoring","rekap"],["rekap","Rekap Laporan","rekap"],["send","Pengiriman Laporan","master"],["siswa","Data Siswa","siswa"],["kelas","Data Kelas & Batch","siswa"],["sensei","Sensei & Akses","admin"],["log","Riwayat Perubahan","admin"]];
-  const pengawasViews=["dash","mon","rekap"];
+  const allTabs=[["dash","Dashboard"],["abs","Absensi Harian"],["nilai","Penilaian"],["nilaiHistory","Riwayat Penilaian","rekap"],["mon","Monitoring","rekap"],["rekap","Rekap Laporan","rekap"],["send","Pengiriman Laporan","master"],["siswa","Data Siswa","siswa"],["kelas","Data Kelas & Batch","siswa"],["sensei","Sensei & Akses","admin"],["log","Riwayat Perubahan","admin"]];
+  const pengawasViews=["dash","mon","rekap","nilaiHistory"];
   const tabs=allTabs.filter(t=>(!t[2]||(t[2]==="admin"||t[2]==="master"?isMaster():can(t[2])))&&(!isPengawas()||pengawasViews.includes(t[0])));
   if(isPengawas()&&!pengawasViews.includes(view))view="dash";
   if(!tabs.find(t=>t[0]===view))view=isPengawas()?"dash":"abs";
   const iconPaths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>',chart:'<path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',school:'<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-6h6v6M3 10h18"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
   const svgIcon=name=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name]||iconPaths.file}</svg>`;
-  const IC={dash:svgIcon('home'),abs:svgIcon('calendar'),nilai:svgIcon('star'),mon:svgIcon('chart'),rekap:svgIcon('file'),send:svgIcon('file'),siswa:svgIcon('users'),kelas:svgIcon('school'),sensei:svgIcon('user'),user:svgIcon('user'),log:svgIcon('clock')};
-  const navGroups=[{label:'Utama',ids:['dash']},{label:'Akademik',ids:['abs','nilai','mon']},{label:'Evaluasi',ids:['rekap']},{label:'Pengelolaan',ids:['siswa','kelas']},{label:'Sistem',ids:['sensei','log']}].map(g=>({...g,items:g.ids.map(id=>tabs.find(t=>t[0]===id)).filter(Boolean)})).filter(g=>g.items.length);
+  const IC={dash:svgIcon('home'),abs:svgIcon('calendar'),nilai:svgIcon('star'),nilaiHistory:svgIcon('clock'),mon:svgIcon('chart'),rekap:svgIcon('file'),send:svgIcon('file'),siswa:svgIcon('users'),kelas:svgIcon('school'),sensei:svgIcon('user'),user:svgIcon('user'),log:svgIcon('clock')};
+  const navGroups=[{label:'Utama',ids:['dash']},{label:'Akademik',ids:['abs','nilai','nilaiHistory','mon']},{label:'Evaluasi',ids:['rekap']},{label:'Pengelolaan',ids:['siswa','kelas']},{label:'Sistem',ids:['sensei','log']}].map(g=>({...g,items:g.ids.map(id=>tabs.find(t=>t[0]===id)).filter(Boolean)})).filter(g=>g.items.length);
   const preferredMobile=['dash','abs','siswa','rekap'];
   const mobileItems=[...preferredMobile.map(id=>tabs.find(t=>t[0]===id)).filter(Boolean),...tabs.filter(t=>!preferredMobile.includes(t[0]))].filter((t,i,a)=>a.findIndex(x=>x[0]===t[0])===i).slice(0,4);
   const menuItems=tabs;
@@ -3699,13 +3699,13 @@ function render(){
   const signOutT10=async()=>{closeT10Menu();if(me)db.collection('presence').doc(me.email).delete().catch(()=>{});await window.ygSupabase.auth.signOut();me=null;render()};
   $("#ygMobileCpw").onclick=changeT10Password;$("#ygMobileOut").onclick=signOutT10;
   const m=$("#main");m.oninput=()=>{if(view!=="abs"||0)dirty=true};
-  ({dash:dash4,abs,nilai:nilaiv3,mon:mon3,rekap:laporan,send:pengirimanLaporan,siswa,kelas:kelas2,sensei,log:logv})[view](m);
+  ({dash:dash4,abs,nilai:nilaiv3,nilaiHistory:riwayatPenilaian,mon:mon3,rekap:laporan,send:pengirimanLaporan,siswa,kelas:kelas2,sensei,log:logv})[view](m);
   // Desktop navigation: two visible rows, sourced only from the existing role-filtered tabs.
   const desktopNav=document.createElement('nav');
   desktopNav.className='yg-desktop-nav';
   desktopNav.setAttribute('aria-label','Navigasi utama');
   const navRows=[
-    {label:'AKTIVITAS',ids:['dash','abs','nilai','mon','rekap']},
+    {label:'AKTIVITAS',ids:['dash','abs','nilai','nilaiHistory','mon','rekap']},
     {label:'PENGELOLAAN',ids:['siswa','kelas','send','sensei','log']}
   ].map(group=>({...group,items:group.ids.map(id=>tabs.find(t=>t[0]===id)).filter(Boolean)})).filter(group=>group.items.length);
   desktopNav.innerHTML=navRows.map(group=>`<section class="yg-desktop-nav-row"><div class="yg-desktop-nav-label">${group.label}</div><div class="yg-desktop-nav-items">${group.items.map(t=>`<button type="button" class="yg-desktop-nav-item ${view===t[0]?'on':''}" data-nav-view="${t[0]}" aria-current="${view===t[0]?'page':'false'}"><span>${IC[t[0]]||IC.file}</span><b>${t[0]==='dash'?'Dashboard':t[1]}</b></button>`).join('')}</div></section>`).join('');
@@ -5219,6 +5219,112 @@ function addUnifiedProfileNote(nis){
    toast('Gagal menambah catatan: '+(e.message||e.code||e));
   }
  };
+}
+
+function riwayatPenilaian(m){
+ const H=window._nilaiHistory=window._nilaiHistory||{b:'',cid:'',cat:'',type:'',q:'',p:{k:'all'},page:0};
+ if(!H.p)H.p={k:'all'};
+ const classes=classesInAll(H.b);
+ if(H.cid&&!classes.some(([id])=>id===H.cid))H.cid='';
+ const batchOptions=bList().map(([id,b])=>'<option value="'+esc(id)+'" '+(H.b===id?'selected':'')+'>'+esc(b.name||id)+'</option>').join('');
+ const noBatchOption=classesInAll('_none').length?'<option value="_none" '+(H.b==='_none'?'selected':'')+'>Tanpa Batch</option>':'';
+ const classOptions=classes.map(([id,c])=>'<option value="'+esc(id)+'" '+(H.cid===id?'selected':'')+'>'+esc(c.name||id)+(classIsActive(c)?'':' (Nonaktif)')+'</option>').join('');
+ const {r:rng,label:periodLabel}=perRange(H.p);
+ const q=String(H.q||'').trim().toLowerCase();
+ const records=Object.entries(S.grades||{}).map(([id,g])=>({id,...g})).filter(g=>{
+  if(g.category==='Sikap & Kedisiplinan')return false;
+  const student=S.students[g.nis],studentClass=student?.classId||'',classData=S.classes[studentClass];
+  if(!canViewStudentRecord(student))return false;
+  if(H.b==='_none'&&classData?.batchId)return false;
+  if(H.b&&H.b!=='_none'&&classData?.batchId!==H.b)return false;
+  if(H.cid&&studentClass!==H.cid)return false;
+  if(H.cat&&g.category!==H.cat)return false;
+  if(H.type&&g.type!==H.type)return false;
+  if(rng&&(String(g.date||'')<rng.from||String(g.date||'')>rng.to))return false;
+  if(q){
+   const hay=[g.nis,student?.name,studentClass,classData?.name,g.category,g.type,g.title,g.note,g.by].join(' ').toLowerCase();
+   if(!hay.includes(q))return false;
+  }
+  return true;
+ }).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.at||'').localeCompare(String(a.at||''))||String(a.nis||'').localeCompare(String(b.nis||'')));
+ const pageSize=50,total=records.length,pageCount=Math.max(1,Math.ceil(total/pageSize));
+ H.page=Math.max(0,Math.min(Number(H.page)||0,pageCount-1));
+ const start=H.page*pageSize,shown=records.slice(start,start+pageSize);
+ const studentsCount=new Set(records.map(g=>g.nis).filter(Boolean)).size;
+ const average=avg(records.map(g=>Number(g.score)).filter(Number.isFinite));
+ const selectOptions=(items,current,label)=>'<option value="" '+(!current?'selected':'')+'>'+label+'</option>'+items.map(x=>'<option value="'+esc(x)+'" '+(current===x?'selected':'')+'>'+esc(x)+'</option>').join('');
+ const tableRows=shown.map(g=>{
+  const student=S.students[g.nis],studentClass=S.classes[student?.classId];
+  const profileButton=student?'<button type="button" class="g" data-gh-student="'+esc(g.nis)+'">Profil</button>':'-';
+  return '<tr>'+
+   '<td>'+esc(formatDateDMY(g.date))+'</td>'+
+   '<td>'+esc(g.nis||'-')+'</td>'+
+   '<td><b>'+esc(student?.name||'Siswa tidak ditemukan')+'</b></td>'+
+   '<td>'+esc(studentClass?.name||'-')+'</td>'+
+   '<td>'+esc(g.category||'-')+'</td>'+
+   '<td>'+esc(g.type||'-')+'</td>'+
+   '<td>'+esc(g.title||'-')+'</td>'+
+   '<td><b>'+esc(g.score??'-')+'</b></td>'+
+   '<td>'+esc(g.note||'-')+'</td>'+
+   '<td>'+esc(g.by||'-')+'</td>'+
+   '<td>'+profileButton+'</td>'+
+  '</tr>';
+ }).join('');
+ m.innerHTML=[
+  ph('Riwayat Penilaian'),
+  '<section class="card">'+
+   '<div style="font-size:16px;font-weight:750;margin-bottom:4px">Riwayat Penilaian Akademik</div>'+
+   '<p class="mu" style="font-size:12px;margin:0 0 12px">Seluruh catatan nilai tersimpan, diurutkan dari tanggal terbaru. Riwayat ini tersedia pada menu tersendiri, bukan di Dashboard.</p>'+
+   '<div class="tb yg-report-filter-grid" style="align-items:flex-end">'+
+    '<label class="fld"><span>Batch</span><select id="ghBatch"><option value="" '+(!H.b?'selected':'')+'>Semua Batch</option>'+noBatchOption+batchOptions+'</select></label>'+
+    '<label class="fld"><span>Kelas</span><select id="ghClass"><option value="" '+(!H.cid?'selected':'')+'>Semua Kelas</option>'+classOptions+'</select></label>'+
+    '<label class="fld"><span>Kategori</span><select id="ghCategory">'+selectOptions(CATS,H.cat,'Semua Kategori')+'</select></label>'+
+    '<label class="fld"><span>Jenis Penilaian</span><select id="ghType">'+selectOptions(TYPES,H.type,'Semua Jenis')+'</select></label>'+
+    '<div class="fld"><span>Periode</span>'+perHTML(H.p,'ghPeriod')+'</div>'+
+    '<label class="fld"><span>Pencarian</span><input id="ghSearch" type="search" placeholder="Nama, NIS, ujian, atau catatan" value="'+esc(H.q)+'"></label>'+
+    '<button type="button" class="g" id="ghReset">Reset Filter</button>'+
+   '</div>'+
+  '</section>'+
+  '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0">'+
+   '<div class="stat"><span>Total Catatan Nilai</span><b>'+total+'</b><small>'+esc(periodLabel)+'</small></div>'+
+   '<div class="stat"><span>Siswa Dinilai</span><b>'+studentsCount+'</b><small>Sesuai filter aktif</small></div>'+
+   '<div class="stat"><span>Rata-rata Nilai</span><b>'+fm(average)+'</b><small>Skala 0–100</small></div>'+
+  '</div>'+
+  '<section class="card">'+
+   '<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">'+
+    '<b style="font-size:16px">Daftar Riwayat <span class="mu" style="font-weight:400">('+total+')</span></b>'+
+    '<span class="mu" style="font-size:12px">Halaman '+(H.page+1)+' dari '+pageCount+'</span>'+
+   '</div>'+
+   '<div class="tw" style="overflow-x:auto"><table style="min-width:980px">'+
+    '<thead><tr><th>Tanggal</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Kategori</th><th>Jenis</th><th>Ujian / Materi</th><th>Nilai</th><th>Catatan</th><th>Dinilai oleh</th><th></th></tr></thead>'+
+    '<tbody>'+(tableRows||'<tr><td colspan="11" class="mu" style="padding:22px;text-align:center">Tidak ada riwayat penilaian yang sesuai dengan filter.</td></tr>')+'</tbody>'+
+   '</table></div>'+
+   '<div class="row" style="justify-content:space-between;align-items:center;margin-top:12px">'+
+    '<span class="mu" style="font-size:12px">Menampilkan '+(shown.length?start+1:0)+'–'+(start+shown.length)+' dari '+total+' catatan.</span>'+
+    '<div class="row" style="margin:0"><button type="button" class="g" id="ghPrev" '+(H.page===0?'disabled':'')+'>‹ Sebelumnya</button><button type="button" class="g" id="ghNext" '+(H.page>=pageCount-1?'disabled':'')+'>Berikutnya ›</button></div>'+
+   '</div>'+
+  '</section>'
+ ].join('');
+ $('#ghBatch').onchange=e=>{H.b=e.target.value;H.cid='';H.page=0;dirty=false;render()};
+ $('#ghClass').onchange=e=>{H.cid=e.target.value;H.page=0;dirty=false;render()};
+ $('#ghCategory').onchange=e=>{H.cat=e.target.value;H.page=0;dirty=false;render()};
+ $('#ghType').onchange=e=>{H.type=e.target.value;H.page=0;dirty=false;render()};
+ perBind(H.p,'ghPeriod',()=>{H.page=0;dirty=false;render()});
+ $('#ghSearch').oninput=e=>{
+  H.q=e.target.value;H.page=0;const pos=e.target.selectionStart;
+  dirty=false;render();
+  const input=$('#ghSearch');if(input){input.focus();input.setSelectionRange(pos,pos)}
+ };
+ $('#ghReset').onclick=()=>{H.b='';H.cid='';H.cat='';H.type='';H.q='';H.p={k:'all'};H.page=0;dirty=false;render()};
+ $('#ghPrev').onclick=()=>{if(H.page>0){H.page--;dirty=false;render()}};
+ $('#ghNext').onclick=()=>{if(H.page<pageCount-1){H.page++;dirty=false;render()}};
+ m.querySelectorAll('[data-gh-student]').forEach(button=>button.onclick=()=>{
+  const nis=button.dataset.ghStudent;
+  if(!S.students[nis]||!canViewStudentRecord(S.students[nis]))return;
+  window._M={b:'',c:'',q:'',p:{k:'all'},page:0};
+  window._mset={[nis]:1};
+  view='mon';dirty=false;render();
+ });
 }
 
 function mon3(m){
