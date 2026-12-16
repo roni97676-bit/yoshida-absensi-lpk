@@ -8,7 +8,7 @@
 
 Early Warning System berada pada Dashboard dan mengikuti filter periode, batch, serta kelas. Sistem mengevaluasi tiga aspek: pola kehadiran, nilai akademik, dan kedisiplinan mingguan. Ringkasan menampilkan lima kategori: Prioritas tinggi, Risiko sedang, Risiko rendah, Stabil, dan Data belum cukup.
 
-Klasifikasi menggunakan sampel minimum per aspek. Absensi satu hari tidak otomatis menjadi risiko kehadiran; Izin/Sakit satu hari tidak menaikkan tingkat risiko, sedangkan Alpa hari ini ditampilkan sebagai tindak lanjut terpisah. Nilai akademik dan kedisiplinan juga membutuhkan jumlah data minimum agar tidak menyimpulkan risiko dari satu penilaian saja.
+Klasifikasi mengikuti waktu tersedianya data. Filter satu hari tidak menampilkan kekurangan sampel kehadiran atau nilai akademik yang memang belum waktunya tersedia. Nilai kedisiplinan mengambil minggu belajar yang sudah selesai; kekurangan nilai minggu berjalan baru ditampilkan setelah Jumat.
 
 Rincian ambang dan cara menghitung ada pada Bagian 5, yang merupakan aturan terbaru untuk Preview.
 
@@ -60,7 +60,7 @@ Poin sinyal: rendah = 1, sedang = 2, tinggi = 3. Siswa yang sudah memiliki risik
 **Kehadiran**
 - Hari belajar yang diharapkan dihitung dari Senin–Jumat pada rentang terpilih, setelah dikurangi tanggal libur Kalender dan tanggal berstatus Libur (L) pada kelas.
 - Perhitungan mengikuti periode masuk (joined) dan selesai (ended) siswa.
-- Penilaian risiko baru dilakukan bila rentang memiliki minimal 10 hari belajar dan catatan siswa mencakup sedikitnya 80% dari hari yang diharapkan.
+- Penilaian risiko baru dilakukan bila rentang memiliki minimal 10 hari belajar dan catatan siswa mencakup sedikitnya 80% dari hari yang diharapkan. Jika rentang belum mencapai 10 hari belajar, aspek kehadiran tidak ditambahkan ke panel kelengkapan; tidak ada peringatan sampel 1/10 hari.
 - Rasio tidak hadir jangka menengah = (Izin + Sakit + Alpa) / hari belajar yang diharapkan.
 - 5–<10% = rendah; 10–<20% = sedang; ≥20% = tinggi; <5% tidak menimbulkan sinyal.
 - Izin dan Sakit tetap dihitung sebagai hari tidak hadir dalam pola jangka menengah, selaras dengan pengukuran chronic absence yang menghitung ketidakhadiran dengan berbagai alasan. Namun, Izin atau Sakit pada satu hari tidak otomatis menghasilkan risiko tinggi.
@@ -70,18 +70,21 @@ Poin sinyal: rendah = 1, sedang = 2, tinggi = 3. Siswa yang sudah memiliki risik
 - Kategori Sikap & Kedisiplinan dikeluarkan; hanya skor numerik 0–100 yang valid dihitung.
 - Minimal 2 penilaian diperlukan untuk menetapkan tren: rata-rata <70 = sedang; rata-rata <50 = tinggi.
 - Satu penilaian dengan skor <70 hanya menjadi sinyal rendah sementara dan aspek akademik tetap ditandai belum cukup sampel.
-- Tidak ada penilaian, atau baru satu penilaian tanpa sinyal, berarti aspek akademik belum cukup.
+- Informasi nilai akademik belum tersedia hanya ditampilkan jika filter mencakup minimal 7 hari kalender. Filter satu hari sampai enam hari tidak menampilkan kekurangan nilai yang wajar belum ada.
+- Dua penilaian masih menjadi syarat untuk menyimpulkan tren akademik; satu nilai rendah dapat tetap menjadi sinyal awal.
 
 **Kedisiplinan**
-- Menggunakan skor mingguan 1–10.
-- Minimal 2 minggu penilaian diperlukan untuk menetapkan tren: rata-rata <7 = sedang; rata-rata <5 = tinggi.
-- Satu minggu dengan skor <7 hanya menjadi sinyal rendah sementara dan aspek tetap ditandai belum cukup sampel.
+- Menggunakan skor mingguan 1–10; satu baris skor mewakili satu minggu pembelajaran (Senin–Jumat).
+- Pada Senin–Kamis, Dashboard menggunakan skor minggu terakhir yang sudah selesai. Minggu berjalan belum dianggap terlambat dinilai.
+- Jika skor minggu berjalan sudah selesai dan belum diinput, pemberitahuan kekurangan baru muncul setelah hari Jumat. Sebelum Jumat, tidak ada peringatan kosong untuk minggu berjalan.
+- Satu skor mingguan <7 menjadi sinyal rendah awal. Jika tersedia minimal dua minggu skor dalam periode, rata-rata <7 = sedang dan rata-rata <5 = tinggi.
 - Minggu yang seluruh hari belajarnya merupakan libur Kalender tidak digunakan.
 
 ### Perilaku berdasarkan filter periode
 
-- **Hari ini / tanggal tertentu:** sampel hanya satu hari, sehingga aspek kehadiran tidak menghasilkan rasio risiko jangka menengah. Izin, Sakit, atau Alpa tidak dikonversi menjadi kehadiran 0% untuk klasifikasi risiko.
-- **Periode singkat di bawah 10 hari belajar:** kehadiran ditandai belum cukup untuk menilai pola; indikator akademik dan kedisiplinan tetap dapat memberi risiko rendah/sedang/tinggi jika sampelnya memenuhi aturan masing-masing.
+- **Hari ini / tanggal tertentu (filter 1–6 hari):** tidak menampilkan kekurangan data kehadiran atau akademik yang wajar belum tersedia. Absensi satu hari tidak menghasilkan rasio pola kehadiran. Izin/Sakit tidak menjadi risiko harian; Alpa hari ini tetap tampil terpisah untuk tindak lanjut. Skor disiplin menggunakan minggu terakhir yang sudah selesai.
+- **Periode minimal 1 minggu:** kekurangan data akademik mulai dapat ditampilkan. Kehadiran tetap menunggu minimal 10 hari belajar. Kedisiplinan memakai skor dari minggu-minggu lengkap yang masuk rentang filter.
+- **Jumat atau sesudahnya:** jika skor minggu berjalan belum diinput, sistem dapat menampilkan satu aspek kelengkapan untuk minggu tersebut. Sebelum Jumat, hal ini disembunyikan.
 - **Filter historis yang tidak mencakup hari ini:** kolom absensi hari ini disembunyikan agar status hari ini tidak tercampur dengan periode lama.
 - **Panel kecukupan data:** memuat siswa yang masih kekurangan bukti, termasuk siswa yang sudah memiliki sinyal risiko pada dimensi lain.
 
@@ -91,7 +94,7 @@ Poin sinyal: rendah = 1, sedang = 2, tinggi = 3. Siswa yang sudah memiliki risik
 - Institute of Education Sciences (IES) menekankan bahwa titik batas indikator perlu diuji dengan data dan konteks lokal; ambang dari distrik/sekolah lain tidak otomatis cocok.
 - OECD juga menggambarkan EWS melalui gabungan indikator kehadiran, perilaku, dan performa akademik (ABC), sebagai alat identifikasi dan dukungan awal, bukan label permanen bagi siswa.
 
-Ambang kehadiran 5/10/20% mengambil referensi Attendance Works. Ambang akademik 70/50 dan kedisiplinan 7/5 mempertahankan titik perhatian yang telah dipakai aplikasi, tetapi kini mensyaratkan sampel minimal. Jumlah minimum 10 hari, kelengkapan 80%, 2 penilaian akademik, 2 minggu disiplin, serta bobot gabungan merupakan **aturan operasional awal LPK**, bukan ambang universal yang telah divalidasi secara penelitian untuk Yoshida Gakkou. Evaluasi ulang setelah data beberapa periode terkumpul dan hasil tindak lanjut Sensei dapat dibandingkan.
+Ambang kehadiran 5/10/20% mengambil referensi Attendance Works. Ambang akademik 70/50 dan kedisiplinan 7/5 mempertahankan titik perhatian yang telah dipakai aplikasi. Jumlah minimum 10 hari, kelengkapan 80%, 7 hari sebelum menampilkan kekurangan akademik, 2 penilaian akademik untuk tren, serta bobot gabungan merupakan **aturan operasional awal LPK**, bukan ambang universal yang telah divalidasi secara penelitian untuk Yoshida Gakkou. Untuk kedisiplinan, satu skor mingguan menjadi sinyal awal; penilaian tingkat sedang/tinggi menggunakan rata-rata jika tersedia dua minggu atau lebih. Evaluasi ulang setelah data beberapa periode terkumpul dan hasil tindak lanjut Sensei dapat dibandingkan.
 
 **Catatan kalender:** kode mengasumsikan hari belajar rutin Senin–Jumat dan memakai tanggal libur/Libur (L) yang tercatat. Bila ada kelas dengan jadwal reguler selain Senin–Jumat, perlu ditambahkan jadwal belajar aktual per kelas sebelum menyimpulkan cakupan kehadiran jangka panjang.
 
@@ -179,3 +182,41 @@ Perbaikan:
 - Belum dilakukan uji interaksi browser langsung. Perlu UAT untuk memastikan panel tetap terbuka selama update realtime sesungguhnya dan tombol gulir bekerja dengan perangkat pengguna.
 
 **Status:** perubahan tersedia hanya di \`preview_tahap_12\`; Production tidak berubah.
+
+
+## 8. Perbaikan waktu ketersediaan data — Preview
+
+Perbaikan ini menanggapi tampilan "1/10 hari", nilai akademik kosong pada filter satu hari, dan skor kedisiplinan mingguan yang dianggap belum tersedia setiap hari.
+
+### Aturan tampilan terbaru
+- Filter 1–6 hari: aspek kehadiran tidak menampilkan kekurangan sampel di panel. Filter tersebut memang terlalu pendek untuk mengukur pola absensi.
+- Filter 1–6 hari: aspek akademik tidak menampilkan kekurangan nilai. Penilaian akademik yang tidak ada pada rentang harian bukan data yang terlambat.
+- Filter minimal 7 hari: kekurangan nilai akademik dapat ditampilkan bila tidak ada penilaian dalam rentang; dua nilai tetap diperlukan untuk menyimpulkan tren.
+- Skor kedisiplinan dipilih berdasarkan minggu yang sudah selesai, bukan minggu berjalan yang belum mencapai Jumat.
+- Senin–Kamis: gunakan skor minggu terakhir yang selesai; tidak menampilkan kekurangan skor minggu berjalan.
+- Jumat dan sesudahnya: bila skor minggu yang baru selesai belum dimasukkan, satu keterangan kekurangan dapat muncul dengan menyebut rentang minggu yang belum dinilai.
+- Bila filter hanya satu hari dan belum mencapai Jumat, skor minggu terakhir dipakai jika ada; bila tidak ada, aspek kedisiplinan tidak menampilkan peringatan kosong.
+- Satu skor minggu kedisiplinan <7 menjadi sinyal rendah awal; dua atau lebih skor memakai rata-rata untuk menentukan sedang (<7) atau tinggi (<5).
+- Label "Data belum cukup" tidak otomatis berarti siswa bermasalah. Status Stabil tetap memerlukan bukti memadai untuk ketiga aspek.
+
+### Data aktual yang diperiksa secara baca-saja
+Tabel kedisiplinan menunjukkan minggu belajar 7–11 Desember 2026 memiliki empat skor yang sudah disimpan:
+- Ardi Arya Pratama (YG014): 1/10.
+- Aris Parnius Siregar (YG015): 7/10.
+- Dimas Pebrian (YG001): 4/10.
+- Kiki (YG007): 5/10.
+
+Minggu 30 November–4 Desember memiliki 10 siswa dengan skor. Karena itu, untuk filter satu hari pada Rabu, 16 Desember, aplikasi memakai skor terakhir minggu 7–11 Desember jika ada, dan tidak menganggap nilai minggu 14–18 Desember terlambat sebelum Jumat.
+
+Simulasi agregat baca-saja atas 26 siswa aktif (semua kelas, bukan filter kelas tertentu):
+- **Hari ini, 16 Desember:** 0 prioritas tinggi, 0 sedang, 3 rendah, 0 stabil, 23 data belum cukup. Tidak ada baris kelengkapan hanya karena absensi atau akademik belum ada pada satu hari; skor kedisiplinan minggu 7–11 Desember tetap dapat memunculkan sinyal rendah bila di bawah 7.
+- **7 hari, 10–16 Desember:** 0 tinggi, 2 sedang, 2 rendah, 0 stabil, 22 data belum cukup. Aspek akademik belum cukup untuk 16 siswa; nilai minggu 7–11 Desember belum ditemukan untuk 22 siswa. Kehadiran belum mencapai minimum 10 hari belajar sehingga tidak muncul sebagai kekurangan.
+- **17 hari, 30 November–16 Desember:** 3 tinggi, 3 sedang, 3 rendah, 0 stabil, 17 data belum cukup.
+
+### Pengujian setelah penyesuaian
+- Sintaks JavaScript inline: **2/2 lolos**.
+- Skenario fungsi klasifikasi: **13/13 lulus**.
+- Pemilihan skor mingguan (filter Rabu, filter Jumat, skor pekan berjalan tersedia/tidak tersedia, dan filter tujuh hari): **6/6 lulus**.
+- Query database hanya baca. Tidak ada INSERT, UPDATE, DELETE, migration, perubahan schema/RLS/index, atau perubahan data absensi, akademik, maupun kedisiplinan.
+
+**Status:** perbaikan aturan waktu data tersedia sudah diterapkan di Preview; belum diuji langsung melalui browser dan belum dipindahkan ke Production.
