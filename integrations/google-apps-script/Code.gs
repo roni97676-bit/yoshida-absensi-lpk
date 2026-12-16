@@ -5,8 +5,9 @@
  * Do not put the HMAC secret in source code.
  *
  * Script Properties required:
- *   YG_HMAC_SECRET          - high-entropy shared secret (32+ random bytes)
+ *   YG_HMAC_SECRET           - high-entropy shared secret (32+ random bytes)
  *   YG_EXPECTED_SENDER_EMAIL - exact account, e.g. roni97676@gmail.com
+ *   YG_ALLOWED_STORAGE_HOST  - Supabase Storage host allowed for signed PDF URLs
  */
 
 const YG = Object.freeze({
@@ -138,21 +139,12 @@ function processPayload_(payload) {
     if (!subject || !bodyText) throw new Error('Subjek dan isi email wajib tersedia.');
 
     const filename = cleanFilename_(payload.filename);
-    const mimeType = String(payload.mimeType || '');
-    const base64 = String(payload.pdfBase64 || '');
-    if (mimeType !== 'application/pdf' || !base64) {
-      throw new Error('Lampiran harus berupa PDF.');
-    }
-    if (base64.length > Math.ceil(YG.MAX_PDF_BYTES * 4 / 3) + 8) {
-      throw new Error('Lampiran PDF melebihi batas 25 MB.');
-    }
-
-    const bytes = Utilities.base64Decode(base64);
-    if (!bytes.length || bytes.length > YG.MAX_PDF_BYTES) {
-      throw new Error('Ukuran PDF kosong atau melebihi batas 25 MB.');
-    }
     const pdfUrl = validatePdfUrl_(payload.pdfUrl);
-    const pdfResponse = UrlFetchApp.fetch(pdfUrl, { method: 'get', muteHttpExceptions: true, followRedirects: true });
+    const pdfResponse = UrlFetchApp.fetch(pdfUrl, {
+      method: 'get',
+      muteHttpExceptions: true,
+      followRedirects: true,
+    });
     if (pdfResponse.getResponseCode() !== 200) {
       throw new Error('Server penyimpanan PDF mengembalikan HTTP ' + pdfResponse.getResponseCode() + '.');
     }
