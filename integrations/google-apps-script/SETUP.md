@@ -20,7 +20,7 @@ Bridge ini hanya berjalan di bawah akun Google yang melakukan deployment. Tidak 
 6. Pilih **Deploy → New deployment → Web app**:
    - Execute as: **Me**
    - Who has access: **Anyone** (hanya bila akun mengizinkan akses tanpa login; request tetap harus memiliki HMAC valid).
-7. Deploy, salin URL Web App yang berakhiran `/exec`. Simpan URL secara rahasia.
+7. Deploy, salin URL Web App yang berakhiran `/exec`. Simpan URL secara rahasia. Jika Google menampilkan opsi akses **Anyone**, gunakan hanya bila tersedia dan diizinkan oleh akun; endpoint tetap hanya menerima HMAC yang valid. Web App harus **Execute as Me** agar MailApp memakai kuota akun pengirim.
 
 ## Konfigurasi server
 Sebelum tombol kirim diaktifkan, masukkan URL Web App dan HMAC secret yang sama ke Supabase Edge Function secrets:
@@ -44,7 +44,7 @@ Signature adalah HMAC-SHA256 dari string `ts + "." + nonce + "." + body`, menggu
 Payload setelah diverifikasi:
 - `{ "action": "ping" }` — cek identitas sender dan sisa kuota.
 - `{ "action": "test", "deliveryId": "uuid", "to": "roni97676@gmail.com" }` — tes tanpa data siswa atau lampiran.
-- `{ "action": "send", "deliveryId": "uuid", "to": "...", "subject": "...", "body": "...", "filename": "...pdf", "pdfUrl": "https://.../storage/v1/object/sign/..." }` — satu penerima, satu PDF.
+- `{ "action": "send", "deliveryId": "uuid", "to": "...", "subject": "...", "body": "...", "filename": "...pdf", "pdfUrl": "https://.../storage/v1/object/sign/..." }` — satu penerima, satu PDF. Apps Script mengambil file PDF dari signed URL private; browser tidak mengirim PDF/base64.
 
 Apps Script menggunakan MailApp, yang hanya mengirim email dan tidak dapat membaca inbox Gmail. Content Service mengalihkan respons ke URL satu kali pada `script.googleusercontent.com`; server pemanggil wajib mengikuti redirect.
 
@@ -56,6 +56,8 @@ Apps Script menggunakan MailApp, yang hanya mengirim email dan tidak dapat memba
 - Batas resmi Apps Script saat ini: akun Gmail konsumen 100 penerima per hari; maksimum 50 penerima per pesan; total lampiran 25 MB per pesan; runtime 6 menit per eksekusi. Kuota dapat berubah.
 - Pengiriman ke setiap penerima dilakukan sebagai satu delivery terpisah agar keberhasilan/kegagalan dapat dicatat independen.
 - Lampiran PDF di sisi Apps Script dibatasi 25 MB.
+
+Catatan implementasi: versi awal Code.gs meminta `pdfBase64` sekaligus `pdfUrl`, sedangkan backend hanya mengirim `pdfUrl`. Ini sudah diperbaiki di source Preview; setelah pembaruan ini, salin ulang Code.gs terbaru sebelum deploy Apps Script.
 
 Sumber resmi:
 - MailApp: https://developers.google.com/apps-script/reference/mail/mail-app
