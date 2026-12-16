@@ -192,7 +192,7 @@ Perbaikan ini menanggapi tampilan "1/10 hari", nilai akademik kosong pada filter
 - Filter 1–6 hari: aspek kehadiran tidak menampilkan kekurangan sampel di panel. Filter tersebut memang terlalu pendek untuk mengukur pola absensi.
 - Filter 1–6 hari: aspek akademik tidak menampilkan kekurangan nilai. Penilaian akademik yang tidak ada pada rentang harian bukan data yang terlambat.
 - Filter minimal 7 hari: kekurangan nilai akademik dapat ditampilkan bila tidak ada penilaian dalam rentang; dua nilai tetap diperlukan untuk menyimpulkan tren.
-- Skor kedisiplinan dipilih berdasarkan minggu yang sudah selesai, bukan minggu berjalan yang belum mencapai Jumat.
+- Skor kedisiplinan dipilih berdasarkan minggu yang sudah selesai, bukan minggu berjalan yang belum mencapai Jumat. Jika hari Jumat sudah tiba tetapi skor pekan berjalan belum diinput, skor pekan sebelumnya dapat dipakai sementara sebagai acuan sambil kekurangan pekan berjalan ditampilkan.
 - Senin–Kamis: gunakan skor minggu terakhir yang selesai; tidak menampilkan kekurangan skor minggu berjalan.
 - Jumat dan sesudahnya: bila skor minggu yang baru selesai belum dimasukkan, satu keterangan kekurangan dapat muncul dengan menyebut rentang minggu yang belum dinilai.
 - Bila filter hanya satu hari dan belum mencapai Jumat, skor minggu terakhir dipakai jika ada; bila tidak ada, aspek kedisiplinan tidak menampilkan peringatan kosong.
@@ -215,8 +215,9 @@ Simulasi agregat baca-saja atas 26 siswa aktif (semua kelas, bukan filter kelas 
 
 ### Pengujian setelah penyesuaian
 - Sintaks JavaScript inline: **2/2 lolos**.
-- Skenario fungsi klasifikasi: **13/13 lulus**.
-- Pemilihan skor mingguan (filter Rabu, filter Jumat, skor pekan berjalan tersedia/tidak tersedia, dan filter tujuh hari): **6/6 lulus**.
+- Skenario fungsi klasifikasi: **9/9 lulus**.
+- Pemilihan skor mingguan: **9/9 lulus**, termasuk filter Rabu, filter Jumat, skor pekan berjalan tersedia/tidak tersedia, minggu libur penuh, dan batas mulai/selesai siswa.
+- Pengingat skor mingguan juga menghormati tanggal masuk/selesai siswa serta mengabaikan minggu tanpa hari belajar.
 - Query database hanya baca. Tidak ada INSERT, UPDATE, DELETE, migration, perubahan schema/RLS/index, atau perubahan data absensi, akademik, maupun kedisiplinan.
 
 **Status:** perbaikan aturan waktu data tersedia sudah diterapkan di Preview; belum diuji langsung melalui browser dan belum dipindahkan ke Production.
