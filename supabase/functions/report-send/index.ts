@@ -99,6 +99,13 @@ async function signedPdfUrl(admin: ReturnType<typeof createClient>, path: string
   const base = (Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
   return result.data.signedUrl.startsWith('http') ? result.data.signedUrl : base + result.data.signedUrl;
 }
+function periodLabel(filters: ReturnType<typeof validateFilters>) {
+  if (filters.periodType === 'month') return 'Bulan ' + filters.month;
+  if (filters.periodType === 'twoWeeks') return 'Periode 2 minggu';
+  if (filters.periodType === 'range') return 'Rentang ' + filters.from + ' s/d ' + filters.to;
+  if (filters.periodType === 'batch') return filters.batchId ? 'Seluruh periode Batch terpilih' : 'Seluruh periode';
+  return 'Keseluruhan';
+}
 function reportTitle(type: string) {
   return type === 'abs' ? 'Laporan Kehadiran' : type === 'nilai' ? 'Laporan Penilaian' : 'Laporan Kehadiran dan Penilaian';
 }
@@ -308,7 +315,7 @@ Deno.serve(async (req: Request) => {
       initiated_by: ctx.user.id,
       report_type: filters.reportType,
       filter_snapshot: filters,
-      summary_snapshot: { students },
+      summary_snapshot: { students, period: periodLabel(filters) },
       sender_email: sender,
       status: 'sending',
       pdf_storage_path: path,
