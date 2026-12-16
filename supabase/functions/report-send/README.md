@@ -6,6 +6,7 @@ Manual delivery endpoint for LPK Yoshida Gakkou. It sends one PDF report per sav
 - `connect`: calls the signed Apps Script bridge ping, verifies that the effective Google account exactly matches `yg_report_settings.sender_email`, then marks the sender authorized.
 - `test`: sends a test-only email without student data or attachment to the authorized sender mailbox.
 - `send`: requires `confirmed: true`, renders the PDF through the existing `report-preview` function, stores it in the private `yg-report-pdfs` Storage bucket, records the report run and per-recipient deliveries, then sends one PDF email per active saved recipient.
+- `retry-failed`: requires `confirmed: true` and an existing run ID; reuses the original private PDF and retries only deliveries with a definitive `provider_error`. It never retries `provider_uncertain` deliveries.
 
 ## Required Supabase Function Secrets
 Set these under **Supabase Dashboard → Project Settings → Edge Functions → Secrets**:
@@ -55,7 +56,7 @@ Recipients are always read from the active `yg_report_recipients` database recor
 - Server validates JWT with Supabase Auth and checks `app_users.is_master=true` and `active=true`.
 - Sender must first pass the signed bridge ping; the effective Google account must equal the configured sender.
 - Test message is restricted to the sender mailbox and carries no student information.
-- One recipient per email; maximum 50 active recipients per run.
+- One recipient per email; maximum 20 active recipients per run.
 - A report run uses a unique idempotency key. Delivery records use their DB UUID as Apps Script delivery IDs.
 - PDFs are stored in a private bucket and are linked to a run record. Signed URLs are short-lived and sent only inside the HMAC-protected server-to-server request.
 - Successful recipients are not automatically retried. Apps Script "sending" states and lost responses are marked uncertain; these should be checked in Gmail Sent before any manual retry.
