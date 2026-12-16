@@ -25,7 +25,7 @@ function envKey(value: string | undefined, legacy: string | undefined) {
   }
   return legacy || '';
 }
-function normalizeEmail(value: unknown) {
+export function normalizeEmail(value: unknown) {
   const email = String(value || '').trim().toLowerCase();
   if (!EMAIL_RE.test(email) || email.length > 254) throw new Error('Alamat email tidak valid.');
   return email;
@@ -102,7 +102,7 @@ async function signedPdfUrl(admin: ReturnType<typeof createClient>, path: string
 function reportTitle(type: string) {
   return type === 'abs' ? 'Laporan Kehadiran' : type === 'nilai' ? 'Laporan Penilaian' : 'Laporan Kehadiran dan Penilaian';
 }
-function validateFilters(value: unknown) {
+export function validateFilters(value: unknown) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Filter laporan tidak valid.');
   const v = value as Record<string, unknown>;
   const reportType = String(v.reportType || '');
