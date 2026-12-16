@@ -4790,7 +4790,16 @@ function dash4(m){
  const alertShown=F.all?alertRows:alertRows.slice(0,8);
  const insufficientRows=ewsRows.filter(x=>x.level==='Data belum cukup').sort((a,b)=>(a.s.name||'').localeCompare(b.s.name||''));
  const insufficientShown=F.missingAll?insufficientRows:insufficientRows.slice(0,8);
- const missingAspects=x=>[(x.a.pct===null?'Kehadiran':'') ,(x.a.av===null?'Akademik':''),(x.a.disciplineWeeks===0?'Kedisiplinan':'')].filter(Boolean).join(', ')||'-';
+ const missingAspects=x=>[(x.a.pct===null?'Kehadiran':''),(x.a.av===null?'Akademik':''),(x.a.disciplineWeeks===0?'Kedisiplinan':'')].filter(Boolean).join(', ')||'-';
+ const missingPanel=insufficientRows.length?(
+  '<details class="card" style="margin:10px 0 0;padding:12px;background:var(--bg)">'+
+  '<summary style="cursor:pointer;font-weight:750">Periksa siswa dengan data belum cukup ('+insufficientRows.length+')</summary>'+
+  '<p class="mu" style="font-size:12px;margin:8px 0">Siswa di bawah ini belum dapat diklasifikasikan stabil. Lengkapi aspek yang belum tercatat sebelum menarik kesimpulan.</p>'+
+  '<div class="row" style="justify-content:space-between;margin:8px 0"><b>Aspek yang belum tersedia</b>'+(insufficientRows.length>8?'<button type="button" class="g" id="pMissing">'+(F.missingAll?'Tampilkan 8 pertama':'Lihat semua ('+insufficientRows.length+')')+'</button>':'')+'</div>'+
+  '<div class="tw" style="overflow-x:auto"><table style="min-width:560px"><tr><th>Nama siswa</th><th>Kelas</th><th>Data belum tersedia</th><th></th></tr>'+
+  insufficientShown.map(x=>'<tr><td><b>'+esc(x.s.name||'-')+'</b><div class="mu">'+esc(x.n)+'</div></td><td>'+esc(cls(x.s.classId))+'</td><td>'+esc(missingAspects(x))+'</td><td><button type="button" class="g" data-mon="'+esc(x.n)+'">Lihat</button></td></tr>').join('')+
+  '</table></div></details>'
+ ) : '';
  const ewsTag=level=>level==='Prioritas tinggi'?"<span class='yg-ews-badge high'>Prioritas tinggi</span>":"<span class='yg-ews-badge watch'>Perlu pantauan</span>";
  const ewsToday=x=>x.day?'<span class="tag" style="background:'+(SC[x.day.status]||'var(--L)')+'">'+esc(SN[x.day.status]||x.day.status)+'</span>':'<span class="mu">Belum diabsen</span>';
  let g0=0;const seg=['H','I','S','A'].map(k=>{const a=g0,b=g0+(dn?cnt[k]/dn*100:0);g0=b;return `var(--${k}) ${a}% ${b}%`}).join(',');
@@ -4833,7 +4842,7 @@ function dash4(m){
    <div class='yg-ews-stat missing'><span>Data belum cukup</span><b>${ewsCounts.insufficient}</b><small>Belum bisa disimpulkan</small></div>
   </div>
   <div class='yg-ews-criteria'><b>Kriteria:</b> kehadiran di bawah 80%, akademik di bawah 70, atau kedisiplinan di bawah 7/10. <b>Prioritas tinggi</b> jika ada dua indikator atau lebih, nilai sangat rendah, atau Alpa hari ini.</div>
-  ${insufficientRows.length?('<details class="card" style="margin:10px 0 0;padding:12px;background:var(--bg)"><summary style="cursor:pointer;font-weight:750">Periksa siswa dengan data belum cukup ('+insufficientRows.length+')</summary><p class="mu" style="font-size:12px;margin:8px 0">Siswa di bawah ini belum dapat diklasifikasikan stabil. Lengkapi aspek yang belum tercatat sebelum menarik kesimpulan.</p><div class="row" style="justify-content:space-between;margin:8px 0"><b>Aspek yang belum tersedia</b>'+(insufficientRows.length>8?'<button type="button" class="g" id="pMissing">'+(F.missingAll?'Tampilkan 8 pertama':'Lihat semua ('+insufficientRows.length+')')+'</button>':'')+'</div><div class="tw" style="overflow-x:auto"><table style="min-width:560px"><tr><th>Nama siswa</th><th>Kelas</th><th>Data belum tersedia</th><th></th></tr>'+insufficientShown.map(x=>'<tr><td><b>'+esc(x.s.name||'-')+'</b><div class="mu">'+esc(x.n)+'</div></td><td>'+esc(cls(x.s.classId))+'</td><td>'+esc(missingAspects(x))+'</td><td><button type="button" class="g" data-mon="'+esc(x.n)+'">Lihat</button></td></tr>').join('')+'</table></div></details>') : '')
+  ${missingPanel}
   <div class='row' style='justify-content:space-between;margin:12px 0 8px'><b>Daftar siswa dengan sinyal peringatan</b>${alertRows.length>8?`<button class='g' id='pall'>${F.all?'Ringkas':'Lihat Semua ('+alertRows.length+')'}</button>`:''}</div>
   <div class='tw yg-ews-table-wrap'><table><tr><th>Prioritas</th><th>Nama siswa</th><th>Kelas</th><th>Indikator terdeteksi</th><th>Absensi hari ini</th><th></th></tr>${alertShown.map(x=>`<tr><td>${ewsTag(x.level)}</td><td><b>${esc(x.s.name)}</b><div class='mu'>${esc(x.n)}</div></td><td>${esc(cls(x.s.classId))}</td><td>${x.flags.map(f=>`<span class='yg-ews-flag'>${esc(f)}</span>`).join(' ')}</td><td>${ewsToday(x)}</td><td><button class='g' data-mon='${esc(x.n)}' title='Buka profil siswa di Monitoring'>Lihat</button></td></tr>`).join('')||`<tr><td colspan='6' class='mu'>Tidak ada siswa dengan sinyal peringatan pada periode ini.</td></tr>`}</table></div>
   ${ewsCounts.insufficient?`<p class='mu yg-ews-note'>${ewsCounts.insufficient} siswa belum memiliki data lengkap pada ketiga aspek. Statusnya tidak dianggap aman sampai data mencukupi.</p>`:''}
