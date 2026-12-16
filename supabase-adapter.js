@@ -108,7 +108,7 @@
     doc: id => new Doc(name,id),
     orderBy: (field,direction) => new Query(name,{field,direction},null).orderBy(field,direction),
     limit: n => new Query(name,null,n),
-    page: (offset,limit) => new Query(name).page(offset,limit),
+    page: (offset,limit,filters) => new Query(name).page(offset,limit,filters),
     onSnapshot: (cb,err) => new Query(name).onSnapshot(cb,err)
   }) };
   window.ygDownloads = { save: async ({filename,data}) => {
