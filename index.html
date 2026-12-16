@@ -3835,7 +3835,6 @@ function an(n,mo){
 }
 function rec(a){
  const r=[],hasAcademic=Array.isArray(a.G)&&a.G.length>0;
- if(a.pct!==null&&a.pct<80)r.push('Kehadiran di bawah standar 80%: hubungi siswa dan cari penyebab ketidakhadiran.');
  if(hasAcademic){
   const lo=Object.entries(a.cats||{}).filter(([,v])=>Number.isFinite(Number(v))).sort((x,y)=>x[1]-y[1])[0];
   if(lo&&lo[1]<80)r.push('Perkuat kategori '+lo[0]+' (rata-rata '+lo[1]+'): beri latihan tambahan.');
@@ -4579,7 +4578,6 @@ function ph(t){
  </div></div>`;
 }
 const stp=s=>s==='PERLU PERHATIAN KHUSUS'?"<span class='pill pr'>Perhatian Khusus</span>":s==='PERLU EVALUASI'?"<span class='pill pa'>Perlu Evaluasi</span>":s==='BERKEMBANG POSITIF'?"<span class='pill pg'>Berkembang</span>":"<span class='pill pg'>Baik</span>";
-const why=a=>{const w=[];if(a.at.A)w.push(a.at.A+' kali alpa');if(a.pct!==null&&a.pct<80)w.push('kehadiran '+fm(a.pct)+'%');if(a.av!==null&&a.av<70)w.push('rata-rata akademik '+fm(a.av));return w.join(', ')||'-'};
 
 /* Kalender bersama tersimpan pada collection calendar di app_docs Supabase. */
 
@@ -4894,7 +4892,6 @@ function dash4(m){
  const missingPanel=incompleteRows.length?(
   '<details class="card" style="margin:10px 0 0;padding:12px;background:var(--bg)">'+
   '<summary style="cursor:pointer;font-weight:750">Periksa kelengkapan data ('+incompleteRows.length+')</summary>'+
-  '<p class="mu" style="font-size:12px;margin:8px 0">Daftar ini juga mencakup siswa yang sudah memiliki sinyal risiko, tetapi masih kekurangan bukti pada aspek tertentu.</p>'+
   '<div class="row" style="justify-content:space-between;margin:8px 0"><b>Aspek yang belum memenuhi jumlah data minimum</b>'+(incompleteRows.length>8?'<button type="button" class="g" id="pMissing">'+(F.missingAll?'Tampilkan 8 pertama':'Lihat semua ('+incompleteRows.length+')')+'</button>':'')+'</div>'+
   '<div class="tw" style="overflow-x:auto"><table style="min-width:620px"><tr><th>Nama siswa</th><th>Kelas</th><th>Status risiko</th><th>Data yang perlu dilengkapi</th><th></th></tr>'+
   incompleteShown.map(item=>'<tr><td><b>'+esc(item.s.name||'-')+'</b><div class="mu">'+esc(item.n)+'</div></td><td>'+esc(cls(item.s.classId))+'</td><td>'+esc(item.level)+'</td><td>'+esc(missingAspects(item))+'</td><td><button type="button" class="g" data-mon="'+esc(item.n)+'">Lihat</button></td></tr>').join('')+
