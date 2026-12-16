@@ -4834,13 +4834,14 @@ function ygEwsEvaluate(input={}){
   recordedDays,expectedDays,academicCount,disciplineWeeks,readyCount,attendanceReady,academicReady,disciplineReady};
 }
 
-function ygEwsDisciplineContext({entries=[],nis,range=null,periodDays=Infinity,asOfDate=today()}={}){
+function ygEwsDisciplineContext({entries=[],nis,range=null,periodDays=Infinity,asOfDate=today(),joined='',ended=''}={}){
  const currentWeekStart=weekStartOf(asOfDate),currentWeekEnd=weekEndOf(currentWeekStart);
  const currentWeekFinished=currentWeekEnd<=asOfDate;
  const latestCompletedWeekStart=currentWeekFinished?currentWeekStart:addD(currentWeekStart,-7);
  const studentEntries=entries.filter(item=>item.nis===nis&&/^\d{4}-\d{2}-\d{2}$/.test(String(item.week_start||''))&&
   Number.isFinite(Number(item.score))&&Number(item.score)>=1&&Number(item.score)<=10&&
-  ygCalWeekHasLearningDay(String(item.week_start)));
+  ygCalWeekHasLearningDay(String(item.week_start))&&
+  (!joined||weekEndOf(String(item.week_start))>=joined)&&(!ended||String(item.week_start)<=ended));
  const completed=studentEntries.filter(item=>weekEndOf(String(item.week_start))<=asOfDate);
  let selected;
  if(periodDays<7){
@@ -4860,7 +4861,9 @@ function ygEwsDisciplineContext({entries=[],nis,range=null,periodDays=Infinity,a
   (!range||(latestCompletedWeekStart<=range.to&&weekEndOf(latestCompletedWeekStart)>=range.from))){
   dueWeekStart=latestCompletedWeekStart;
  }
- const dueMissing=!!dueWeekStart&&!studentEntries.some(item=>String(item.week_start)===dueWeekStart);
+ const dueWeekApplies=!!dueWeekStart&&ygCalWeekHasLearningDay(dueWeekStart)&&
+  (!joined||weekEndOf(dueWeekStart)>=joined)&&(!ended||dueWeekStart<=ended);
+ const dueMissing=dueWeekApplies&&!studentEntries.some(item=>String(item.week_start)===dueWeekStart);
  return {entries:selected.sort((a,b)=>String(a.week_start).localeCompare(String(b.week_start))),
   dueMissing,dueWeekStart,currentWeekStart,currentWeekFinished,latestCompletedWeekStart};
 }
@@ -4945,7 +4948,7 @@ function dash4(m){
   const academicAverage=avg(gradeValues);
   const disciplineWindow=ygEwsDisciplineContext({
    entries:(S.disciplineWeeks||[]).filter(item=>(!joined||weekEndOf(String(item.week_start||''))>=joined)&&(!ended||String(item.week_start||'')<=ended)),
-   nis,range:rng,periodDays,asOfDate:evaluationDate
+   nis,range:rng,periodDays,asOfDate:evaluationDate,joined,ended
   });
   const disciplineEntries=disciplineWindow.entries;
   const disciplineAverage=avg(disciplineEntries.map(item=>Number(item.score)));
