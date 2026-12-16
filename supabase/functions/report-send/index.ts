@@ -94,7 +94,7 @@ async function ensureBucket(admin: ReturnType<typeof createClient>) {
   }
 }
 async function signedPdfUrl(admin: ReturnType<typeof createClient>, path: string) {
-  const result = await admin.storage.from(BUCKET).createSignedUrl(path, 600);
+  const result = await admin.storage.from(BUCKET).createSignedUrl(path, 1800);
   if (result.error || !result.data?.signedUrl) throw new Error('Gagal membuat tautan PDF privat: ' + (result.error?.message || 'URL tidak tersedia.'));
   const base = (Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
   return result.data.signedUrl.startsWith('http') ? result.data.signedUrl : base + result.data.signedUrl;
@@ -294,7 +294,7 @@ Deno.serve(async (req: Request) => {
     if (recipientError) throw new Error('Gagal membaca daftar penerima: ' + recipientError.message);
     const list = [...new Set((recipients || []).map(x => normalizeEmail(x.email)))];
     if (!list.length) return json(req, { error: 'Belum ada penerima email aktif yang tersimpan.' }, 400);
-    if (list.length > 50) return json(req, { error: 'Maksimal 50 penerima untuk satu pengiriman manual.' }, 400);
+    if (list.length > 20) return json(req, { error: 'Maksimal 20 penerima untuk satu pengiriman manual. Pecah menjadi beberapa pengiriman bila diperlukan.' }, 400);
 
     const existing = await ctx.admin.from('yg_report_runs').select('id,status').eq('idempotency_key', idempotencyKey).maybeSingle();
     if (existing.data) return json(req, { error: 'Permintaan ini sudah pernah diproses.', runId: existing.data.id, status: existing.data.status }, 409);
