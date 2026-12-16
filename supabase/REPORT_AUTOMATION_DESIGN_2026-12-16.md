@@ -387,3 +387,29 @@ Tambahkan juga Script Properties sesuai SETUP.md: YG_EXPECTED_SENDER_EMAIL, YG_A
 - Tidak ada email tes atau laporan yang dikirim.
 - Database recipients/settings/runs/deliveries tetap dikelola melalui service-role Edge Functions. Tidak ada akses langsung anon/authenticated pada tabel laporan.
 - main GitHub tetap pada commit dc994fa20b2dbdbf8484d61948baa9e64a899b74; Cloudflare Production tidak di-deploy ulang. Website baru hanya di Cloudflare Preview branch preview_tahap_12.
+
+
+## 21. Penanganan kegagalan dan percobaan ulang
+Tanggal: 16 Desember 2026
+
+- report-send versi 4 telah ditambahkan ke project Supabase Production dengan JWT wajib.
+- Pengiriman dibatasi maksimum 20 penerima aktif per proses manual untuk mengurangi risiko timeout dan menjaga batch tetap terkendali.
+- Report PDF disimpan di private Storage bucket yg-report-pdfs saat proses kirim pertama. Bucket belum dibuat karena belum ada pengiriman aktual.
+- Setiap penerima memiliki row delivery dan delivery UUID yang dipakai sebagai idempotency key di Apps Script.
+- Status sent tidak diikutkan dalam percobaan ulang.
+- Status failed dengan error_code provider_error dapat dipilih melalui aksi retry-failed dan tombol Ulangi Gagal di riwayat.
+- Status provider_uncertain tidak dapat diulang dari UI. Master Admin diminta memeriksa Gmail Terkirim terlebih dahulu agar tidak terjadi duplikasi.
+- Retry menggunakan PDF asli dari Storage melalui signed URL, bukan membuat ulang PDF dari data terbaru.
+- Riwayat merangkum total terkirim, gagal, dan status belum pasti.
+- UI script utama dan Apps Script lolos pemeriksaan parsing JavaScript.
+- Deno test belum dijalankan karena Deno CLI tidak tersedia pada lingkungan kerja. Edge Function berhasil dideploy dan status ACTIVE.
+
+## 22. Status terkini dan langkah aktivasi
+- GitHub main tetap pada dc994fa20b2dbdbf8484d61948baa9e64a899b74. Semua perubahan website setelahnya berada di branch preview_tahap_12.
+- Cloudflare Preview deployment branch preview_tahap_12 berhasil; Cloudflare Production tidak dideploy ulang.
+- Supabase Production memiliki report-preview, report-admin, dan report-send (versi 4, JWT wajib).
+- Database laporan: 1 settings row, 1 penerima aktif (roniesanditya@gmail.com), 0 report runs, 0 deliveries.
+- Sender yang tersimpan: roni97676@gmail.com; sender_authorized=false.
+- Belum ada Apps Script Web App yang dibuat atau diotorisasi, dua Function Secrets belum disetel, private bucket belum dibuat, dan belum ada email yang dikirim.
+- Aktivasi memerlukan pemilik akun menyelesaikan langkah dalam integrations/google-apps-script/SETUP.md, lalu mengatur REPORT_MAIL_BRIDGE_URL dan REPORT_MAIL_BRIDGE_HMAC_SECRET di Supabase Dashboard > Project Settings > Edge Functions > Secrets.
+- Sesudah konfigurasi, Master Admin menekan Hubungkan Gmail, lalu Kirim Tes Email. Hanya sesudah tes berhasil tombol kirim laporan akan tersedia.
