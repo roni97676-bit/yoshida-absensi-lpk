@@ -31,16 +31,40 @@
       if (error) throw error;
       return (data || []).map(x => ({__id:x.id,__data:x.data || {}}));
     }
-    async page(offset=0, limit=100) {
-      if (this.name !== 'audit') throw new Error('Pagination saat ini hanya tersedia untuk Riwayat Perubahan.');
+    async page(offset=0, limit=100, filters=null) {
+      if (!['audit','students'].includes(this.name)) throw new Error('Pagination belum tersedia untuk koleksi ini.');
       if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new Error('Parameter halaman tidak valid.');
-      let q = sb.from('app_docs').select('id,data').eq('collection',this.name)
-        .order('data->>at',{ascending:false}).order('id',{ascending:false})
-        .range(offset,offset+limit);
-      const {data,error}=await q;
+      if (this.name === 'audit') {
+        let q = sb.from('app_docs').select('id,data').eq('collection',this.name)
+          .order('data->>at',{ascending:false}).order('id',{ascending:false})
+          .range(offset,offset+limit);
+        const {data,error}=await q;
+        if(error) throw error;
+        const rows=data||[];
+        return {docs:rows.slice(0,limit).map(x=>({id:x.id,data:()=>x.data||{}})),hasMore:rows.length>limit};
+      }
+      const classIds=[...new Set((Array.isArray(filters?.classIds)?filters.classIds:[])
+        .filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim()))];
+      if (!classIds.length) return {docs:[],total:0,hasMore:false};
+      let q=sb.from('app_docs').select('id,data',{count:'exact'})
+        .eq('collection','students')
+        .in('data->>classId',classIds);
+      const search=String(filters?.search??'').trim().slice(0,80)
+        .replace(/[^\p{L}\p{N}\s@._'-]/gu,' ')
+        .replace(/\s+/g,' ').trim();
+      if(search) q=q.or(`id.ilike.%${search}%,data->>name.ilike.%${search}%`);
+      q=q.order('data->>classId',{ascending:true})
+        .order('data->>name',{ascending:true})
+        .order('id',{ascending:true})
+        .range(offset,offset+limit-1);
+      const {data,error,count}=await q;
       if(error) throw error;
-      const rows=data||[];
-      return {docs:rows.slice(0,limit).map(x=>({id:x.id,data:()=>x.data||{}})),hasMore:rows.length>limit};
+      const rows=data||[],total=Number(count)||0;
+      return {
+        docs:rows.map(x=>({id:x.id,data:()=>x.data||{}})),
+        total,
+        hasMore:offset+rows.length<total
+      };
     }
     onSnapshot(callback, onError) {
       let dead = false, busy = false, pending = false;
@@ -84,7 +108,7 @@
     doc: id => new Doc(name,id),
     orderBy: (field,direction) => new Query(name,{field,direction},null).orderBy(field,direction),
     limit: n => new Query(name,null,n),
-    page: (offset,limit) => new Query(name).page(offset,limit),
+    page: (offset,limit,filters) => new Query(name).page(offset,limit,filters),
     onSnapshot: (cb,err) => new Query(name).onSnapshot(cb,err)
   }) };
   window.ygDownloads = { save: async ({filename,data}) => {

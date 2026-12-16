@@ -47,4 +47,4 @@ deno test supabase/functions/report-preview/index_test.ts
 deno check supabase/functions/report-preview/index.ts
 ```
 
-Function belum di-deploy ke proyek Supabase aktif. Preview website dan Production saat ini masih menggunakan proyek Supabase yang sama; jangan deploy endpoint atau menerapkan migration ke proyek aktif tanpa database preview yang terisolasi dan persetujuan perubahan.
+Function telah di-deploy ke proyek Supabase Production `Yoshida Gakkou` pada 16 Desember 2026, versi 1, status ACTIVE, dengan JWT wajib. UI Production menggunakan endpoint ini untuk menghasilkan PDF pratinjau sisi server. Preview dan Production tetap memakai proyek Supabase yang sama. Jangan menganggap deployment Preview sebagai backend terpisah dan jangan menjalankan ulang migration atau melakukan operasi tulis pada data siswa aktif.

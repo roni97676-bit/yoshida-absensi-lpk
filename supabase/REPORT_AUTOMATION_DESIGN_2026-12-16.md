@@ -305,3 +305,111 @@ Tanggal: 16 Desember 2026
 - Status endpoint pratinjau server-side: **berhasil dipanggil dan menghasilkan PDF pada Production**.
 - Email masih belum dikirim; tombol pengiriman laporan dan tes Gmail tetap nonaktif.
 - Perubahan database hanya privilege SELECT untuk `service_role`; tidak mengubah policy/RLS, struktur schema, atau isi data.
+
+
+## 19. Tahap 4D — penyimpanan penerima, pengaturan pengirim, dan riwayat
+Tanggal: 16 Desember 2026
+
+### Database Production yang dipakai
+- Mengikuti instruksi pengguna, migration diterapkan pada project Supabase yang sudah ada (`ptxdkdnmeorwzirhbtue`). Tidak dibuat Supabase Branch baru.
+- Tabel dibuat: `yg_report_settings`, `yg_report_recipients`, `yg_report_runs`, dan `yg_report_deliveries`.
+- Keempat tabel memiliki RLS aktif tanpa policy untuk akses browser; `anon` dan `authenticated` tidak diberi privilege tabel. Hanya `service_role` yang memperoleh SELECT/INSERT/UPDATE/DELETE.
+- Seed konfigurasi: sender `roni97676@gmail.com`, `sender_authorized=false`, provider `google_apps_script`.
+- Setelah migration: 1 row settings, 0 recipients, 0 runs, 0 deliveries. Tidak ada laporan atau email lama yang diada-adakan.
+
+### Edge Function `report-admin`
+- Dideploy ke Supabase Production sebagai versi 1, status ACTIVE, JWT wajib.
+- Memverifikasi token lewat Supabase Auth, lalu memastikan `app_users.is_master=true` dan `active=true`.
+- Aksi `load`: mengambil pengaturan sender, daftar penerima, 30 run terbaru, dan maksimum 600 detail delivery.
+- Aksi `save-sender`: menyimpan alamat pengirim; otorisasi selalu dipaksa tetap false.
+- Aksi `save-recipients`: menyimpan set penerima aktif (maksimum 100, dinormalisasi dan dideduplikasi).
+- Aksi `deactivate-recipient`: menonaktifkan penerima tanpa menghapus record agar perubahan tetap terlacak.
+- Function belum mengirim email dan tidak mempunyai action untuk mengubah status sender menjadi authorized.
+
+### UI Preview
+- UI di branch `preview_tahap_12` kini memanggil `report-admin` untuk memuat/memperbarui alamat pengirim, menyimpan daftar penerima, dan membaca riwayat.
+- Daftar penerima yang dikeluarkan dari daftar aktif dinonaktifkan di database, bukan dihapus.
+- Riwayat menampilkan status run dan jumlah delivery yang sukses/gagal. Saat ini masih kosong karena fitur kirim belum aktif.
+- Tombol **Kirim Laporan Sekarang** dan **Kirim Tes Email** tetap nonaktif.
+- Cloudflare Preview berhasil deploy commit `255451e70c5d176925eb2eb660794fc1e599a5be`.
+
+### Batasan dan verifikasi
+- GitHub Production `main` tetap pada `dc994fa20b2dbdbf8484d61948baa9e64a899b74`; perubahan UI terbaru hanya berada di `preview_tahap_12`.
+- Cloudflare Production tidak dideploy ulang. Cloudflare Preview menggunakan branch Preview.
+- Supabase Production memang berubah pada schema karena migration yang diminta; tabel lama dan data siswa/absensi/nilai tidak dimodifikasi.
+- Edge Function `report-admin` sudah aktif dan deployment berhasil. Tes end-to-end melalui sesi browser Master Admin belum dijalankan; perlu verifikasi oleh pengguna pada Preview.
+- Deno CLI tidak tersedia di lingkungan kerja, sehingga file test Deno untuk `report-admin` belum dieksekusi.
+- Gmail/App Script belum diotorisasi; tidak ada email yang dikirim. Pengiriman manual tetap harus menunggu konektor resmi dan pemeriksaan anti-duplikasi per recipient.
+
+
+## 20. Integrasi manual Gmail — konektor dan endpoint kirim
+Tanggal: 16 Desember 2026
+
+### Google Apps Script MailApp bridge
+Ditambahkan:
+- integrations/google-apps-script/Code.gs
+- integrations/google-apps-script/SETUP.md
+
+Bridge menggunakan MailApp pada akun pemilik Apps Script, tanpa akses ke inbox. Pengiriman satu penerima per request dan lampiran diambil dari signed URL private Supabase Storage (bukan PDF/base64 yang ditaruh di browser). Pengamanan mencakup:
+- shared HMAC-SHA256 secret yang disimpan di Script Properties dan Supabase Function Secrets, bukan Git;
+- timestamp maksimal 5 menit dan nonce anti-replay;
+- pemastian akun efektif Apps Script sama dengan sender pada pengaturan LPK;
+- tes email hanya boleh ke mailbox sender dan tanpa data siswa;
+- delivery ID idempotent, serta status sending yang tidak pasti tidak otomatis dikirim ulang;
+- PDF harus berasal dari host Storage project LPK yang diizinkan dan maksimum 25 MB.
+
+### Edge Function report-send
+- Source berada di supabase/functions/report-send/ dan disimpan pada branch GitHub Preview.
+- Dideploy ke project Supabase Production ptxdkdnmeorwzirhbtue, versi 2, ACTIVE, JWT wajib.
+- Aksi: connect (ping bridge dan verifikasi sender), test (email tes ke akun sender), dan send (hanya setelah confirmed=true).
+- Aksi send mengambil penerima dari daftar aktif database, membatasi 20 penerima per proses, meminta ulang PDF melalui report-preview, menyimpannya ke bucket privat yg-report-pdfs, mencatat satu report run dan delivery per penerima, lalu mengirim satu email per penerima.
+- Bucket privat dibuat oleh function saat pengiriman pertama; saat dokumentasi ini ditulis bucket belum dibuat.
+- Hasil sukses/gagal per penerima disimpan. Kesalahan jaringan/hasil provider yang tidak pasti diberi error code provider_uncertain untuk mencegah retry buta.
+
+### UI pada Preview
+- Tombol Hubungkan Gmail memanggil report-send/connect.
+- Tombol Kirim Tes Email hanya aktif setelah sender terotorisasi.
+- Tombol Kirim Laporan Sekarang hanya aktif setelah PDF berhasil dipratinjau, sender terotorisasi, dan daftar penerima valid. Sebelum API dipanggil browser meminta konfirmasi eksplisit yang menampilkan periode, Batch, Kelas, jumlah siswa, dan seluruh penerima aktif.
+- Setelah proses kirim, UI memuat ulang riwayat dan menampilkan jumlah sukses/gagal.
+- UI script utama lolos pemeriksaan parsing sintaks JavaScript.
+
+### Prasyarat yang masih harus diselesaikan pemilik akun
+Bridge belum dibuat/deploy di akun Google dan Function Secrets belum disetel. Dua Supabase Function Secrets yang diperlukan:
+- REPORT_MAIL_BRIDGE_URL: URL Apps Script Web App yang berakhir /exec.
+- REPORT_MAIL_BRIDGE_HMAC_SECRET: shared secret yang sama dengan Script Property YG_HMAC_SECRET.
+
+Tambahkan juga Script Properties sesuai SETUP.md: YG_EXPECTED_SENDER_EMAIL, YG_ALLOWED_STORAGE_HOST, dan YG_HMAC_SECRET; jalankan authorizeMailApp, kemudian deploy Web App sebagai Execute as Me. Jangan kirim HMAC secret ke chat atau repository.
+
+### Batas verifikasi
+- report-send ACTIVE di Supabase, tetapi belum dapat melakukan koneksi sampai dua secrets di atas tersedia.
+- Apps Script source lolos pemeriksaan parsing JavaScript; belum dijalankan di akun Google.
+- Deno unit tests tersedia tetapi tidak dieksekusi pada runtime ini.
+- Tidak ada email tes atau laporan yang dikirim.
+- Database recipients/settings/runs/deliveries tetap dikelola melalui service-role Edge Functions. Tidak ada akses langsung anon/authenticated pada tabel laporan.
+- main GitHub tetap pada commit dc994fa20b2dbdbf8484d61948baa9e64a899b74; Cloudflare Production tidak di-deploy ulang. Website baru hanya di Cloudflare Preview branch preview_tahap_12.
+
+
+## 21. Penanganan kegagalan dan percobaan ulang
+Tanggal: 16 Desember 2026
+
+- report-send versi 4 telah ditambahkan ke project Supabase Production dengan JWT wajib.
+- Pengiriman dibatasi maksimum 20 penerima aktif per proses manual untuk mengurangi risiko timeout dan menjaga batch tetap terkendali.
+- Report PDF disimpan di private Storage bucket yg-report-pdfs saat proses kirim pertama. Bucket belum dibuat karena belum ada pengiriman aktual.
+- Setiap penerima memiliki row delivery dan delivery UUID yang dipakai sebagai idempotency key di Apps Script.
+- Status sent tidak diikutkan dalam percobaan ulang.
+- Status failed dengan error_code provider_error dapat dipilih melalui aksi retry-failed dan tombol Ulangi Gagal di riwayat.
+- Status provider_uncertain tidak dapat diulang dari UI. Master Admin diminta memeriksa Gmail Terkirim terlebih dahulu agar tidak terjadi duplikasi.
+- Retry menggunakan PDF asli dari Storage melalui signed URL, bukan membuat ulang PDF dari data terbaru.
+- Riwayat merangkum total terkirim, gagal, dan status belum pasti.
+- UI script utama dan Apps Script lolos pemeriksaan parsing JavaScript.
+- Deno test belum dijalankan karena Deno CLI tidak tersedia pada lingkungan kerja. Edge Function berhasil dideploy dan status ACTIVE.
+
+## 22. Status terkini dan langkah aktivasi
+- GitHub main tetap pada dc994fa20b2dbdbf8484d61948baa9e64a899b74. Semua perubahan website setelahnya berada di branch preview_tahap_12.
+- Cloudflare Preview deployment branch preview_tahap_12 berhasil; Cloudflare Production tidak dideploy ulang.
+- Supabase Production memiliki report-preview, report-admin, dan report-send (versi 4, JWT wajib).
+- Database laporan: 1 settings row, 1 penerima aktif (roniesanditya@gmail.com), 0 report runs, 0 deliveries.
+- Sender yang tersimpan: roni97676@gmail.com; sender_authorized=false.
+- Belum ada Apps Script Web App yang dibuat atau diotorisasi, dua Function Secrets belum disetel, private bucket belum dibuat, dan belum ada email yang dikirim.
+- Aktivasi memerlukan pemilik akun menyelesaikan langkah dalam integrations/google-apps-script/SETUP.md, lalu mengatur REPORT_MAIL_BRIDGE_URL dan REPORT_MAIL_BRIDGE_HMAC_SECRET di Supabase Dashboard > Project Settings > Edge Functions > Secrets.
+- Sesudah konfigurasi, Master Admin menekan Hubungkan Gmail, lalu Kirim Tes Email. Hanya sesudah tes berhasil tombol kirim laporan akan tersedia.
