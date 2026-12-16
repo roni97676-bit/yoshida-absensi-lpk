@@ -4797,7 +4797,7 @@ function ygEwsEvaluate(input={}){
  const fmt=v=>(Math.round(v*10)/10).toString().replace('.',',');
  let absenceRate=null;
  if(expectedDays<rules.minAttendanceDays){
-  missing.push(expectedDays===0?'Kehadiran (belum ada hari belajar yang dapat diverifikasi)':'Kehadiran (sampel '+expectedDays+'/'+rules.minAttendanceDays+' hari belajar minimum)');
+  missing.push(expectedDays===0?'Kehadiran (tidak ada hari belajar pada periode terpilih)':'Kehadiran (periode terpilih hanya mencakup '+expectedDays+' hari belajar; perlu minimal '+rules.minAttendanceDays+' hari untuk menilai pola)');
  }else if(recordedDays<Math.ceil(expectedDays*rules.minAttendanceCoverage)){
   missing.push('Kehadiran (catatan '+recordedDays+'/'+expectedDays+' hari; kelengkapan minimum 80%)');
  }else{
@@ -4812,7 +4812,7 @@ function ygEwsEvaluate(input={}){
  }else{
   if(academicCount===1&&academicAverage!==null&&Number.isFinite(academicAverage)&&academicAverage<rules.mediumAcademicBelow)
    add('Akademik',1,'Nilai awal perlu diperhatikan: '+fmt(academicAverage)+' (baru 1 penilaian)');
-  missing.push(academicCount===0?'Akademik (belum ada penilaian)':'Akademik (baru 1/2 penilaian)');
+  missing.push(academicCount===0?'Akademik (tidak ada nilai pada periode terpilih)':'Akademik (periode ini baru memiliki 1 penilaian; perlu minimal 2 untuk menilai tren)');
  }
  if(disciplineWeeks>=rules.minDisciplineWeeks&&disciplineAverage!==null&&Number.isFinite(disciplineAverage)){
   if(disciplineAverage<rules.highDisciplineBelow)add('Kedisiplinan',3,'Rata-rata kedisiplinan rendah: '+fmt(disciplineAverage)+'/10 ('+disciplineWeeks+' minggu)');
@@ -4820,7 +4820,7 @@ function ygEwsEvaluate(input={}){
  }else{
   if(disciplineWeeks===1&&disciplineAverage!==null&&Number.isFinite(disciplineAverage)&&disciplineAverage<rules.mediumDisciplineBelow)
    add('Kedisiplinan',1,'Nilai kedisiplinan minggu ini '+fmt(disciplineAverage)+'/10; perlu dipantau lagi');
-  missing.push(disciplineWeeks===0?'Kedisiplinan (belum ada penilaian mingguan)':'Kedisiplinan (baru 1/2 minggu)');
+  missing.push(disciplineWeeks===0?'Kedisiplinan (tidak ada skor mingguan pada periode terpilih)':'Kedisiplinan (periode ini baru memiliki 1 minggu penilaian; perlu minimal 2 untuk menilai tren)');
  }
  const score=signals.reduce((sum,item)=>sum+item.points,0),severe=signals.some(item=>item.points===3);
  const level=severe||score>=rules.highCombinedScore?'Prioritas tinggi':score>=rules.mediumCombinedScore?'Sedang':score>0?'Rendah':missing.length?'Data belum cukup':'Stabil';
