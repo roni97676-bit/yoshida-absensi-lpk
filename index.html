@@ -2734,13 +2734,14 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 .yg-ews-heading>b,.yg-ews-heading b{font-size:18px;color:#244566}
 .yg-ews-heading p{margin:4px 0 0;font-size:12px}
 .yg-ews-total{padding:7px 12px;border-radius:999px;background:#dce8f5;color:#294b6b;font-size:12px;font-weight:800}
-.yg-ews-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:12px 0}
+.yg-ews-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin:12px 0}
 .yg-ews-stat{display:flex;flex-direction:column;gap:5px;min-height:102px;padding:12px 14px;border:1px solid transparent;border-radius:12px;box-shadow:0 3px 9px rgba(35,60,87,.06)}
 .yg-ews-stat span{font-size:12px;font-weight:750}
 .yg-ews-stat b{font-size:27px;line-height:1.15}
 .yg-ews-stat small{font-size:11px}
 .yg-ews-stat.high{background:linear-gradient(140deg,#f6dddd,#fff0ee);border-color:#e8bdb9;border-bottom:4px solid #b74c48;color:#843b38}
 .yg-ews-stat.watch{background:linear-gradient(140deg,#f8ebd1,#fff8e9);border-color:#e9d4a9;border-bottom:4px solid #b98939;color:#795b25}
+.yg-ews-stat.low{background:linear-gradient(140deg,#e3edf7,#f5f9fd);border-color:#c5d8eb;border-bottom:4px solid #668caf;color:#3f5d7a}
 .yg-ews-stat.stable{background:linear-gradient(140deg,#dcefe4,#f0faf4);border-color:#b9ddc7;border-bottom:4px solid #458b65;color:#356c4e}
 .yg-ews-stat.missing{background:linear-gradient(140deg,#e4eaf1,#f4f7fa);border-color:#cbd5e0;border-bottom:4px solid #718397;color:#4d6075}
 .yg-ews-criteria{padding:11px 13px;margin:12px 0;background:#e0eaf5;border:1px solid #c5d5e6;border-left:4px solid #577da3;border-radius:9px;color:#405a75;font-size:12px;line-height:1.6}
@@ -2753,6 +2754,7 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 .yg-ews-badge{display:inline-block;padding:5px 8px;border-radius:7px;font-size:11px;font-weight:800;white-space:nowrap}
 .yg-ews-badge.high{background:#f3d2d0;color:#8d302d;border:1px solid #e3aaa6}
 .yg-ews-badge.watch{background:#f7e8c9;color:#7d5a1f;border:1px solid #e8d2a4}
+.yg-ews-badge.low{background:#e4edf7;color:#385675;border:1px solid #c7d9ec}
 .yg-ews-flag{display:inline-block;padding:4px 7px;margin:2px;border-radius:6px;background:#e4edf7;color:#385675;border:1px solid #ccdae9;font-size:11px}
 .yg-ews-note{margin:11px 0 0;padding:10px 12px;background:#edf1f5;border-radius:8px;font-size:12px}
 :root[data-theme="dark"] .yg-dashboard-attendance{background:#1d3045!important;border-color:#405977!important}
@@ -2761,6 +2763,7 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 :root[data-theme="dark"] .yg-ews-total{background:#2c425a;color:#e1ebf5}
 :root[data-theme="dark"] .yg-ews-stat.high{background:#4b2e31;border-color:#734447;color:#ffe4e0}
 :root[data-theme="dark"] .yg-ews-stat.watch{background:#4a3b27;border-color:#76603b;color:#ffedc9}
+:root[data-theme="dark"] .yg-ews-stat.low{background:#2b4057;border-color:#496987;color:#e0ebf7}
 :root[data-theme="dark"] .yg-ews-stat.stable{background:#244337;border-color:#386d55;color:#ddf8e8}
 :root[data-theme="dark"] .yg-ews-stat.missing{background:#303b49;border-color:#4e6075;color:#e0e8f1}
 :root[data-theme="dark"] .yg-ews-criteria{background:#293b50;border-color:#465e78;color:#e0eaf5}
@@ -2771,9 +2774,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 :root[data-theme="dark"] .yg-ews-table-wrap tr:nth-child(odd) td{background:#1c2d41}
 :root[data-theme="dark"] .yg-ews-badge.high{background:#5b3538;color:#ffe2df;border-color:#835257}
 :root[data-theme="dark"] .yg-ews-badge.watch{background:#5a482d;color:#ffedc7;border-color:#826b40}
+:root[data-theme="dark"] .yg-ews-badge.low{background:#2b4057;color:#e0ebf7;border-color:#496987}
 :root[data-theme="dark"] .yg-ews-flag{background:#2b4057;color:#deebf8;border-color:#425d7a}
 :root[data-theme="dark"] .yg-ews-note{background:#303b49;color:#dce6f1}
-@media(max-width:900px){.yg-ews-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.yg-ews-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.yg-ews-heading{align-items:flex-start;flex-direction:column}.yg-ews-summary{gap:8px}.yg-ews-stat{min-height:88px;padding:10px}.yg-ews-stat b{font-size:23px}}
 </style>
 
@@ -4740,6 +4744,57 @@ function setupYgAutumnBanner(root){
 const DASH_ICON_PATHS={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>',chart:'<path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',school:'<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-6h6v6M3 10h18"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
 const dashboardSvgIcon=name=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DASH_ICON_PATHS[name]||DASH_ICON_PATHS.file}</svg>`;
 const DASH_IC={dash:dashboardSvgIcon('home'),abs:dashboardSvgIcon('calendar'),nilai:dashboardSvgIcon('star'),mon:dashboardSvgIcon('chart'),rekap:dashboardSvgIcon('file'),siswa:dashboardSvgIcon('users'),kelas:dashboardSvgIcon('school'),sensei:dashboardSvgIcon('user'),user:dashboardSvgIcon('user'),log:dashboardSvgIcon('clock')};
+/* EWS risk engine: longitudinal risk is separate from same-day actions. */
+const YG_EWS_RULES=Object.freeze({
+ minAttendanceDays:10,minAttendanceCoverage:0.8,
+ lowAbsenceRate:5,mediumAbsenceRate:10,highAbsenceRate:20,
+ minAcademicAssessments:2,mediumAcademicBelow:70,highAcademicBelow:50,
+ minDisciplineWeeks:2,mediumDisciplineBelow:7,highDisciplineBelow:5,
+ highCombinedScore:4,mediumCombinedScore:2
+});
+function ygEwsEvaluate(input={}){
+ const rules=YG_EWS_RULES,at=input.attendance||{};
+ const recordedDays=Math.max(0,Number(input.recordedDays)||0);
+ const expectedDays=Math.max(0,Number(input.expectedDays)||0);
+ const absent=Math.max(0,Number(at.I)||0)+Math.max(0,Number(at.S)||0)+Math.max(0,Number(at.A)||0);
+ const academicCount=Math.max(0,Number(input.academicCount)||0);
+ const academicAverage=input.academicAverage===null||input.academicAverage===undefined?null:Number(input.academicAverage);
+ const disciplineWeeks=Math.max(0,Number(input.disciplineWeeks)||0);
+ const disciplineAverage=input.disciplineAverage===null||input.disciplineAverage===undefined?null:Number(input.disciplineAverage);
+ const missing=[],signals=[],add=(dimension,points,label)=>signals.push({dimension,points,label});
+ const fmt=v=>(Math.round(v*10)/10).toString().replace('.',',');
+ let absenceRate=null;
+ if(expectedDays<rules.minAttendanceDays){
+  missing.push(expectedDays===0?'Kehadiran (belum ada hari belajar yang dapat diverifikasi)':'Kehadiran (sampel '+expectedDays+'/'+rules.minAttendanceDays+' hari belajar minimum)');
+ }else if(recordedDays<Math.ceil(expectedDays*rules.minAttendanceCoverage)){
+  missing.push('Kehadiran (catatan '+recordedDays+'/'+expectedDays+' hari; kelengkapan minimum 80%)');
+ }else{
+  absenceRate=absent/expectedDays*100;
+  if(absenceRate>=rules.highAbsenceRate)add('Kehadiran',3,'Tidak hadir '+fmt(absenceRate)+'% ('+absent+'/'+expectedDays+' hari belajar)');
+  else if(absenceRate>=rules.mediumAbsenceRate)add('Kehadiran',2,'Tidak hadir '+fmt(absenceRate)+'% ('+absent+'/'+expectedDays+' hari belajar)');
+  else if(absenceRate>=rules.lowAbsenceRate)add('Kehadiran',1,'Mulai meningkat: tidak hadir '+fmt(absenceRate)+'% ('+absent+'/'+expectedDays+' hari belajar)');
+ }
+ if(academicCount>=rules.minAcademicAssessments&&academicAverage!==null&&Number.isFinite(academicAverage)){
+  if(academicAverage<rules.highAcademicBelow)add('Akademik',3,'Rata-rata akademik sangat rendah: '+fmt(academicAverage)+' ('+academicCount+' penilaian)');
+  else if(academicAverage<rules.mediumAcademicBelow)add('Akademik',2,'Rata-rata akademik perlu perbaikan: '+fmt(academicAverage)+' ('+academicCount+' penilaian)');
+ }else{
+  if(academicCount===1&&academicAverage!==null&&Number.isFinite(academicAverage)&&academicAverage<rules.mediumAcademicBelow)
+   add('Akademik',1,'Nilai awal perlu diperhatikan: '+fmt(academicAverage)+' (baru 1 penilaian)');
+  missing.push(academicCount===0?'Akademik (belum ada penilaian)':'Akademik (baru 1/2 penilaian)');
+ }
+ if(disciplineWeeks>=rules.minDisciplineWeeks&&disciplineAverage!==null&&Number.isFinite(disciplineAverage)){
+  if(disciplineAverage<rules.highDisciplineBelow)add('Kedisiplinan',3,'Rata-rata kedisiplinan rendah: '+fmt(disciplineAverage)+'/10 ('+disciplineWeeks+' minggu)');
+  else if(disciplineAverage<rules.mediumDisciplineBelow)add('Kedisiplinan',2,'Rata-rata kedisiplinan perlu perhatian: '+fmt(disciplineAverage)+'/10 ('+disciplineWeeks+' minggu)');
+ }else{
+  if(disciplineWeeks===1&&disciplineAverage!==null&&Number.isFinite(disciplineAverage)&&disciplineAverage<rules.mediumDisciplineBelow)
+   add('Kedisiplinan',1,'Nilai kedisiplinan minggu ini '+fmt(disciplineAverage)+'/10; perlu dipantau lagi');
+  missing.push(disciplineWeeks===0?'Kedisiplinan (belum ada penilaian mingguan)':'Kedisiplinan (baru 1/2 minggu)');
+ }
+ const score=signals.reduce((sum,item)=>sum+item.points,0),severe=signals.some(item=>item.points===3);
+ const level=severe||score>=rules.highCombinedScore?'Prioritas tinggi':score>=rules.mediumCombinedScore?'Sedang':score>0?'Rendah':missing.length?'Data belum cukup':'Stabil';
+ return {level,score,signals,missing,absenceRate:absenceRate===null?null:Math.round(absenceRate*10)/10,recordedDays,expectedDays,academicCount,disciplineWeeks};
+}
+
 function dash4(m){
  const F=window._D=window._D||{p:{k:'7d'},b:'',c:'',all:false,missingAll:false};
  if(F.missingAll===undefined)F.missingAll=false;
@@ -4765,43 +4820,92 @@ function dash4(m){
  const rows=dashClassesIn(F.b).filter(([i])=>!F.c||i===F.c).map(([i,c])=>{const k=byC[i]||{H:0,I:0,S:0,A:0,L:0},d=k.H+k.I+k.S+k.A;return{i,c,k,n:Object.values(S.students).filter(s=>s.classId===i&&s.status!=='Nonaktif').length,p:d?Math.round(k.H/d*1000)/10:null}});
  const tot=rows.reduce((q,x)=>{ST.forEach(s=>q[s]+=x.k[s]);q.n+=x.n;return q},{H:0,I:0,S:0,A:0,L:0,n:0}),td=tot.H+tot.I+tot.S+tot.A;
  const todayMap={};Object.values(S.att).filter(a=>a.date===today()).forEach(a=>{const old=todayMap[a.nis];if(!old||String(a.at||'')>String(old.at||''))todayMap[a.nis]=a});
- const ewsRows=sc.filter(([,s])=>s.status!=='Nonaktif').map(([n,s])=>{
-  const a=an(n,rng),day=todayMap[n]||null,flags=[];
-  if(a.pct!==null&&a.pct<80)flags.push('Kehadiran '+fm(a.pct)+'% (di bawah 80%)');
-  if(a.av!==null&&a.av<70)flags.push('Akademik '+fm(a.av)+' (di bawah 70)');
-  if(a.discipline!==null&&a.discipline<7)flags.push('Kedisiplinan '+fm(a.discipline)+'/10 (di bawah 7)');
-  if(day?.status==='A')flags.push('Alpa hari ini');
-  const known=(a.pct!==null?1:0)+(a.av!==null?1:0)+(a.disciplineWeeks>0?1:0);
-  const critical=day?.status==='A'||(a.pct!==null&&a.pct<60)||(a.av!==null&&a.av<50)||(a.discipline!==null&&a.discipline<5);
-  const level=flags.length?(critical||flags.length>=2?'Prioritas tinggi':'Perlu pantauan'):(known===3?'Stabil':'Data belum cukup');
-  return{n,s,a,day,flags,known,level};
+ const includesToday=!rng||(today()>=rng.from&&today()<=rng.to);
+ const ewsStudentIds=new Set(sc.filter(([,student])=>student.status!=='Nonaktif').map(([nis])=>nis));
+ const classTeachingDates=new Map(),classNonLearningDates=new Map(),ewsAttendanceStats=new Map();
+ Object.values(S.att).forEach(rec=>{
+  const nis=String(rec.nis||''),student=S.students[nis],dt=String(rec.date||'').slice(0,10);
+  if(!ewsStudentIds.has(nis)||!student?.classId||!dt||!inR(dt))return;
+  if(student.joined&&dt<String(student.joined).slice(0,10))return;
+  if(student.ended&&dt>String(student.ended).slice(0,10))return;
+  const status=String(rec.status||'').toUpperCase();
+  if(!['H','I','S','A','L'].includes(status))return;
+  if(status==='L'){
+   if(!classNonLearningDates.has(student.classId))classNonLearningDates.set(student.classId,new Set());
+   classNonLearningDates.get(student.classId).add(dt);return;
+  }
+  if(ygCalIsHolidayDate(dt))return;
+  if(!classTeachingDates.has(student.classId))classTeachingDates.set(student.classId,new Set());
+  classTeachingDates.get(student.classId).add(dt);
+  if(!ewsAttendanceStats.has(nis))ewsAttendanceStats.set(nis,{H:0,I:0,S:0,A:0});
+  ewsAttendanceStats.get(nis)[status]++;
+ });
+ const expectedDatesFor=student=>{
+  const joined=String(student.joined||'').slice(0,10),ended=String(student.ended||'').slice(0,10);
+  const off=classNonLearningDates.get(student.classId)||new Set();
+  let dates=[];
+  const from=rng?.from||'',to=rng?.to||'';
+  const fromMs=Date.parse(from+'T00:00:00Z'),toMs=Date.parse(to+'T00:00:00Z'),span=toMs-fromMs;
+  if(rng&&Number.isFinite(fromMs)&&Number.isFinite(toMs)&&span>=0&&span<=366*86400000){
+   for(let dt=from;dt<=to;dt=addD(dt,1)){
+    const weekday=new Date(dt+'T00:00:00Z').getUTCDay();
+    if(weekday<1||weekday>5||ygCalIsHolidayDate(dt)||off.has(dt))continue;
+    if(joined&&dt<joined)continue;
+    if(ended&&dt>ended)continue;
+    dates.push(dt);
+   }
+  }else{
+   dates=[...(classTeachingDates.get(student.classId)||[])].filter(dt=>(!joined||dt>=joined)&&(!ended||dt<=ended)&&!off.has(dt)&&!ygCalIsHolidayDate(dt));
+  }
+  return dates;
+ };
+ const ewsRows=sc.filter(([,student])=>student.status!=='Nonaktif').map(([nis,student])=>{
+  const a=an(nis,rng),day=includesToday?(todayMap[nis]||null):null;
+  const attendance=ewsAttendanceStats.get(nis)||{H:0,I:0,S:0,A:0};
+  const recordedDays=attendance.H+attendance.I+attendance.S+attendance.A,expectedDays=expectedDatesFor(student).length;
+  const joined=String(student.joined||'').slice(0,10),ended=String(student.ended||'').slice(0,10);
+  const gradeValues=Object.values(S.grades).filter(grade=>{
+   const dt=String(grade.date||'').slice(0,10);
+   return grade.nis===nis&&inR(dt)&&(!joined||dt>=joined)&&(!ended||dt<=ended)&&grade.category!=='Sikap & Kedisiplinan'&&grade.score!==null&&grade.score!==undefined&&String(grade.score).trim()!=='';
+  }).map(grade=>Number(grade.score)).filter(value=>Number.isFinite(value)&&value>=0&&value<=100);
+  const academicAverage=avg(gradeValues);
+  const disciplineEntries=(S.disciplineWeeks||[]).filter(item=>{
+   const week=String(item.week_start||''),score=Number(item.score);
+   return item.nis===nis&&/^\d{4}-\d{2}-\d{2}$/.test(week)&&Number.isFinite(score)&&score>=1&&score<=10&&ygCalWeekHasLearningDay(week)&&(!rng||(week<=rng.to&&weekEndOf(week)>=rng.from))&&(!joined||weekEndOf(week)>=joined)&&(!ended||week<=ended);
+  });
+  const disciplineAverage=avg(disciplineEntries.map(item=>Number(item.score)));
+  const assessment=ygEwsEvaluate({attendance,expectedDays,recordedDays,academicCount:gradeValues.length,academicAverage,disciplineWeeks:disciplineEntries.length,disciplineAverage});
+  return {n:nis,s:student,a,day,flags:assessment.signals.map(item=>item.label),level:assessment.level,score:assessment.score,missing:assessment.missing,assessment,todayAction:!!(day&&day.status==='A')};
  });
  const ewsCounts={
-  high:ewsRows.filter(x=>x.level==='Prioritas tinggi').length,
-  watch:ewsRows.filter(x=>x.level==='Perlu pantauan').length,
-  stable:ewsRows.filter(x=>x.level==='Stabil').length,
-  insufficient:ewsRows.filter(x=>x.level==='Data belum cukup').length
+  high:ewsRows.filter(item=>item.level==='Prioritas tinggi').length,
+  medium:ewsRows.filter(item=>item.level==='Sedang').length,
+  low:ewsRows.filter(item=>item.level==='Rendah').length,
+  stable:ewsRows.filter(item=>item.level==='Stabil').length,
+  insufficient:ewsRows.filter(item=>item.level==='Data belum cukup').length
  };
- const alertRows=ewsRows.filter(x=>x.flags.length).sort((x,y)=>
-  (x.level==='Prioritas tinggi'?0:1)-(y.level==='Prioritas tinggi'?0:1)||
-  y.flags.length-x.flags.length||
-  (x.s.name||'').localeCompare(y.s.name||'')
- );
+ const riskOrder={'Prioritas tinggi':0,'Sedang':1,'Rendah':2};
+ const alertRows=ewsRows.filter(item=>Object.prototype.hasOwnProperty.call(riskOrder,item.level)).sort((x,y)=>riskOrder[x.level]-riskOrder[y.level]||y.score-x.score||(x.s.name||'').localeCompare(y.s.name||''));
  const alertShown=F.all?alertRows:alertRows.slice(0,8);
- const insufficientRows=ewsRows.filter(x=>x.level==='Data belum cukup').sort((a,b)=>(a.s.name||'').localeCompare(b.s.name||''));
- const insufficientShown=F.missingAll?insufficientRows:insufficientRows.slice(0,8);
- const missingAspects=x=>[(x.a.pct===null?'Kehadiran':''),(x.a.av===null?'Akademik':''),(x.a.disciplineWeeks===0?'Kedisiplinan':'')].filter(Boolean).join(', ')||'-';
- const missingPanel=insufficientRows.length?(
+ const todayAlpaRows=ewsRows.filter(item=>item.todayAction).sort((x,y)=>(x.s.name||'').localeCompare(y.s.name||''));
+ const incompleteRows=ewsRows.filter(item=>item.missing.length>0).sort((x,y)=>(x.s.name||'').localeCompare(y.s.name||''));
+ const incompleteShown=F.missingAll?incompleteRows:incompleteRows.slice(0,8);
+ const missingAspects=item=>item.missing.join(' · ')||'-';
+ const missingPanel=incompleteRows.length?(
   '<details class="card" style="margin:10px 0 0;padding:12px;background:var(--bg)">'+
-  '<summary style="cursor:pointer;font-weight:750">Periksa siswa dengan data belum cukup ('+insufficientRows.length+')</summary>'+
-  '<p class="mu" style="font-size:12px;margin:8px 0">Siswa di bawah ini belum dapat diklasifikasikan stabil. Lengkapi aspek yang belum tercatat sebelum menarik kesimpulan.</p>'+
-  '<div class="row" style="justify-content:space-between;margin:8px 0"><b>Aspek yang belum tersedia</b>'+(insufficientRows.length>8?'<button type="button" class="g" id="pMissing">'+(F.missingAll?'Tampilkan 8 pertama':'Lihat semua ('+insufficientRows.length+')')+'</button>':'')+'</div>'+
-  '<div class="tw" style="overflow-x:auto"><table style="min-width:560px"><tr><th>Nama siswa</th><th>Kelas</th><th>Data belum tersedia</th><th></th></tr>'+
-  insufficientShown.map(x=>'<tr><td><b>'+esc(x.s.name||'-')+'</b><div class="mu">'+esc(x.n)+'</div></td><td>'+esc(cls(x.s.classId))+'</td><td>'+esc(missingAspects(x))+'</td><td><button type="button" class="g" data-mon="'+esc(x.n)+'">Lihat</button></td></tr>').join('')+
+  '<summary style="cursor:pointer;font-weight:750">Periksa kelengkapan data ('+incompleteRows.length+')</summary>'+
+  '<p class="mu" style="font-size:12px;margin:8px 0">Daftar ini juga mencakup siswa yang sudah memiliki sinyal risiko, tetapi masih kekurangan bukti pada aspek tertentu.</p>'+
+  '<div class="row" style="justify-content:space-between;margin:8px 0"><b>Aspek yang belum memenuhi jumlah data minimum</b>'+(incompleteRows.length>8?'<button type="button" class="g" id="pMissing">'+(F.missingAll?'Tampilkan 8 pertama':'Lihat semua ('+incompleteRows.length+')')+'</button>':'')+'</div>'+
+  '<div class="tw" style="overflow-x:auto"><table style="min-width:620px"><tr><th>Nama siswa</th><th>Kelas</th><th>Status risiko</th><th>Data yang perlu dilengkapi</th><th></th></tr>'+
+  incompleteShown.map(item=>'<tr><td><b>'+esc(item.s.name||'-')+'</b><div class="mu">'+esc(item.n)+'</div></td><td>'+esc(cls(item.s.classId))+'</td><td>'+esc(item.level)+'</td><td>'+esc(missingAspects(item))+'</td><td><button type="button" class="g" data-mon="'+esc(item.n)+'">Lihat</button></td></tr>').join('')+
   '</table></div></details>'
- ) : '';
- const ewsTag=level=>level==='Prioritas tinggi'?"<span class='yg-ews-badge high'>Prioritas tinggi</span>":"<span class='yg-ews-badge watch'>Perlu pantauan</span>";
- const ewsToday=x=>x.day?'<span class="tag" style="background:'+(SC[x.day.status]||'var(--L)')+'">'+esc(SN[x.day.status]||x.day.status)+'</span>':'<span class="mu">Belum diabsen</span>';
+ ):'';
+ const todayAlpaPanel=todayAlpaRows.length?
+  '<div class="yg-ews-today-panel"><b>Perlu konfirmasi absensi hari ini ('+todayAlpaRows.length+' siswa)</b>'+
+  '<p class="mu" style="font-size:12px;margin:5px 0 8px">Alpa hari ini perlu ditindaklanjuti, tetapi satu catatan harian tidak otomatis menjadi tingkat risiko tinggi.</p>'+
+  '<div class="row" style="gap:8px;flex-wrap:wrap">'+todayAlpaRows.map(item=>'<span class="yg-ews-flag">'+esc(item.s.name||item.n)+' ('+esc(item.n)+')</span><button type="button" class="g" data-mon="'+esc(item.n)+'">Lihat</button>').join('')+'</div></div>':'';
+ const ewsTag=level=>level==='Prioritas tinggi'?"<span class='yg-ews-badge high'>Prioritas tinggi</span>":level==='Sedang'?"<span class='yg-ews-badge watch'>Risiko sedang</span>":"<span class='yg-ews-badge low'>Risiko rendah</span>";
+ const ewsToday=item=>!includesToday?'<span class="mu">—</span>':item.day?'<span class="tag" style="background:'+(SC[item.day.status]||'var(--L)')+'">'+esc(SN[item.day.status]||item.day.status)+'</span>':'<span class="mu">Belum tercatat</span>';
  let g0=0;const seg=['H','I','S','A'].map(k=>{const a=g0,b=g0+(dn?cnt[k]/dn*100:0);g0=b;return `var(--${k}) ${a}% ${b}%`}).join(',');
  const card=(ic,bg,l,v,sub)=>`<div class='sc'><span class='ic' style='background:${bg}'>${ic}</span><div><small>${l}</small><b>${v}</b><span class='sc-sub ${sub?'ok':''}'>${sub||'&nbsp;'}</span></div></div>`;
  const dashboardTitle=masterView?'Dashboard Master Admin':supervisorView?'Dashboard Pengawas':isSenseiView?'Dashboard Sensei':'Dashboard Pengguna';
@@ -4834,18 +4938,20 @@ function dash4(m){
  <div class='card yg-dashboard-recap'><div class='row' style='justify-content:space-between;margin-bottom:10px'><b style='font-size:17px'>${recapTitle}</b><span class='mu'>${assignedOnly?'Hanya kelas yang ditugaskan':'Mengikuti filter global'}</span></div><div class='tw'><table><tr><th>Kelas</th><th>Batch</th><th>Siswa</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Libur</th><th>Kehadiran</th><th></th></tr>${rows.map(x=>`<tr><td><b>${esc(x.c.name)}</b></td><td class='mu'>${esc(noB(x.c)?'-':bName(x.c.batchId))}</td><td>${x.n}</td><td>${x.k.H}</td><td>${x.k.I}</td><td>${x.k.S}</td><td>${x.k.A}</td><td>${x.k.L}</td><td><div class='row' style='margin:0;gap:8px;flex-wrap:nowrap'><b style='min-width:46px'>${x.p===null?'–':fm(x.p)+'%'}</b><div class='pb'><i style='width:${x.p||0}%'></i></div></div></td><td><button class='g' data-go='${x.i}' title='Lihat kelas ini'>›</button></td></tr>`).join('')||"<tr><td colspan='10' class='mu'>Belum ada kelas.</td></tr>"}${rows.length>1?`<tr style='font-weight:700;background:var(--pr2)'><td>Total</td><td></td><td>${tot.n}</td><td>${tot.H}</td><td>${tot.I}</td><td>${tot.S}</td><td>${tot.A}</td><td>${tot.L}</td><td>${td?fm(Math.round(tot.H/td*1000)/10)+'%':'–'}</td><td></td></tr>`:''}</table></div></div>
  <div class='card yg-dashboard-attendance'><b style='font-size:17px'>📈 Rekap Kehadiran</b> <span class='mu'>${esc(pl_)}</span><div class='row' style='margin:14px 0 0;gap:18px;flex-wrap:wrap'><div class='donut' style='background:${dn?`conic-gradient(${seg})`:'var(--bd)'}'><div><b style='font-size:24px'>${pc===null?'–':fm(pc)+'%'}</b><span class='mu'>Hadir</span></div></div><div style='flex:1'>${['H','I','S','A'].map(k=>`<div class='lg'><span class='dot' style='background:var(--${k})'></span>${SN[k]} (${k})<b>${cnt[k]}</b><span class='mu'>${dn?fm(Math.round(cnt[k]/dn*1000)/10)+'%':'–'}</span></div>`).join('')}<div class='lg mu'><span class='dot' style='background:var(--L)'></span>Libur (L)<b>${cnt.L}</b></div></div></div></div>
  <div class='card yg-early-warning-card'>
-  <div class='yg-ews-heading'><div><b>Early Warning System</b><p class='mu'>Deteksi dini berdasarkan kehadiran, akademik, dan kedisiplinan · Periode: ${esc(pl_)}</p></div><span class='yg-ews-total'>${alertRows.length} siswa terindikasi</span></div>
+  <div class='yg-ews-heading'><div><b>Early Warning System</b><p class='mu'>Penilaian risiko dari pola kehadiran, akademik, dan kedisiplinan · Periode: ${esc(pl_)}</p></div><span class='yg-ews-total'>${alertRows.length} siswa terindikasi risiko</span></div>
   <div class='yg-ews-summary'>
-   <div class='yg-ews-stat high'><span>Prioritas tinggi</span><b>${ewsCounts.high}</b><small>Perlu tindak lanjut</small></div>
-   <div class='yg-ews-stat watch'><span>Perlu pantauan</span><b>${ewsCounts.watch}</b><small>Perlu diperhatikan</small></div>
-   <div class='yg-ews-stat stable'><span>Stabil</span><b>${ewsCounts.stable}</b><small>Data 3 aspek tersedia</small></div>
-   <div class='yg-ews-stat missing'><span>Data belum cukup</span><b>${ewsCounts.insufficient}</b><small>Belum bisa disimpulkan</small></div>
+   <div class='yg-ews-stat high'><span>Prioritas tinggi</span><b>${ewsCounts.high}</b><small>Perlu tindak lanjut intensif</small></div>
+   <div class='yg-ews-stat watch'><span>Risiko sedang</span><b>${ewsCounts.medium}</b><small>Perlu pantauan terarah</small></div>
+   <div class='yg-ews-stat low'><span>Risiko rendah</span><b>${ewsCounts.low}</b><small>Perhatian awal</small></div>
+   <div class='yg-ews-stat stable'><span>Stabil</span><b>${ewsCounts.stable}</b><small>Data cukup, tanpa sinyal</small></div>
+   <div class='yg-ews-stat missing'><span>Data belum cukup</span><b>${ewsCounts.insufficient}</b><small>Belum dapat disimpulkan</small></div>
   </div>
-  <div class='yg-ews-criteria'><b>Kriteria:</b> kehadiran di bawah 80%, akademik di bawah 70, atau kedisiplinan di bawah 7/10. <b>Prioritas tinggi</b> jika ada dua indikator atau lebih, nilai sangat rendah, atau Alpa hari ini.</div>
+  <div class='yg-ews-criteria'><b>Aturan revisi:</b> Kehadiran dinilai setelah minimal 10 hari belajar dan kelengkapan catatan minimal 80%. Tidak hadir (Izin + Sakit + Alpa) 5–9% = rendah, 10–19% = sedang, dan 20% atau lebih = tinggi. Akademik memerlukan minimal 2 penilaian (rata-rata di bawah 70 = sedang, di bawah 50 = tinggi). Kedisiplinan memerlukan minimal 2 minggu penilaian (rata-rata di bawah 7 = sedang, di bawah 5 = tinggi). Dua sinyal sedang dapat menaikkan risiko menjadi tinggi. Izin/Sakit pada satu hari tidak otomatis menjadi risiko; Alpa hari ini ditampilkan terpisah.</div>
+  ${todayAlpaPanel}
   ${missingPanel}
-  <div class='row' style='justify-content:space-between;margin:12px 0 8px'><b>Daftar siswa dengan sinyal peringatan</b>${alertRows.length>8?`<button class='g' id='pall'>${F.all?'Ringkas':'Lihat Semua ('+alertRows.length+')'}</button>`:''}</div>
-  <div class='tw yg-ews-table-wrap'><table><tr><th>Prioritas</th><th>Nama siswa</th><th>Kelas</th><th>Indikator terdeteksi</th><th>Absensi hari ini</th><th></th></tr>${alertShown.map(x=>`<tr><td>${ewsTag(x.level)}</td><td><b>${esc(x.s.name)}</b><div class='mu'>${esc(x.n)}</div></td><td>${esc(cls(x.s.classId))}</td><td>${x.flags.map(f=>`<span class='yg-ews-flag'>${esc(f)}</span>`).join(' ')}</td><td>${ewsToday(x)}</td><td><button class='g' data-mon='${esc(x.n)}' title='Buka profil siswa di Monitoring'>Lihat</button></td></tr>`).join('')||`<tr><td colspan='6' class='mu'>Tidak ada siswa dengan sinyal peringatan pada periode ini.</td></tr>`}</table></div>
-  ${ewsCounts.insufficient?`<p class='mu yg-ews-note'>${ewsCounts.insufficient} siswa belum memiliki data lengkap pada ketiga aspek. Statusnya tidak dianggap aman sampai data mencukupi.</p>`:''}
+  <div class='row' style='justify-content:space-between;margin:12px 0 8px'><b>Daftar siswa dengan risiko rendah, sedang, atau tinggi</b>${alertRows.length>8?'<button class="g" id="pall">'+(F.all?'Ringkas':'Lihat Semua ('+alertRows.length+')')+'</button>':''}</div>
+  <div class='tw yg-ews-table-wrap'><table><tr><th>Level risiko</th><th>Nama siswa</th><th>Kelas</th><th>Indikator terdeteksi</th><th>Kelengkapan data</th><th>Absensi hari ini</th><th></th></tr>${alertShown.map(item=>'<tr><td>'+ewsTag(item.level)+'</td><td><b>'+esc(item.s.name)+'</b><div class="mu">'+esc(item.n)+'</div></td><td>'+esc(cls(item.s.classId))+'</td><td>'+item.flags.map(flag=>'<span class="yg-ews-flag">'+esc(flag)+'</span>').join(' ')+'</td><td>'+(item.missing.length?'<span class="yg-ews-flag">'+item.missing.length+' aspek belum cukup</span>':'<span class="mu">Cukup</span>')+'</td><td>'+ewsToday(item)+'</td><td><button class="g" data-mon="'+esc(item.n)+'" title="Buka profil siswa di Monitoring">Lihat</button></td></tr>').join('')||'<tr><td colspan="7" class="mu">Tidak ada siswa dalam kategori risiko pada periode ini.</td></tr>'}</table></div>
+  ${ewsCounts.insufficient?'<p class="mu yg-ews-note">'+ewsCounts.insufficient+' siswa belum memiliki bukti yang cukup untuk diberi tingkat risiko. Periksa panel kelengkapan data; siswa yang sudah memiliki sinyal juga dapat kekurangan data pada aspek lain.</p>':''}
  </div>`;
  setupYgAutumnBanner(m);
  bindYgCalendarShared(m);
