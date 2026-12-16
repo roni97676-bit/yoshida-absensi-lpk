@@ -4247,7 +4247,7 @@ function pengirimanLaporan(m){
    <div class="mu" style="font-size:12px;margin-top:7px">${data.length?'PDF memuat seluruh '+data.length+' siswa yang sesuai filter. Tabel pratinjau di bawah dibatasi 20 baris.':'Tidak ada siswa yang sesuai filter atau belum ada data kelas aktif.'}</div>
   </section>
   <section class="card" style="margin:0">
-   <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px"><span style="font-size:20px;font-weight:800;color:var(--pr)">02</span><div><div style="font-size:16px;font-weight:750">Akun pengirim dan uji email</div><div class="mu" style="font-size:12px">Koneksi email belum diotorisasi.</div></div></div>
+   <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px"><span style="font-size:20px;font-weight:800;color:var(--pr)">02</span><div><div style="font-size:16px;font-weight:750">Akun pengirim dan uji email</div><div class="mu" style="font-size:12px">Koneksi email ${senderAuthorized?'sudah terotorisasi':'belum diotorisasi'}.</div></div></div>
    <div style="padding:12px;border:1px solid var(--bd);border-radius:10px;margin-top:14px">
     <label class="fld"><span>Alamat Gmail pengirim</span><input id="sendSender" type="email" maxlength="254" value="${esc(senderDisplay)}"></label>
     <div style="margin-top:9px"><span style="display:inline-flex;padding:4px 9px;border-radius:999px;background:${senderAuthorized?'#dcfce7':'#fff3cd'};color:${senderAuthorized?'#166534':'#805b00'};font-size:12px;font-weight:650">${senderAuthorized?'Terotorisasi':'Belum diotorisasi'}</span></div>
