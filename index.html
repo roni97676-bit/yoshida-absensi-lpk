@@ -2223,7 +2223,14 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 .yg-profile-history-panel>summary{
  line-height:1.4;
 }
-.yg-profile-table-scroll,
+.yg-profile-table-scroll{
+ height:auto;
+ max-height:none;
+ min-width:0;
+ overflow:visible;
+ border:1px solid var(--bd);
+ border-radius:9px;
+}
 .yg-profile-content-scroll{
  height:360px;
  max-height:360px;
@@ -2264,9 +2271,8 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  vertical-align:top;
 }
 .yg-profile-table-scroll th{
- position:sticky;
- top:0;
- z-index:2;
+ position:static;
+ z-index:auto;
 }
 .yg-profile-attendance-table{min-width:410px}
 .yg-profile-attendance-table th:nth-child(1),
