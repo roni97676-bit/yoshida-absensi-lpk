@@ -12,30 +12,22 @@ Klasifikasi menggunakan sampel minimum per aspek. Absensi satu hari tidak otomat
 
 Rincian ambang dan cara menghitung ada pada Bagian 5, yang merupakan aturan terbaru untuk Preview.
 
-## 2. Perubahan tahap ini
+## 2. Perubahan UI yang tersedia
 
-- Daftar siswa berisiko (prioritas tinggi/perlu pantauan) tetap tersedia dan bisa diperluas.
-- Ditambahkan panel **Periksa siswa dengan data belum cukup**.
-- Panel menampilkan nama, NIS, kelas, dan aspek yang belum tersedia: kehadiran, akademik, atau kedisiplinan.
-- Daftar menampilkan 8 siswa pertama dan menyediakan tombol untuk melihat seluruh hasil bila lebih dari 8.
-- Tombol **Lihat** membuka profil siswa melalui Monitoring; hak akses tetap mengikuti filter/peran yang sudah berlaku.
-- Tidak ada perubahan threshold, rumus skor, data siswa, database, schema, RLS, index, atau Edge Function.
+- Ringkasan lima kategori risiko tersedia: Prioritas tinggi, Risiko sedang, Risiko rendah, Stabil, dan Data belum cukup.
+- Daftar risiko dapat diperluas; tombol Lihat membuka profil siswa melalui Monitoring sesuai hak akses.
+- Panel kelengkapan data menampilkan aspek yang belum memenuhi sampel minimum.
+- Catatan Alpa hari ini ditampilkan sebagai tindak lanjut terpisah, bukan teks penjelasan panjang atau pemicu otomatis prioritas tinggi.
+- Ambang lama 80% pada rekomendasi profil siswa telah dihapus agar tidak muncul peringatan terpisah yang tidak memakai sampel minimum EWS.
+- Teks pengantar panjang, panel penjelasan aturan, kalimat penjelas Alpa, dan catatan footer berulang telah dihapus dari UI Dashboard.
+- Perubahan hanya pada tampilan dan logika aplikasi di Preview. Tidak ada perubahan data siswa, nilai, absensi, database, schema, RLS, index, atau Edge Function.
 
-## 3. Validasi yang dilakukan
+## 3. Validasi awal dan riwayat audit
 
-### Skenario klasifikasi
+Bagian ini mencatat validasi awal EWS sebelum redesain. Hasil validasi terbaru ada pada Bagian 5 dan 6.
 
-11 dari 11 skenario batas lulus: tepat di ambang, tiap aspek di bawah ambang, dua sinyal, tiap kondisi kritis, Alpa hari ini, satu aspek kosong, dan semua aspek kosong.
-
-### Daftar data belum cukup
-
-6 dari 6 pemeriksaan lulus: aspek yang hilang teridentifikasi, beberapa aspek kosong digabung, render daftar, tombol lihat semua, dan tautan menuju Monitoring.
-
-### Validasi teknis
-
-- Kedua blok JavaScript inline pada `index.html` lolos pemeriksaan sintaks setelah perubahan.
-- Query PostgreSQL hanya baca, menggunakan data aktif, dan meniru ambang aplikasi. Tidak ada INSERT, UPDATE, DELETE, atau perubahan konfigurasi database.
-- Untuk contoh periode **10–16 Desember 2026**, snapshot menunjukkan 26 siswa aktif dalam kelas aktif: 1 prioritas tinggi, 3 perlu pantauan, 0 stabil, dan 22 data belum cukup. Angka ini hanya snapshot saat audit, bukan nilai permanen.
+- Uji baseline sebelumnya: 11 dari 11 skenario klasifikasi dan 6 dari 6 pemeriksaan panel kelengkapan.
+- Snapshot periode 10–16 Desember 2026 dalam laporan awal merupakan hasil aturan lama; jangan gunakan sebagai hasil aturan Preview terbaru.
 
 ## 4. Batasan yang belum diverifikasi
 
@@ -122,3 +114,31 @@ Ambang kehadiran 5/10/20% mengambil referensi Attendance Works. Ambang akademik 
 - Perubahan ini tetap di preview_tahap_12. Jangan merge ke Production sebelum UAT dan persetujuan terpisah.
 
 **Kesimpulan revisi:** logika klasifikasi EWS telah direvisi dan lulus pemeriksaan statis/skenario. Status 4C tetap menunggu UAT browser dan validasi jadwal belajar kelas sebelum boleh ditutup.
+
+
+## 6. Audit seluruh tampilan aktif dan penghapusan teks berulang
+
+Audit mencakup entrypoint aplikasi utama (index.html), halaman Angket Pengawas/Sensei, halaman Preview Angket, rekomendasi di profil Monitoring, dan konten rekomendasi yang dipakai PDF.
+
+Teks berikut tidak lagi ada pada UI aktif:
+- Subjudul penjelas di bawah judul EWS.
+- Panel paragraf kriteria/ambang panjang.
+- Kalimat penjelas di bawah daftar konfirmasi Alpa hari ini.
+- Catatan/footer tentang siswa yang belum memiliki bukti cukup.
+- Kalimat pengantar berulang di panel kelengkapan data.
+- Rekomendasi profil/PDF lama yang menyebut kehadiran di bawah standar 80% tanpa sampel minimum.
+
+Bagian Rekomendasi di profil Monitoring dan PDF tetap ada untuk rekomendasi akademik. Yang dihapus hanya peringatan kehadiran lama yang tidak konsisten dengan EWS baru.
+
+### Hasil pemeriksaan kode
+
+- Kedua blok JavaScript inline di index.html: 2/2 lolos sintaks.
+- Pemeriksaan string UI aktif: tidak ditemukan lagi teks kriteria lama, subjudul EWS, kalimat penjelas Alpa, footer penjelas, rekomendasi kehadiran 80% lama, helper ambang kehadiran yang tidak dipakai, atau catatan pengantar panel kelengkapan.
+- Uji fungsi rekomendasi profil: peringatan kehadiran lama tidak muncul; rekomendasi akademik tetap berfungsi.
+- Halaman Angket Pengawas, Angket Sensei, dan Preview Angket tidak memuat bagian EWS atau teks kriteria lama.
+
+### File arsip / salinan lama
+
+index (1).html dan ORIGINAL-Claude-Artifact.html adalah salinan HTML lama yang tidak dipanggil atau ditautkan oleh navigasi aplikasi utama. File tersebut dipertahankan sebagai referensi historis, bukan sebagai halaman aktif Yoshida Gakkou. ORIGINAL-Claude-Artifact.html masih memuat label/ambang absensi dari versi lama apabila dibuka langsung melalui URL file; hal tersebut tidak dipakai oleh aplikasi utama saat ini.
+
+**Status:** penghapusan telah diterapkan pada semua tampilan aktif yang ditemukan di audit ini. Perubahan tetap di preview_tahap_12; Production tidak diubah.
