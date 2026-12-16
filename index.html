@@ -5273,10 +5273,10 @@ function mon3(m){
   M.serverFilterKey=filterKey;M.serverLoadedKey='';M.serverLoadingKey='';
   M.serverSource=null;M.serverRows=[];M.serverTotal=0;M.serverError='';
  }
- const serverKey=JSON.stringify([filterKey,M.page]);
  let pageTotal=M.serverFilterKey===filterKey?Number(M.serverTotal)||0:0;
  let pageCount=Math.max(1,Math.ceil(pageTotal/pageSize));
  M.page=Math.min(Math.max(0,Number(M.page)||0),pageCount-1);
+ const serverKey=JSON.stringify([filterKey,M.page]);
  const pageStart=M.page*pageSize;
  const sourceStudents=S.students;
  if(!pageClassIds.length){
@@ -5337,7 +5337,7 @@ function mon3(m){
 
  $('#mb').onchange=e=>{M.b=e.target.value;M.c='';M.page=0;dirty=false;render()};$('#mc').onchange=e=>{M.c=e.target.value;M.page=0;dirty=false;render()};
  perBind(M.p,'mp',()=>{dirty=false;render()});
- $('#mq').oninput=e=>{M.q=e.target.value;const p=e.target.selectionStart;clearTimeout(M.searchTimer);M.searchTimer=setTimeout(()=>{M.page=0;dirty=false;render();const x=$('#mq');if(x){x.focus();x.setSelectionRange(Math.min(p,x.value.length),Math.min(p,x.value.length))}},250)};
+ $('#mq').oninput=e=>{M.q=e.target.value;M.page=0;const p=e.target.selectionStart;clearTimeout(M.searchTimer);M.searchTimer=setTimeout(()=>{M.page=0;dirty=false;render();const x=$('#mq');if(x){x.focus();x.setSelectionRange(Math.min(p,x.value.length),Math.min(p,x.value.length))}},250)};
  m.querySelectorAll('[data-ms]').forEach(r=>r.onclick=()=>{const i=r.dataset.ms;if(sel[i])delete sel[i];else sel[i]=1;dirty=false;render()});
  $('#ma').onclick=()=>{fl.forEach(([i])=>sel[i]=1);dirty=false;render()};$('#mPrev').onclick=()=>{if(M.page>0){M.page--;dirty=false;render()}};$('#mNext').onclick=()=>{if(M.page<pageCount-1){M.page++;dirty=false;render()}};$('#mx').onclick=()=>{Object.keys(sel).forEach(k=>delete sel[k]);dirty=false;render()};if($('#mReload'))$('#mReload').onclick=()=>{M.serverLoadedKey='';M.serverError='';dirty=false;render()};
  if($('#pv'))$('#pv').onclick=()=>{const i=fl.findIndex(x=>x[0]===DD[0].n);if(i>0){Object.keys(sel).forEach(k=>delete sel[k]);sel[fl[i-1][0]]=1;render()}};
