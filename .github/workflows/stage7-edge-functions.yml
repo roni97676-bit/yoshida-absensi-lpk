@@ -1,4 +1,5 @@
 name: Stage 7 - Edge Function Tests
+# CI revision 2026-12-17: unit tests run independently from strict type checks.
 
 on:
   push:
