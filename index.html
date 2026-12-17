@@ -3674,7 +3674,15 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 #root #app main#main .yg-report-kind-separator{height:1px;background:var(--bd);margin:4px 2px}
 #root #app main#main .yg-report-kind-picker>details[data-disabled="true"]>summary{opacity:.55;cursor:not-allowed}
 </style>
-</head>
+<style id="yg-recap-selected-average-layout">
+@media(min-width:1251px){
+ #app main#main .yg-recap-summary[data-average-cards="0"]{grid-template-columns:minmax(170px,1.05fr) repeat(5,minmax(0,1fr))!important}
+ #app main#main .yg-recap-summary[data-average-cards="1"]{grid-template-columns:minmax(170px,1.05fr) repeat(6,minmax(0,1fr))!important}
+ #app main#main .yg-recap-summary[data-average-cards="2"]{grid-template-columns:minmax(170px,1.05fr) repeat(7,minmax(0,1fr))!important}
+}
+.yg-recap-discipline{background:linear-gradient(145deg,#3b2b67 0%,#4b3679 100%)!important;color:#fff!important}
+.yg-recap-discipline small,.yg-recap-discipline b{color:#fff!important}
+</style></head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
 <div id="toast"></div>
@@ -4201,11 +4209,13 @@ function laporan(m){
   (!r.batch||S.classes[s.classId]?.batchId===r.batch)&&
   (!q||String(nis).toLocaleLowerCase('id').includes(q)||String(s.name||'').toLocaleLowerCase('id').includes(q))
  ).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+ const selectedAllKinds=r.kinds.includes('all');
+ const selectedAcademicKinds=selectedAllKinds?TYPES:r.kinds.filter(kind=>kind!=='discipline');
+ const includeDiscipline=r.t!=='abs'&&(selectedAllKinds||r.kinds.includes('discipline'));
+ const hasAcademicSelection=r.t!=='abs'&&selectedAcademicKinds.length>0;
+ const academicSummaryLabel=selectedAllKinds?'Rata-rata Akademik (Semua Jenis)':'Rata-rata Akademik ('+selectedAcademicKinds.join(', ')+')';
  const reportAnalysis=(nis,period)=>{
   const base=an(nis,period);
-  const selectedAllKinds=r.kinds.includes('all');
-  const selectedAcademicKinds=selectedAllKinds?TYPES:r.kinds.filter(kind=>kind!=='discipline');
-  const includeDiscipline=selectedAllKinds||r.kinds.includes('discipline');
   const G=base.G.filter(g=>selectedAcademicKinds.includes(String(g.type||'')));
   const cats={},catCounts={};
   G.forEach(g=>{
@@ -4222,8 +4232,18 @@ function laporan(m){
   };
  };
  const A=ss.map(([n,s])=>({n,s,a:reportAnalysis(n,rng)}));
- const head=r.t==='abs'?['NIS','Nama','Kelas','H','I','S','A','L','% Hadir','Kategori']:r.t==='nilai'?['NIS','Nama','Kelas',...CATS,'Rata-rata Akademik','Predikat','Rata-rata Disiplin']:['NIS','Nama','Kelas','H','I','S','A','L','% Hadir','Rata-rata Akademik','Predikat','Rata-rata Disiplin'];
- const row=x=>{const a=x.a,b=[x.n,x.s.name,cls(x.s.classId)],pc=a.pct===null?'-':a.pct+'%';return r.t==='abs'?[...b,a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,pc,catT(a.pct)]:r.t==='nilai'?[...b,...CATS.map(c=>a.cats[c]??'-'),a.av??'-',gl(a.av),a.discipline??'-']:[...b,a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,pc,a.av??'-',gl(a.av),a.discipline??'-']};
+ const visibleCategories=hasAcademicSelection?CATS.filter(category=>A.some(x=>x.a.cats[category]!==undefined&&x.a.cats[category]!==null)):[];
+ const academicHead=hasAcademicSelection?[...visibleCategories,'Rata-rata Akademik','Predikat']:[];
+ const disciplineHead=includeDiscipline?['Rata-rata Disiplin']:[];
+ const attendanceHead=['H','I','S','A','L','% Hadir'];
+ const head=r.t==='abs'?['NIS','Nama','Kelas',...attendanceHead,'Kategori']:r.t==='nilai'?['NIS','Nama','Kelas',...academicHead,...disciplineHead]:['NIS','Nama','Kelas',...attendanceHead,...academicHead,...disciplineHead];
+ const row=x=>{
+  const a=x.a,base=[x.n,x.s.name,cls(x.s.classId)],attendance=[a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,a.pct===null?'-':a.pct+'%'];
+  if(r.t==='abs')return [...base,...attendance,catT(a.pct)];
+  const academic=hasAcademicSelection?[...visibleCategories.map(category=>a.cats[category]??'-'),a.av??'-',a.av===null?'-':gl(a.av)]:[];
+  const discipline=includeDiscipline?[a.discipline??'-']:[];
+  return r.t==='nilai'?[...base,...academic,...discipline]:[...base,...attendance,...academic,...discipline];
+ };
  const rows=A.map(row);
  const selected=A.filter(x=>!!r.selected[x.n]),selectedRows=selected.map(row),allSelected=A.length>0&&selected.length===A.length;
  const TT={abs:'Laporan Kehadiran Siswa',nilai:'Laporan Penilaian Siswa',gab:'Laporan Kehadiran dan Penilaian Siswa'}[r.t];
@@ -4233,14 +4253,30 @@ function laporan(m){
  const recapSummary=(list)=>{
   const totalHadir=list.reduce((sum,x)=>sum+x.a.at.H,0);
   const totalHari=list.reduce((sum,x)=>sum+x.a.at.H+x.a.at.I+x.a.at.S+x.a.at.A,0);
-  const nilai=list.flatMap(x=>x.a.G.map(g=>+g.score));
+  const academicScores=hasAcademicSelection?list.flatMap(x=>x.a.G.map(g=>Number(g.score))):[];
+  const selectedNis=new Set(list.map(x=>x.n));
+  let disciplineRange=null;
+  if(typeof rng==='string'&&/^\d{4}-\d{2}$/.test(rng)){
+   const [year,monthNumber]=rng.split('-').map(Number);
+   const lastDay=new Date(Date.UTC(year,monthNumber,0)).getUTCDate();
+   disciplineRange={from:rng+'-01',to:rng+'-'+String(lastDay).padStart(2,'0')};
+  }else if(typeof rng==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(rng)){
+   disciplineRange={from:rng,to:rng};
+  }else if(rng&&typeof rng==='object'&&rng.from&&rng.to){
+   disciplineRange={from:rng.from,to:rng.to};
+  }
+  const disciplineScores=includeDiscipline?(S.disciplineWeeks||[])
+   .filter(item=>selectedNis.has(item.nis)&&ygCalWeekHasLearningDay(String(item.week_start))&&
+    (!disciplineRange||(String(item.week_start)<=disciplineRange.to&&weekEndOf(String(item.week_start))>=disciplineRange.from)))
+   .map(item=>Number(item.score)):[];
   return {
    batch:r.batch?bName(r.batch):'Semua Batch',
    className:r.cid?cls(r.cid):'Semua Kelas',
    period:pl2,
    students:list.length,
    attendance:totalHari?Math.round(totalHadir/totalHari*100)+'%':'-',
-   academic:avg(nilai)??'-'
+   academic:hasAcademicSelection?(avg(academicScores)??'-'):null,
+   discipline:includeDiscipline?(avg(disciplineScores)??'-'):null
   };
  };
  const makeSubtitle=(list)=>{
@@ -4251,7 +4287,9 @@ function laporan(m){
    '  |  Siswa: '+v.students+
    '  |  Rata-rata kehadiran: '+v.attendance+
    '  |  Rata-rata akademik: '+v.academic+
-   '  |  Jenis penilaian: '+(r.kinds.includes('all')?'Semua jenis':r.kinds.length?r.kinds.map(kind=>kind==='discipline'?'Nilai Disiplin':kind).join(', '):'Tidak dipilih');
+   '  |  Jenis penilaian: '+(r.kinds.includes('all')?'Semua jenis':r.kinds.length?r.kinds.map(kind=>kind==='discipline'?'Nilai Disiplin':kind).join(', '):'Tidak dipilih')+
+   (hasAcademicSelection?'  |  '+academicSummaryLabel+': '+v.academic:'')+
+   (includeDiscipline?'  |  Rata-rata Disiplin: '+v.discipline:'');
  };
  const summary=recapSummary(A);
  const sub=makeSubtitle(A);
@@ -4282,8 +4320,16 @@ function laporan(m){
  <label class='fld'><span>Sampai tanggal</span><input id='rto' type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' value='${esc(rangeEnd)}'></label>
  <div class='yg-report-actions'><button class='g' id='pr'>Cetak Semua</button>${can('export')?`<button class='b' id='pd'>PDF Semua</button>`:``}</div>
  </div>
- <div class='yg-recap-summary' aria-label='Ringkasan laporan'><div class='yg-recap-summary-title'><span>📋</span><b>Informasi<br>Rekap</b></div><div class='yg-recap-summary-card yg-recap-batch'><small><i>🗂️</i>Batch</small><b>${esc(summary.batch)}</b></div><div class='yg-recap-summary-card yg-recap-class'><small><i>👥</i>Kelas</small><b>${esc(summary.className)}</b></div><div class='yg-recap-summary-card yg-recap-period'><small><i>🗓️</i>Periode</small><b>${esc(summary.period)}</b></div><div class='yg-recap-summary-card yg-recap-students'><small><i>🎓</i>Jumlah Siswa</small><b>${summary.students}</b></div><div class='yg-recap-summary-card yg-recap-attendance'><small><i>✅</i>Rata-rata Kehadiran</small><b>${esc(summary.attendance)}</b></div><div class='yg-recap-summary-card yg-recap-academic'><small><i>🏅</i>Rata-rata Akademik</small><b>${esc(summary.academic)}</b></div></div>
-<div class='row' style='gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0'>
+ <div class='yg-recap-summary' data-average-cards='${Number(hasAcademicSelection)+Number(includeDiscipline)}' aria-label='Ringkasan laporan'>
+ <div class='yg-recap-summary-title'><span>📋</span><b>Informasi<br>Rekap</b></div>
+ <div class='yg-recap-summary-card yg-recap-batch'><small><i>🗂️</i>Batch</small><b>${esc(summary.batch)}</b></div>
+ <div class='yg-recap-summary-card yg-recap-class'><small><i>👥</i>Kelas</small><b>${esc(summary.className)}</b></div>
+ <div class='yg-recap-summary-card yg-recap-period'><small><i>🗓️</i>Periode</small><b>${esc(summary.period)}</b></div>
+ <div class='yg-recap-summary-card yg-recap-students'><small><i>🎓</i>Jumlah Siswa</small><b>${summary.students}</b></div>
+ <div class='yg-recap-summary-card yg-recap-attendance'><small><i>✅</i>Rata-rata Kehadiran</small><b>${esc(summary.attendance)}</b></div>
+ ${hasAcademicSelection?`<div class='yg-recap-summary-card yg-recap-academic'><small><i>🏅</i>${esc(academicSummaryLabel)}</small><b>${esc(summary.academic)}</b></div>`:''}
+ ${includeDiscipline?`<div class='yg-recap-summary-card yg-recap-discipline'><small><i>⭐</i>Rata-rata Disiplin</small><b>${esc(summary.discipline)}</b></div>`:''}
+</div><div class='row' style='gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0'>
   <label style='display:flex;align-items:center;gap:7px'><input type='checkbox' id='rselectall' ${allSelected?'checked':''}> Pilih semua siswa yang tampil</label>
   <span class='mu' id='rselectedcount'>${selected.length} siswa dipilih</span>
   <button class='g' id='rprintselected' ${selected.length?'':'disabled'}>Cetak Siswa Terpilih</button>
@@ -4304,7 +4350,8 @@ function laporan(m){
    metric('Periode',summary.period),
    metric('Jumlah Siswa',String(summary.students)),
    metric('Rata-rata Kehadiran',summary.attendance),
-   metric('Rata-rata Akademik',String(summary.academic))
+   ...(hasAcademicSelection?[metric(academicSummaryLabel,String(summary.academic))]:[]),
+   ...(includeDiscipline?[metric('Rata-rata Disiplin',String(summary.discipline))]:[])
   ].join('');
   const headHtml=head.map(h=>`<th>${esc(h)}</th>`).join('');
   const rowsHtml=list.length?list.map(item=>`<tr>${row(item).map(value=>`<td>${esc(value)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${head.length}" class="empty">Tidak ada data siswa yang sesuai dengan filter.</td></tr>`;
@@ -4326,7 +4373,7 @@ body{margin:0;color:#1f2937;font:10pt/1.4 Arial,Helvetica,sans-serif;background:
 .title{font-size:13pt;font-weight:700;margin-top:3px;color:#1d3557}
 .subtitle{font-size:8.5pt;color:#526174;margin-top:6px;line-height:1.45}
 .meta{display:flex;justify-content:space-between;gap:12px;margin-top:7px;font-size:8pt;color:#687588}
-.summary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:10px 0 12px}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin:10px 0 12px}
 .metric{border:1px solid #dbe5f1;border-radius:7px;padding:8px 9px;min-height:48px;background:#f5f8fc;break-inside:avoid;text-align:center}
 .metric span{display:block;font-size:7.5pt;color:#62718c;font-weight:700;margin-bottom:4px}
 .metric b{display:block;font-size:9.5pt;color:#17365f;overflow-wrap:anywhere;text-align:center}
