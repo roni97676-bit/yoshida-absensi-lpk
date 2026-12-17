@@ -31,7 +31,7 @@ function fixture() {
       { id: 'g3', data: { nis: 'nis-2', date: '2026-12-01', category: 'Kanji', type: 'Ujian', score: 100 } },
       { id: 'g4', data: { nis: 'nis-2', date: '2026-12-02', category: 'Sikap & Kedisiplinan', type: 'Harian', score: 10 } },
     ],
-    calendar: [],
+    calendar: [] as Array<{ id: string; data: Record<string, unknown> }>,
     discipline: [
       { nis: 'nis-1', week_start: '2026-12-01', score: 8 },
       { nis: 'nis-2', week_start: '2026-12-01', score: 6 },
@@ -77,4 +77,11 @@ Deno.test('report preview normalizes date ranges and excludes fully closed holid
   data.calendar = [{ id: 'holiday', data: { date: '2026-12-01', endDate: '2026-12-05', type: 'Libur Sekolah' } }];
   const report = buildReport(data, r, '2026-12-16');
   equal(report.rows[0][11], '-', 'discipline excluded during full holiday week');
+});
+
+Deno.test('report preview rejects invalid month, period, grade type, and oversized date ranges', () => {
+  throws(() => normalizeRequest({ reportType: 'nilai', periodType: 'month', month: '2026-13' }), 'invalid month');
+  throws(() => normalizeRequest({ reportType: 'nilai', periodType: 'day' }), 'invalid period');
+  throws(() => normalizeRequest({ reportType: 'nilai', periodType: 'all', gradeType: 'unknown' }), 'invalid grade type');
+  throws(() => normalizeRequest({ reportType: 'abs', periodType: 'range', from: '2000-01-01', to: '2026-01-01' }), 'date range over ten years');
 });

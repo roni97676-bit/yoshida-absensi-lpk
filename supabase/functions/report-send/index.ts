@@ -1,9 +1,18 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
-import { createClient } from 'npm:@supabase/supabase-js@2.95.0';
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.95.0';
 
 const BUCKET = 'yg-report-pdfs';
 const MAX_PDF_BYTES = 25 * 1024 * 1024;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const REPORT_TYPES = ['abs', 'nilai', 'gab'];
+const PERIOD_TYPES = ['month', 'twoWeeks', 'batch', 'all', 'range'];
+const GRADE_TYPES = ['Ujian', 'Tugas', 'Harian', 'Praktik'];
+
+function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
 
 function cors(req: Request) {
   const origin = req.headers.get('Origin') || '';
@@ -80,7 +89,7 @@ async function callBridge(payload: Record<string, unknown>) {
   }
   return result;
 }
-async function ensureBucket(admin: ReturnType<typeof createClient>) {
+async function ensureBucket(admin: SupabaseClient<any, 'public', any>) {
   const found = await admin.storage.getBucket(BUCKET);
   if (found.data) return;
   const created = await admin.storage.createBucket(BUCKET, {
@@ -93,7 +102,7 @@ async function ensureBucket(admin: ReturnType<typeof createClient>) {
     if (!recheck.data) throw new Error('Gagal menyiapkan penyimpanan PDF privat: ' + created.error.message);
   }
 }
-async function signedPdfUrl(admin: ReturnType<typeof createClient>, path: string) {
+async function signedPdfUrl(admin: SupabaseClient<any, 'public', any>, path: string) {
   const result = await admin.storage.from(BUCKET).createSignedUrl(path, 1800);
   if (result.error || !result.data?.signedUrl) throw new Error('Gagal membuat tautan PDF privat: ' + (result.error?.message || 'URL tidak tersedia.'));
   const base = (Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
@@ -113,19 +122,41 @@ export function validateFilters(value: unknown) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Filter laporan tidak valid.');
   const v = value as Record<string, unknown>;
   const reportType = String(v.reportType || '');
-  if (!['abs', 'nilai', 'gab'].includes(reportType)) throw new Error('Jenis laporan tidak valid.');
-  return {
-    reportType,
-    batchId: String(v.batchId || ''),
-    classId: String(v.classId || ''),
-    periodType: String(v.periodType || ''),
-    month: String(v.month || ''),
-    weekIndex: Number(v.weekIndex || 0),
-    from: String(v.from || ''),
-    to: String(v.to || ''),
-    gradeType: String(v.gradeType || 'all'),
-    search: String(v.search || ''),
-  };
+  const periodType = String(v.periodType || '');
+  const gradeType = String(v.gradeType || 'all');
+  if (!REPORT_TYPES.includes(reportType)) throw new Error('Jenis laporan tidak valid.');
+  if (!PERIOD_TYPES.includes(periodType)) throw new Error('Jenis periode tidak valid.');
+  if (!(gradeType === 'all' || GRADE_TYPES.includes(gradeType))) throw new Error('Jenis penilaian tidak valid.');
+
+  const month = String(v.month || '');
+  if (periodType === 'month' && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+    throw new Error('Bulan harus menggunakan format YYYY-MM.');
+  }
+
+  const weekIndex = v.weekIndex === undefined ? 0 : Number(v.weekIndex);
+  if (!Number.isSafeInteger(weekIndex) || Math.abs(weekIndex) > 100000) {
+    throw new Error('Indeks periode dua minggu tidak valid.');
+  }
+
+  let from = String(v.from || ''), to = String(v.to || '');
+  if (periodType === 'range') {
+    if (!isValidIsoDate(from) || !isValidIsoDate(to)) {
+      throw new Error('Rentang tanggal harus valid dengan format YYYY-MM-DD.');
+    }
+    if (from > to) [from, to] = [to, from];
+    if ((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000 > 3660) {
+      throw new Error('Rentang laporan maksimal 10 tahun.');
+    }
+  }
+
+  const batchId = String(v.batchId || '').trim();
+  const classId = String(v.classId || '').trim();
+  const search = String(v.search || '').trim().toLocaleLowerCase('id');
+  if (batchId.length > 160 || classId.length > 160 || search.length > 100) {
+    throw new Error('Filter laporan terlalu panjang.');
+  }
+
+  return { reportType, batchId, classId, periodType, month, weekIndex, from, to, gradeType, search };
 }
 async function getAuth(req: Request) {
   const url = Deno.env.get('SUPABASE_URL') || '';
@@ -145,7 +176,7 @@ async function getAuth(req: Request) {
   }
   return { admin, user, token: match[1], url, publishable };
 }
-async function processConnection(admin: ReturnType<typeof createClient>) {
+async function processConnection(admin: SupabaseClient<any, 'public', any>) {
   const { data: settings, error } = await admin.from('yg_report_settings')
     .select('sender_email,sender_authorized').eq('singleton_id', 1).single();
   if (error || !settings) throw new Error('Pengaturan alamat pengirim belum tersedia.');
@@ -163,7 +194,7 @@ async function processConnection(admin: ReturnType<typeof createClient>) {
   if (update.error) throw new Error('Koneksi Gmail berhasil tetapi status pengirim gagal disimpan: ' + update.error.message);
   return { sender, remainingDailyQuota: Number(result.remainingDailyQuota || 0) };
 }
-async function processTest(admin: ReturnType<typeof createClient>) {
+async function processTest(admin: SupabaseClient<any, 'public', any>) {
   const { data: settings, error } = await admin.from('yg_report_settings')
     .select('sender_email,sender_authorized').eq('singleton_id', 1).single();
   if (error || !settings || settings.sender_authorized !== true) throw new Error('Periksa dan hubungkan Gmail terlebih dahulu.');
@@ -204,7 +235,7 @@ async function encodeBase64(bytes: Uint8Array) {
   }
   return btoa(parts.join(''));
 }
-async function sendDeliveries(admin: ReturnType<typeof createClient>, runId: string, deliveries: Array<Record<string, any>>, signedUrl: string, filters: ReturnType<typeof validateFilters>) {
+async function sendDeliveries(admin: SupabaseClient<any, 'public', any>, runId: string, deliveries: Array<Record<string, any>>, signedUrl: string, filters: ReturnType<typeof validateFilters>) {
   let sent = 0, failed = 0, uncertain = 0;
   for (const delivery of deliveries) {
     const email = normalizeEmail(delivery.recipient_email);
@@ -264,7 +295,7 @@ async function sendDeliveries(admin: ReturnType<typeof createClient>, runId: str
   return { sent, failed, uncertain, total, status };
 }
 
-Deno.serve(async (req: Request) => {
+if (import.meta.main) Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors(req) });
   if (req.method !== 'POST') return json(req, { error: 'Method not allowed.' }, 405);
   try {
