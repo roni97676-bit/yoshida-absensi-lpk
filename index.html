@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Absensi LPK Yoshida Gakkou</title>
 <style>
+/* Consolidated stylesheet. Rule order is intentionally preserved to keep the current design unchanged. */
+/* CSS section: base */
+
 :root{--bg:#f1f6fd;--card:#fff;--tx:#1c2a44;--mu:#5f6f8c;--bd:#dbe6f6;--pr:#1e4fa3;--pr2:#e6effc;--H:#16a34a;--I:#2563eb;--S:#d97706;--A:#dc2626;--L:#6b7280;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1829;--card:#172238;--tx:#e8eef9;--mu:#93a3bf;--bd:#26365a;--pr:#6ea0ff;--pr2:#1d2e52;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0f1829;--card:#172238;--tx:#e8eef9;--mu:#93a3bf;--bd:#26365a;--pr:#6ea0ff;--pr2:#1d2e52;color-scheme:dark}
@@ -753,16 +756,18 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 .yg-date-trigger{flex:0 0 36px!important;width:36px!important;min-width:36px!important;padding:0!important;margin-left:4px;border:1px solid var(--bd,#dbe6f6)!important;border-radius:8px!important;background:var(--card,#fff)!important;color:var(--pr,#1e4fa3)!important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .yg-date-popup{position:fixed;z-index:99999;width:292px;max-width:calc(100vw - 20px);padding:11px;background:var(--card,#fff);color:var(--tx,#1c2a44);border:1px solid var(--bd,#dbe6f6);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.2);font:13px/1.35 system-ui,sans-serif}
 .yg-date-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:700}.yg-date-head button{border:0;background:transparent;color:inherit;border-radius:7px;width:30px;height:30px;font-size:18px;cursor:pointer}.yg-date-week,.yg-date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.yg-date-week span{text-align:center;color:var(--mu,#71808d);font-size:11px;font-weight:700;padding:5px 0}.yg-date-day{height:31px;border:0!important;border-radius:7px!important;background:transparent!important;color:inherit!important;padding:0!important;font:inherit!important;cursor:pointer}.yg-date-day.other{color:var(--mu,#71808d)!important;opacity:.55}.yg-date-day.today{outline:1px solid var(--pr,#1e4fa3)}.yg-date-day.selected{background:var(--pr,#1e4fa3)!important;color:#fff!important;font-weight:700}.yg-date-foot{display:flex;justify-content:space-between;margin-top:7px;padding-top:7px;border-top:1px solid var(--bd,#dbe6f6)}.yg-date-foot button{border:0;background:transparent;color:var(--pr,#1e4fa3);padding:4px 6px;cursor:pointer;font:inherit}
-</style>
 
-<style id="yg-discipline-calendar-picker-style">
+
+/* CSS section: yg-discipline-calendar-picker-style */
+
 .yg-disc-week-select{min-width:220px;max-width:100%;font-weight:500}
 .yg-disc-calendar-note{font-size:11px;color:var(--mu);margin:7px 0 0}
 .yg-disc-week-actions{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
 @media(max-width:600px){.yg-disc-week-select{min-width:190px;width:100%}.yg-disc-week-actions{width:100%}}
-</style>
 
-<style id="yg-stage8-style">
+
+/* CSS section: yg-stage8-style */
+
 :root[data-theme="light"]{--bg:#f4f7fc;--card:#fff;--tx:#1c2a44;--mu:#62718c;--bd:#dce5f1;--pr:#1e4fa3;--pr2:#e8f0fb;color-scheme:light}
 :root[data-theme="dark"]{--bg:#0d1727;--card:#17243a;--tx:#edf3ff;--mu:#a5b4cc;--bd:#30415d;--pr:#82adff;--pr2:#243752;color-scheme:dark}
 .ph{display:flex!important;justify-content:space-between!important;align-items:flex-start!important;gap:18px!important;flex-wrap:wrap!important;margin-bottom:18px!important}
@@ -820,11 +825,10 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #root #app #main .yg-assessment-detail-row .yg-assessment-field:not(.yg-assessment-note-field)>span{
  display:none!important;
 }
-</style>
-<script id="yg-theme-init">try{const saved=localStorage.getItem('yg-theme-mode');document.documentElement.setAttribute('data-theme',saved==='dark'?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}</script>
 
 
-<style id="yg-recap-approved-preview-fix">
+/* CSS section: yg-recap-approved-preview-fix */
+
 /* Rekap Laporan — ukuran filter disamakan dengan screenshot referensi */
 #app main#main .yg-report-filter-grid{
  display:grid!important;
@@ -1031,10 +1035,10 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
  #app main#main .yg-report-search-grid>.fld:first-child,
  #app main#main .yg-report-search-grid>.yg-report-actions{grid-column:auto!important}
 }
-</style>
 
 
-<style id="yg-dashboard-reference-banner">
+/* CSS section: yg-dashboard-reference-banner */
+
 /* Header Dashboard mengikuti mockup yang disetujui. */
 #root #app main#main .yg-dashboard-ph{
  display:flex!important;align-items:center!important;justify-content:space-between!important;
@@ -1242,9 +1246,10 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 @media(prefers-reduced-motion:reduce){
  #root #app .yg-dashboard-ph .yg-theme-knob{transition:none!important}
 }
-</style>
 
-<style id="yg-revisi-tahap9-dashboard-header">
+
+/* CSS section: yg-revisi-tahap9-dashboard-header */
+
 /* REVISI TAHAP 9 — dashboard header compact */
 @media (min-width: 761px) {
   #root #app main#main .yg-dashboard-ph {
@@ -1354,10 +1359,10 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
   #root #app .yg-dashboard-ph .yg-theme-toggle { width: 88px !important; min-width: 88px !important; flex-basis: 88px !important; }
   #root #app .yg-dashboard-ph .yg-theme-toggle[data-mode="dark"] .yg-theme-knob { left: 42px !important; }
 }
-</style>
 
 
-<style id="yg-revisi-tahap9-calendar-action-contrast">
+/* CSS section: yg-revisi-tahap9-calendar-action-contrast */
+
 /* Kalender bersama: pastikan tombol Edit/Hapus terbaca di kedua tema. */
 #root #app .yg-cal-overlay .yg-cal-actions{
  display:flex!important;
@@ -1404,9 +1409,10 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
  outline:2px solid #82adff!important;
  outline-offset:2px!important;
 }
-</style>
 
-<style id="yg-tahap10-shell">
+
+/* CSS section: yg-tahap10-shell */
+
 /* Tahap 10 final layout: desktop tanpa sidebar, menu terpadu */
 #app.yg-app-shell{display:flex!important;flex-direction:column!important;min-height:100vh!important;width:100%!important;max-width:none!important}
 #app.yg-app-shell>nav.np,#app.yg-app-shell>.sidebar-toggle,#app.yg-app-shell>.sidebar-backdrop{display:none!important}
@@ -1424,13 +1430,17 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #app.yg-app-shell .yg-mobile-menu-links button:hover,#app.yg-app-shell .yg-mobile-menu-links button:focus-visible{border-color:var(--pr);background:var(--pr2);outline:none}
 @media(max-width:820px){#app.yg-app-shell>.yg-app-header{min-height:64px;padding:9px 14px}.yg-app-logo{width:42px;height:42px}.yg-app-brand b{font-size:13px}.yg-app-brand small{font-size:10px}#app.yg-app-shell>main#main{padding:16px 14px calc(100px + env(safe-area-inset-bottom,0px))!important}#app.yg-app-shell>.yg-mobile-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;z-index:1200;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border:1px solid var(--bd);border-radius:20px;background:var(--card);box-shadow:0 8px 28px rgba(10,32,64,.18)}#app.yg-app-shell>.yg-mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:48px;padding:4px 2px;border:0;border-radius:13px;background:transparent;color:var(--mu);font:inherit;cursor:pointer}#app.yg-app-shell>.yg-mobile-nav button span{font-size:19px;line-height:1.2}#app.yg-app-shell>.yg-mobile-nav button small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}#app.yg-app-shell>.yg-mobile-nav button.on{background:var(--pr2);color:var(--pr);font-weight:800}#app.yg-app-shell .yg-mobile-menu{top:auto!important;right:0!important;bottom:0!important;left:0!important;width:100%!important;max-height:min(78vh,680px)!important;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px))!important;border-radius:20px 20px 0 0!important;transform:translateY(105%)!important;opacity:1!important;visibility:visible!important;pointer-events:none!important}#app.yg-app-shell .yg-mobile-menu.open{transform:translateY(0)!important;pointer-events:auto!important}#app.yg-app-shell .yg-mobile-menu-backdrop{z-index:1300!important}}
 @media(prefers-reduced-motion:reduce){#app.yg-app-shell .yg-mobile-menu,#app.yg-app-shell .yg-mobile-menu-backdrop{transition:none!important}}
-</style>
-<style id="yg-tahap10-card-access">
+
+
+/* CSS section: yg-tahap10-card-access */
+
 #app .yg-t10-shortcut{cursor:pointer;border:1px solid var(--bd)!important;outline:none}
 #app .yg-t10-shortcut:hover{border-color:var(--pr)!important;box-shadow:0 8px 22px rgba(25,70,130,.12)}
 #app .yg-t10-shortcut:focus-visible{outline:3px solid #d4ad58;outline-offset:3px;border-color:var(--pr)!important}
-</style>
-<style id="yg-tahap10-global-filters">
+
+
+/* CSS section: yg-tahap10-global-filters */
+
 #app .yg-dashboard-filter-card{padding:14px 18px!important}
 #app .yg-dashboard-filter-row{display:flex!important;align-items:end!important;gap:12px!important;flex-wrap:wrap!important;margin:0!important}
 #app .yg-dashboard-filter-row .fld{display:flex!important;flex-direction:column!important;gap:5px!important;min-width:160px!important;flex:1 1 180px!important}
@@ -1439,8 +1449,10 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #app .yg-filter-hint{font-size:11px;color:var(--mu);align-self:center;flex:1 1 180px}
 #app .yg-filter-reset{min-height:40px;white-space:nowrap}
 #app .yg-dashboard-recap .row{align-items:center}
-</style>
-<style id="yg-tahap10-single-header">
+
+
+/* CSS section: yg-tahap10-single-header */
+
 #app.yg-app-shell>.yg-app-header{display:none!important}#app.yg-app-shell main#main{padding-top:0!important}
 #root #app main#main .ph-title{display:flex;align-items:center;gap:16px;min-width:0}
 #root #app .yg-ph-logo{width:58px;height:58px;flex:0 0 58px;object-fit:contain;border-radius:50%;background:#fff;padding:3px}
@@ -1452,8 +1464,10 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #root #app .yg-dashboard-ph .yg-header-menu{border-color:#ffffff40;background:#ffffff12;color:#fff}
 @media(max-width:1100px){#root #app .yg-dashboard-title-brand{display:none!important}}
 @media(max-width:820px){#root #app .yg-ph-logo{width:44px;height:44px;flex-basis:44px}#root #app .yg-dashboard-ph{padding:12px 14px!important;margin:0 -14px 16px!important;min-height:0!important;flex-wrap:wrap!important}#root #app .yg-dashboard-ph .ph-title{flex:1 1 100%!important}#root #app .yg-dashboard-ph .phr{width:100%!important;justify-content:flex-start!important;flex-wrap:wrap!important}#root #app .yg-dashboard-ph .yg-ph-account-stack{flex:1 1 100%!important;flex-wrap:wrap!important}#root #app .yg-dashboard-ph .yg-ph-account-stack .usr{flex:1 1 180px!important;min-width:0!important;width:auto!important}#root #app .yg-dashboard-ph .yg-ph-account-stack .yg-cal-launch{flex:1 1 170px!important;min-width:0!important;width:auto!important}#root #app .yg-dashboard-ph .yg-theme-toggle{width:76px!important;min-width:76px!important}#root #app .yg-module-ph{align-items:flex-start}#root #app .yg-module-ph .phr{width:100%;justify-content:space-between}}
-</style>
-<style id="yg-tahap10-dashboard-visual">
+
+
+/* CSS section: yg-tahap10-dashboard-visual */
+
 /* Tahap 10 visual system — spacious full-width dashboard */
 #app main#main{max-width:none!important}
 #app .yg-t10-shortcuts{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important;margin:14px 0 18px!important}
@@ -1484,16 +1498,20 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 @media(max-width:900px){#app .two{grid-template-columns:1fr!important}#app .sc5{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:820px){#app .yg-t10-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}#app .yg-t10-shortcut{min-height:72px!important;padding:10px!important}#app .yg-t10-shortcut .shortcut-icon{width:38px!important;height:38px!important;flex-basis:38px!important;font-size:18px!important}#app .sc5{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}#app .sc{min-height:88px!important;padding:11px!important;gap:9px!important}#app .sc .ic{width:38px!important;height:38px!important;flex-basis:38px!important}#app .sc b{font-size:23px!important}}
 @media(max-width:420px){#app .yg-t10-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}#app .yg-t10-shortcut{align-items:flex-start;flex-direction:column!important;gap:7px!important}#app .sc{align-items:flex-start!important;flex-direction:column!important}#app .sc .ic{width:34px!important;height:34px!important;flex-basis:34px!important}}
-</style>
-<style id="yg-tahap10-line-icons">
+
+
+/* CSS section: yg-tahap10-line-icons */
+
 #app .shortcut-icon svg,#app .sc .ic svg,#app .yg-mobile-nav svg,#app .yg-mobile-menu-links svg{display:block;width:23px;height:23px;stroke:currentColor;fill:none}
 #app .yg-t10-shortcut .shortcut-icon{background:#eaf2ff!important;color:#1760b5!important}
 #app .sc .ic{background:#eaf2ff!important;color:#1760b5!important}
 #app .sc .ic svg{width:25px;height:25px}
 #app .yg-mobile-nav button span{display:grid;place-items:center}
 #app .yg-mobile-menu-links button span{display:grid;place-items:center;color:var(--pr)}
-</style>
-<style id="yg-tahap10-header-and-lower-layout">
+
+
+/* CSS section: yg-tahap10-header-and-lower-layout */
+
 /* Header responsive breakpoints and dashboard composition */
 @media(max-width:1280px) and (min-width:821px){#root #app .yg-dashboard-ph .yg-cal-launch{width:58px!important;min-width:58px!important;max-width:58px!important;flex:0 0 58px!important;justify-content:center!important;padding:10px!important}#root #app .yg-dashboard-ph .yg-cal-label{display:none!important}}
 @media(max-width:1100px) and (min-width:821px){#root #app .yg-dashboard-ph .yg-ph-account-stack .usr{width:58px!important;min-width:58px!important;max-width:58px!important;flex:0 0 58px!important;justify-content:center!important;padding:7px!important}#root #app .yg-dashboard-ph .yg-ph-account-stack .usr>div{display:none!important}#root #app .yg-dashboard-ph .yg-theme-toggle{width:76px!important;min-width:76px!important}}
@@ -1511,21 +1529,27 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #root #app .yg-dashboard-recap table{min-width:0}
 #root #app .yg-dashboard-recap .tw{overflow-x:auto}
 @media(max-width:1050px){#root #app main#main:has(.yg-dashboard-recap){display:block!important}#root #app main#main:has(.yg-dashboard-recap)>.two{display:grid!important;grid-template-columns:1fr!important}#root #app main#main:has(.yg-dashboard-recap)>.two>.card:first-child,#root #app main#main:has(.yg-dashboard-recap)>.two>.card:last-child{grid-column:auto!important;grid-row:auto!important}}
-</style>
-<style id="yg-tahap10-filter-chips-and-stat-slots">
+
+
+/* CSS section: yg-tahap10-filter-chips-and-stat-slots */
+
 #app .yg-filter-active{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1 1 300px;min-width:240px}
 #app .yg-filter-active>b{font-size:11px;color:var(--mu);margin-right:3px}
 #app .yg-filter-chip{display:inline-flex;align-items:center;min-height:28px;padding:4px 10px;border-radius:999px;background:#e8f1ff;color:#1557a4;font-size:11px;font-weight:650;white-space:nowrap}
 #app .sc-sub{display:block!important;min-height:15px!important;margin-top:4px!important;font:600 11px/1.2 system-ui,sans-serif!important;color:transparent}
 #app .sc-sub.ok{color:#18834b!important}
 @media(max-width:820px){#app .yg-filter-active{flex-basis:100%;min-width:100%}#app .yg-filter-chip{font-size:10px}}
-</style>
-<style id="yg-tahap10-module-menu-visibility">
+
+
+/* CSS section: yg-tahap10-module-menu-visibility */
+
 /* Menu trigger must remain visible on non-dashboard pages too */
 #root #app .yg-module-ph .yg-header-menu{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:42px!important;padding:10px 15px!important;border:1px solid #cbd8e8!important;border-radius:11px!important;background:#edf3fb!important;color:#174f91!important;font:700 13px system-ui,sans-serif!important;cursor:pointer!important;opacity:1!important;visibility:visible!important}
 #root #app .yg-module-ph .yg-header-menu:hover{background:#dfeafb!important;border-color:#8eadd4!important}
-</style>
-<style id="yg-tahap10-persistent-tabs">
+
+
+/* CSS section: yg-tahap10-persistent-tabs */
+
 /* Persistent page tabs — desktop navigation remains visible after every route change */
 #root #app main#main .yg-desktop-tabs{display:flex!important;align-items:center!important;gap:7px!important;width:100%!important;min-width:0!important;margin:0 0 18px!important;padding:0 0 11px!important;overflow-x:auto!important;overflow-y:hidden!important;border-bottom:1px solid var(--bd)!important;scrollbar-width:thin!important}
 #root #app main#main .yg-desktop-tab{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;flex:0 0 auto!important;min-height:42px!important;padding:9px 14px!important;border:1px solid transparent!important;border-radius:11px!important;background:transparent!important;color:var(--mu)!important;font:600 12px/1.2 system-ui,sans-serif!important;white-space:nowrap!important;cursor:pointer!important;transition:background .15s,border-color .15s,color .15s!important}
@@ -1535,8 +1559,10 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #root #app main#main .yg-desktop-tab.on{background:var(--pr2)!important;border-color:color-mix(in srgb,var(--pr) 24%,transparent)!important;color:var(--pr)!important;font-weight:800!important}
 #root #app main#main .yg-desktop-tab:focus-visible{outline:3px solid #d4ad58!important;outline-offset:2px!important}
 @media(max-width:820px){#root #app main#main .yg-desktop-tabs{display:none!important}}
-</style>
-<style id="yg-tahap10-nav-hotfix">
+
+
+/* CSS section: yg-tahap10-nav-hotfix */
+
 /* Hotfix: desktop tabs are a horizontal in-flow toolbar, never a sidebar/overlay */
 html body #root #app main#main nav.yg-desktop-tabs{
  display:flex!important;
@@ -1596,8 +1622,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 @media(max-width:820px){
  html body #root #app main#main nav.yg-desktop-tabs{display:none!important}
 }
-</style>
-<style id="yg-tahap10-menu-polish">
+
+
+/* CSS section: yg-tahap10-menu-polish */
+
 /* Tahap 10: desktop menu redesigned as a compact, polished launcher */
 @media(min-width:821px){
  html body #root #app .yg-mobile-menu{
@@ -1693,8 +1721,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 @media(prefers-reduced-motion:reduce){
  html body #root #app .yg-mobile-menu,html body #root #app .yg-mobile-menu-links button{transition:none!important}
 }
-</style>
-<style id="yg-tahap10-header-spacing">
+
+
+/* CSS section: yg-tahap10-header-spacing */
+
 /* Header spacing refinement: add breathing room above the dashboard masthead */
 @media(min-width:821px){
  html body #root #app main#main .yg-dashboard-ph{
@@ -1711,9 +1741,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
   padding-bottom:14px!important;
  }
 }
-</style>
 
-<style id="yg-tahap10-two-row-nav-final">
+
+/* CSS section: yg-tahap10-two-row-nav-final */
+
 /* Two-row desktop navigation: no horizontal scrollbar and no off-canvas panel. */
 @media(min-width:821px){
  #root #app main#main nav.yg-desktop-nav{
@@ -1752,9 +1783,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 }
 @media(max-width:820px){#root #app main#main nav.yg-desktop-nav{display:none!important}}
 @media(prefers-reduced-motion:reduce){#root #app .yg-desktop-nav-item{transition:none!important}}
-</style>
 
-<style id="yg-nav-panels-consistent">
+
+/* CSS section: yg-nav-panels-consistent */
+
 /* Navigation groups follow the same card system as dashboard information panels. */
 @media(min-width:821px){
  #root #app main#main nav.yg-desktop-nav{
@@ -1788,9 +1820,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  #root #app .yg-desktop-nav-label{border-right:0!important;border-bottom:1px solid var(--bd)!important;padding:0 0 8px!important;min-height:0!important}
  #root #app .yg-desktop-nav-items,#root #app .yg-desktop-nav-row:nth-child(2) .yg-desktop-nav-items{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
-</style>
 
-<style id="yg-unified-page-design">
+
+/* CSS section: yg-unified-page-design */
+
 /* Unified visual language: every module uses the dashboard's navy-blue identity. */
 #root #app main#main .yg-module-ph{
   position:relative!important;isolation:isolate!important;
@@ -1899,9 +1932,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  #root #app main#main table tr:nth-child(even) td{background:#1b2a39}
  #root #app main#main .stat,#root #app main#main .sc,#root #app main#main .yg-grade-period-stats>div{background:linear-gradient(145deg,#1b2b3b,#172535)!important;border-color:#35495e!important}
 }
-</style>
 
-<style id="yg-nav-final-equal-layout">
+
+/* CSS section: yg-nav-final-equal-layout */
+
 @media(min-width:821px){
  #root #app main#main nav.yg-desktop-nav{
   display:flex!important;flex-direction:column!important;gap:12px!important;
@@ -1975,9 +2009,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  #root #app main#main .yg-desktop-nav-label{min-height:28px!important;border-right:0!important;border-bottom:1px solid #dce4ee!important;padding:0 0 8px!important}
  #root #app main#main .yg-desktop-nav-items{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
-</style>
 
-<style id="yg-recap-reference-redesign">
+
+/* CSS section: yg-recap-reference-redesign */
+
 /* Rekap Laporan — layout aligned to the supplied reference image. */
 #app main#main{min-width:0;overflow-x:hidden}
 #app main#main>h2{
@@ -2104,8 +2139,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  #app main#main .yg-recap-summary-card b{font-size:16px!important}
  #app main#main #rprintselected,#app main#main #rpdfselected{flex:1 1 130px!important}
 }
-</style>
-<style id="yg-recap-final-action-column-fix">
+
+
+/* CSS section: yg-recap-final-action-column-fix */
+
 /* FINAL FIX: tombol mengisi penuh track kolom keempat, berdampingan. */
 @media (min-width:1051px){
  #root #app main#main .yg-report-search-grid{
@@ -2127,8 +2164,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
   box-sizing:border-box!important;white-space:nowrap!important;
  }
 }
-</style>
-<style id="yg-navigation-single-blue-active-state">
+
+
+/* CSS section: yg-navigation-single-blue-active-state */
+
 /* Satu identitas warna biru untuk seluruh navigasi; status aktif konsisten di semua halaman. */
 @media(min-width:821px){
  #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item,
@@ -2207,8 +2246,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  #app main#main .yg-report-search-grid{grid-template-columns:minmax(0,1fr)!important}
  #app main#main .yg-report-search-grid>.yg-report-actions{grid-column:auto!important}
 }
-</style>
-<style id="yg-profile-layout-4b">
+
+
+/* CSS section: yg-profile-layout-4b */
+
 /* Profil siswa 4B: riwayat absensi dan akademik berdampingan */
 .yg-profile-history-grid{
  display:grid;
@@ -2298,10 +2339,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  .yg-profile-history-grid{grid-template-columns:minmax(0,1fr)}
  .yg-profile-history-grid>.yg-profile-history-panel{margin-bottom:0}
 }
-</style>
 
 
-<style id="yg-profile-visual-refresh-4b">
+/* CSS section: yg-profile-visual-refresh-4b */
+
 /* Tahap 4B visual refresh: navy, slate blue, teal, dan champagne. */
 #ygUnifiedStudentProfile{
   background:linear-gradient(125deg,#eef4fb 0%,#f8fbff 58%,#eaf1f8 100%)!important;
@@ -2548,10 +2589,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 :root[data-theme="dark"] #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid .yg-profile-content-scroll > b{
   background:#29384a!important;color:#e0eaf5!important;
 }
-</style>
 
 
-<style id="yg-profile-color-blocks-4b">
+/* CSS section: yg-profile-color-blocks-4b */
+
 /* Stronger color blocks for the unified student profile. */
 #ygUnifiedStudentProfile{
   background:linear-gradient(120deg,#e7effa 0%,#edf5fb 52%,#e9f2f8 100%)!important;
@@ -2730,10 +2771,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 :root[data-theme="dark"] #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid .yg-profile-note-item{
   background:#3e372d!important;border-color:#69573b!important;color:#f4eee4!important;
 }
-</style>
 
 
-<style id="yg-early-warning-4c">
+/* CSS section: yg-early-warning-4c */
+
 .yg-dashboard-attendance{background:linear-gradient(135deg,#eaf2fb,#f6f9fd)!important;border:1px solid #cbd9e8!important;border-top:4px solid #4c759d!important;border-radius:15px!important;box-shadow:0 5px 16px rgba(35,62,91,.07)!important;margin-top:14px!important}
 .yg-early-warning-card{margin-top:14px!important;padding:20px!important;background:linear-gradient(135deg,#edf3fa 0%,#f8fafc 56%,#eef3f8 100%)!important;border:1px solid #c5d3e2!important;border-top:4px solid #365d82!important;border-radius:16px!important;box-shadow:0 6px 18px rgba(31,59,91,.08)!important}
 
@@ -2803,10 +2844,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 :root[data-theme="dark"] .yg-ews-note{background:#303b49;color:#dce6f1}
 @media(max-width:900px){.yg-ews-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.yg-ews-heading{align-items:flex-start;flex-direction:column}.yg-ews-summary{gap:8px}.yg-ews-stat{min-height:88px;padding:10px}.yg-ews-stat b{font-size:23px}}
-</style>
 
 
-<style id="yg-early-warning-layout-fix-4c">
+/* CSS section: yg-early-warning-layout-fix-4c */
+
 /* Early Warning must span the full dashboard grid, not just the left column. */
 #root #app main#main:has(.yg-dashboard-recap)>.yg-early-warning-card{
   grid-column:1/-1!important;
@@ -2832,10 +2873,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
     grid-row:auto!important;
   }
 }
-</style>
 
 
-<style id="yg-assessment-one-row-layout">
+/* CSS section: yg-assessment-one-row-layout */
+
 /* Penilaian — satukan semua kontrol Informasi Ujian dalam satu grid desktop. */
 #app main#main .card:has(>.step + .yg-assessment-info-row){
   display:grid!important;
@@ -2906,10 +2947,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
-</style>
 
 
-<style id="yg-report-type-theme-fix-20261215">
+/* CSS section: yg-report-type-theme-fix-20261215 */
+
 /* Rekap Laporan: add assessment-type filter without compressing desktop controls. */
 #app main#main .yg-report-filter-grid{
  display:grid!important;
@@ -2968,9 +3009,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 @media(prefers-reduced-motion:reduce){
  #root #app main#main .yg-module-ph .yg-theme-knob{transition:none!important}
 }
-</style>
 
-<style id="yg-tahap11-global-dark-contrast">
+
+/* CSS section: yg-tahap11-global-dark-contrast */
+
 /*
   Tahap 11 — satu sumber tema untuk seluruh komponen.
   Semua override mengikuti html[data-theme], bukan hanya preferensi OS.
@@ -3319,8 +3361,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
   color:#1c2a44!important;
   border-color:#d3dce6!important;
 }
-</style>
-<style id="yg-tahap11-recap-grid-alignment">
+
+
+/* CSS section: yg-tahap11-recap-grid-alignment */
+
 /* Tahap 11 — Rekap Laporan: sejajarkan grid filter dan pencarian.
    DOM aktif: 3 field pencarian/tanggal + satu wadah .yg-report-actions.
    Setiap kolom atas dibagi menjadi dua subkolom pada baris bawah. */
@@ -3473,8 +3517,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
     grid-column:1/-1!important;
   }
 }
-</style>
-<style id="yg-tahap11-hide-recap-filter-labels">
+
+
+/* CSS section: yg-tahap11-hide-recap-filter-labels */
+
 /* Rekap Laporan — hilangkan hanya label di atas kontrol filter dan pencarian. */
 #root #app main#main .yg-report-filter-grid>.fld>span,
 #root #app main#main .yg-report-search-grid>.fld>span{
@@ -3484,8 +3530,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 #root #app main#main .yg-report-search-grid>.fld{
   gap:0!important;
 }
-</style>
-<style id="yg-tahap11-dashboard-nav-same-size">
+
+
+/* CSS section: yg-tahap11-dashboard-nav-same-size */
+
 /* Tahap 11 — samakan bentang dan ukuran navigasi Dashboard dengan halaman modul.
    Isi Dashboard tetap memakai grid dua kolom; navigasinya harus membentang penuh. */
 @media(min-width:821px){
@@ -3534,6 +3582,7 @@ html body #root #app .yg-mobile-menu-backdrop.open{
     white-space:normal!important;
   }
 }
+
 </style>
 </head>
 <body>
@@ -3616,11 +3665,30 @@ function ensureYgPageScrollTools(){
  });
  document.body.appendChild(host);
 }
-function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2800)}
+function toast(t,duration=2800){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",duration)}
 function dlg(title,inner,ok,wide){return new Promise(res=>{const o=document.createElement('div');o.className='ov'+(wide?' wide':'');o.innerHTML='<div class="md"><h3>'+title+'</h3><div>'+inner+'</div><div class="row" style="justify-content:flex-end;margin:16px 0 0"><button class="g" id="dn">Batal</button><button class="b" id="dy">'+ok+'</button></div></div>';document.body.appendChild(o);const i=o.querySelector('input'),c=v=>{o.remove();res(v)};o.querySelector('#dn').onclick=()=>c(null);o.querySelector('#dy').onclick=()=>c(i?i.value:true);if(i){i.focus();i.select();i.onkeydown=e=>{if(e.key==='Enter')c(i.value)}}})}
 const confirmX=(t,ok)=>dlg('Konfirmasi','<p>'+esc(t).replace(/\n/g,'<br>')+'</p>',ok||'Ya').then(v=>v===true);
 const askX=(t,def)=>dlg(esc(t),'<input style="width:100%" value="'+esc(def)+'">','Simpan').then(v=>v===null?null:String(v).trim());
-async function log(action,detail){try{await db.collection("audit").doc(Date.now()+"_"+Math.random().toString(36).slice(2,6)).set({at:new Date().toISOString(),by:me?me.name+" ("+me.phone+")":"-",byId:me?.id||null,action,detail})}catch(e){}}
+async function log(action,detail){
+ try{
+  await db.collection("audit").doc(Date.now()+"_"+Math.random().toString(36).slice(2,6)).set({
+   at:new Date().toISOString(),
+   by:me?me.name+" ("+me.phone+")":"-",
+   byId:me?.id||null,
+   action,
+   detail
+  });
+  return true;
+ }catch(e){
+  console.error("Gagal menulis audit log:",{action,error:e?.message||e});
+  const label=String(action||"perubahan").trim()||"perubahan";
+  if(window._ygAuditWarningTimer)clearTimeout(window._ygAuditWarningTimer);
+  window._ygAuditWarningTimer=setTimeout(()=>{
+   toast("PERINGATAN: riwayat "+label+" gagal dicatat. Data utama mungkin sudah tersimpan.",6500);
+  },0);
+  return false;
+ }
+}
 function sub(name,cb,q){const c=q||db.collection(name);return c.onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());cb(o);ok[name]=1;schedule()},e=>{console.error(name,e);ok[name]=1;schedule()})}
 function weekStartOf(dateText=today()){
  const d=new Date(String(dateText).slice(0,10)+'T00:00:00Z');
@@ -3839,7 +3907,7 @@ function sensei(m){if(!adm()){m.innerHTML=denied('Sensei & Hak Akses');return}
   const masterEditing=!!(e&&isMasterUser(e));
   m.innerHTML=`${ph('Sensei & Hak Akses')}<div class="card"><div class="row"><button class="b" id="ua">+ Daftarkan Akun</button><button class="g" id="backup">Unduh Backup Data</button></div>
   ${e?`<div class="card"><div class="row"><input id="ue" type="email" placeholder="Email login" value="${esc(e.email||"")}" ${ed!=="_new"?"disabled":""}><input id="up" placeholder="Nomor HP" value="${esc(e.phone||"")}"><input id="un" placeholder="Nama pengguna" value="${esc(e.name)}"><input id="upw" type="password" autocomplete="new-password" placeholder="${ed==="_new"?"Password awal (min 8)":"Password baru (opsional)"}"><select id="ur" ${masterEditing?"disabled":""}><option value="sensei" ${e.role==="sensei"?"selected":""}>Sensei</option><option value="pengawas" ${["admin","pengawas"].includes(e.role)&&!masterEditing?"selected":""}>Pengawas</option><option value="tester" ${e.role==="tester"?"selected":""}>Tester</option></select>${masterEditing?`<span class="tag" style="background:var(--brand)">Master Admin · akun pemilik</span>`:""}</div><div class="row">${Object.entries(PM).map(([k,v])=>`<label><input type="checkbox" data-p="${k}" ${e.perms&&e.perms[k]?"checked":""} ${masterEditing?"disabled":""}> ${v}</label>`).join("")}</div><button class="b" id="uv">Simpan</button> <button class="g" id="ux">Batal</button></div>`:""}
-  <div class="tw"><table><tr><th>Nama </th><th>Email</th><th>HP</th><th>Peran</th><th>Izin</th><th>Aktif</th><th></th></tr>${Object.entries(S.users).map(([email,u])=>`<tr><td>${isOn(email)?`<span title='Online' style='display:inline-block;width:9px;height:9px;border-radius:50%;background:#5b9a70;margin-right:7px'></span>`:`<span title='Offline' style='display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bd);margin-right:7px'></span>`}${esc(u.name)}</td><td>${esc(email)}</td><td>${esc(u.phone||'-')}</td><td>${esc(roleLabel(u))}</td><td class="mu">${isMasterUser(u)?"semua":Object.keys(PM).filter(k=>u.perms&&u.perms[k]).join(", ")||"izin belum dipilih"}</td><td>${u.active===false?"Tidak":"Ya"}</td><td><button class="g" data-e="${esc(email)}">Edit</button> ${email!==me.email&&!isMasterUser(u)?`<button class="g" data-t="${esc(email)}">${u.active===false?"Aktifkan":"Nonaktifkan"}</button> <button class="g" data-d="${esc(email)}">Hapus</button>`:""}</td></tr>`).join('')}</table></div></div>`;
+  <div class="tw"><table><tr><th>Nama </th><th>Email</th><th>HP</th><th>Peran</th><th>Izin</th><th>Aktif</th><th></th></tr>${Object.entries(S.users).map(([email,u])=>`<tr><td>${isOn(email)?`<span title='Online' style='display:inline-block;width:9px;height:9px;border-radius:50%;background:#5b9a70;margin-right:7px'></span>`:`<span title='Offline' style='display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bd);margin-right:7px'></span>`}${esc(u.name)}</td><td>${esc(email)}</td><td>${esc(u.phone||'-')}</td><td>${esc(roleLabel(u))}</td><td class="mu">${isMasterUser(u)?"semua":Object.keys(PM).filter(k=>u.perms&&u.perms[k]).join(", ")||"izin belum dipilih"}</td><td>${u.active===false?"Tidak":"Ya"}</td><td><button class="g" data-e="${esc(email)}">Edit</button> ${email!==me.email&&!isMasterUser(u)?`<button class="g" data-t="${esc(email)}">${u.active===false?"Aktifkan":"Nonaktifkan"}</button>`:""}</td></tr>`).join('')}</table></div></div>`;
   const invoke=async body=>{const {data,error}=await window.ygSupabase.functions.invoke('admin-users',{body});if(error)throw error;if(data?.error)throw new Error(data.error);return data};
   $('#ua').onclick=()=>{window._eu='_new';dirty=false;render()};
   $('#backup').onclick=async()=>{
@@ -3887,7 +3955,6 @@ function sensei(m){if(!adm()){m.innerHTML=denied('Sensei & Hak Akses');return}
   if($('#ux'))$('#ux').onclick=()=>{window._eu=null;dirty=false;render()};
   if($('#uv'))$('#uv').onclick=async()=>{try{const email=$('#ue').value.trim().toLowerCase(),name=$('#un').value.trim(),phone=$('#up').value.trim(),password=$('#upw').value;if(!email||!name){toast('Isi email dan nama.');return}if(ed==='_new'&&password.length<8){toast('Password awal minimal 8 karakter.');return}if(password&&password.length<8){toast('Password minimal 8 karakter.');return}const perms={};m.querySelectorAll('[data-p]').forEach(c=>perms[c.dataset.p]=c.checked);const role=masterEditing?'admin':$('#ur').value;await invoke({action:ed==='_new'?'create':'update',email,name,phone,role,perms,password:password||undefined});await log('akses',(ed==='_new'?'Tambah ':'Ubah ')+name+' ('+email+')');window._eu=null;dirty=false;toast('Akun tersimpan.');render()}catch(e){toast('Gagal: '+(e.message||e))}};
   m.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{try{const u=S.users[b.dataset.t];await invoke({action:'set-active',email:b.dataset.t,active:u.active===false});await log('akses',(u.active===false?'Aktifkan ':'Nonaktifkan ')+u.name);toast('Status akun diperbarui.')}catch(e){toast('Gagal: '+e.message)}});
-  m.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(!await confirmX('Hapus akun '+b.dataset.d+'?','Hapus'))return;try{await invoke({action:'delete',email:b.dataset.d});await log('akses','Hapus akun '+b.dataset.d);toast('Akun dihapus.')}catch(e){toast('Gagal: '+e.message)}});
 }
 const CATS=['Hiragana','Katakana','Kosakata','Bunpou','Kanji','Kaiwa'],TYPES=['Ujian','Tugas','Harian','Praktik'];
 const gl=v=>v===null||v===undefined?'-':v>=90?'Sangat Baik':v>=80?'Baik':v>=70?'Cukup':'Perlu Perbaikan';
