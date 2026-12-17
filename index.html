@@ -3797,7 +3797,8 @@ function siswa(m){
    const invalid=list.filter(([n,st])=>{const finalJoined=joined||st.joined||'',finalEnded=ended||st.ended||'';return !!(finalJoined&&finalEnded&&finalJoined>finalEnded)});
    if(invalid.length){toast('Rentang tanggal tidak valid untuk: '+invalid.slice(0,3).map(([n])=>n).join(', ')+(invalid.length>3?' dan lainnya':''));return}
    const scope=fc?'Kelas '+(S.classes[fc]?.name||fc):'Batch '+(S.batches[fb]?.name||S.batches[fb]?.label||fb);
-   if(!await confirmX('Ubah tanggal massal?',`<p>${scope}: ${list.length} siswa akan diperbarui.</p><p>Periode mulai: <b>${joined||'tetap'}</b><br>Tanggal selesai: <b>${ended||'tetap'}</b></p><p>Periksa kembali sebelum menyimpan.</p>`,'Simpan perubahan'))return;
+   const review=`<div class="yg-bulk-date-review"><p><b>${esc(scope)}</b></p><p>Jumlah siswa: <b>${list.length}</b></p><p>Periode mulai baru: <b>${esc(joined||'Tidak diubah')}</b></p><p>Tanggal selesai baru: <b>${esc(ended||'Tidak diubah')}</b></p><p>Kolom tanggal yang tidak diisi akan tetap menggunakan nilai sebelumnya.</p><p><b>Periksa rincian ini sebelum menerapkan perubahan ke seluruh siswa.</b></p></div>`;
+   if(!await dlg('Konfirmasi perubahan tanggal massal',review,'Terapkan perubahan'))return;
    let done=0,failed=[];
    for(const [n,st] of list){try{const patch={};if(joined)patch.joined=joined;if(ended)patch.ended=ended;await db.collection('students').doc(n).update(patch);done++}catch(err){failed.push(n)}}
    dirty=false;
@@ -3836,11 +3837,52 @@ const denied=t=>`${ph(t)}<div class='card'><p class='bad'>Halaman ini hanya untu
 function sensei(m){if(!adm()){m.innerHTML=denied('Sensei & Hak Akses');return}
   const ed=window._eu;const e=ed?(ed==="_new"?{name:"",email:"",phone:"",role:"sensei",perms:{},is_master:false}:S.users[ed]):null;
   const masterEditing=!!(e&&isMasterUser(e));
-  m.innerHTML=`${ph('Sensei & Hak Akses')}<div class="card"><button class="b" id="ua">+ Daftarkan Akun</button>
+  m.innerHTML=`${ph('Sensei & Hak Akses')}<div class="card"><div class="row"><button class="b" id="ua">+ Daftarkan Akun</button><button class="g" id="backup">Unduh Backup Data</button></div>
   ${e?`<div class="card"><div class="row"><input id="ue" type="email" placeholder="Email login" value="${esc(e.email||"")}" ${ed!=="_new"?"disabled":""}><input id="up" placeholder="Nomor HP" value="${esc(e.phone||"")}"><input id="un" placeholder="Nama pengguna" value="${esc(e.name)}"><input id="upw" type="password" autocomplete="new-password" placeholder="${ed==="_new"?"Password awal (min 8)":"Password baru (opsional)"}"><select id="ur" ${masterEditing?"disabled":""}><option value="sensei" ${e.role==="sensei"?"selected":""}>Sensei</option><option value="pengawas" ${["admin","pengawas"].includes(e.role)&&!masterEditing?"selected":""}>Pengawas</option><option value="tester" ${e.role==="tester"?"selected":""}>Tester</option></select>${masterEditing?`<span class="tag" style="background:var(--brand)">Master Admin · akun pemilik</span>`:""}</div><div class="row">${Object.entries(PM).map(([k,v])=>`<label><input type="checkbox" data-p="${k}" ${e.perms&&e.perms[k]?"checked":""} ${masterEditing?"disabled":""}> ${v}</label>`).join("")}</div><button class="b" id="uv">Simpan</button> <button class="g" id="ux">Batal</button></div>`:""}
   <div class="tw"><table><tr><th>Nama </th><th>Email</th><th>HP</th><th>Peran</th><th>Izin</th><th>Aktif</th><th></th></tr>${Object.entries(S.users).map(([email,u])=>`<tr><td>${isOn(email)?`<span title='Online' style='display:inline-block;width:9px;height:9px;border-radius:50%;background:#5b9a70;margin-right:7px'></span>`:`<span title='Offline' style='display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bd);margin-right:7px'></span>`}${esc(u.name)}</td><td>${esc(email)}</td><td>${esc(u.phone||'-')}</td><td>${esc(roleLabel(u))}</td><td class="mu">${isMasterUser(u)?"semua":Object.keys(PM).filter(k=>u.perms&&u.perms[k]).join(", ")||"izin belum dipilih"}</td><td>${u.active===false?"Tidak":"Ya"}</td><td><button class="g" data-e="${esc(email)}">Edit</button> ${email!==me.email&&!isMasterUser(u)?`<button class="g" data-t="${esc(email)}">${u.active===false?"Aktifkan":"Nonaktifkan"}</button> <button class="g" data-d="${esc(email)}">Hapus</button>`:""}</td></tr>`).join('')}</table></div></div>`;
   const invoke=async body=>{const {data,error}=await window.ygSupabase.functions.invoke('admin-users',{body});if(error)throw error;if(data?.error)throw new Error(data.error);return data};
   $('#ua').onclick=()=>{window._eu='_new';dirty=false;render()};
+  $('#backup').onclick=async()=>{
+    const button=$('#backup');
+    if(!button)return;
+    button.disabled=true;
+    button.textContent='Menyiapkan backup...';
+    try{
+      const {data:{session},error:sessionError}=await window.ygSupabase.auth.getSession();
+      if(sessionError||!session?.access_token)throw new Error('Sesi login tidak valid. Silakan login kembali.');
+      const cfg=window.YOSHIDA_CONFIG||{};
+      if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY)throw new Error('Konfigurasi Supabase belum lengkap.');
+      const response=await fetch(cfg.SUPABASE_URL.replace(/\\/+$/,'')+'/functions/v1/admin-backup',{
+        method:'POST',
+        headers:{
+          'Authorization':'Bearer '+session.access_token,
+          'apikey':cfg.SUPABASE_ANON_KEY,
+          'Content-Type':'application/json'
+        },
+        body:'{}'
+      });
+      if(!response.ok){
+        let payload=null;
+        try{payload=await response.json()}catch{}
+        throw new Error(payload?.error||('Permintaan backup gagal (HTTP '+response.status+').'));
+      }
+      const blob=await response.blob();
+      const disposition=response.headers.get('Content-Disposition')||'';
+      const filename=disposition.match(/filename="?([^";]+)"?/i)?.[1]||'yoshida-backup-data.json';
+      const url=URL.createObjectURL(blob);
+      const link=document.createElement('a');
+      link.href=url;link.download=filename;link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      const count=response.headers.get('X-Backup-Record-Count')||'';
+      await log('backup','Unduh backup data aplikasi'+(count?' ('+count+' baris)':''));
+      toast('Backup data berhasil diunduh'+(count?' ('+count+' baris).':'.'));
+    }catch(e){
+      toast('Gagal membuat backup: '+(e.message||e));
+    }finally{
+      const current=$('#backup');
+      if(current){current.disabled=false;current.textContent='Unduh Backup Data'}
+    }
+  };
   m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{window._eu=b.dataset.e;dirty=false;render()});
   if($('#ux'))$('#ux').onclick=()=>{window._eu=null;dirty=false;render()};
   if($('#uv'))$('#uv').onclick=async()=>{try{const email=$('#ue').value.trim().toLowerCase(),name=$('#un').value.trim(),phone=$('#up').value.trim(),password=$('#upw').value;if(!email||!name){toast('Isi email dan nama.');return}if(ed==='_new'&&password.length<8){toast('Password awal minimal 8 karakter.');return}if(password&&password.length<8){toast('Password minimal 8 karakter.');return}const perms={};m.querySelectorAll('[data-p]').forEach(c=>perms[c.dataset.p]=c.checked);const role=masterEditing?'admin':$('#ur').value;await invoke({action:ed==='_new'?'create':'update',email,name,phone,role,perms,password:password||undefined});await log('akses',(ed==='_new'?'Tambah ':'Ubah ')+name+' ('+email+')');window._eu=null;dirty=false;toast('Akun tersimpan.');render()}catch(e){toast('Gagal: '+(e.message||e))}};
@@ -5092,7 +5134,14 @@ function abs(m){
  $('#ab').onchange=e=>{A.b=e.target.value;A.c='';render()};$('#ac').onchange=e=>{A.c=e.target.value;render()};$('#ad').onchange=e=>{const next=e.target.value||today();if(!can('edit')&&next<today()){toast('Izin edit absensi tanggal lalu tidak tersedia.');A.d=today()}else A.d=next;render()};
  m.querySelectorAll('.st').forEach(s=>s.onchange=()=>{D[s.dataset.n]={...val(s.dataset.n),status:s.value};dirty=true;render()});
  m.querySelectorAll('.nt').forEach(s=>s.oninput=()=>{D[s.dataset.n]={...val(s.dataset.n),note:s.value};dirty=true});
- $('#all').onclick=()=>{list.forEach(([n])=>{D[n]={...val(n),status:'H'}});dirty=true;render()};
+ $('#all').onclick=()=>{
+  const missing=list.filter(([n])=>!val(n).status);
+  if(!missing.length){toast('Semua siswa sudah memiliki status. Tidak ada yang diubah.');return}
+  missing.forEach(([n])=>{D[n]={...val(n),status:'H'}});
+  dirty=true;
+  toast(`${missing.length} siswa ditandai Hadir; ${list.length-missing.length} status yang sudah terisi dipertahankan.`);
+  render()
+ };
  $('#sv').onclick=async()=>{if(!can('edit')&&date<today()){toast('Izin edit absensi tanggal lalu tidak tersedia.');return}const ch=list.filter(([n])=>!!D[n]);if(!ch.length){toast('Belum ada status yang diisi.');return}
   const over=ch.filter(([n])=>S.att[date+'_'+n]&&S.att[date+'_'+n].status!==D[n].status).length;
   if(!await confirmX(`Simpan absensi ${clsB(cid)} tanggal ${date}?\n${ch.length} siswa${over?`, ${over} menimpa data lama`:''}.`))return;
