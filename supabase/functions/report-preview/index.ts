@@ -32,8 +32,12 @@ function readKey(value, legacy) {
   return legacy || '';
 }
 function todayJst() {
-  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' })
-    .formatToParts(new Date()).reduce((a, x) => (a[x.type] = x.value, a), {});
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(new Date());
+  const p = parts.reduce<Record<string, string>>((acc, part) => {
+    acc[part.type] = part.value;
+    return acc;
+  }, {});
   return p.year + '-' + p.month + '-' + p.day;
 }
 function addDays(iso, n) {
@@ -162,11 +166,14 @@ export function buildReport(data, r, today) {
   }
   const results = selected.map(([nis, s]) => {
     const counts = { H: 0, I: 0, S: 0, A: 0, L: 0 };
-    for (const a of attendance.get(nis) || []) if (STATUSES.includes(a.status)) counts[a.status]++;
+    for (const a of attendance.get(nis) || []) {
+      const status = String(a.status) as keyof typeof counts;
+      if (STATUSES.includes(status)) counts[status]++;
+    }
     const days = counts.H + counts.I + counts.S + counts.A;
     const percent = days ? Math.round(counts.H / days * 100) : null;
     const G = (grades.get(nis) || []).filter(g => r.gradeType === 'all' || String(g.type || '') === r.gradeType);
-    const groups = {};
+    const groups: Record<string, number[]> = {};
     for (const g of G) (groups[String(g.category || 'Lainnya')] ||= []).push(Number(g.score));
     const categories = Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, avg(v)]));
     const disciplineScores = discipline.get(nis) || [];
@@ -309,11 +316,25 @@ if (import.meta.main) Deno.serve(async req => {
       appRows(admin,'grades'),appRows(admin,'calendar'),disciplineRows(admin),
       admin.from('app_users').select('id,email,name').then(({data,error})=>{if(error)throw new Error('Gagal membaca data sensei: '+error.message);return data||[];})
     ]);
-    const report=buildReport({students,classes,batches,attendance,grades,calendar,discipline,users:usersResult},filters,todayJst());
-    report.printedBy=String(profile.name || 'Master Admin');
+    const report = buildReport(
+      { students, classes, batches, attendance, grades, calendar, discipline, users: usersResult },
+      filters,
+      todayJst(),
+    ) as ReturnType<typeof buildReport> & { printedBy?: string };
+    report.printedBy = String(profile.name || 'Master Admin');
     const pdf=await makePdf(report);
     const filename='Laporan-'+filters.type+'-'+todayJst()+'.pdf';
-    return new Response(pdf,{status:200,headers:{...cors(req),'Content-Type':'application/pdf','Content-Disposition':'inline; filename="'+filename+'"','Content-Length':String(pdf.length),'X-Report-Student-Count':String(report.summary.students),'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'}});
+    const pdfBuffer = new ArrayBuffer(pdf.byteLength);
+    new Uint8Array(pdfBuffer).set(pdf);
+    return new Response(pdfBuffer, { status: 200, headers: {
+      ...cors(req),
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': 'inline; filename="'+filename+'"',
+      'Content-Length': String(pdf.length),
+      'X-Report-Student-Count': String(report.summary.students),
+      'Cache-Control': 'no-store, private',
+      'X-Content-Type-Options': 'nosniff',
+    }});
   } catch (error) {
     const message=error instanceof Error?error.message:'Gagal membuat pratinjau laporan.';
     const status=/melebihi batas|maksimal 2\.000/i.test(message)?413:/tidak aktif|tidak ditemukan|tidak termasuk|format|tidak dikenal|tidak valid|maksimal/i.test(message)?400:500;
