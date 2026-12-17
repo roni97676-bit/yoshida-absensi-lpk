@@ -4833,14 +4833,14 @@ function monDetail(n,mo,pl_,analysisOverride=null){
  const includeDiscipline=monitorSelection?monitorSelection.includeDiscipline:true;
  const classData=S.classes?.[s.classId]||{},teacherNames=senseiForClass(s.classId);
  const attendanceRows=Object.entries(S.att).filter(([id,x])=>x.nis===n&&inM(x.date,mo)).map(([id,x])=>({...x,id})).sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.at||'').localeCompare(String(x.at||'')));
- const gradeRows=a.G.slice().sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.at||'').localeCompare(String(x.at||'')));
+ const gradeRows=(analysisOverride?an(n,mo).G:a.G).slice().sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.at||'').localeCompare(String(x.at||'')));
  let disciplineRange=null;
  if(typeof mo==='string'&&/^\\d{4}-\\d{2}$/.test(mo)){
   const [yy,mm]=mo.split('-').map(Number),last=new Date(Date.UTC(yy,mm,0)).getUTCDate();
   disciplineRange={from:mo+'-01',to:mo+'-'+String(last).padStart(2,'0')};
  }else if(typeof mo==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(mo))disciplineRange={from:mo,to:mo};
  else if(mo&&typeof mo==='object'&&mo.from&&mo.to)disciplineRange={from:mo.from,to:mo.to};
- const disciplineRows=includeDiscipline?(S.disciplineWeeks||[]).filter(x=>x.nis===n&&ygCalWeekHasLearningDay(String(x.week_start))&&(!disciplineRange||(String(x.week_start)<=disciplineRange.to&&weekEndOf(String(x.week_start))>=disciplineRange.from))).sort((x,y)=>String(y.week_start).localeCompare(String(x.week_start))):[];
+ const disciplineRows=(S.disciplineWeeks||[]).filter(x=>x.nis===n&&ygCalWeekHasLearningDay(String(x.week_start))&&(!disciplineRange||(String(x.week_start)<=disciplineRange.to&&weekEndOf(String(x.week_start))>=disciplineRange.from))).sort((x,y)=>String(y.week_start).localeCompare(String(x.week_start)));
  const profileNoteRows=(S.studentNotes||[]).filter(x=>x.nis===n&&inM(String(x.created_at||'').slice(0,10),mo)).map(x=>({
   id:x.id,collection:'student_notes',date:String(x.created_at||'').slice(0,10),sortAt:x.updated_at||x.created_at,
   source:'Catatan Profil',text:x.note,by:x.updated_by_name||x.created_by_name||'-'
@@ -4901,13 +4901,13 @@ function monDetail(n,mo,pl_,analysisOverride=null){
  </div>
 
  <div class='yg-profile-history-grid yg-profile-secondary-grid'>
-  ${includeDiscipline?`<details class='card yg-profile-history-panel' open>
+  <details class='card yg-profile-history-panel' open>
    <summary style='cursor:pointer;font-weight:700'>Riwayat Kedisiplinan Mingguan (${disciplineRows.length})</summary>
    <div class='yg-profile-table-scroll' style='margin-top:10px'>
     <table class='yg-profile-discipline-table'><tr><th>Minggu pembelajaran</th><th>Nilai</th><th>Diperbarui oleh</th><th>Tanggal pembaruan</th><th>Aksi</th></tr>${disciplineHTML}</table>
    </div>
    ${limited(disciplineRows.length,'nilai kedisiplinan')}
-  </details>`:''}
+  </details>
   <details class='card yg-profile-history-panel' open>
    <summary style='cursor:pointer;font-weight:700'>Catatan dan Rekomendasi</summary>
    <div class='yg-profile-content-scroll' style='margin-top:10px'>
