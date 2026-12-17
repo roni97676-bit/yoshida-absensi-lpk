@@ -4124,7 +4124,7 @@ function pdf(title,sub,secs,fname,ori,meta={}){
   // Blok tanda tangan berada setelah tabel pada halaman terakhir.
   let sy=Math.max(y+4,H-49);
   if(sy+27>H-14){d.addPage();sy=18}
-  const leftX=14,rightX=Math.round(W/2)+12;
+  const leftX=14,rightX=W-70;
   d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(40,40,40);
   d.text('Sensei Penanggung Jawab',leftX,sy);
   d.setFont('helvetica','bold');
@@ -4293,12 +4293,12 @@ th{background:#1e4fa3;color:#fff;font-weight:700}
 tbody tr:nth-child(even){background:#f3f7fc}
 tr{break-inside:avoid;page-break-inside:avoid}
 .empty{text-align:center;color:#64748b;padding:14px}
-.signatures{display:grid;grid-template-columns:1fr 1fr;gap:35px;margin:25px 4px 0;break-inside:avoid;page-break-inside:avoid}
+.signatures{display:grid;grid-template-columns:minmax(0,3.5fr) minmax(0,1fr);gap:10px;margin:25px 4px 0;break-inside:avoid;page-break-inside:avoid}
 .signatures>div{display:flex;flex-direction:column;min-height:70px;font-size:8.5pt}
 .signatures span{margin-bottom:3px}
 .signatures b{font-weight:700;margin-top:4px}
 .signatures i{display:block;border-bottom:1px solid #64748b;margin-top:auto;width:80%;height:24px}
-.signatures>div:first-child i{width:60%}.signatures>div:nth-child(2){padding-left:12px}
+.signatures>div:first-child i{width:60%}.signatures>div:nth-child(2){padding-left:0}
 .footer{margin-top:12px;padding-top:6px;border-top:1px solid #dbe5f1;color:#7b8797;font-size:7.5pt}
 @media screen{body{padding:18px;background:#f1f5f9}.report{max-width:1100px;background:#fff;padding:22px;box-shadow:0 2px 12px #00000014}}
 @media print{body{padding:0}.report{max-width:none}.footer{position:fixed;bottom:-6mm;left:0;right:0}}
