@@ -24,13 +24,35 @@ function apiKey(value: string | undefined, legacy: string | undefined) {
   }
   return legacy || '';
 }
-function normalizeEmail(value: unknown) {
+export function normalizeEmail(value: unknown): string {
   if (typeof value !== 'string') throw new Error('Alamat email harus berupa teks.');
   const email = value.trim().toLowerCase();
   if (!EMAIL_RE.test(email) || email.length > 254) throw new Error('Format alamat email tidak valid: ' + email);
   return email;
 }
-Deno.serve(async (req: Request) => {
+
+export function normalizeRecipientList(value: unknown): string[] {
+  if (!Array.isArray(value)) throw new Error('Daftar penerima harus berupa array.');
+  if (value.length > 100) throw new Error('Maksimal 100 alamat penerima.');
+  return [...new Set(value.map(normalizeEmail))];
+}
+
+export function isValidRecipientId(value: unknown): boolean {
+  return typeof value === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+export function buildSenderSettingsUpdate(senderEmail: unknown, userId: string, updatedAt: string) {
+  return {
+    sender_email: normalizeEmail(senderEmail),
+    sender_authorized: false,
+    authorized_at: null,
+    updated_by: userId,
+    updated_at: updatedAt,
+  };
+}
+
+if (import.meta.main) Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors(req) });
   if (req.method !== 'POST') return json(req, { error: 'Method not allowed.' }, 405);
   try {
@@ -85,23 +107,21 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === 'save-sender') {
-      const sender = normalizeEmail(body.senderEmail);
-      const { data, error } = await admin.from('yg_report_settings').update({
-        sender_email: sender,
-        sender_authorized: false,
-        authorized_at: null,
-        updated_by: user.id,
-        updated_at: new Date().toISOString(),
-      }).eq('singleton_id', 1)
+      const senderUpdate = buildSenderSettingsUpdate(body.senderEmail, user.id, new Date().toISOString());
+      const { data, error } = await admin.from('yg_report_settings').update(senderUpdate).eq('singleton_id', 1)
         .select('singleton_id,sender_email,sender_authorized,provider,authorized_at,updated_at').single();
       if (error) throw new Error('Gagal menyimpan akun pengirim: ' + error.message);
       return json(req, { ok: true, settings: data, message: 'Alamat pengirim tersimpan. Otorisasi Gmail tetap diperlukan.' });
     }
 
     if (action === 'save-recipients') {
-      if (!Array.isArray(body.recipients)) return json(req, { error: 'Daftar penerima harus berupa array.' }, 400);
-      if (body.recipients.length > 100) return json(req, { error: 'Maksimal 100 alamat penerima.' }, 400);
-      const requested = [...new Set(body.recipients.map(normalizeEmail))];
+      let requested: string[];
+      try {
+        requested = normalizeRecipientList(body.recipients);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Daftar penerima tidak valid.';
+        return json(req, { error: message }, 400);
+      }
       const { data: existing, error: existingError } = await admin.from('yg_report_recipients')
         .select('id,email,is_active');
       if (existingError) throw new Error('Gagal membaca penerima yang tersimpan: ' + existingError.message);
@@ -136,7 +156,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === 'deactivate-recipient') {
       const id = String(body.id || '');
-      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+      if (!isValidRecipientId(id)) {
         return json(req, { error: 'ID penerima tidak valid.' }, 400);
       }
       const { data, error } = await admin.from('yg_report_recipients')

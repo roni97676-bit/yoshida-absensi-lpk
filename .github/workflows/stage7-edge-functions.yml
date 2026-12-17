@@ -1,0 +1,53 @@
+name: Stage 7 - Edge Function Tests
+
+on:
+  push:
+    branches:
+      - test/stage7-edge-functions-20261217
+    paths:
+      - 'supabase/functions/**'
+      - '.github/workflows/stage7-edge-functions.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'supabase/functions/**'
+      - '.github/workflows/stage7-edge-functions.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  edge-function-tests:
+    name: Unit tests and TypeScript checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Show Deno version
+        run: deno --version
+
+      - name: Test report-preview
+        run: deno test --no-lock --config supabase/functions/report-preview/deno.json supabase/functions/report-preview/index_test.ts
+
+      - name: Test report-admin
+        run: deno test --no-lock --config supabase/functions/report-admin/deno.json supabase/functions/report-admin/index_test.ts
+
+      - name: Test report-send
+        run: deno test --no-lock --config supabase/functions/report-send/deno.json supabase/functions/report-send/index_test.ts
+
+      - name: Type-check report-preview
+        run: deno check --no-lock --config supabase/functions/report-preview/deno.json supabase/functions/report-preview/index.ts
+
+      - name: Type-check report-admin
+        run: deno check --no-lock --config supabase/functions/report-admin/deno.json supabase/functions/report-admin/index.ts
+
+      - name: Type-check report-send
+        run: deno check --no-lock --config supabase/functions/report-send/deno.json supabase/functions/report-send/index.ts
