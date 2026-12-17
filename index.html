@@ -5162,7 +5162,7 @@ function dash4(m){
    disciplineWeeks:disciplineEntries.length,disciplineAverage,
    disciplineDue:disciplineWindow.dueMissing,disciplineMissingLabel
   });
-  return {n:nis,s:student,a,day,flags:assessment.signals.map(item=>item.label),level:assessment.level,score:assessment.score,missing:assessment.missing,assessment,todayAction:!!(day&&day.status==='A')};
+  return {n:nis,s:student,a,day,flags:assessment.signals.map(item=>item.label),level:assessment.level,score:assessment.score,missing:assessment.missing,assessment,disciplineEditWeek:disciplineEntries.length===1?String(disciplineEntries[0].week_start):'',disciplineEditScore:disciplineEntries.length===1?Number(disciplineEntries[0].score):null,todayAction:!!(day&&day.status==='A')};
  });
  const ewsCounts={
   high:ewsRows.filter(item=>item.level==='Prioritas tinggi').length,
@@ -5191,6 +5191,14 @@ function dash4(m){
   '<div class="row" style="gap:8px;flex-wrap:wrap">'+todayAlpaRows.map(item=>'<span class="yg-ews-flag">'+esc(item.s.name||item.n)+' ('+esc(item.n)+')</span><button type="button" class="g" data-mon="'+esc(item.n)+'">Lihat</button>').join('')+'</div></div>':'';
  const ewsTag=level=>level==='Prioritas tinggi'?"<span class='yg-ews-badge high'>Prioritas tinggi</span>":level==='Sedang'?"<span class='yg-ews-badge watch'>Risiko sedang</span>":"<span class='yg-ews-badge low'>Risiko rendah</span>";
  const ewsToday=item=>!includesToday?'<span class="mu">—</span>':item.day?'<span class="tag" style="background:'+(SC[item.day.status]||'var(--L)')+'">'+esc(SN[item.day.status]||item.day.status)+'</span>':'<span class="mu">Belum tercatat</span>';
+
+ const ewsFlagsHtml=item=>item.flags.map(flag=>{
+  const badge='<span class="yg-ews-flag">'+esc(flag)+'</span>';
+  if(flag.startsWith('Nilai kedisiplinan minggu terakhir')&&item.disciplineEditWeek&&canEditStudentScores()){
+   return badge+' <button type="button" class="g" data-ews-discipline-edit="'+esc(item.n)+'" data-ews-week="'+esc(item.disciplineEditWeek)+'" data-ews-score="'+esc(item.disciplineEditScore)+'">Edit nilai</button>';
+  }
+  return badge;
+ }).join(' ');
  let g0=0;const seg=['H','I','S','A'].map(k=>{const a=g0,b=g0+(dn?cnt[k]/dn*100:0);g0=b;return `var(--${k}) ${a}% ${b}%`}).join(',');
  const card=(ic,bg,l,v,sub)=>`<div class='sc'><span class='ic' style='background:${bg}'>${ic}</span><div><small>${l}</small><b>${v}</b><span class='sc-sub ${sub?'ok':''}'>${sub||'&nbsp;'}</span></div></div>`;
  const dashboardTitle=masterView?'Dashboard Master Admin':supervisorView?'Dashboard Pengawas':isSenseiView?'Dashboard Sensei':'Dashboard Pengguna';
@@ -5234,7 +5242,7 @@ function dash4(m){
   ${todayAlpaPanel}
   ${missingPanel}
   <div class='row' style='justify-content:space-between;margin:12px 0 8px'><b>Daftar siswa dengan risiko rendah, sedang, atau tinggi</b>${alertRows.length>8?'<button class="g" id="pall">'+(F.all?'Ringkas':'Lihat Semua ('+alertRows.length+')')+'</button>':''}</div>
-  <div class='tw yg-ews-table-wrap'><table><tr><th>Level risiko</th><th>Nama siswa</th><th>Kelas</th><th>Indikator terdeteksi</th><th>Kelengkapan data</th><th>Absensi hari ini</th><th></th></tr>${alertShown.map(item=>'<tr><td>'+ewsTag(item.level)+'</td><td><b>'+esc(item.s.name)+'</b><div class="mu">'+esc(item.n)+'</div></td><td>'+esc(cls(item.s.classId))+'</td><td>'+item.flags.map(flag=>'<span class="yg-ews-flag">'+esc(flag)+'</span>').join(' ')+'</td><td>'+(item.missing.length?'<span class="yg-ews-flag">'+item.missing.length+' aspek belum cukup</span>':'<span class="mu">Cukup</span>')+'</td><td>'+ewsToday(item)+'</td><td><button class="g" data-mon="'+esc(item.n)+'" title="Buka profil siswa di Monitoring">Lihat</button></td></tr>').join('')||'<tr><td colspan="7" class="mu">Tidak ada siswa dalam kategori risiko pada periode ini.</td></tr>'}</table></div>
+  <div class='tw yg-ews-table-wrap'><table><tr><th>Level risiko</th><th>Nama siswa</th><th>Kelas</th><th>Indikator terdeteksi</th><th>Kelengkapan data</th><th>Absensi hari ini</th><th></th></tr>${alertShown.map(item=>'<tr><td>'+ewsTag(item.level)+'</td><td><b>'+esc(item.s.name)+'</b><div class="mu">'+esc(item.n)+'</div></td><td>'+esc(cls(item.s.classId))+'</td><td>'+ewsFlagsHtml(item)+'</td><td>'+(item.missing.length?'<span class="yg-ews-flag">'+item.missing.length+' aspek belum cukup</span>':'<span class="mu">Cukup</span>')+'</td><td>'+ewsToday(item)+'</td><td><button class="g" data-mon="'+esc(item.n)+'" title="Buka profil siswa di Monitoring">Lihat</button></td></tr>').join('')||'<tr><td colspan="7" class="mu">Tidak ada siswa dalam kategori risiko pada periode ini.</td></tr>'}</table></div>
  </div>`;
  const missingDetails=m.querySelector('#ygEwsMissingPanel');
  if(missingDetails)missingDetails.addEventListener('toggle',()=>{F.missingOpen=missingDetails.open});
@@ -5244,6 +5252,7 @@ function dash4(m){
  $('#db').onchange=e=>{F.b=e.target.value;F.c='';dirty=false;render()};$('#dc').onchange=e=>{F.c=e.target.value;dirty=false;render()};
  $('#ygDashReset').onclick=()=>{F.p={k:'7d'};F.b='';F.c='';dirty=false;render()};
  m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const c=S.classes[b.dataset.go];F.b=noB(c)?'_none':c.batchId;F.c=b.dataset.go;dirty=false;render()});
+ m.querySelectorAll('[data-ews-discipline-edit]').forEach(b=>b.onclick=()=>editDisciplineScoreValue(b.dataset.ewsDisciplineEdit,b.dataset.ewsWeek,Number(b.dataset.ewsScore),S.students[b.dataset.ewsDisciplineEdit]?.name||b.dataset.ewsDisciplineEdit));
  m.querySelectorAll('[data-mon]').forEach(b=>b.onclick=()=>{window._mset={[b.dataset.mon]:1};view='mon';dirty=false;render()});
  if($('#pall'))$('#pall').onclick=()=>{F.all=!F.all;dirty=false;render()};
  if($('#pMissing'))$('#pMissing').onclick=()=>{F.missingAll=!F.missingAll;dirty=false;render()}}
@@ -5568,8 +5577,7 @@ async function editDisciplineScoreValue(nis,weekStart,currentScore,studentName){
   dirty=false;
   toast('Nilai kedisiplinan berhasil diperbarui.');
   await refreshDisciplineWeeklyCache();
-  if(view==='nilai')loadDisciplinePanel();
-  else if(view==='mon')render();
+  render();
  }catch(e){
   toast('Gagal mengedit nilai kedisiplinan: '+(e.message||e.code||e));
  }
