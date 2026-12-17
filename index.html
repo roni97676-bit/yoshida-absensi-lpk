@@ -3852,7 +3852,7 @@ function sensei(m){if(!adm()){m.innerHTML=denied('Sensei & Hak Akses');return}
       if(sessionError||!session?.access_token)throw new Error('Sesi login tidak valid. Silakan login kembali.');
       const cfg=window.YOSHIDA_CONFIG||{};
       if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY)throw new Error('Konfigurasi Supabase belum lengkap.');
-      const response=await fetch(cfg.SUPABASE_URL.replace(/\\/+$/,'')+'/functions/v1/admin-backup',{
+      const response=await fetch(cfg.SUPABASE_URL.replace(/\/+$/,'')+'/functions/v1/admin-backup',{
         method:'POST',
         headers:{
           'Authorization':'Bearer '+session.access_token,
