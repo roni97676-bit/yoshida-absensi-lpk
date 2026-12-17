@@ -47,4 +47,11 @@ deno test supabase/functions/report-preview/index_test.ts
 deno check supabase/functions/report-preview/index.ts
 ```
 
-Function telah di-deploy ke proyek Supabase Production `Yoshida Gakkou` pada 16 Desember 2026, versi 1, status ACTIVE, dengan JWT wajib. UI Production menggunakan endpoint ini untuk menghasilkan PDF pratinjau sisi server. Preview dan Production tetap memakai proyek Supabase yang sama. Jangan menganggap deployment Preview sebagai backend terpisah dan jangan menjalankan ulang migration atau melakukan operasi tulis pada data siswa aktif.
+## Deployment and source status — 17 December 2026
+
+- Deployed Supabase function: version 1, status ACTIVE, JWT verification required.
+- The active deployed source was compared with `main` at commit `4d16a82ff22cd219c1f09b13ba4efac1d24b91c2`. They are not identical. The repository source contains Stage 7 type-safety and PDF response-buffer adjustments that are not present in the deployed version.
+- Commit `4d16a82ff22cd219c1f09b13ba4efac1d24b91c2` added test/type-check support and did not deploy Edge Functions. Do not assume the GitHub file is already running in Supabase.
+- The Production frontend uses the active `report-preview` endpoint. Browser/PDF visual UAT remains pending.
+- Preview and Production use the same Supabase project. Do not create another project or treat Cloudflare Preview as a separate database.
+- Do not deploy this function solely because the frontend changed. Review the source diff and run tests before a separately approved deployment.
