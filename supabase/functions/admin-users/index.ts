@@ -230,17 +230,9 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'delete') {
-      if (profile.id === caller.id) {
-        return json({
-          error: 'Tidak bisa menghapus akun sendiri.'
-        }, 400);
-      }
-
-      const { error } = await admin.auth.admin.deleteUser(profile.id);
-
-      if (error) return json({ error: error.message }, 400);
-
-      return json({ ok: true });
+      return json({
+        error: 'Penghapusan akun dinonaktifkan sementara. Gunakan Nonaktifkan agar profil dan riwayat laporan tetap terjaga.'
+      }, 409);
     }
 
     return json({ error: 'Aksi tidak dikenal.' }, 400);
