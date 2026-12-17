@@ -3610,6 +3610,31 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  }
 }
 </style>
+
+<style id="mobile-navigation-layout-hotfix">
+@media (max-width: 820px) {
+ html,body,#root,#app.yg-app-shell{width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:clip!important}
+ #app.yg-app-shell{display:flex!important;flex-direction:column!important;min-height:100vh!important}
+ #app.yg-app-shell>nav.np,#app.yg-app-shell>.sidebar-toggle,#app.yg-app-shell>.sidebar-backdrop,
+ #app.yg-app-shell main#main nav.yg-desktop-tabs,#app.yg-app-shell main#main nav.yg-desktop-nav{display:none!important}
+ #app.yg-app-shell>main#main{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important;overflow-x:clip!important;padding:12px 12px calc(104px + env(safe-area-inset-bottom,0px))!important}
+ html body #root #app.yg-app-shell>nav.yg-mobile-nav{
+  display:grid!important;position:fixed!important;top:auto!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:10px!important;
+  width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;
+  box-sizing:border-box!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-flow:column!important;
+  flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:stretch!important;gap:2px!important;
+  padding:6px!important;margin:0!important;overflow:hidden!important;border:1px solid var(--bd)!important;border-radius:18px!important;
+  background:var(--card)!important;box-shadow:0 8px 28px rgba(10,32,64,.18)!important;z-index:1200!important
+ }
+ html body #root #app.yg-app-shell>nav.yg-mobile-nav>button{
+  display:flex!important;position:static!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:48px!important;
+  flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;margin:0!important;padding:4px 2px!important;white-space:nowrap!important
+ }
+ html body #root #app.yg-app-shell>nav.yg-mobile-nav>button span{display:grid!important;place-items:center!important;font-size:20px!important;line-height:1.2!important}
+ html body #root #app.yg-app-shell>nav.yg-mobile-nav>button small{display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:10px!important}
+}
+</style>
+
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
