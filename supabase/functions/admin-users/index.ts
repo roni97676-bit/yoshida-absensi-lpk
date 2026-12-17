@@ -110,7 +110,7 @@ Deno.serve(async (req) => {
       if (!allowedRoles.includes(requestedRole)) {
         return json({ error: 'Role Admin hanya tersedia untuk Master Admin.' }, 400);
       }
-      if (!name || !password || password.length < 8) {
+      if (!name || typeof password !== 'string' || password.length < 8) {
         return json({
           error: 'Nama dan password minimal 8 karakter wajib diisi.'
         }, 400);
@@ -170,6 +170,15 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'update') {
+      if (
+        password !== undefined &&
+        password !== null &&
+        password !== '' &&
+        (typeof password !== 'string' || password.length < 8)
+      ) {
+        return json({ error: 'Password minimal 8 karakter.' }, 400);
+      }
+
       const allowedRoles = ['sensei', 'pengawas', 'tester'];
       const requestedRole = typeof role === 'string' ? role : 'sensei';
       if (profile.is_master !== true && !allowedRoles.includes(requestedRole)) {
@@ -195,10 +204,6 @@ Deno.serve(async (req) => {
       if (error) return json({ error: error.message }, 400);
 
       if (password) {
-        if (password.length < 8) {
-          return json({ error: 'Password minimal 8 karakter.' }, 400);
-        }
-
         const { error: pwError } = await admin.auth.admin.updateUserById(
           profile.id,
           { password }
