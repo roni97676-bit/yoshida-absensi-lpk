@@ -25,3 +25,11 @@ Manages the report sender address, recipient list, and report delivery history f
 ```
 
 The Gmail authorization and manual send action are intentionally not implemented in this function.
+
+## Deployment and source status — 17 December 2026
+
+- Deployed Supabase function: version 1, status ACTIVE, JWT verification required.
+- The active deployed source was compared with `main` at commit `4d16a82ff22cd219c1f09b13ba4efac1d24b91c2`. They are not identical. The repository source contains extracted recipient-normalization, sender-settings, and recipient-ID validation helpers used by the Stage 7 test/type-check work.
+- Commit `4d16a82ff22cd219c1f09b13ba4efac1d24b91c2` did not deploy Edge Functions. Do not assume the GitHub file is already running in Supabase.
+- This function only manages settings and recipients. It does not connect to Gmail or send reports; those actions belong to `report-send`.
+- Do not deploy this function solely because the frontend changed. Review source differences and test the dependent workflow before a separately approved deployment.
