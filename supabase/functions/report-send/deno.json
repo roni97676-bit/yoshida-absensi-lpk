@@ -1,8 +1,5 @@
 {
   "imports": {
     "supabase": "npm:@supabase/supabase-js@2.95.0"
-  },
-  "compilerOptions": {
-    "noImplicitAny": false
   }
 }
