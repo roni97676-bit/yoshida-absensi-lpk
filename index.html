@@ -3583,6 +3583,32 @@ html body #root #app .yg-mobile-menu-backdrop.open{
   }
 }
 
+
+/* Penilaian: Nilai Siswa and Nilai Kedisiplinan side-by-side */
+.yg-assessment-columns{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ gap:16px;
+ align-items:start;
+ width:100%;
+}
+.yg-assessment-columns>.card{
+ min-width:0;
+ margin:0;
+}
+.yg-assessment-columns .tw{
+ max-width:100%;
+ min-width:0;
+ overflow-x:auto;
+}
+.yg-assessment-columns .yg-discipline-filter-row{
+ flex-wrap:wrap;
+}
+@media(max-width:1050px){
+ .yg-assessment-columns{
+  grid-template-columns:minmax(0,1fr);
+ }
+}
 </style>
 </head>
 <body>
@@ -5234,11 +5260,11 @@ function nilaiv3(m){
  <div class='card'><div class='step'><i>1</i>Informasi Ujian</div><div class='tb yg-assessment-info-row' style='margin-bottom:12px'><div class='fld yg-assessment-field'><span>Tanggal</span><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' data-f='date' aria-label='Tanggal' value='${f.date}'></div><div class='fld yg-assessment-field'><span>Batch</span><select id='nb' aria-label='Batch'>${bOpts(f.b)||"<option value=''>(belum ada batch)</option>"}</select></div><div class='fld yg-assessment-field'><span>Kelas</span><select id='nc' aria-label='Kelas'>${cOpts(f.b,f.cid)||"<option value=''>(belum ada kelas)</option>"}</select></div></div>
  <div class='tb yg-assessment-detail-row'><div class='fld yg-assessment-field'><span>Kategori</span><select data-f='cat' aria-label='Kategori'>${op(CATS,f.cat)}</select></div><div class='fld yg-assessment-field'><span>Jenis penilaian</span><select data-f='type' aria-label='Jenis penilaian'>${op(TYPES,f.type)}</select></div><div class='fld yg-assessment-field yg-assessment-title-field'><span>Nama ujian / materi</span><input data-f='title' aria-label='Nama ujian / materi' value='${esc(f.title)}'></div><div class='fld yg-assessment-note-field'><span>Catatan</span><input data-f='note' aria-label='Catatan' value='${esc(f.note)}'></div></div></div>
  <div class='card yg-grade-period-card'><div class='yg-grade-period-head'><div><b>Ringkasan Nilai Akademik</b><p class='mu'>${esc(gradePeriodLabel)}</p></div><div class='yg-period-picker'><span>Periode Penilaian</span>${perHTML(np,'nvp')}</div></div><div class='yg-grade-period-stats'><div><span>Rata-rata nilai</span><b>${fm(periodAverage)}</b></div><div><span>Total penilaian</span><b>${periodGrades.length}</b></div><div><span>Siswa dinilai</span><b>${periodStudentCount}</b></div></div></div>
- <div class='card'><div class='step'><i>2</i>Nilai Siswa <span class='mu' style='font-weight:400' id='cn'>Dipilih: ${cn()} siswa</span></div>
+ <div class='yg-assessment-columns'><div class='card yg-assessment-grade-card'><div class='step'><i>2</i>Nilai Siswa <span class='mu' style='font-weight:400' id='cn'>Dipilih: ${cn()} siswa</span></div>
  <details class='tip' id='tip' ${f.tip?'open':''}><summary>Isi nilai yang sama untuk beberapa siswa (opsional)</summary><div class='row' style='margin:0'><input type='number' id='sv' min='${minScore}' max='${maxScore}' placeholder='Nilai ${scoreRange}' style='width:100px'><button class='g' id='sp'>Isi ke yang dicentang</button></div></details>
  <div class='tw yg-scroll-five'><table><tr><th><input type='checkbox' id='sa' title='Pilih semua' ${ss.length&&ss.every(([n])=>n in f.sel)?'checked':''}></th><th>No</th><th>NIS</th><th>Nama</th><th>Nilai (${scoreRange})</th></tr>${ss.map(([n,s],i)=>`<tr><td><input type='checkbox' data-c='${esc(n)}' ${n in f.sel?'checked':''}></td><td>${i+1}</td><td>${esc(n)}</td><td>${esc(s.name)}</td><td><input type='number' min='${minScore}' max='${maxScore}' data-s='${esc(n)}' value='${esc(f.sel[n]??'')}' style='width:90px'></td></tr>`).join('')||"<tr><td colspan='5' class='mu'>Tidak ada siswa aktif di kelas ini.</td></tr>"}</table></div>
  <div class='row' style='margin:14px 0 0'><button class='b' id='gs'>${window._gid?'Simpan perubahan':'Simpan nilai'}</button>${window._gid?"<button class='g' id='gc'>Batal</button>":''}</div></div>
-<div id='yg-discipline-panel' class='card'><b>Nilai Kedisiplinan</b><div id='yg-discipline-content' class='mu'>Memuat data kedisiplinan…</div></div>`;
+<div id='yg-discipline-panel' class='card yg-assessment-discipline-card'><b>Nilai Kedisiplinan</b><div id='yg-discipline-content' class='mu'>Memuat data kedisiplinan…</div></div></div>`;
  m.querySelectorAll('[data-f]').forEach(e=>{e.oninput=()=>{f[e.dataset.f]=e.value};e.onchange=()=>{f[e.dataset.f]=e.value;if(e.dataset.f==='cat'){f.sel={};render()}}});
  perBind(np,'nvp',()=>{dirty=false;render()});
  $('#nb').onchange=e=>{f.b=e.target.value;f.cid='';f.sel={};render()};$('#nc').onchange=e=>{f.cid=e.target.value;f.sel={};render()};
