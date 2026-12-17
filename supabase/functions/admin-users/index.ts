@@ -98,6 +98,47 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const { action, email, name, phone, role, perms, password, active } = body;
 
+    if (action === 'login-activity') {
+      const { data: profiles, error: profilesError } = await admin
+        .from('app_users')
+        .select('id, email');
+
+      if (profilesError) {
+        return json({ error: 'Gagal membaca daftar akun: ' + profilesError.message }, 500);
+      }
+
+      const profileIds = new Set((profiles || []).map((profile: { id: string }) => profile.id));
+      const loginUsers: Array<{ id: string; email: string; last_sign_in_at: string | null }> = [];
+
+      for (let page = 1; ; page++) {
+        const { data, error } = await admin.auth.admin.listUsers({
+          page,
+          perPage: 1000,
+        });
+
+        if (error) {
+          return json({ error: 'Gagal membaca riwayat login: ' + error.message }, 500);
+        }
+
+        const authUsers = data?.users || [];
+        for (const authUser of authUsers) {
+          if (!profileIds.has(authUser.id)) continue;
+          loginUsers.push({
+            id: authUser.id,
+            email: (authUser.email || '').trim().toLowerCase(),
+            last_sign_in_at: authUser.last_sign_in_at ?? null,
+          });
+        }
+
+        if (authUsers.length < 1000) break;
+        if (page >= 100) {
+          return json({ error: 'Jumlah akun melewati batas pembacaan riwayat login.' }, 500);
+        }
+      }
+
+      return json({ ok: true, users: loginUsers });
+    }
+
     if (!email || typeof email !== 'string') {
       return json({ error: 'Email wajib diisi.' }, 400);
     }
