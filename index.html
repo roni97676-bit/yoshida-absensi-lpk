@@ -4115,9 +4115,8 @@ function pdf(title,sub,secs,fname,ori,meta={}){
   d.text('Sensei Penanggung Jawab',leftX,sy);
   d.setFont('helvetica','bold');d.text(d.splitTextToSize(String(meta.senseiName||'Belum ditugaskan'),76),leftX,sy+6);
   d.line(leftX,sy+27,leftX+56,sy+27);
-  d.setFont('helvetica','normal');d.text('Mengetahui,',rightX,sy);
-  d.text('Kepala Sensei',rightX,sy+5);
-  d.setFont('helvetica','bold');d.text('M Roni Setiawan',rightX,sy+11);
+  d.setFont('helvetica','normal');d.text('Mengetahui, Kepala Sensei',rightX,sy);
+  d.setFont('helvetica','bold');d.text('M Roni Setiawan',rightX,sy+8);
   d.line(rightX,sy+27,W-14,sy+27);
  } else if(meta.showRecapSignatures){
   // Rekap kelas / siswa pilihan: tampilkan kedua nama penanggung jawab.
@@ -4130,14 +4129,13 @@ function pdf(title,sub,secs,fname,ori,meta={}){
   d.setFont('helvetica','bold');
   const teacherLines=d.splitTextToSize(String(meta.senseiName||'Belum ditugaskan'),W/2-28);
   d.text(teacherLines,leftX,sy+6);
-  d.line(leftX,sy+25,W/2-28,sy+25);
-  d.setFont('helvetica','normal');d.text('Mengetahui,',rightX,sy);
-  d.text('Kepala Sensei',rightX,sy+5);
-  d.setFont('helvetica','bold');d.text(String(meta.headSenseiName||'M Roni Setiawan'),rightX,sy+11);
+  d.line(leftX,sy+25,leftX+55,sy+25);
+  d.setFont('helvetica','normal');d.text('Mengetahui, Kepala Sensei',rightX,sy);
+  d.setFont('helvetica','bold');d.text(String(meta.headSenseiName||'M Roni Setiawan'),rightX,sy+8);
   d.line(rightX,sy+25,W-14,sy+25);
  } else {
   if(y>H-45){d.addPage();y=20}
-  d.setFontSize(9);d.setTextColor(40,40,40);d.text('Mengetahui,',W-60,y+4);d.text('Kepala Sensei',W-60,y+9);d.line(W-65,y+28,W-14,y+28);
+  d.setFontSize(9);d.setTextColor(40,40,40);d.text('Mengetahui, Kepala Sensei',W-60,y+4);d.line(W-65,y+28,W-14,y+28);
  }
  const np=d.getNumberOfPages();for(let i=1;i<=np;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(120,120,120);d.text('Dicetak '+reportDate+' oleh '+me.name,14,H-8);d.text('Halaman '+i+' / '+np,W-14,H-8,{align:'right'})}
  dl.save({filename:fname,data:d.output('arraybuffer')}).catch(()=>{});log('laporan','Unduh PDF: '+title)}
@@ -4265,7 +4263,7 @@ function laporan(m){
   const rowsHtml=list.length?list.map(item=>`<tr>${row(item).map(value=>`<td>${esc(value)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${head.length}" class="empty">Tidak ada data siswa yang sesuai dengan filter.</td></tr>`;
   const signatureHtml=`<section class="signatures">
    <div><span>Sensei Penanggung Jawab</span><b>${esc(sign.senseiName||'Belum ditugaskan')}</b><i></i></div>
-   <div><span>Mengetahui,</span><span>Kepala Sensei</span><b>${esc(sign.headSenseiName||'M Roni Setiawan')}</b><i></i></div>
+   <div><span>Mengetahui, Kepala Sensei</span><b>${esc(sign.headSenseiName||'M Roni Setiawan')}</b><i></i></div>
   </section>`;
   w.document.open();
   w.document.write(`<!doctype html>
@@ -4298,7 +4296,7 @@ tr{break-inside:avoid;page-break-inside:avoid}
 .signatures span{margin-bottom:3px}
 .signatures b{font-weight:700;margin-top:4px}
 .signatures i{display:block;border-bottom:1px solid #64748b;margin-top:auto;width:80%;height:24px}
-.signatures>div:first-child i{width:60%}.signatures>div:nth-child(2){padding-left:0}
+.signatures>div:first-child i{width:58mm;max-width:45%}.signatures>div:nth-child(2){padding-left:0}
 .footer{margin-top:12px;padding-top:6px;border-top:1px solid #dbe5f1;color:#7b8797;font-size:7.5pt}
 @media screen{body{padding:18px;background:#f1f5f9}.report{max-width:1100px;background:#fff;padding:22px;box-shadow:0 2px 12px #00000014}}
 @media print{body{padding:0}.report{max-width:none}.footer{position:fixed;bottom:-6mm;left:0;right:0}}
