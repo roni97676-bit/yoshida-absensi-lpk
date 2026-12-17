@@ -15,3 +15,6 @@ verify_jwt = true
 
 [functions.report-send]
 verify_jwt = true
+
+[functions.admin-backup]
+verify_jwt = true
