@@ -54,7 +54,7 @@ function predikat(v) { return v === null ? '-' : v >= 90 ? 'Sangat Baik' : v >= 
 function attendLabel(v) { return v === null ? '-' : v >= 90 ? 'Sangat Baik' : v >= 80 ? 'Baik' : 'Perlu Perhatian'; }
 function itemData(r) { return r && r.data && typeof r.data === 'object' ? r.data : r; }
 async function appRows(db, name) {
-  const all = [];
+  const all: any[] = [];
   for (let from = 0; ; from += PAGE) {
     if (from >= MAX_ROWS) throw new Error('Data ' + name + ' melebihi batas pratinjau.');
     const { data, error } = await db.from('app_docs').select('id,data').eq('collection', name)
@@ -65,7 +65,7 @@ async function appRows(db, name) {
   }
 }
 async function disciplineRows(db) {
-  const all = [];
+  const all: any[] = [];
   for (let from = 0; ; from += PAGE) {
     if (from >= MAX_ROWS) throw new Error('Data kedisiplinan melebihi batas pratinjau.');
     const { data, error } = await db.from('yg_discipline_weekly_scores')
@@ -114,7 +114,9 @@ export function buildReport(data, r, today) {
   if (r.classId && r.batchId && String(classes[r.classId].batchId || '') !== r.batchId) throw new Error('Kelas tidak termasuk dalam Batch yang dipilih.');
   const batchName = r.batchId ? String(batches[r.batchId]?.name || 'Tanpa batch') : 'Semua Batch';
 
-  let filter = null, label = 'Semua periode', disciplineRange = null;
+  let filter: string | { from: string; to: string } | null = null;
+  let label = 'Semua periode';
+  let disciplineRange: { from: string; to: string } | null = null;
   if (r.periodType === 'month') {
     const [year, month] = r.month.split('-').map(Number);
     const from = r.month + '-01', last = new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -215,7 +217,7 @@ function cleanText(value, font) {
   return Array.from(text).map(char => { try { font.encodeText(char); return char; } catch { return '?'; } }).join('');
 }
 function wrapText(text, font, size, maxWidth) {
-  const words = cleanText(text, font).split(/\s+/), lines = []; let line = '';
+  const words = cleanText(text, font).split(/\s+/), lines: string[] = []; let line = '';
   for (const word of words) {
     const next = line ? line + ' ' + word : word;
     if (font.widthOfTextAtSize(next, size) <= maxWidth) line = next;
@@ -231,7 +233,8 @@ async function makePdf(report) {
   const W = 841.89, H = 595.28, margin = 32, inner = W - margin * 2;
   const blue = rgb(30/255,79/255,163/255), navy = rgb(21/255,57/255,122/255);
   const pale = rgb(243/255,247/255,252/255), line = rgb(203/255,213/255,225/255), muted = rgb(105/255,115/255,130/255), black = rgb(40/255,40/255,40/255);
-  const pages = []; let page = pdf.addPage([W,H]); pages.push(page);
+  let page = pdf.addPage([W,H]);
+  const pages = [page];
   let cursor = H - 34;
   const txt = (target, value, x, y, font, size, color = black) => target.drawText(cleanText(value, font), { x, y, font, size, color });
   const heading = (target, first) => {
