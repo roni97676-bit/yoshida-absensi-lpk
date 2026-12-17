@@ -3667,6 +3667,7 @@ const senseiAssignedToClass=(classData,user=me)=>{
 const canViewStudentRecord=student=>!!student&&!!me&&(isMaster()||isPengawas()||me.role==='sensei');
 // Catatan terbaru: hanya Master Admin dan Sensei yang dapat mengedit.
 const canEditProfileNotes=()=>!!me&&(isMaster()||me.role==='sensei');
+const canEditStudentScores=()=>!!me&&me.active===true&&(isMaster()||me.role==='sensei');
 document.addEventListener('click',e=>{
  const b=e.target.closest('#ygThemeToggle');if(!b)return;
  const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
@@ -4605,6 +4606,47 @@ async function impFile(ev){
  }catch(e){toast('Gagal membaca file: '+(e.message||e.code||e))}}
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+async function editAcademicGradeValue(id,nis){
+ if(!canEditStudentScores()){
+  toast('Hanya Sensei dan Master Admin yang dapat mengedit nilai.');
+  return;
+ }
+ const record=S.grades[id],student=S.students[nis];
+ if(!record||record.nis!==nis||!student||!canViewStudentRecord(student)){
+  toast('Catatan nilai tidak ditemukan atau akses siswa tidak tersedia.');
+  return;
+ }
+ const value=await dlg(
+  'Edit Nilai Akademik',
+  '<p><b>'+esc(student.name||nis)+'</b> · '+esc(record.category||'-')+' · '+esc(formatDateDMY(record.date))+'</p>'+
+  '<label>Nilai baru (0–100)<input type="number" min="0" max="100" step="0.1" value="'+esc(record.score)+'" style="width:100%"></label>',
+  'Simpan Perubahan'
+ );
+ if(value===null)return;
+ const next=Number(value);
+ if(!Number.isFinite(next)||next<0||next>100){
+  toast('Nilai harus berada pada rentang 0 sampai 100.');
+  return;
+ }
+ try{
+  if(!canEditStudentScores()||!canViewStudentRecord(S.students[nis]))throw new Error('Hak akses berubah. Nilai tidak disimpan.');
+  const updatedAt=new Date().toISOString();
+  await db.collection('grades').doc(id).update({
+   score:next,
+   updatedAt,
+   updatedBy:me.name,
+   updatedById:me.id
+  });
+  S.grades[id]={...record,score:next,updatedAt,updatedBy:me.name,updatedById:me.id};
+  await log('nilai','Edit nilai akademik '+(student.name||nis)+' · '+(record.category||'-')+': '+record.score+' → '+next);
+  dirty=false;
+  toast('Nilai akademik berhasil diperbarui.');
+  render();
+ }catch(e){
+  toast('Gagal mengedit nilai akademik: '+(e.message||e.code||e));
+ }
+}
+
 function monDetail(n,mo,pl_){
  const s=S.students[n];
  if(!s||!canViewStudentRecord(s))return `<div class='card'><b>Profil tidak tersedia.</b><p class='mu'>Siswa tidak ditemukan atau tidak termasuk kelas yang dapat Anda lihat.</p></div>`;
@@ -4628,10 +4670,11 @@ function monDetail(n,mo,pl_){
   ...attendanceRows.filter(x=>String(x.note||'').trim()).map(x=>({id:x.id,collection:'attendance',date:x.date,sortAt:x.updatedAt||x.at||x.date,source:'Absensi',text:x.note,by:x.by||'-'}))
  ].sort((x,y)=>String(y.sortAt||y.date).localeCompare(String(x.sortAt||x.date))).slice(0,12);
  const allowProfileNoteEdit=canEditProfileNotes()&&canViewStudentRecord(s);
+ const allowScoreEdit=canEditStudentScores()&&canViewStudentRecord(s);
  const maxRows=50;
  const attHTML=attendanceRows.slice(0,maxRows).map(x=>`<tr><td>${esc(formatDateDMY(x.date))}</td><td><span class='tag' style='background:${SC[x.status]||'#6b7280'}'>${esc(SN[x.status]||x.status||'-')}</span></td><td>${esc(x.note||'-')}</td><td>${esc(x.by||'-')}</td></tr>`).join('')||`<tr><td colspan='4' class='mu'>Belum ada riwayat absensi pada periode ini.</td></tr>`;
- const gradeHTML=gradeRows.slice(0,maxRows).map(x=>`<tr><td>${esc(formatDateDMY(x.date))}</td><td>${esc(x.category||'-')}</td><td>${esc(x.type||'-')}</td><td>${esc(x.title||'-')}</td><td><b>${esc(x.score)}</b></td><td>${esc(x.note||'-')}</td><td>${esc(x.by||'-')}</td></tr>`).join('')||`<tr><td colspan='7' class='mu'>Belum ada riwayat penilaian akademik pada periode ini.</td></tr>`;
- const disciplineHTML=disciplineRows.slice(0,maxRows).map(x=>`<tr><td>${esc(weekLabel(String(x.week_start)))}</td><td><b>${esc(x.score)}</b> / 10</td><td>${esc(x.updated_by_name||'-')}</td><td>${esc(x.updated_at?formatDateDMY(String(x.updated_at).slice(0,10)):'-')}</td></tr>`).join('')||`<tr><td colspan='4' class='mu'>Belum ada nilai kedisiplinan pada periode ini.</td></tr>`;
+ const gradeHTML=gradeRows.slice(0,maxRows).map(x=>`<tr><td>${esc(formatDateDMY(x.date))}</td><td>${esc(x.category||'-')}</td><td>${esc(x.type||'-')}</td><td>${esc(x.title||'-')}</td><td><b>${esc(x.score)}</b></td><td>${esc(x.note||'-')}</td><td>${esc(x.by||'-')}</td><td>${allowScoreEdit?`<button type='button' class='g' data-profile-grade-edit='${esc(x.id)}' data-grade-nis='${esc(n)}'>Edit</button>`:'-'}</td></tr>`).join('')||`<tr><td colspan='8' class='mu'>Belum ada riwayat penilaian akademik pada periode ini.</td></tr>`;
+ const disciplineHTML=disciplineRows.slice(0,maxRows).map(x=>`<tr><td>${esc(weekLabel(String(x.week_start)))}</td><td><b>${esc(x.score)}</b> / 10</td><td>${esc(x.updated_by_name||'-')}</td><td>${esc(x.updated_at?formatDateDMY(String(x.updated_at).slice(0,10)):'-')}</td><td>${allowScoreEdit?`<button type='button' class='g' data-profile-discipline-edit='${esc(x.week_start)}' data-discipline-nis='${esc(n)}' data-discipline-score='${esc(x.score)}'>Edit</button>`:'-'}</td></tr>`).join('')||`<tr><td colspan='5' class='mu'>Belum ada nilai kedisiplinan pada periode ini.</td></tr>`;
  const limited=(rows,label)=>rows>maxRows?`<p class='mu' style='font-size:12px'>Menampilkan ${maxRows} ${label} terbaru dari ${rows} data.</p>`: '';
  return `
  <div class='card' id='ygUnifiedStudentProfile'>
@@ -4669,7 +4712,7 @@ function monDetail(n,mo,pl_){
   <details class='card yg-profile-history-panel' open>
    <summary style='cursor:pointer;font-weight:700'>Riwayat Penilaian Akademik (${gradeRows.length})</summary>
    <div class='yg-profile-table-scroll' style='margin-top:10px'>
-    <table class='yg-profile-grade-table'><tr><th>Tanggal</th><th>Kategori</th><th>Jenis</th><th>Ujian / Materi</th><th>Nilai</th><th>Catatan</th><th>Dinilai oleh</th></tr>${gradeHTML}</table>
+    <table class='yg-profile-grade-table'><tr><th>Tanggal</th><th>Kategori</th><th>Jenis</th><th>Ujian / Materi</th><th>Nilai</th><th>Catatan</th><th>Dinilai oleh</th><th>Aksi</th></tr>${gradeHTML}</table>
    </div>
    <div style='margin-top:12px;padding:0 8px 8px'><b>Rata-rata per kategori</b><div class='tw'><table><tr><th>Kategori</th><th>Rata-rata</th><th>Predikat</th></tr>${Object.entries(a.cats).map(([c,v])=>'<tr><td>'+esc(c)+'</td><td>'+fm(v)+'</td><td>'+gl(v)+'</td></tr>').join('')||'<tr><td colspan="3" class="mu">Belum ada nilai.</td></tr>'}</table></div></div>
    ${limited(gradeRows.length,'penilaian')}
@@ -4680,7 +4723,7 @@ function monDetail(n,mo,pl_){
   <details class='card yg-profile-history-panel' open>
    <summary style='cursor:pointer;font-weight:700'>Riwayat Kedisiplinan Mingguan (${disciplineRows.length})</summary>
    <div class='yg-profile-table-scroll' style='margin-top:10px'>
-    <table class='yg-profile-discipline-table'><tr><th>Minggu pembelajaran</th><th>Nilai</th><th>Diperbarui oleh</th><th>Tanggal pembaruan</th></tr>${disciplineHTML}</table>
+    <table class='yg-profile-discipline-table'><tr><th>Minggu pembelajaran</th><th>Nilai</th><th>Diperbarui oleh</th><th>Tanggal pembaruan</th><th>Aksi</th></tr>${disciplineHTML}</table>
    </div>
    ${limited(disciplineRows.length,'nilai kedisiplinan')}
   </details>
@@ -5324,7 +5367,7 @@ async function loadDisciplinePanel(){
  const host=document.getElementById('yg-discipline-content');
  if(!host||!window.ygSupabase)return;
 
- const isMasterAccount=isMaster();
+ const canEditScores=canEditStudentScores();
  const allClasses=classesIn('');
  if(!allClasses.length){host.innerHTML='Belum ada data kelas.';return}
 
@@ -5381,9 +5424,8 @@ async function loadDisciplinePanel(){
      <th>Nilai baru (1–10)</th><th></th>
     </tr>
     ${students.map(([nis,st])=>{
-     const canEdit=!!selectedWeek&&(
-      isMasterAccount||(me?.role==='sensei'&&me?.active===true)
-     );
+     const canEdit=!!selectedWeek&&canEditScores;
+     const hasScore=scores[nis]?.score!==null&&scores[nis]?.score!==undefined;
      return `<tr>
       <td>${esc(nis)}</td>
       <td>${esc(st.name)}</td>
@@ -5395,16 +5437,19 @@ async function loadDisciplinePanel(){
          :'Belum dinilai untuk minggu ini'}
        </div>
       </td>
-      <td>${canEdit
+      <td>${canEdit&&!hasScore
        ?`<input type='number' min='1' max='10' step='1' data-discipline-score='${esc(nis)}' style='width:90px'>`
-       :`<span class='mu'>Tidak dapat mengubah nilai</span>`}</td>
+       :hasScore?`<span class='mu'>Nilai sudah tersimpan</span>`:`<span class='mu'>Tidak dapat mengubah nilai</span>`}</td>
       <td>${canEdit
-       ?`<button class='b' data-discipline-save='${esc(nis)}'>Simpan</button>`
+       ?(hasScore?`<button type='button' class='g' data-discipline-edit='${esc(nis)}'>Edit</button>`:`<button type='button' class='b' data-discipline-save='${esc(nis)}'>Simpan</button>`)
        :'-'}</td>
      </tr>`;
     }).join('')||`<tr><td colspan='5'>Tidak ada siswa yang cocok.</td></tr>`}
    </table>`;
 
+   host.querySelectorAll('[data-discipline-edit]').forEach(btn=>{
+    btn.onclick=()=>editDisciplineScoreValue(btn.dataset.disciplineEdit,selectedWeek,scores[btn.dataset.disciplineEdit]?.score,allStudents.find(([nis])=>nis===btn.dataset.disciplineEdit)?.[1]?.name||btn.dataset.disciplineEdit);
+   });
    host.querySelectorAll('[data-discipline-save]').forEach(btn=>{
     btn.onclick=async()=>{
      const nis=btn.dataset.disciplineSave;
@@ -5491,6 +5536,42 @@ async function loadDisciplinePanel(){
 
  }catch(e){
   host.innerHTML=`<span class='bad'>Gagal memuat nilai kedisiplinan: ${esc(e.message||e.code||e)}</span>`;
+ }
+}
+
+async function editDisciplineScoreValue(nis,weekStart,currentScore,studentName){
+ if(!canEditStudentScores()){
+  toast('Hanya Sensei dan Master Admin yang dapat mengedit nilai kedisiplinan.');
+  return;
+ }
+ const value=await dlg(
+  'Edit Nilai Kedisiplinan',
+  '<p><b>'+esc(studentName||nis)+'</b> · NIS '+esc(nis)+'</p>'+
+  '<p class="mu">Minggu pembelajaran: '+esc(weekLabel(weekStart))+'</p>'+
+  '<label>Nilai baru (1–10)<input type="number" min="1" max="10" step="1" value="'+esc(currentScore)+'" style="width:100%"></label>',
+  'Simpan Perubahan'
+ );
+ if(value===null)return;
+ const score=Number(value);
+ if(!Number.isInteger(score)||score<1||score>10){
+  toast('Nilai kedisiplinan harus bilangan bulat 1 sampai 10.');
+  return;
+ }
+ try{
+  if(!canEditStudentScores())throw new Error('Hak akses berubah. Nilai tidak disimpan.');
+  const {data,error}=await window.ygSupabase.rpc(
+   'yg_set_discipline_score',
+   {p_nis:nis,p_score:score,p_week_start:weekStart}
+  );
+  if(error)throw error;
+  await log('kedisiplinan','Edit nilai minggu '+weekStart+' untuk '+nis+': '+(data?.old_score??currentScore)+' → '+score);
+  dirty=false;
+  toast('Nilai kedisiplinan berhasil diperbarui.');
+  await refreshDisciplineWeeklyCache();
+  if(view==='nilai')loadDisciplinePanel();
+  else if(view==='mon')render();
+ }catch(e){
+  toast('Gagal mengedit nilai kedisiplinan: '+(e.message||e.code||e));
  }
 }
 
@@ -5654,6 +5735,7 @@ function riwayatPenilaian(m){
  const tableRows=shown.map(g=>{
   const student=S.students[g.nis],studentClass=S.classes[student?.classId];
   const profileButton=student?'<button type="button" class="g" data-gh-student="'+esc(g.nis)+'">Profil</button>':'-';
+  const editButton=canEditStudentScores()&&student?'<button type="button" class="g" data-gh-edit="'+esc(g.id)+'" data-gh-nis="'+esc(g.nis)+'">Edit</button>':'-';
   return '<tr>'+
    '<td>'+esc(formatDateDMY(g.date))+'</td>'+
    '<td>'+esc(g.nis||'-')+'</td>'+
@@ -5666,6 +5748,7 @@ function riwayatPenilaian(m){
    '<td>'+esc(g.note||'-')+'</td>'+
    '<td>'+esc(g.by||'-')+'</td>'+
    '<td>'+profileButton+'</td>'+
+   '<td>'+editButton+'</td>'+
   '</tr>';
  }).join('');
  m.innerHTML=[
@@ -5694,7 +5777,7 @@ function riwayatPenilaian(m){
     '<span class="mu" style="font-size:12px">Halaman '+(H.page+1)+' dari '+pageCount+'</span>'+
    '</div>'+
    '<div class="tw" style="overflow-x:auto"><table style="min-width:980px">'+
-    '<thead><tr><th>Tanggal</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Kategori</th><th>Jenis</th><th>Ujian / Materi</th><th>Nilai</th><th>Catatan</th><th>Dinilai oleh</th><th></th></tr></thead>'+
+    '<thead><tr><th>Tanggal</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Kategori</th><th>Jenis</th><th>Ujian / Materi</th><th>Nilai</th><th>Catatan</th><th>Dinilai oleh</th><th>Profil</th><th>Aksi</th></tr></thead>'+
     '<tbody>'+(tableRows||'<tr><td colspan="11" class="mu" style="padding:22px;text-align:center">Tidak ada riwayat penilaian yang sesuai dengan filter.</td></tr>')+'</tbody>'+
    '</table></div>'+
    '<div class="row" style="justify-content:space-between;align-items:center;margin-top:12px">'+
@@ -5716,6 +5799,7 @@ function riwayatPenilaian(m){
  $('#ghReset').onclick=()=>{H.b='';H.cid='';H.cat='';H.type='';H.q='';H.p={k:'all'};H.page=0;dirty=false;render()};
  $('#ghPrev').onclick=()=>{if(H.page>0){H.page--;dirty=false;render()}};
  $('#ghNext').onclick=()=>{if(H.page<pageCount-1){H.page++;dirty=false;render()}};
+ m.querySelectorAll('[data-gh-edit]').forEach(button=>button.onclick=()=>editAcademicGradeValue(button.dataset.ghEdit,button.dataset.ghNis));
  m.querySelectorAll('[data-gh-student]').forEach(button=>button.onclick=()=>{
   const nis=button.dataset.ghStudent;
   if(!S.students[nis]||!canViewStudentRecord(S.students[nis]))return;
@@ -5809,6 +5893,8 @@ function mon3(m){
  });
 
 
+ m.querySelectorAll('[data-profile-grade-edit]').forEach(btn=>btn.onclick=()=>editAcademicGradeValue(btn.dataset.profileGradeEdit,btn.dataset.gradeNis));
+ m.querySelectorAll('[data-profile-discipline-edit]').forEach(btn=>btn.onclick=()=>editDisciplineScoreValue(btn.dataset.disciplineNis,btn.dataset.profileDisciplineEdit,btn.dataset.disciplineScore,S.students[btn.dataset.disciplineNis]?.name||btn.dataset.disciplineNis));
  m.querySelectorAll('[data-profile-note-add]').forEach(btn=>btn.onclick=()=>addUnifiedProfileNote(btn.dataset.profileNoteAdd));
  m.querySelectorAll('[data-profile-note-edit]').forEach(btn=>btn.onclick=()=>editUnifiedProfileNote(btn.dataset.profileNoteEdit,btn.dataset.noteId,btn.dataset.noteNis));
 
