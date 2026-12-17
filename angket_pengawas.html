@@ -19,7 +19,7 @@
 <div class="card" id="reportCard">
  <div class="row"><div><h2>Dashboard Hasil Angket</h2><div class="muted">Ringkasan nilai dan respons secara anonim. Tidak ada data identitas pengisi.</div></div></div>
  <div class="grid no-print" style="grid-template-columns:1fr auto;align-items:end"><div><label for="reportPeriod">Pilih periode hasil</label><select id="reportPeriod"></select></div><button id="loadReport">Tampilkan hasil</button></div>
- <div class="report-actions no-print"><button id="exportXlsx" class="secondary" disabled>Ekspor Excel</button><button id="printReport" class="secondary" disabled>Ekspor PDF / Cetak</button><button id="printBlank" class="secondary">Cetak Form Pertanyaan Kosong</button><button id="deleteResponses" class="danger hidden" type="button">Hapus seluruh hasil periode ini</button></div>
+ <div class="report-actions no-print"><button id="downloadPdf" class="secondary" disabled>Ekspor PDF</button><button id="deleteResponses" class="danger hidden" type="button">Hapus seluruh hasil periode ini</button></div>
  <div id="reportContent"><p class="muted">Pilih periode untuk menampilkan hasil angket.</p></div>
 </div>
 
@@ -27,7 +27,8 @@
 <label for="periodSelect">Pilih periode</label><select id="periodSelect"></select>
 <div id="questionEditor" class="hidden"><button id="seedDefaults" class="secondary hidden" type="button">Masukkan 10 pertanyaan standar</button><div style="margin:15px 0"><label for="qtext">Teks pertanyaan</label><textarea id="qtext" rows="2" placeholder="Tulis pertanyaan penilaian..."></textarea><div class="row" style="margin-top:9px"><label style="display:flex;align-items:center;gap:7px"><input id="qactive" type="checkbox" checked style="width:auto"> Aktif</label><label style="display:flex;align-items:center;gap:7px"><input id="qrequired" type="checkbox" checked style="width:auto"> Wajib dijawab</label><button id="saveQuestion">Tambah pertanyaan</button><button id="cancelEdit" class="secondary hidden">Batal edit</button></div></div><div id="questionList"></div></div>
 </div></section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script><script>
 (()=>{const $=id=>document.getElementById(id),cfg=window.YOSHIDA_CONFIG||{};let sb,periods=[],questions=[],master=false,editing=null,selected="";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function formatDateDMY(v){const m=String(v??"").slice(0,10).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+"/"+m[2]+"/"+m[1]:(v||"-")}
@@ -81,15 +82,190 @@ function renderReport(data){
  html+=s.map(x=>'<tr><td><b>'+esc(x.sensei_name)+'</b></td><td><b>'+Number(x.average||0).toFixed(2)+'</b><div class="barline"><i style="width:'+Math.max(0,Math.min(100,Number(x.average||0)/5*100))+'%"></i></div></td><td>'+x.response_count+'</td></tr>').join('')||'<tr><td colspan="3">Belum ada respons.</td></tr>';
  html+='</tbody></table></div><h3>Nilai dan Alasan per Pertanyaan</h3>';
  for(const x of s){html+='<h3>'+esc(x.sensei_name)+'</h3><div style="overflow-x:auto"><table class="report-table"><thead><tr><th>Pertanyaan</th><th>Rata-rata</th><th>Jumlah jawaban</th></tr></thead><tbody>'+(x.question_scores||[]).map(q=>'<tr><td>'+esc(q.question_text)+(q.reasons&&q.reasons.length?'<div class="muted" style="margin-top:7px">Alasan anonim:</div>'+q.reasons.map(reason=>'<div class="comment-item">'+esc(reason)+'</div>').join(''):'')+'</td><td>'+Number(q.average||0).toFixed(2)+'</td><td>'+q.answer_count+'</td></tr>').join('')+'</tbody></table></div>'}
- $('reportContent').innerHTML=html;$('exportXlsx').disabled=false;$('printReport').disabled=false;
+ $('reportContent').innerHTML=html;$('downloadPdf').disabled=false;
 }
 async function loadReport(){const id=$('reportPeriod').value;if(!id){note('Pilih periode hasil terlebih dahulu.',true);return}try{note('Mengambil hasil angket...');const data=await call('report',{period_id:id});renderReport(data);note('Hasil angket berhasil dimuat.')}catch(e){note(e.message,true)}}
-$("deleteResponses").onclick=async()=>{if(!master)return;const id=$("reportPeriod").value;if(!id){note("Pilih periode hasil terlebih dahulu.",true);return}const p=periods.find(x=>x.id===id);if(!p)return;if(!confirm("HAPUS SELURUH HASIL ANGKET untuk periode "+p.name+"? Semua respons, nilai, alasan, dan komentar siswa pada periode ini akan dihapus permanen. Daftar pertanyaan dan periode tetap ada. Tindakan ini tidak dapat dibatalkan."))return;try{const result=await call("response_delete_period",{period_id:id});$("reportContent").innerHTML="<p class=\"muted\">Belum ada hasil angket pada periode ini.</p>";$("exportXlsx").disabled=true;$("printReport").disabled=true;currentReport=null;note((result.deleted_count||0)+" respons angket berhasil dihapus. Periode dan pertanyaan tetap tersimpan.");}catch(e){note(e.message,true)}};
-$('loadReport').onclick=loadReport;
-$('exportXlsx').onclick=()=>{if(!currentReport||!window.XLSX)return;const s=currentReport.summary||[],rows=s.map(x=>({'Nama Sensei':x.sensei_name,'Rata-rata':x.average,'Jumlah respons anonim':x.response_count}));const qs=s.flatMap(x=>(x.question_scores||[]).map(q=>({'Sensei':x.sensei_name,'Pertanyaan':q.question_text,'Rata-rata':q.average,'Jumlah jawaban':q.answer_count})));const rs=s.flatMap(x=>(x.question_scores||[]).flatMap(q=>(q.reasons||[]).map(reason=>({'Sensei':x.sensei_name,'Pertanyaan':q.question_text,'Rata-rata':q.average,'Alasan anonim':reason}))));const wb=XLSX.utils.book_new();[['Ringkasan',rows],['Nilai Pertanyaan',qs],['Alasan Anonim',rs]].forEach(([n,r])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(r),n));XLSX.writeFile(wb,'Hasil_Angket_Anonim_'+currentReport.period.name.replace(/[^a-z0-9_-]+/gi,'_')+'.xlsx')};
-$('printReport').onclick=()=>{if(currentReport)window.print()};
-$('printBlank').onclick=()=>{const p=periods.find(x=>x.id===$('periodSelect').value)||periods[0];if(!p){note('Belum ada periode dan pertanyaan.',true);return}const qs=questions.filter(q=>q.period_id===p.id&&q.is_active).sort((a,b)=>a.position-b.position);const w=window.open('','_blank');if(!w){note('Izinkan pop-up untuk mencetak form.',true);return}w.document.write('<html><head><title>Form Angket Kosong</title><style>body{font:14px Arial;padding:28px}h1{font-size:20px}li{margin:18px 0}small{color:#555}</style></head><body><h1>ANGKET 2 BULAN PERTAMA</h1><p>'+esc(p.name)+' · '+esc(formatDateDMY(p.starts_on))+' s.d. '+esc(formatDateDMY(p.ends_on))+'</p><p>Pengisian dilakukan tanpa mencantumkan identitas.</p><ol>'+qs.map(q=>'<li>'+esc(q.question_text)+'<br><small>1 Sangat kurang　2 Kurang　3 Cukup　4 Baik　5 Sangat baik</small></li>').join('')+'</ol><p>Komentar / saran: ____________________________________________________</p></body></html>');w.document.close();w.focus();w.print()};
 
+function pdfSafeText(value){
+ return String(value??'-')
+  .replace(/[\\u2010-\\u2015]/g,'-')
+  .replace(/[\\u2018\\u2019]/g,"'")
+  .replace(/[\\u201C\\u201D]/g,'"')
+  .replace(/\\u00a0/g,' ')
+  .replace(/[\\u2022\\u25CF]/g,'-');
+}
+function exportSurveyPdf(){
+ if(!currentReport){note('Tampilkan hasil angket terlebih dahulu.',true);return}
+ const PDF=window.jspdf?.jsPDF;
+ if(!PDF){note('Library PDF belum siap. Muat ulang halaman lalu coba lagi.',true);return}
+ const button=$('downloadPdf');
+ if(button){button.disabled=true;button.textContent='Menyiapkan PDF...'}
+ try{
+  const report=currentReport;
+  const period=report.period||{};
+  const summaries=Array.isArray(report.summary)?report.summary:[];
+  const totalResponses=summaries.reduce((sum,item)=>sum+Number(item.response_count||0),0);
+  const average=summaries.length
+   ?(summaries.reduce((sum,item)=>sum+Number(item.average||0),0)/summaries.length).toFixed(2)
+   :'0.00';
+  const doc=new PDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
+  const pageWidth=doc.internal.pageSize.getWidth();
+  const pageHeight=doc.internal.pageSize.getHeight();
+  const margin={left:14,right:14,top:16,bottom:15};
+  const usableWidth=pageWidth-margin.left-margin.right;
+  const clean=pdfSafeText;
+  const periodName=clean(period.name||'Periode Angket');
+  const filenameBase=String(period.name||'hasil-angket')
+   .normalize('NFKD').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'')||'hasil-angket';
+
+  doc.setProperties({
+   title:'Hasil Angket Sensei - '+periodName,
+   subject:'Ringkasan hasil angket anonim LPK Yoshida Gakkou',
+   creator:'LPK Yoshida Gakkou'
+  });
+
+  // Cover heading and report period.
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(16);
+  doc.setTextColor(32,57,77);
+  doc.text('LAPORAN HASIL ANGKET SENSEI',margin.left,17);
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(9);
+  doc.setTextColor(85,100,112);
+  doc.text(periodName,margin.left,24);
+  doc.text(
+   'Periode: '+clean(formatDateDMY(period.starts_on))+' sampai '+clean(formatDateDMY(period.ends_on)),
+   margin.left,30
+  );
+  doc.text('Respons dikumpulkan secara anonim; identitas pengisi tidak ditampilkan.',margin.left,35);
+
+  // Three compact summary cards.
+  const stats=[
+   {label:'Sensei dinilai',value:String(summaries.length)},
+   {label:'Total respons anonim',value:String(totalResponses)},
+   {label:'Rata-rata nilai Sensei',value:average}
+  ];
+  const gap=5,cardWidth=(usableWidth-gap*2)/3,cardY=41,cardH=18;
+  stats.forEach((item,index)=>{
+   const x=margin.left+index*(cardWidth+gap);
+   doc.setDrawColor(219,226,232);
+   doc.setFillColor(246,248,250);
+   doc.roundedRect(x,cardY,cardWidth,cardH,2,2,'FD');
+   doc.setFont('helvetica','normal');
+   doc.setFontSize(8);
+   doc.setTextColor(100,112,122);
+   doc.text(item.label,x+4,cardY+6);
+   doc.setFont('helvetica','bold');
+   doc.setFontSize(13);
+   doc.setTextColor(32,57,77);
+   doc.text(item.value,x+4,cardY+14);
+  });
+
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(11);
+  doc.setTextColor(32,57,77);
+  doc.text('Ringkasan per Sensei',margin.left,68);
+
+  doc.autoTable({
+   startY:72,
+   margin:{left:margin.left,right:margin.right,top:margin.top,bottom:margin.bottom},
+   head:[['Sensei','Rata-rata','Jumlah respons']],
+   body:summaries.map(item=>[
+    clean(item.sensei_name),
+    Number(item.average||0).toFixed(2),
+    String(Number(item.response_count||0))
+   ]),
+   theme:'grid',
+   styles:{font:'helvetica',fontSize:8,cellPadding:3,overflow:'linebreak',valign:'middle',textColor:[41,56,70],lineColor:[220,226,232],lineWidth:.15},
+   headStyles:{fillColor:[32,57,77],textColor:[255,255,255],fontStyle:'bold'},
+   alternateRowStyles:{fillColor:[246,248,250]},
+   columnStyles:{0:{cellWidth:usableWidth-80},1:{cellWidth:38,halign:'center'},2:{cellWidth:42,halign:'center'}},
+   rowPageBreak:'avoid'
+  });
+
+  let y=(doc.lastAutoTable?.finalY||72)+10;
+  const sectionTitle='Nilai dan Alasan Anonim per Pertanyaan';
+  if(y>pageHeight-25){doc.addPage();y=margin.top}
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(11);
+  doc.setTextColor(32,57,77);
+  doc.text(sectionTitle,margin.left,y);
+  y+=7;
+
+  for(const sensei of summaries){
+   const questions=Array.isArray(sensei.question_scores)?sensei.question_scores:[];
+   if(y>pageHeight-38){doc.addPage();y=margin.top}
+   doc.setFont('helvetica','bold');
+   doc.setFontSize(10);
+   doc.setTextColor(42,65,86);
+   doc.text(clean(sensei.sensei_name||'Sensei'),margin.left,y);
+   y+=4;
+
+   const body=questions.map(question=>{
+    const reasons=Array.isArray(question.reasons)?question.reasons:[];
+    const reasonText=reasons.length
+     ?reasons.map((reason,index)=>(index+1)+'. '+clean(reason)).join('\\n')
+     :'Tidak ada alasan anonim.';
+    const detail=clean(question.question_text||'Pertanyaan')+'\\n\\nAlasan anonim:\\n'+reasonText;
+    return [
+     detail,
+     Number(question.average||0).toFixed(2),
+     String(Number(question.answer_count||0))
+    ];
+   });
+
+   if(!body.length){
+    body.push(['Belum ada jawaban untuk pertanyaan pada Sensei ini.','-','0']);
+   }
+
+   doc.autoTable({
+    startY:y,
+    margin:{left:margin.left,right:margin.right,top:margin.top,bottom:margin.bottom},
+    head:[['Pertanyaan dan alasan anonim','Rata-rata','Jumlah jawaban']],
+    body,
+    theme:'grid',
+    styles:{font:'helvetica',fontSize:8,cellPadding:3,overflow:'linebreak',valign:'top',textColor:[41,56,70],lineColor:[220,226,232],lineWidth:.15},
+    headStyles:{fillColor:[32,57,77],textColor:[255,255,255],fontStyle:'bold'},
+    alternateRowStyles:{fillColor:[247,249,251]},
+    columnStyles:{0:{cellWidth:usableWidth-68},1:{cellWidth:32,halign:'center'},2:{cellWidth:36,halign:'center'}},
+    rowPageBreak:'avoid',
+    showHead:'everyPage'
+   });
+   y=(doc.lastAutoTable?.finalY||y)+9;
+  }
+
+  // Add running title and page number to every page after all tables are laid out.
+  const pageCount=doc.getNumberOfPages();
+  for(let page=1;page<=pageCount;page++){
+   doc.setPage(page);
+   if(page>1){
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(7);
+    doc.setTextColor(125,135,145);
+    doc.text('LPK YOSHIDA GAKKOU  |  '+periodName,margin.left,9);
+   }
+   doc.setDrawColor(220,226,232);
+   doc.line(margin.left,pageHeight-11,pageWidth-margin.right,pageHeight-11);
+   doc.setFont('helvetica','normal');
+   doc.setFontSize(7);
+   doc.setTextColor(115,125,135);
+   doc.text('Dihasilkan dari sistem Pengelolaan Angket Sensei',margin.left,pageHeight-6);
+   doc.text('Halaman '+page+' dari '+pageCount,pageWidth-margin.right,pageHeight-6,{align:'right'});
+  }
+
+  doc.save('Hasil_Angket_'+filenameBase+'.pdf');
+  note('PDF hasil angket berhasil diekspor.');
+ }catch(error){
+  console.error('Gagal mengekspor PDF angket:',error);
+  note('Gagal mengekspor PDF: '+(error?.message||error),true);
+ }finally{
+  if(button){button.disabled=false;button.textContent='Ekspor PDF'}
+ }
+}
+
+$("deleteResponses").onclick=async()=>{if(!master)return;const id=$("reportPeriod").value;if(!id){note("Pilih periode hasil terlebih dahulu.",true);return}const p=periods.find(x=>x.id===id);if(!p)return;if(!confirm("HAPUS SELURUH HASIL ANGKET untuk periode "+p.name+"? Semua respons, nilai, alasan, dan komentar siswa pada periode ini akan dihapus permanen. Daftar pertanyaan dan periode tetap ada. Tindakan ini tidak dapat dibatalkan."))return;try{const result=await call("response_delete_period",{period_id:id});$("reportContent").innerHTML="<p class=\"muted\">Belum ada hasil angket pada periode ini.</p>";$("downloadPdf").disabled=true;currentReport=null;note((result.deleted_count||0)+" respons angket berhasil dihapus. Periode dan pertanyaan tetap tersimpan.");}catch(e){note(e.message,true)}};
+$('loadReport').onclick=loadReport;
+$('downloadPdf').onclick=exportSurveyPdf;
 $("reload").onclick=load;
 if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){note("Konfigurasi Supabase tidak ditemukan.",true);return}
 sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);load();
