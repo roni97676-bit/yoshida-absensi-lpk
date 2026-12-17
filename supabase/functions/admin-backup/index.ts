@@ -53,7 +53,8 @@ function readKey(value: string | undefined, legacy: string | undefined) {
   return legacy || '';
 }
 
-async function readAllRows(admin: ReturnType<typeof createClient>, table: string, order: readonly string[]) {
+// Table names are selected only from the static TABLES allowlist above.
+async function readAllRows(admin: any, table: string, order: readonly string[]) {
   const all: Record<string, unknown>[] = [];
   for (let offset = 0; ; offset += PAGE_SIZE) {
     if (offset >= MAX_ROWS_PER_TABLE) {
@@ -69,8 +70,8 @@ async function readAllRows(admin: ReturnType<typeof createClient>, table: string
   }
 }
 
-async function readAuthUsers(admin: ReturnType<typeof createClient>) {
-  const all = [];
+async function readAuthUsers(admin: any) {
+  const all: Record<string, unknown>[] = [];
   for (let page = 1; ; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: PAGE_SIZE });
     if (error) throw new Error('Gagal membaca metadata akun Auth: ' + error.message);
