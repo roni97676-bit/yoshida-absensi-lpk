@@ -2,7 +2,36 @@
 <style>
 :root{--navy:#20394d;--ink:#293846;--muted:#71808d;--line:#e1e6e9;--bg:#f4f6f7;--white:#fff;--accent:#795b4b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,sans-serif}header{background:var(--navy);color:#fff;padding:22px max(18px,calc((100% - 1050px)/2))}header b{font:600 22px Georgia,serif}header small{display:block;color:#d2dce4}main{max-width:1050px;margin:24px auto;padding:0 16px}.card{background:var(--white);border:1px solid var(--line);border-radius:13px;padding:19px;margin-bottom:16px;box-shadow:0 5px 18px #20394d0b}h2{font:600 20px Georgia,serif;color:var(--navy);margin:0 0 12px}h3{font-size:15px;margin:0 0 10px}.muted{color:var(--muted);font-size:12px}label{display:block;font-size:12px;font-weight:650;margin:8px 0 5px}input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit}button{border:0;border-radius:8px;background:var(--navy);color:#fff;padding:10px 14px;font-weight:650;cursor:pointer}button.secondary{background:#e9eef1;color:var(--navy)}a.secondary{display:inline-block;background:#e9eef1;color:var(--navy);padding:7px 9px;border-radius:8px;font-size:12px;font-weight:650;text-decoration:none}button.danger{background:#fff0f0;color:#a33}button:disabled{opacity:.5}.grid{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:10px;align-items:end}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.status{padding:10px 12px;border-radius:8px;background:#edf1f3;margin:10px 0}.status.err{background:#fff0f0;color:#a33}.period{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0}.period.selected{border-color:#8296a5;background:#f7f9fa}.period-title{font-weight:700}.tag{font-size:11px;border-radius:20px;padding:3px 8px;background:#edf1f3;color:#52616d}.tag.open{background:#e8f4ec;color:#27633d}.tag.closed{background:#f1eeee;color:#775b5b}.qrow{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.qnum{font-weight:700;color:var(--muted)}.qtext{font-weight:600}.qmeta{font-size:11px;color:var(--muted)}.actions{display:flex;gap:5px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:12px}.hidden{display:none!important}@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.grid button{grid-column:1/-1}.qrow{grid-template-columns:26px 1fr}.actions{grid-column:2}.card{padding:15px}}
 
-.report-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.metric{background:#f4f6f7;border:1px solid var(--line);border-radius:10px;padding:13px}.metric b{display:block;font-size:22px;color:var(--navy)}.metric span{font-size:11px;color:var(--muted)}.report-table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}.report-table th,.report-table td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.report-table th{background:#f4f6f7;color:var(--navy)}.barline{height:8px;background:#e9eef1;border-radius:10px;overflow:hidden;margin-top:5px}.barline i{display:block;height:100%;background:#55758d}.report-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.report-actions button{flex:0 0 auto}.comment-item{border-left:3px solid #8296a5;padding:8px 12px;margin:8px 0;background:#f7f9fa}.print-only{display:none}@media(max-width:700px){.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-table{font-size:12px}.report-table th,.report-table td{padding:7px}}@media print{body{background:#fff}header{padding:12px 0;background:#fff!important;color:#000}header small{color:#333}main{max-width:none;margin:0;padding:0}.card{box-shadow:none;border:0;padding:8px;margin:0 0 12px}.no-print,#notice,#periodForm,#periodList,#questionEditor{display:none!important}.print-only{display:block}.report-table th{background:#eee!important;color:#000}.report-grid{grid-template-columns:repeat(4,1fr)}}
+.report-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.metric{background:#f4f6f7;border:1px solid var(--line);border-radius:10px;padding:13px}.metric b{display:block;font-size:22px;color:var(--navy)}.metric span{font-size:11px;color:var(--muted)}.report-table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}.report-table th,.report-table td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.report-table th{background:#f4f6f7;color:var(--navy)}.barline{height:8px;background:#e9eef1;border-radius:10px;overflow:hidden;margin-top:5px}.barline i{display:block;height:100%;background:#55758d}.report-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.report-actions button{flex:0 0 auto}.comment-item{border-left:3px solid #8296a5;padding:8px 12px;margin:8px 0;background:#f7f9fa}.print-only{display:none}
+@media(max-width:700px){.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-table{font-size:12px}.report-table th,.report-table td{padding:7px}}
+@media print{
+ body{background:#fff}
+ header{padding:12px 0;background:#fff!important;color:#000}
+ header small{color:#333}
+ main{max-width:none;margin:0;padding:0}
+ .card{box-shadow:none;border:0;padding:8px;margin:0 0 12px}
+ .no-print,#notice,#periodForm,#periodList,#questionEditor{display:none!important}
+ .print-only{display:block}
+ .report-table th{background:#eee!important;color:#000}
+ .report-grid{grid-template-columns:repeat(4,1fr)}
+ /* Keep a question and its anonymous reasons together on the same page. */
+ .report-table{width:100%;border-collapse:collapse;table-layout:fixed;overflow:visible!important;break-inside:auto;page-break-inside:auto}
+ .report-table thead{display:table-header-group}
+ .report-table tr,
+ .report-table tbody tr{break-inside:avoid!important;page-break-inside:avoid!important}
+ .report-table th:first-child,
+ .report-table td:first-child{width:64%;overflow-wrap:anywhere}
+ .report-table th:nth-child(2),
+ .report-table td:nth-child(2){width:18%}
+ .report-table th:nth-child(3),
+ .report-table td:nth-child(3){width:18%}
+ .report-table td{overflow-wrap:anywhere}
+ .reportContent,
+ #reportContent [style*="overflow-x:auto"]{overflow:visible!important;max-height:none!important}
+ #reportContent h3{break-after:avoid-page;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid}
+ .comment-item{break-inside:avoid!important;page-break-inside:avoid!important}
+ .metric{break-inside:avoid!important;page-break-inside:avoid!important}
+}
 
 /* Compact Indonesian date picker */
 .yg-date-wrap{display:inline-flex;position:relative;align-items:stretch;width:100%;min-width:0;vertical-align:middle}
