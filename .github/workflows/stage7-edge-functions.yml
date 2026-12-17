@@ -52,3 +52,9 @@ jobs:
 
       - name: Type-check report-send
         run: deno check --no-lock --config .github/deno-stage7.json supabase/functions/report-send/index.ts
+
+      - name: Type-check admin-users
+        run: deno check --no-lock --config .github/deno-stage7.json supabase/functions/admin-users/index.ts
+
+      - name: Type-check admin-backup
+        run: deno check --no-lock --config .github/deno-stage7.json supabase/functions/admin-backup/index.ts
