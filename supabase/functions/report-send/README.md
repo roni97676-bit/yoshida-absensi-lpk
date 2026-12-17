@@ -9,13 +9,15 @@ Manual delivery endpoint for LPK Yoshida Gakkou. It sends one PDF report per sav
 - `retry-failed`: requires `confirmed: true` and an existing run ID; reuses the original private PDF and retries only deliveries with a definitive `provider_error`. It never retries `provider_uncertain` deliveries.
 
 ## Required Supabase Function Secrets
+
 Set these under **Supabase Dashboard → Edge Functions → Secrets**:
 - `REPORT_MAIL_BRIDGE_URL`: deployed Apps Script Web App URL ending in `/exec`.
 - `REPORT_MAIL_BRIDGE_HMAC_SECRET`: same high-entropy secret as Apps Script Script Property `YG_HMAC_SECRET`.
 
-Do not use client-side environment variables for these values. Do not store secrets in the repository.
+Do not use client-side environment variables for these values. Do not store secrets in the repository, frontend, or chat.
 
 ## Request
+
 All requests require a logged-in Master Admin JWT and JSON body.
 
 Connect:
@@ -63,11 +65,17 @@ Recipients are always read from the active `yg_report_recipients` database recor
 - The Edge Function returns per-recipient sent/failed/uncertain counts and stores error codes/messages.
 
 ## Limits
-PDF must fit within 25 MB. MailApp quotas are enforced by Apps Script at send time. A personal Gmail account currently has a published Apps Script quota of 100 recipients/day; quotas can change.
+PDF must fit within 25 MB. MailApp quotas are enforced by Apps Script at send time. A personal Gmail account's Apps Script quota may change; check the current Google documentation before relying on a fixed daily limit.
 
-## Deployment state
-- `report-send` is deployed to the existing Supabase Production project as version 2 with JWT verification required.
-- The function remains operationally blocked until `REPORT_MAIL_BRIDGE_URL` and `REPORT_MAIL_BRIDGE_HMAC_SECRET` are configured and the Apps Script Web App is deployed.
-- The private `yg-report-pdfs` Storage bucket is created by the function on the first confirmed report send; it has not yet been created.
-- No report email has been sent. The sender setting remains `sender_authorized = false` until the signed `connect` action verifies the Apps Script owner.
-- Source changes stay on GitHub branch `preview_tahap_12`; the website UI is being tested on Cloudflare Preview. Cloudflare Production and GitHub `main` are not changed by this step.
+## Deployment and delivery state — 17 December 2026
+
+- Deployed Supabase function: version 4, status ACTIVE, JWT verification required.
+- The active deployed source was compared with `main` at commit `4d16a82ff22cd219c1f09b13ba4efac1d24b91c2`. They are not identical. The repository source adds stricter validation of report type, period type, grade type, ISO dates, and range length, plus an `import.meta.main` guard for isolated tests. Those changes are not present in the deployed version 4.
+- Commit `4d16a82ff22cd219c1f09b13ba4efac1d24b91c2` added Edge Function tests/type checks and did not deploy Edge Functions. Version 4 remains the active runtime until a separate reviewed deployment is approved.
+- `report-preview` is active at version 1 and `report-admin` is active at version 1. Their deployed sources also differ from their current `main` files; see each function README.
+- `REPORT_MAIL_BRIDGE_URL` and `REPORT_MAIL_BRIDGE_HMAC_SECRET` are not configured, and the Apps Script Web App has not been deployed. Email delivery remains blocked.
+- Read-only database checks on 17 December 2026: sender authorization is false; there is 1 active recipient; the private `yg-report-pdfs` bucket does not exist; report runs = 0; delivery records = 0; sent deliveries = 0; uncertain deliveries = 0.
+- No report email has been sent through this workflow. Do not run `connect`, `test`, `send`, or `retry-failed` until the bridge, secrets, sender, recipients, and explicit Master Admin authorization are ready.
+- All actions remain manual. There is no cron or scheduled send.
+- The frontend is on GitHub `main` at commit `4d16a82ff22cd219c1f09b13ba4efac1d24b91c2` and Cloudflare Pages Production has a successful deployment from that same commit. This does not mean the Supabase Edge Function sources were deployed with it.
+- Preview and Production share the same Supabase project. Do not create another Supabase project or perform test writes against active student data.
