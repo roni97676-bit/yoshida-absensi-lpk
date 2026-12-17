@@ -3644,6 +3644,36 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  text-align:left!important;
 }
 </style>
+<style id="yg-report-kind-multiselect-style">
+#root #app main#main .yg-report-kind-picker{position:relative;min-width:0}
+#root #app main#main .yg-report-kind-picker>details{position:relative;width:100%}
+#root #app main#main .yg-report-kind-picker>details>summary{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ min-height:42px;padding:0 13px;border:1px solid var(--bd);
+ border-radius:10px;background:var(--in);color:var(--tx);
+ cursor:pointer;list-style:none;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+#root #app main#main .yg-report-kind-picker>details>summary::-webkit-details-marker{display:none}
+#root #app main#main .yg-report-kind-picker>details>summary:after{content:'▾';opacity:.8}
+#root #app main#main .yg-report-kind-picker>details[open]>summary:after{content:'▴'}
+#root #app main#main .yg-report-kind-options{
+ position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:1500;
+ display:grid;gap:2px;max-height:290px;overflow:auto;padding:8px;
+ border:1px solid var(--bd);border-radius:11px;background:var(--card);
+ box-shadow:0 12px 30px rgba(0,0,0,.22)
+}
+#root #app main#main .yg-report-kind-options label{
+ display:flex;align-items:center;gap:9px;min-height:35px;padding:5px 8px;
+ border-radius:7px;color:var(--tx);cursor:pointer;font-size:13px
+}
+#root #app main#main .yg-report-kind-options label:hover{background:var(--pr2)}
+#root #app main#main .yg-report-kind-options input[type=checkbox]{
+ width:17px!important;height:17px!important;min-height:17px!important;
+ margin:0;flex:0 0 17px;accent-color:var(--pr)
+}
+#root #app main#main .yg-report-kind-separator{height:1px;background:var(--bd);margin:4px 2px}
+#root #app main#main .yg-report-kind-picker>details[data-disabled="true"]>summary{opacity:.55;cursor:not-allowed}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
@@ -4143,8 +4173,11 @@ const addD=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
 const addM=(d,n)=>{const x=new Date(Date.parse(d));x.setUTCMonth(x.getUTCMonth()+n);return addD(x.toISOString().slice(0,10),-1)};
 const inM=(d,mo)=>!mo||(typeof mo==='string'?d.startsWith(mo):(d>=mo.from&&d<=mo.to));
 function laporan(m){
- const r=window._lr=window._lr||{t:'gab',cid:'',batch:'',m:'bulan',mo:month(),len:4,q:'',kind:'all',selected:{}};
- if(!r.m)r.m='bulan';if(!r.len)r.len=4;if(!r.kind)r.kind='all';if(!r.selected)r.selected={};
+ const r=window._lr=window._lr||{t:'gab',cid:'',batch:'',m:'bulan',mo:month(),len:4,q:'',kinds:['all'],selected:{}};
+ if(!r.m)r.m='bulan';if(!r.len)r.len=4;
+ if(!Array.isArray(r.kinds))r.kinds=r.kind&&r.kind!=='all'?[r.kind]:['all'];
+ if(r.kinds.includes('all'))r.kinds=['all'];
+ if(!r.selected)r.selected={};
  const ds=[...Object.values(S.att).map(a=>a.date),...Object.values(S.grades).filter(g=>g.category!=='Sikap & Kedisiplinan').map(g=>g.date)].sort(),k1=pk(today()),k0=ds.length?Math.min(pk(ds[0]),k1):k1;
  const wk=[];for(let k=k1;k>=Math.max(k0,k1-60);k--)wk.push(k);
  if(r.w===undefined||!wk.includes(r.w))r.w=k1;
@@ -4170,7 +4203,10 @@ function laporan(m){
  ).sort((a,b)=>a[1].name.localeCompare(b[1].name));
  const reportAnalysis=(nis,period)=>{
   const base=an(nis,period);
-  const G=base.G.filter(g=>r.kind==='all'||String(g.type||'')===r.kind);
+  const selectedAllKinds=r.kinds.includes('all');
+  const selectedAcademicKinds=selectedAllKinds?TYPES:r.kinds.filter(kind=>kind!=='discipline');
+  const includeDiscipline=selectedAllKinds||r.kinds.includes('discipline');
+  const G=base.G.filter(g=>selectedAcademicKinds.includes(String(g.type||'')));
   const cats={},catCounts={};
   G.forEach(g=>{
    const category=String(g.category||'Lainnya');
@@ -4178,7 +4214,12 @@ function laporan(m){
    catCounts[category]=(catCounts[category]||0)+1;
   });
   Object.keys(cats).forEach(k=>cats[k]=avg(cats[k]));
-  return {...base,G,cats,catCounts,av:avg(G.map(g=>Number(g.score)))};
+  return {
+   ...base,G,cats,catCounts,
+   av:avg(G.map(g=>Number(g.score))),
+   discipline:includeDiscipline?base.discipline:null,
+   disciplineWeeks:includeDiscipline?base.disciplineWeeks:0
+  };
  };
  const A=ss.map(([n,s])=>({n,s,a:reportAnalysis(n,rng)}));
  const head=r.t==='abs'?['NIS','Nama','Kelas','H','I','S','A','L','% Hadir','Kategori']:r.t==='nilai'?['NIS','Nama','Kelas',...CATS,'Rata-rata Akademik','Predikat','Rata-rata Disiplin']:['NIS','Nama','Kelas','H','I','S','A','L','% Hadir','Rata-rata Akademik','Predikat','Rata-rata Disiplin'];
@@ -4210,7 +4251,7 @@ function laporan(m){
    '  |  Siswa: '+v.students+
    '  |  Rata-rata kehadiran: '+v.attendance+
    '  |  Rata-rata akademik: '+v.academic+
-   '  |  Jenis penilaian: '+(r.kind==='all'?'Semua jenis':r.kind);
+   '  |  Jenis penilaian: '+(r.kinds.includes('all')?'Semua jenis':r.kinds.length?r.kinds.map(kind=>kind==='discipline'?'Nilai Disiplin':kind).join(', '):'Tidak dipilih');
  };
  const summary=recapSummary(A);
  const sub=makeSubtitle(A);
@@ -4227,7 +4268,13 @@ function laporan(m){
  <label class='fld'><span>Batch</span><select id='rbatch'>${op('','Semua Batch',!r.batch)}${bs.map(b=>op(b,bName(b),b===r.batch)).join('')}</select></label>
  <label class='fld'><span>Kelas</span><select id='rk'>${op('','Semua Kelas',!r.cid)}${classes.map(([i,c])=>op(i,c.name,i===r.cid)).join('')}</select></label>
  <label class='fld'><span>Periode</span><select id='rm'>${op('2minggu','Per 2 minggu',r.m==='2minggu')}${op('bulan','Per 1 bulan',r.m==='bulan')}${op('batch','Per batch / periode',r.m==='batch')}${op('semua','Keseluruhan',r.m==='semua')}${op('rentang','Rentang tanggal',r.m==='rentang')}</select></label>
- <label class='fld'><span>Jenis penilaian</span><select id='rkind' ${r.t==='abs'?'disabled':''}>${op('all','Semua jenis',r.kind==='all')}${TYPES.map(t=>op(t,t,r.kind===t)).join('')}</select></label>
+ <div class='fld yg-report-kind-picker'><span>Jenis penilaian</span><details id='rkind' ${r.t==='abs'?'data-disabled="true"':''}><summary id='rkindSummary'>${r.kinds.includes('all')?'Semua jenis':r.kinds.length?r.kinds.map(kind=>kind==='discipline'?'Nilai Disiplin':kind).join(', '):'Pilih jenis penilaian'}</summary><div class='yg-report-kind-options'>
+  <label><input type='checkbox' data-report-kind='all' ${r.kinds.includes('all')?'checked':''} ${r.t==='abs'?'disabled':''}> Semua jenis</label>
+  <div class='yg-report-kind-separator'></div>
+  ${TYPES.map(kind=>`<label><input type='checkbox' data-report-kind='${esc(kind)}' ${r.kinds.includes('all')||r.kinds.includes(kind)?'checked':''} ${r.t==='abs'?'disabled':''}> ${esc(kind)}</label>`).join('')}
+  <div class='yg-report-kind-separator'></div>
+  <label><input type='checkbox' data-report-kind='discipline' ${r.kinds.includes('all')||r.kinds.includes('discipline')?'checked':''} ${r.t==='abs'?'disabled':''}> Nilai Disiplin</label>
+ </div></details></div>
  </div>
  <div class='grid yg-report-search-grid' style='grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end;margin:0'>
  <label class='fld'><span>Pencarian siswa</span><input id='rq' type='search' placeholder='Cari nama siswa atau NIS...' value='${esc(r.q||'')}'></label>
@@ -4347,11 +4394,25 @@ tr{break-inside:avoid;page-break-inside:avoid}
  }; $('#rprintselected').onclick=printSelected;
  $('#rpdfselected').onclick=async()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}try{await refreshDisciplineWeeklyCache();const live=chosen.map(x=>({...x,a:reportAnalysis(x.n,rng)}));const subSel=makeSubtitle(live)+'  |  Siswa dipilih: '+live.length;pdf(TT,subSel,[{head,rows:live.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}};
  const apply=()=>{dirty=false;render()};
- $('#rt').onchange=e=>{r.t=e.target.value;if(r.t==='abs')r.kind='all';r.selected={};apply()};
+ $('#rt').onchange=e=>{r.t=e.target.value;r.selected={};apply()};
  $('#rbatch').onchange=e=>{r.batch=e.target.value;r.cid='';r.selected={};apply()};
  $('#rk').onchange=e=>{r.cid=e.target.value;r.selected={};apply()};
  $('#rm').onchange=e=>{r.m=e.target.value;r.selected={};if(r.m==='rentang'){r.from=rangeStart;r.to=rangeEnd}apply()};
- $('#rkind').onchange=e=>{r.kind=e.target.value||'all';r.selected={};apply()};
+ m.querySelectorAll('[data-report-kind]').forEach(box=>box.onchange=e=>{
+  const value=box.dataset.reportKind;
+  if(value==='all'){
+   r.kinds=e.target.checked?['all']:[];
+  }else{
+   const selected=new Set(r.kinds.filter(kind=>kind!=='all'));
+   if(e.target.checked)selected.add(value);else selected.delete(value);
+   const allValues=[...TYPES,'discipline'];
+   r.kinds=allValues.every(kind=>selected.has(kind))?['all']:[...selected];
+  }
+  r.selected={};
+  apply();
+  const picker=$('#rkind');
+  if(picker)picker.open=true;
+ });
  $('#rq').oninput=e=>{r.q=e.target.value;r.selected={};const pos=e.target.selectionStart;render();const n=$('#rq');if(n){n.focus();n.setSelectionRange(pos,pos)}};
  $('#rfrom').onchange=e=>{r.from=e.target.value;r.m='rentang';r.selected={};apply()};
  $('#rto').onchange=e=>{r.to=e.target.value;r.m='rentang';r.selected={};apply()};
