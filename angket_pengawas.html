@@ -88,11 +88,11 @@ async function loadReport(){const id=$('reportPeriod').value;if(!id){note('Pilih
 
 function pdfSafeText(value){
  return String(value??'-')
-  .replace(/[\\u2010-\\u2015]/g,'-')
-  .replace(/[\\u2018\\u2019]/g,"'")
-  .replace(/[\\u201C\\u201D]/g,'"')
-  .replace(/\\u00a0/g,' ')
-  .replace(/[\\u2022\\u25CF]/g,'-');
+  .replace(/[\u2010-\u2015]/g,'-')
+  .replace(/[\u2018\u2019]/g,"'")
+  .replace(/[\u201C\u201D]/g,'"')
+  .replace(/\u00a0/g,' ')
+  .replace(/[\u2022\u25CF]/g,'-');
 }
 function exportSurveyPdf(){
  if(!currentReport){note('Tampilkan hasil angket terlebih dahulu.',true);return}
@@ -204,9 +204,9 @@ function exportSurveyPdf(){
    const body=questions.map(question=>{
     const reasons=Array.isArray(question.reasons)?question.reasons:[];
     const reasonText=reasons.length
-     ?reasons.map((reason,index)=>(index+1)+'. '+clean(reason)).join('\\n')
+     ?reasons.map((reason,index)=>(index+1)+'. '+clean(reason)).join('\n')
      :'Tidak ada alasan anonim.';
-    const detail=clean(question.question_text||'Pertanyaan')+'\\n\\nAlasan anonim:\\n'+reasonText;
+    const detail=clean(question.question_text||'Pertanyaan')+'\n\nAlasan anonim:\n'+reasonText;
     return [
      detail,
      Number(question.average||0).toFixed(2),
