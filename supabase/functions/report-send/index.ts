@@ -1,5 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
-import { createClient } from 'npm:@supabase/supabase-js@2.95.0';
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.95.0';
 
 const BUCKET = 'yg-report-pdfs';
 const MAX_PDF_BYTES = 25 * 1024 * 1024;
@@ -89,7 +89,7 @@ async function callBridge(payload: Record<string, unknown>) {
   }
   return result;
 }
-async function ensureBucket(admin: ReturnType<typeof createClient>) {
+async function ensureBucket(admin: SupabaseClient<any, 'public', any>) {
   const found = await admin.storage.getBucket(BUCKET);
   if (found.data) return;
   const created = await admin.storage.createBucket(BUCKET, {
@@ -102,7 +102,7 @@ async function ensureBucket(admin: ReturnType<typeof createClient>) {
     if (!recheck.data) throw new Error('Gagal menyiapkan penyimpanan PDF privat: ' + created.error.message);
   }
 }
-async function signedPdfUrl(admin: ReturnType<typeof createClient>, path: string) {
+async function signedPdfUrl(admin: SupabaseClient<any, 'public', any>, path: string) {
   const result = await admin.storage.from(BUCKET).createSignedUrl(path, 1800);
   if (result.error || !result.data?.signedUrl) throw new Error('Gagal membuat tautan PDF privat: ' + (result.error?.message || 'URL tidak tersedia.'));
   const base = (Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
@@ -176,7 +176,7 @@ async function getAuth(req: Request) {
   }
   return { admin, user, token: match[1], url, publishable };
 }
-async function processConnection(admin: ReturnType<typeof createClient>) {
+async function processConnection(admin: SupabaseClient<any, 'public', any>) {
   const { data: settings, error } = await admin.from('yg_report_settings')
     .select('sender_email,sender_authorized').eq('singleton_id', 1).single();
   if (error || !settings) throw new Error('Pengaturan alamat pengirim belum tersedia.');
@@ -194,7 +194,7 @@ async function processConnection(admin: ReturnType<typeof createClient>) {
   if (update.error) throw new Error('Koneksi Gmail berhasil tetapi status pengirim gagal disimpan: ' + update.error.message);
   return { sender, remainingDailyQuota: Number(result.remainingDailyQuota || 0) };
 }
-async function processTest(admin: ReturnType<typeof createClient>) {
+async function processTest(admin: SupabaseClient<any, 'public', any>) {
   const { data: settings, error } = await admin.from('yg_report_settings')
     .select('sender_email,sender_authorized').eq('singleton_id', 1).single();
   if (error || !settings || settings.sender_authorized !== true) throw new Error('Periksa dan hubungkan Gmail terlebih dahulu.');
@@ -235,7 +235,7 @@ async function encodeBase64(bytes: Uint8Array) {
   }
   return btoa(parts.join(''));
 }
-async function sendDeliveries(admin: ReturnType<typeof createClient>, runId: string, deliveries: Array<Record<string, any>>, signedUrl: string, filters: ReturnType<typeof validateFilters>) {
+async function sendDeliveries(admin: SupabaseClient<any, 'public', any>, runId: string, deliveries: Array<Record<string, any>>, signedUrl: string, filters: ReturnType<typeof validateFilters>) {
   let sent = 0, failed = 0, uncertain = 0;
   for (const delivery of deliveries) {
     const email = normalizeEmail(delivery.recipient_email);
