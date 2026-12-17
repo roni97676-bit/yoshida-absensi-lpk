@@ -14,22 +14,38 @@
     orderBy(field, direction = 'asc') { return new Query(this.name, {field, direction}, this.max); }
     limit(n) { return new Query(this.name, this.sort, n); }
     async rows() {
-      if (this.name === 'users') {
-        const {data,error} = await sb.from('app_users').select('*');
+      const isUsers = this.name === 'users';
+      const table = isUsers ? 'app_users' : 'app_docs';
+      const maxRows = Number.isInteger(this.max) && this.max >= 0 ? this.max : Infinity;
+      const pageSize = 1000;
+      if (maxRows === 0) return [];
+
+      const all = [];
+      for (let offset = 0; offset < maxRows; offset += pageSize) {
+        const take = Math.min(pageSize, maxRows - offset);
+        let q = isUsers
+          ? sb.from(table).select('*')
+          : sb.from(table).select('id,data').eq('collection', this.name);
+
+        if (!isUsers && this.sort) {
+          const field = String(this.sort.field || '');
+          if (!/^[a-zA-Z0-9_]+$/.test(field)) throw new Error('Field pengurutan tidak valid.');
+          q = q.order(`data->>${field}`, {ascending: this.sort.direction !== 'desc'});
+          q = q.order('id', {ascending: this.name !== 'audit'});
+        } else {
+          q = q.order('id', {ascending: this.name !== 'audit'});
+        }
+
+        const {data,error} = await q.range(offset, offset + take - 1);
         if (error) throw error;
-        return (data || []).map(x => ({__id:x.email,__data:x}));
+        const rows = data || [];
+        all.push(...rows);
+        if (rows.length < take || all.length >= maxRows) break;
       }
-      let q = sb.from('app_docs').select('id,data').eq('collection', this.name);
-      if (this.sort) {
-        const field = String(this.sort.field || '');
-        if (!/^[a-zA-Z0-9_]+$/.test(field)) throw new Error('Field pengurutan tidak valid.');
-        q = q.order(`data->>${field}`, {ascending: this.sort.direction !== 'desc'});
-      }
-      if (this.name === 'audit') q = q.order('id', {ascending:false});
-      if (Number.isInteger(this.max) && this.max >= 0) q = q.limit(this.max);
-      const {data,error} = await q;
-      if (error) throw error;
-      return (data || []).map(x => ({__id:x.id,__data:x.data || {}}));
+
+      return isUsers
+        ? all.map(x => ({__id:x.email,__data:x}))
+        : all.map(x => ({__id:x.id,__data:x.data || {}}));
     }
     async page(offset=0, limit=100, filters=null) {
       if (!['audit','students'].includes(this.name)) throw new Error('Pagination belum tersedia untuk koleksi ini.');
