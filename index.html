@@ -4837,15 +4837,15 @@ function pengirimanLaporan(m){
  }};
 const BL={januari:1,februari:2,maret:3,april:4,mei:5,juni:6,juli:7,agustus:8,september:9,oktober:10,november:11,desember:12};
 function nd(v){v=String(v??'').trim();if(!v)return '';let m;if(m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');if(m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/)){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}if(m=v.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/)){const k=BL[m[2].toLowerCase()];if(k)return m[3]+'-'+String(k).padStart(2,'0')+'-'+m[1].padStart(2,'0')}return ''}
-function mapCols(h){const f=(re,ex)=>h.findIndex(c=>re.test(c)&&!(ex&&ex.test(c)));return{nis:f(/\bnis\b|no\.? ?induk|nomor induk/i),name:f(/nama/i,/guru|sensei|ortu|orang tua/i),gender:f(/jenis kelamin|^jk$|^l\/p$|gender/i),cls:f(/kelas/i),joined:f(/(tanggal|tgl)\.? ?masuk|^masuk|^periode/i),ended:f(/(tanggal|tgl)\.? ?(keluar|selesai|lulus)|^keluar|^selesai/i),status:f(/^status/i),note:f(/keterangan|catatan/i)}}
+function mapCols(h){const f=(re,ex)=>h.findIndex(c=>re.test(c)&&!(ex&&ex.test(c)));return{nis:f(/\bnis\b|no\.? ?induk|nomor induk/i),name:f(/nama/i,/guru|sensei|ortu|orang tua/i),gender:f(/jenis kelamin|^jk$|^l\/p$|gender/i),cls:f(/kelas/i),batch:f(/\bbatch\b|angkatan/i),joined:f(/(tanggal|tgl)\.? ?masuk|^masuk|^periode/i),ended:f(/(tanggal|tgl)\.? ?(keluar|selesai|lulus)|^keluar|^selesai/i),status:f(/^status/i),note:f(/keterangan|catatan/i)}}
 function parseStudents(rows){
  const hi=rows.slice(0,15).findIndex(r=>r.some(c=>/\bnis\b|no\.? ?induk/i.test(c))&&r.some(c=>/nama/i.test(c)));
  let c,data;
  if(hi>=0){c=mapCols(rows[hi]);data=rows.slice(hi+1)}
- else{c={nis:0,name:1,gender:2,cls:3,joined:4,ended:5,status:6,note:7};data=rows.map(r=>/^\d{1,3}\.?$/.test(r[0]||'')&&r.length>2?r.slice(1):r)}
+ else{c={nis:0,name:1,gender:2,cls:3,batch:-1,joined:4,ended:5,status:6,note:7};if(rows.some(r=>r.length>=9)){c={nis:0,name:1,gender:2,cls:3,batch:4,joined:5,ended:6,status:7,note:8}}data=rows.map(r=>/^\d{1,3}\.?$/.test(r[0]||'')&&r.length>2?r.slice(1):r)}
  if(c.nis<0||c.name<0)return [];
  const g=(r,k)=>c[k]>=0?String(r[c[k]]??'').trim():'';
- return data.map(r=>({nis:g(r,'nis').replace(/[\/\s]/g,''),name:g(r,'name'),gender:/^p|perempuan|wanita/i.test(g(r,'gender'))?'P':'L',cls:g(r,'cls'),joined:nd(g(r,'joined')),ended:nd(g(r,'ended')),status:/lulus|keluar|nonaktif|selesai|berhenti/i.test(g(r,'status'))?'Nonaktif':'Aktif',note:g(r,'note')})).filter(x=>x.nis||x.name)}
+ return data.map(r=>({nis:g(r,'nis').replace(/[\/\s]/g,''),name:g(r,'name'),gender:/^p|perempuan|wanita/i.test(g(r,'gender'))?'P':'L',cls:g(r,'cls'),batch:g(r,'batch'),joined:nd(g(r,'joined')),ended:nd(g(r,'ended')),status:/lulus|keluar|nonaktif|selesai|berhenti/i.test(g(r,'status'))?'Nonaktif':'Aktif',note:g(r,'note')})).filter(x=>x.nis||x.name)}
 async function readPdf(file){
  if(!window.pdfjsLib)throw new Error('Pembaca PDF belum siap, muat ulang halaman');
  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -4867,12 +4867,13 @@ async function impFile(ev){
   const seen=new Set();
   list.forEach(x=>{x.st=(!x.nis||!x.name||/contoh|dummy/i.test(x.nis+' '+x.name))?'Dilewati (tidak lengkap / contoh)':(S.students[x.nis]||seen.has(x.nis))?'Dilewati (NIS sudah ada)':'Baru';if(x.st==='Baru')seen.add(x.nis)});
   const nw=list.filter(x=>x.st==='Baru');
-  const html=`<p class='mu'>${list.length} baris terbaca: <b>${nw.length} baru</b>, ${list.length-nw.length} dilewati.</p><div style='max-height:50vh;overflow:auto'><table><tr><th>NIS</th><th>Nama</th><th>JK</th><th>Kelas</th><th>Batch</th><th>Periode</th><th>Selesai</th><th>Status</th><th>Hasil</th></tr>${list.slice(0,200).map(x=>`<tr><td>${esc(x.nis)}</td><td>${esc(x.name)}</td><td>${x.gender}</td><td>${esc(x.cls)}</td><td>${x.joined}</td><td>${x.ended}</td><td>${x.status}</td><td class='${x.st==='Baru'?'ok':'mu'}'>${x.st}</td></tr>`).join('')}</table></div>${list.length>200?"<p class='mu'>Menampilkan 200 baris pertama.</p>":''}`;
+  const html=`<p class='mu'>${list.length} baris terbaca: <b>${nw.length} baru</b>, ${list.length-nw.length} dilewati.</p><div style='max-height:50vh;overflow:auto'><table><tr><th>NIS</th><th>Nama</th><th>JK</th><th>Kelas</th><th>Batch</th><th>Periode</th><th>Selesai</th><th>Status</th><th>Hasil</th></tr>${list.slice(0,200).map(x=>`<tr><td>${esc(x.nis)}</td><td>${esc(x.name)}</td><td>${x.gender}</td><td>${esc(x.cls)}</td><td>${esc(x.batch||'—')}</td><td>${esc(x.joined||'—')}</td><td>${esc(x.ended||'—')}</td><td>${esc(x.status)}</td><td class='${x.st==='Baru'?'ok':'mu'}'>${x.st}</td></tr>`).join('')}</table></div>${list.length>200?"<p class='mu'>Menampilkan 200 baris pertama.</p>":''}`;
   if(!nw.length){await dlg('Pratinjau import',html,'Tutup',true);return}
   if(!await dlg('Pratinjau import',html,'Import '+nw.length+' siswa',true))return;
-  const cm={};classesIn('').forEach(([i,c])=>cm[c.name.toLowerCase()]=i);
-  for(const x of nw){let cid=cm[x.cls.toLowerCase()];if(!cid&&x.cls){cid='c'+Date.now()+Math.random().toString(36).slice(2,5);await db.collection('classes').doc(cid).set({name:x.cls});cm[x.cls.toLowerCase()]=cid}x.cid=cid||''}
-  await Promise.all(nw.map(x=>db.collection('students').doc(x.nis).set({name:x.name,gender:x.gender,joined:x.joined||today(),ended:x.ended,classId:x.cid,status:x.status,note:x.note})));
+  const cm={};classesInAll('').forEach(([i,c])=>cm[String(c.name||'').trim().toLowerCase()]=i);
+  const bm={};bList().forEach(([i,b])=>bm[String(b.name||'').trim().toLowerCase()]=i);
+  for(const x of nw){let cid=cm[x.cls.toLowerCase()];if(!cid&&x.cls){cid='c'+Date.now()+Math.random().toString(36).slice(2,5);await db.collection('classes').doc(cid).set({name:x.cls,active:true});cm[x.cls.toLowerCase()]=cid}x.cid=cid||'';let bid=bm[x.batch.toLowerCase()];if(!bid&&x.batch){bid='b'+Date.now()+Math.random().toString(36).slice(2,6);const batchDoc={name:x.batch,active:true};await db.collection('batches').doc(bid).set(batchDoc);bm[x.batch.toLowerCase()]=bid;S.batches[bid]=batchDoc}x.bid=bid||''}
+  await Promise.all(nw.map(x=>db.collection('students').doc(x.nis).set({name:x.name,gender:x.gender,joined:x.joined||today(),ended:x.ended,classId:x.cid,batchId:x.bid,status:x.status,note:x.note})));
   await log('import',nw.length+' siswa diimpor dari '+file.name);dirty=false;toast(nw.length+' siswa berhasil diimpor.')
  }catch(e){toast('Gagal membaca file: '+(e.message||e.code||e))}}
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -5036,7 +5037,7 @@ const secsFor=(n,s,a,pre)=>{
 const NAT=(a,b)=>String(a).localeCompare(String(b),'id',{numeric:true});
 const bList=()=>Object.entries(S.batches||{}).sort((a,b)=>NAT(a[1].name,b[1].name));
 const bName=id=>S.batches?.[id]?.name||'Tanpa batch';
-const studentBatchId=s=>s?.batchId||S.classes?.[s?.classId]?.batchId||'';
+const studentBatchId=s=>s&&Object.prototype.hasOwnProperty.call(s,'batchId')?String(s.batchId||''):S.classes?.[s?.classId]?.batchId||'';
 const noB=c=>!(c.batchId&&S.batches?.[c.batchId]);
 const classPeriodEnded=c=>{const end=String(c?.endDate||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(end)&&end<today()};
 const classIsActive=c=>!!c&&c.active!==false&&!classPeriodEnded(c);
@@ -5060,7 +5061,7 @@ function deactivateExpiredClasses(){
 const ckey=id=>{const c=S.classes[id];return c?(noB(c)?'zzzz':bName(c.batchId))+'|'+c.name:'zzzz'};
 const bOpts=(sel,all)=>(all?`<option value=''>${all}</option>`:'')+bListActive().map(([i,b])=>`<option value='${i}' ${i===sel?'selected':''}>${esc(b.name)}</option>`).join('')+(hasNone()?`<option value='_none' ${sel==='_none'?'selected':''}>Tanpa batch</option>`:'');
 const cOpts=(bid,sel,all)=>(all?`<option value=''>${all}</option>`:'')+classesIn(bid).map(([i,c])=>`<option value='${i}' ${i===sel?'selected':''}>${esc(c.name)}</option>`).join('');
-const scopeS=(bid,cid)=>Object.entries(S.students||{}).filter(([,s])=>{if(cid)return s.classId===cid&&classIsActive(S.classes[s.classId]);if(bid&&bid!=='_none'&&S.batches?.[bid]?.active===false)return studentBatchId(s)===bid;if(bid==='_none')return !studentBatchId(s)&&classIsActive(S.classes[s.classId]);return classIsActive(S.classes[s.classId])&&S.batches?.[studentBatchId(s)]?.active!==false&&(!bid||studentBatchId(s)===bid)});
+const scopeS=(bid,cid)=>Object.entries(S.students||{}).filter(([,s])=>{const sid=studentBatchId(s),cls=S.classes?.[s.classId];if(cid)return s.classId===cid&&classIsActive(cls);if(bid==='_none')return !sid&&(!s.classId||classIsActive(cls));if(bid)return sid===bid;return sid?S.batches?.[sid]?.active!==false:(!s.classId||classIsActive(cls))});
 const clsB=id=>{const c=S.classes[id];return c?c.name+(noB(c)?'':' ('+bName(c.batchId)+')'):'-'};
 const fm=v=>v===null||v===undefined?'–':String(v).replace('.',',');
 const byName=(a,b)=>a[1].name.localeCompare(b[1].name);
@@ -6244,7 +6245,7 @@ function kelas2(m){
 function monitorLulusanPenempatan(m){
  const rows=Object.entries(S.students).sort((a,b)=>String(a[1].name||'').localeCompare(String(b[1].name||''),'id'));
  const data=s=>s.graduateTracking&&typeof s.graduateTracking==='object'?s.graduateTracking:{};
- const q=window._gradQ||'',batch=window._gradBatch||'semua',editable=!!me&&(isMaster()||me.role==='sensei'||isPengawas());
+ const q=window._gradQ||'',batch=window._gradBatch||'semua',editable=!!me&&(isMaster()||me.role==='sensei');
  const batchOptions=bList().map(([id,item])=>'<option value="'+esc(id)+'" '+(batch===id?'selected':'')+'>'+esc(item.name||id)+(item.active===false?' (Nonaktif)':'')+'</option>').join('');
  const filtered=rows.filter(([nis,s])=>{const t=data(s),hay=(nis+' '+(s.name||'')+' '+(t.field||'')+' '+(t.destinationCountry||'')+' '+(t.placementAgency||'')+' '+(t.currentStatus||'')).toLowerCase();if(q&&!hay.includes(q.toLowerCase()))return false;if(batch!=='semua'&&studentBatchId(s)!==batch)return false;return true});
  const batchRows=rows.filter(([nis,s])=>batch==='semua'||studentBatchId(s)===batch);
