@@ -3637,6 +3637,27 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 }
 
 /* Monitoring lulusan — penyempurnaan tampilan */
+
+/* Monitoring lulusan — aksen warna statistik dan toolbar */
+.yg-grad-card>.grid .stat{border:1px solid transparent;transition:transform .18s ease,box-shadow .18s ease}
+.yg-grad-card>.grid .stat:nth-child(1){background:linear-gradient(135deg,#e8f1ff,#d8e8ff);border-color:#bfd6f7;color:#17477e}
+.yg-grad-card>.grid .stat:nth-child(2){background:linear-gradient(135deg,#e3f7ee,#d0f0df);border-color:#b8e4ce;color:#176342}
+.yg-grad-card>.grid .stat:nth-child(3){background:linear-gradient(135deg,#fff4dc,#ffebc2);border-color:#f1d99f;color:#80520d}
+.yg-grad-card>.grid .stat:nth-child(4){background:linear-gradient(135deg,#f0eaff,#e5dcff);border-color:#d2c4fa;color:#563b91}
+.yg-grad-card>.grid .stat:nth-child(5){background:linear-gradient(135deg,#ffe9e8,#ffdcda);border-color:#f4c4c1;color:#963e3a}
+.yg-grad-card>.grid .stat b{font-size:29px;font-weight:800}
+.yg-grad-card>.grid .stat span{font-weight:650;opacity:.9}
+.yg-grad-toolbar{padding:2px}
+.yg-grad-toolbar #gradQ,.yg-grad-toolbar #gradBatch{border:1px solid #c8d5e3;background:var(--card);color:var(--tx);border-radius:11px;transition:border-color .15s ease,box-shadow .15s ease}
+.yg-grad-toolbar #gradQ:focus,.yg-grad-toolbar #gradBatch:focus{outline:none;border-color:#3978bd;box-shadow:0 0 0 3px rgba(57,120,189,.17)}
+.yg-grad-toolbar #gradExport{background:linear-gradient(135deg,#285f9f,#174477);border:1px solid #174477;color:#fff;border-radius:11px;font-weight:750;box-shadow:0 3px 8px rgba(23,68,119,.18)}
+.yg-grad-toolbar #gradExport:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.yg-grad-table th{background:#285477!important;color:#fff!important}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) .yg-grad-card>.grid .stat{filter:saturate(.82) brightness(.9)}
+}
+:root[data-theme="dark"] .yg-grad-card>.grid .stat{filter:saturate(.82) brightness(.9)}
+
 .yg-grad-card{min-width:0}
 .yg-grad-toolbar{display:grid;grid-template-columns:minmax(240px,1fr) minmax(150px,220px) auto;gap:10px;align-items:center}
 .yg-grad-toolbar #gradQ,.yg-grad-toolbar #gradBatch{width:100%;min-width:0;min-height:40px}
