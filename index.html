@@ -4845,7 +4845,7 @@ function parseStudents(rows){
  else{c={nis:0,name:1,gender:2,cls:3,batch:-1,joined:4,ended:5,status:6,note:7};if(rows.some(r=>r.length>=9)){c={nis:0,name:1,gender:2,cls:3,batch:4,joined:5,ended:6,status:7,note:8}}data=rows.map(r=>/^\d{1,3}\.?$/.test(r[0]||'')&&r.length>2?r.slice(1):r)}
  if(c.nis<0||c.name<0)return [];
  const g=(r,k)=>c[k]>=0?String(r[c[k]]??'').trim():'';
- return data.map(r=>({nis:g(r,'nis').replace(/[\/\s]/g,''),name:g(r,'name'),gender:/^p|perempuan|wanita/i.test(g(r,'gender'))?'P':'L',cls:g(r,'cls'),batch:g(r,'batch'),joined:nd(g(r,'joined')),ended:nd(g(r,'ended')),status:/lulus|keluar|nonaktif|selesai|berhenti/i.test(g(r,'status'))?'Nonaktif':'Aktif',note:g(r,'note')})).filter(x=>x.nis||x.name)}
+ return data.map(r=>({nis:g(r,'nis').replace(/[\/\s]/g,''),name:g(r,'name'),gender:/^p|perempuan|wanita/i.test(g(r,'gender'))?'P':'L',cls:g(r,'cls'),batch:g(r,'batch'),hasBatchColumn:c.batch>=0,joined:nd(g(r,'joined')),ended:nd(g(r,'ended')),status:/lulus|keluar|nonaktif|selesai|berhenti/i.test(g(r,'status'))?'Nonaktif':'Aktif',note:g(r,'note')})).filter(x=>x.nis||x.name)}
 async function readPdf(file){
  if(!window.pdfjsLib)throw new Error('Pembaca PDF belum siap, muat ulang halaman');
  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -4873,7 +4873,7 @@ async function impFile(ev){
   const cm={};classesInAll('').forEach(([i,c])=>cm[String(c.name||'').trim().toLowerCase()]=i);
   const bm={};bList().forEach(([i,b])=>bm[String(b.name||'').trim().toLowerCase()]=i);
   for(const x of nw){let cid=cm[x.cls.toLowerCase()];if(!cid&&x.cls){cid='c'+Date.now()+Math.random().toString(36).slice(2,5);await db.collection('classes').doc(cid).set({name:x.cls,active:true});cm[x.cls.toLowerCase()]=cid}x.cid=cid||'';let bid=bm[x.batch.toLowerCase()];if(!bid&&x.batch){bid='b'+Date.now()+Math.random().toString(36).slice(2,6);const batchDoc={name:x.batch,active:true};await db.collection('batches').doc(bid).set(batchDoc);bm[x.batch.toLowerCase()]=bid;S.batches[bid]=batchDoc}x.bid=bid||''}
-  await Promise.all(nw.map(x=>db.collection('students').doc(x.nis).set({name:x.name,gender:x.gender,joined:x.joined||today(),ended:x.ended,classId:x.cid,batchId:x.bid,status:x.status,note:x.note})));
+  await Promise.all(nw.map(x=>db.collection('students').doc(x.nis).set({name:x.name,gender:x.gender,joined:x.joined||today(),ended:x.ended,classId:x.cid,...(x.hasBatchColumn?{batchId:x.bid}:{}),status:x.status,note:x.note})));
   await log('import',nw.length+' siswa diimpor dari '+file.name);dirty=false;toast(nw.length+' siswa berhasil diimpor.')
  }catch(e){toast('Gagal membaca file: '+(e.message||e.code||e))}}
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
