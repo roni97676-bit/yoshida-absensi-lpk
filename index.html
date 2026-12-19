@@ -4981,7 +4981,7 @@ function deactivateExpiredClasses(){
 const ckey=id=>{const c=S.classes[id];return c?(noB(c)?'zzzz':bName(c.batchId))+'|'+c.name:'zzzz'};
 const bOpts=(sel,all)=>(all?`<option value=''>${all}</option>`:'')+bListActive().map(([i,b])=>`<option value='${i}' ${i===sel?'selected':''}>${esc(b.name)}</option>`).join('')+(hasNone()?`<option value='_none' ${sel==='_none'?'selected':''}>Tanpa batch</option>`:'');
 const cOpts=(bid,sel,all)=>(all?`<option value=''>${all}</option>`:'')+classesIn(bid).map(([i,c])=>`<option value='${i}' ${i===sel?'selected':''}>${esc(c.name)}</option>`).join('');
-const scopeS=(bid,cid)=>Object.entries(S.students||{}).filter(([,s])=>{if(cid)return s.classId===cid&&classIsActive(S.classes[s.classId]);if(bid&&bid!=='_none'&&S.batches?.[bid]?.active===false)return studentBatchId(s)===bid;if(bid==='_none')return !studentBatchId(s)&&classIsActive(S.classes[s.classId]);return classIsActive(S.classes[s.classId])&&(!bid||studentBatchId(s)===bid)});
+const scopeS=(bid,cid)=>Object.entries(S.students||{}).filter(([,s])=>{if(cid)return s.classId===cid&&classIsActive(S.classes[s.classId]);if(bid&&bid!=='_none'&&S.batches?.[bid]?.active===false)return studentBatchId(s)===bid;if(bid==='_none')return !studentBatchId(s)&&classIsActive(S.classes[s.classId]);return classIsActive(S.classes[s.classId])&&S.batches?.[studentBatchId(s)]?.active!==false&&(!bid||studentBatchId(s)===bid)});
 const clsB=id=>{const c=S.classes[id];return c?c.name+(noB(c)?'':' ('+bName(c.batchId)+')'):'-'};
 const fm=v=>v===null||v===undefined?'–':String(v).replace('.',',');
 const byName=(a,b)=>a[1].name.localeCompare(b[1].name);
