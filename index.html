@@ -3766,6 +3766,23 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 .yg-recap-discipline{background:linear-gradient(145deg,#3b2b67 0%,#4b3679 100%)!important;color:#fff!important}
 .yg-recap-discipline small,.yg-recap-discipline b{color:#fff!important}
 </style>
+<style id="yg-recap-summary-contrast-fix">
+/* Pastikan teks pada kartu disiplin tetap terbaca di atas latar ungu. */
+#app main#main .yg-recap-summary-card.yg-recap-discipline,
+#app main#main .yg-recap-summary-card.yg-recap-discipline small,
+#app main#main .yg-recap-summary-card.yg-recap-discipline b{
+ color:#fff!important;
+}
+#app main#main .yg-recap-summary-card.yg-recap-discipline{
+ background:linear-gradient(145deg,#49377d 0%,#39275f 100%)!important;
+}
+#app main#main .yg-recap-summary-card.yg-recap-discipline small{
+ font-weight:800!important;
+}
+#app main#main .yg-recap-summary-card.yg-recap-discipline b{
+ font-weight:900!important;
+}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
