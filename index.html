@@ -6268,12 +6268,14 @@ function monitorLulusanPenempatan(m){
   const filterLabel='Filter: '+(batch==='semua'?'Semua Batch':(bName(batch)||batch))+(q?' | Pencarian: '+q:'');
   d.text(filterLabel,10,25);d.text('Jumlah data: '+filtered.length+' dari '+rows.length+' siswa',10,30);
   const head=['NIS','Nama','Batch',...fields.map(x=>x[0])];
-  const body=filtered.map(([n,s])=>{const t=data(s);return [n,s.name||'-',bName(studentBatchId(s))||'-',...fields.map(x=>show(t,x[1]))]});
+  const body=filtered.map(([n,s])=>{const t=data(s);return [n,s.name||'-',bName(studentBatchId(s))||'-',...fields.map(x=>{const v=show(t,x[1]);return x[1]==='departureCompleted'?(v==='√'?'SELESAI':v):v})]});
+  const centered={0:{cellWidth:17,halign:'center'},2:{cellWidth:15,halign:'center'}};
+  fields.forEach((_,idx)=>{centered[idx+3]={halign:'center'}});
   d.autoTable({startY:35,head:[head],body,theme:'grid',margin:{left:8,right:8,top:10,bottom:13},
-   styles:{font:'helvetica',fontSize:6.2,cellPadding:1.25,overflow:'linebreak',valign:'middle',textColor:[35,45,55],lineColor:[210,220,230],lineWidth:.12},
+   styles:{font:'helvetica',fontSize:6.2,cellPadding:1.35,overflow:'linebreak',valign:'middle',halign:'center',textColor:[35,45,55],lineColor:[155,170,185],lineWidth:.18},
    headStyles:{fillColor:[41,75,107],textColor:[255,255,255],fontStyle:'bold',fontSize:6.2,halign:'center'},
-   alternateRowStyles:{fillColor:[242,246,250]},
-   columnStyles:{0:{cellWidth:17},1:{cellWidth:34,halign:'left'},2:{cellWidth:15}},
+   columnStyles:{...centered,1:{cellWidth:34,halign:'left'}},
+   didParseCell:(ctx)=>{if(ctx.section==='body'){const even=ctx.row.index%2===0;ctx.cell.styles.fillColor=even?[255,224,128]:[126,198,245];ctx.cell.styles.textColor=even?[55,42,12]:[12,43,68];if(ctx.column.index!==1)ctx.cell.styles.halign='center';else ctx.cell.styles.halign='left'}},
    didDrawPage:()=>{d.setFont('helvetica','normal');d.setFontSize(7);d.setTextColor(110,120,130);d.text('Dicetak '+printed,8,H-5);d.text('Halaman '+d.internal.getNumberOfPages(),W-8,H-5,{align:'right'})}
   });
   dl.save({filename:'Monitoring-Lulusan-Penempatan-'+today()+'.pdf',data:d.output('arraybuffer')}).then(()=>log('lulusan','Unduh PDF monitoring ('+filtered.length+' data)')).catch(()=>toast('Gagal mengunduh PDF.'));
