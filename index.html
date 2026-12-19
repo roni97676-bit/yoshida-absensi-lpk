@@ -4842,7 +4842,7 @@ function parseStudents(rows){
  const hi=rows.slice(0,15).findIndex(r=>r.some(c=>/\bnis\b|no\.? ?induk/i.test(c))&&r.some(c=>/nama/i.test(c)));
  let c,data;
  if(hi>=0){c=mapCols(rows[hi]);data=rows.slice(hi+1)}
- else{c={nis:0,name:1,gender:2,cls:3,batch:-1,joined:4,ended:5,status:6,note:7};if(rows.some(r=>r.length>=9)){c={nis:0,name:1,gender:2,cls:3,batch:4,joined:5,ended:6,status:7,note:8}}data=rows.map(r=>/^\d{1,3}\.?$/.test(r[0]||'')&&r.length>2?r.slice(1):r)}
+ else{c={nis:0,name:1,gender:2,cls:3,batch:-1,joined:4,ended:5,status:6,note:7};if(rows.some(r=>r.length>=9)){c={nis:0,name:1,gender:2,cls:3,batch:4,joined:5,ended:6,status:7,note:8}}data=rows}
  if(c.nis<0||c.name<0)return [];
  const g=(r,k)=>c[k]>=0?String(r[c[k]]??'').trim():'';
  return data.map(r=>({nis:g(r,'nis').replace(/[\/\s]/g,''),name:g(r,'name'),gender:/^p|perempuan|wanita/i.test(g(r,'gender'))?'P':'L',cls:g(r,'cls'),batch:g(r,'batch'),hasBatchColumn:c.batch>=0,joined:nd(g(r,'joined')),ended:nd(g(r,'ended')),status:/lulus|keluar|nonaktif|selesai|berhenti/i.test(g(r,'status'))?'Nonaktif':'Aktif',note:g(r,'note')})).filter(x=>x.nis||x.name)}
