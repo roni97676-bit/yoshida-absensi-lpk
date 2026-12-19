@@ -3962,7 +3962,7 @@ function csv(name,rows){if(!dl){toast("Unduh tidak tersedia.");return}dl.save({f
 function siswa(m){
   const e=editNis?S.students[editNis]||{}:null,f=window._sf||"",fb=window._sfBatch||"",fc=window._sfClass||"";
   const classesForBatch=classesIn(fb);
-  const list=Object.entries(S.students).filter(([n,s])=>(!f||(n+" "+s.name).toLowerCase().includes(f.toLowerCase()))&&(!fb||(S.classes[s.classId]?.batchId===fb))&&(!fc||s.classId===fc)).sort((a,b)=>a[0].localeCompare(b[0]));
+  const list=Object.entries(S.students).filter(([n,s])=>(!f||(n+" "+s.name).toLowerCase().includes(f.toLowerCase()))&&(!fb||(studentBatchId(s)===fb))&&(!fc||s.classId===fc)).sort((a,b)=>a[0].localeCompare(b[0]));
   m.innerHTML=`${ph('Database Siswa')}<div class="card"><div class="row"><input id="sf" placeholder="Cari NIS / nama" value="${esc(f)}"><select id="sfb"><option value="">Semua Batch</option>${Object.entries(S.batches).map(([id,b])=>`<option value="${esc(id)}" ${fb===id?'selected':''}>${esc(b.name||b.label||id)}</option>`).join('')}</select><select id="sfc"><option value="">Semua Kelas</option>${classesForBatch.map(([id,c])=>`<option value="${esc(id)}" ${fc===id?'selected':''}>${esc(c.name)}</option>`).join('')}</select><button class="b" id="add">+ Tambah siswa</button><label class="g" style="padding:7px 12px;border-radius:8px;border:1px solid var(--bd);cursor:pointer">Import Excel / PDF / CSV<input type="file" id="imp" accept=".xlsx,.xls,.csv,.pdf" hidden></label>${can("export")?'<button class="g" id="ex">Export CSV</button>':""}</div>
   ${!e?`<div class="card" style="margin-top:12px"><b>Ubah tanggal massal</b><div class="row yg-bulk-date-row"><label>Periode mulai baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="bulkJoined"></label><label>Tanggal selesai baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="bulkEnded"></label><button class="b" id="bulkDates" ${(!fb&&!fc)?'disabled':''}>Terapkan ke ${list.length} siswa</button></div></div>`:''}
   ${e?`<div class="card"><div class="row fm"><label>NIS<input id="fn" value="${esc(editNis==="_new"?"":editNis)}" ${editNis!=="_new"?"disabled":""}></label><label>Nama lengkap<input id="fm" value="${esc(e.name)}"></label><label>Jenis kelamin<select id="fj"><option>L</option><option ${e.gender==="P"?"selected":""}>P</option></select></label><label>Periode (mulai)<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="fi" value="${e.joined||today()}"></label><label>Selesai<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="fo" value="${e.ended||""}"></label><label>Kelas<select id="fc">${[...classesIn(''),...(e.classId&&S.classes[e.classId]&&!classIsActive(S.classes[e.classId])?[[e.classId,S.classes[e.classId]]]:[])].map(([i,c])=>`<option value="${i}" ${e.classId===i?"selected":""}>${esc(c.name)}${classIsActive(c)?'':' (Nonaktif)'}${noB(c)?'':' ('+esc(bName(c.batchId))+')'}</option>`).join('')}</select></label><label>Status<select id="fs"><option>Aktif</option><option ${e.status==="Nonaktif"?"selected":""}>Nonaktif</option></select></label><label>Keterangan<input id="fk" value="${esc(e.note)}"></label><button class="b" id="fv">Simpan</button><button class="g" id="fx">Batal</button></div></div>`:""}
@@ -4957,6 +4957,7 @@ const secsFor=(n,s,a,pre)=>{
 const NAT=(a,b)=>String(a).localeCompare(String(b),'id',{numeric:true});
 const bList=()=>Object.entries(S.batches||{}).sort((a,b)=>NAT(a[1].name,b[1].name));
 const bName=id=>S.batches?.[id]?.name||'Tanpa batch';
+const studentBatchId=s=>s?.batchId||S.classes?.[s?.classId]?.batchId||'';
 const noB=c=>!(c.batchId&&S.batches?.[c.batchId]);
 const classPeriodEnded=c=>{const end=String(c?.endDate||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(end)&&end<today()};
 const classIsActive=c=>!!c&&c.active!==false&&!classPeriodEnded(c);
@@ -4980,7 +4981,7 @@ function deactivateExpiredClasses(){
 const ckey=id=>{const c=S.classes[id];return c?(noB(c)?'zzzz':bName(c.batchId))+'|'+c.name:'zzzz'};
 const bOpts=(sel,all)=>(all?`<option value=''>${all}</option>`:'')+bListActive().map(([i,b])=>`<option value='${i}' ${i===sel?'selected':''}>${esc(b.name)}</option>`).join('')+(hasNone()?`<option value='_none' ${sel==='_none'?'selected':''}>Tanpa batch</option>`:'');
 const cOpts=(bid,sel,all)=>(all?`<option value=''>${all}</option>`:'')+classesIn(bid).map(([i,c])=>`<option value='${i}' ${i===sel?'selected':''}>${esc(c.name)}</option>`).join('');
-const scopeS=(bid,cid)=>{const ids=new Set(classesIn(bid).map(x=>x[0]));return Object.entries(S.students).filter(([,s])=>ids.has(s.classId)&&(!cid||s.classId===cid))};
+const scopeS=(bid,cid)=>Object.entries(S.students||{}).filter(([,s])=>{if(cid)return s.classId===cid&&classIsActive(S.classes[s.classId]);if(bid&&bid!=='_none'&&S.batches?.[bid]?.active===false)return studentBatchId(s)===bid;if(bid==='_none')return !studentBatchId(s)&&classIsActive(S.classes[s.classId]);return classIsActive(S.classes[s.classId])&&(!bid||studentBatchId(s)===bid)});
 const clsB=id=>{const c=S.classes[id];return c?c.name+(noB(c)?'':' ('+bName(c.batchId)+')'):'-'};
 const fm=v=>v===null||v===undefined?'–':String(v).replace('.',',');
 const byName=(a,b)=>a[1].name.localeCompare(b[1].name);
@@ -6036,14 +6037,14 @@ function mon3(m){
  const assignedClasses=restrictedViewer?Object.entries(S.classes).filter(([,c])=>classIsActive(c)&&senseiAssignedToClass(c)):[];
  const assignedClassIds=new Set(assignedClasses.map(([id])=>id));
  const assignedBatchIds=new Set(assignedClasses.map(([,c])=>c.batchId).filter(Boolean));
- const monitorBatches=restrictedViewer?bListActive().filter(([id])=>assignedBatchIds.has(id)):bListActive();
+ const monitorBatches=restrictedViewer?bListActive().filter(([id])=>assignedBatchIds.has(id)):bList();
  const monitorHasNoBatch=restrictedViewer?assignedClasses.some(([,c])=>noB(c)):hasNone();
  const monitorClassesIn=bid=>classesIn(bid).filter(([id])=>!restrictedViewer||assignedClassIds.has(id));
  const monitorBOpts=(sel,all)=>(all?`<option value=''>${all}</option>`:'')+monitorBatches.map(([id,b])=>`<option value='${id}' ${id===sel?'selected':''}>${esc(b.name)}</option>`).join('')+(monitorHasNoBatch?`<option value='_none' ${sel==='_none'?'selected':''}>Tanpa batch</option>`:'');
  const monitorCOpts=(bid,sel,all)=>(all?`<option value=''>${all}</option>`:'')+monitorClassesIn(bid).map(([id,c])=>`<option value='${id}' ${id===sel?'selected':''}>${esc(c.name)}</option>`).join('');
  if(M.b&&M.b!=='_none'&&!monitorBatches.some(([id])=>id===M.b))M.b='';if(M.b==='_none'&&!monitorHasNoBatch)M.b='';if(M.c&&!monitorClassesIn(M.b).some(([id])=>id===M.c))M.c='';
  const {r:rng,label:pl_}=perRange(M.p);
- const sel=window._mset=window._mset||{};Object.keys(sel).forEach(k=>{const student=S.students[k];if(!student||!canViewStudentRecord(student)||!classIsActive(S.classes[student.classId]))delete sel[k]});
+ const sel=window._mset=window._mset||{};Object.keys(sel).forEach(k=>{const student=S.students[k],isAlumniBatch=M.b&&M.b!=='_none'&&S.batches?.[M.b]?.active===false&&studentBatchId(student)===M.b;if(!student||!canViewStudentRecord(student)||(!classIsActive(S.classes[student.classId])&&!isAlumniBatch))delete sel[k]});
  const q=String(M.q||'').toLowerCase().trim().replace(/[^\p{L}\p{N}\s@._'-]/gu,' ').replace(/\s+/g,' ').trim();
  const fl=scopeS(M.b,M.c).filter(([n,s])=>canViewStudentRecord(s)&&(!q||(n+' '+s.name).toLowerCase().includes(q))).sort((a,b)=>NAT(ckey(a[1].classId),ckey(b[1].classId))||byName(a,b));
  const pageSize=50;
@@ -6062,7 +6063,8 @@ function mon3(m){
  const pageStart=M.page*pageSize;
  const sourceStudents=S.students;
  if(!pageClassIds.length){
-  M.serverRows=[];M.serverTotal=0;M.serverSource=sourceStudents;
+  const localAlumniBatch=!!(M.b&&M.b!=='_none'&&S.batches?.[M.b]?.active===false);
+  M.serverRows=localAlumniBatch?fl.slice(pageStart,pageStart+pageSize):[];M.serverTotal=localAlumniBatch?fl.length:0;M.serverSource=sourceStudents;
   M.serverLoadedKey=serverKey;M.serverLoadingKey='';M.serverError='';
  }else if((M.serverLoadedKey!==serverKey||M.serverSource!==sourceStudents)&&M.serverLoadingKey!==serverKey){
   M.serverLoadingKey=serverKey;M.serverRequestSource=sourceStudents;M.serverError='';
