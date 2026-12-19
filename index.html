@@ -5061,7 +5061,7 @@ function deactivateExpiredClasses(){
 const ckey=id=>{const c=S.classes[id];return c?(noB(c)?'zzzz':bName(c.batchId))+'|'+c.name:'zzzz'};
 const bOpts=(sel,all)=>(all?`<option value=''>${all}</option>`:'')+bListActive().map(([i,b])=>`<option value='${i}' ${i===sel?'selected':''}>${esc(b.name)}</option>`).join('')+(hasNone()?`<option value='_none' ${sel==='_none'?'selected':''}>Tanpa batch</option>`:'');
 const cOpts=(bid,sel,all)=>(all?`<option value=''>${all}</option>`:'')+classesIn(bid).map(([i,c])=>`<option value='${i}' ${i===sel?'selected':''}>${esc(c.name)}</option>`).join('');
-const scopeS=(bid,cid)=>Object.entries(S.students||{}).filter(([,s])=>{const sid=studentBatchId(s),cls=S.classes?.[s.classId];if(cid)return s.classId===cid&&classIsActive(cls);if(bid==='_none')return !sid&&(!s.classId||classIsActive(cls));if(bid)return sid===bid;return sid?S.batches?.[sid]?.active!==false:(!s.classId||classIsActive(cls))});
+const scopeS=(bid,cid)=>Object.entries(S.students||{}).filter(([,s])=>{const cls=S.classes?.[s.classId],sid=studentBatchId(s);if(!classIsActive(cls))return false;if(cid)return s.classId===cid;if(bid==='_none')return !sid;if(bid)return sid===bid&&S.batches?.[bid]?.active!==false;return !sid||S.batches?.[sid]?.active!==false});
 const clsB=id=>{const c=S.classes[id];return c?c.name+(noB(c)?'':' ('+bName(c.batchId)+')'):'-'};
 const fm=v=>v===null||v===undefined?'–':String(v).replace('.',',');
 const byName=(a,b)=>a[1].name.localeCompare(b[1].name);
