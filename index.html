@@ -6223,11 +6223,32 @@ function monitorLulusanPenempatan(m){
  const show=(t,k)=>k==='departureCompleted'?(t[k]===true?'√':t[k]===false?'Belum selesai':'Belum diisi'):(t[k]||'—');
  m.innerHTML=ph('Monitoring Lulusan & Penempatan')+
  '<div class="grid"><div class="stat"><b>'+rows.length+'</b><span>Total siswa</span></div><div class="stat"><b>'+completed+'</b><span>Tahapan keberangkatan selesai</span></div><div class="stat"><b>'+withCountry+'</b><span>Negara tujuan terisi</span></div><div class="stat"><b>'+withAgency+'</b><span>Lembaga/jalur terisi</span></div><div class="stat"><b>'+withStatus+'</b><span>Status saat ini terisi</span></div></div>'+
- '<div class="card yg-grad-card"><div class="row yg-grad-toolbar"><input id="gradQ" placeholder="Cari NIS, nama, bidang, negara, lembaga" value="'+esc(q)+'"><select id="gradBatch"><option value="semua">Semua batch</option>'+batchOptions+'</select><button class="g" id="gradExport">Export CSV</button></div><p class="mu">Menampilkan '+filtered.length+' dari '+rows.length+' data. Kolom mengikuti tujuh kategori pada file monitoring.</p><div class="tw"><table class="yg-grad-table"><tr><th>NIS</th><th>Nama</th><th>Batch</th>'+fields.map(x=>'<th>'+esc(x[0])+'</th>').join('')+'<th>Aksi</th></tr>'+
+ '<div class="card yg-grad-card"><div class="row yg-grad-toolbar"><input id="gradQ" placeholder="Cari NIS, nama, bidang, negara, lembaga" value="'+esc(q)+'"><select id="gradBatch"><option value="semua">Semua batch</option>'+batchOptions+'</select><button class="g" id="gradExport">Export PDF</button></div><p class="mu">Menampilkan '+filtered.length+' dari '+rows.length+' data. Kolom mengikuti tujuh kategori pada file monitoring.</p><div class="tw"><table class="yg-grad-table"><tr><th>NIS</th><th>Nama</th><th>Batch</th>'+fields.map(x=>'<th>'+esc(x[0])+'</th>').join('')+'<th>Aksi</th></tr>'+
  filtered.map(([nis,s])=>{const t=data(s);return '<tr><td>'+esc(nis)+'</td><td>'+esc(s.name||'-')+'</td><td>'+esc(bName(studentBatchId(s))||'-')+'</td>'+fields.map(x=>'<td>'+esc(show(t,x[1]))+'</td>').join('')+'<td><button class="g" data-grad="'+esc(nis)+'">'+(editable?'Kelola':'Lihat')+'</button></td></tr>'}).join('')+'</table></div></div>';
  $('#gradQ').oninput=e=>{window._gradQ=e.target.value;clearTimeout(window._gradTimer);window._gradTimer=setTimeout(()=>render(),200)};
  $('#gradBatch').onchange=e=>{window._gradBatch=e.target.value;render()};
- $('#gradExport').onclick=()=>csv('monitoring-lulusan-penempatan.csv',[['NIS','Nama','Batch',...fields.map(x=>x[0])],...filtered.map(([n,s])=>{const t=data(s);return [n,s.name,bName(studentBatchId(s)),...fields.map(x=>show(t,x[1]))]})]);
+ $('#gradExport').onclick=()=>{
+  if(!window.jspdf||!window.jspdf.jsPDF||!dl||!window.jspdf.jsPDF.API.autoTable){toast('Fitur PDF belum siap. Muat ulang halaman lalu coba lagi.');return}
+  const d=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  const W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight();
+  const printed=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Tokyo',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+  d.setFont('helvetica','bold');d.setFontSize(15);d.setTextColor(30,79,163);
+  d.text('LPK YOSHIDA GAKKOU',10,12);
+  d.setFontSize(11);d.text('MONITORING LULUSAN & PENEMPATAN',10,19);
+  d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(80,90,100);
+  const filterLabel='Filter: '+(batch==='semua'?'Semua Batch':(bName(batch)||batch))+(q?' | Pencarian: '+q:'');
+  d.text(filterLabel,10,25);d.text('Jumlah data: '+filtered.length+' dari '+rows.length+' siswa',10,30);
+  const head=['NIS','Nama','Batch',...fields.map(x=>x[0])];
+  const body=filtered.map(([n,s])=>{const t=data(s);return [n,s.name||'-',bName(studentBatchId(s))||'-',...fields.map(x=>show(t,x[1]))]});
+  d.autoTable({startY:35,head:[head],body,theme:'grid',margin:{left:8,right:8,top:10,bottom:13},
+   styles:{font:'helvetica',fontSize:6.2,cellPadding:1.25,overflow:'linebreak',valign:'middle',textColor:[35,45,55],lineColor:[210,220,230],lineWidth:.12},
+   headStyles:{fillColor:[41,75,107],textColor:[255,255,255],fontStyle:'bold',fontSize:6.2,halign:'center'},
+   alternateRowStyles:{fillColor:[242,246,250]},
+   columnStyles:{0:{cellWidth:17},1:{cellWidth:34,halign:'left'},2:{cellWidth:15}},
+   didDrawPage:()=>{d.setFont('helvetica','normal');d.setFontSize(7);d.setTextColor(110,120,130);d.text('Dicetak '+printed,8,H-5);d.text('Halaman '+d.internal.getNumberOfPages(),W-8,H-5,{align:'right'})}
+  });
+  dl.save({filename:'Monitoring-Lulusan-Penempatan-'+today()+'.pdf',data:d.output('arraybuffer')}).then(()=>log('lulusan','Unduh PDF monitoring ('+filtered.length+' data)')).catch(()=>toast('Gagal mengunduh PDF.'));
+ };
  m.querySelectorAll('[data-grad]').forEach(b=>b.onclick=()=>editGraduate(b.dataset.grad));
  function editGraduate(nis){
   const s=S.students[nis],t=data(s),canEdit=editable;
