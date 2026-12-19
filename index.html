@@ -3894,7 +3894,7 @@ function render(){
   if(me&&S.users[me.email])me={...S.users[me.email],email:me.email,phone:S.users[me.email].phone||me.phone};
   if(!me)return loginView();if(me.mustChange||window._cpw)return pwView();
   const allTabs=[["dash","Dashboard"],["abs","Absensi Harian"],["nilai","Penilaian"],["nilaiHistory","Riwayat Penilaian","rekap"],["mon","Monitoring","rekap"],["rekap","Rekap Laporan","rekap"],["send","Pengiriman Laporan","master"],["siswa","Data Siswa","siswa"],["lulusan","Monitoring Lulusan & Penempatan","siswa"],["kelas","Data Kelas & Batch","siswa"],["sensei","Sensei & Akses","admin"],["log","Riwayat Perubahan","admin"]];
-  const pengawasViews=["dash","mon","rekap","nilaiHistory"];
+  const pengawasViews=["dash","mon","rekap","nilaiHistory","lulusan"];
   const tabs=allTabs.filter(t=>(!t[2]||(t[2]==="admin"||t[2]==="master"?isMaster():can(t[2])))&&(!isPengawas()||pengawasViews.includes(t[0])));
   if(isPengawas()&&!pengawasViews.includes(view))view="dash";
   if(!tabs.find(t=>t[0]===view))view=isPengawas()?"dash":"abs";
