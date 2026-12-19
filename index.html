@@ -3931,7 +3931,7 @@ function render(){
   desktopNav.setAttribute('aria-label','Navigasi utama');
   const navRows=[
     {label:'AKTIVITAS',ids:['dash','abs','nilai','nilaiHistory','mon','rekap']},
-    {label:'PENGELOLAAN',ids:['siswa','kelas','send','sensei','log']}
+    {label:'PENGELOLAAN',ids:['siswa','lulusan','kelas','send','sensei','log']}
   ].map(group=>({...group,items:group.ids.map(id=>tabs.find(t=>t[0]===id)).filter(Boolean)})).filter(group=>group.items.length);
   desktopNav.innerHTML=navRows.map(group=>`<section class="yg-desktop-nav-row"><div class="yg-desktop-nav-label">${group.label}</div><div class="yg-desktop-nav-items">${group.items.map(t=>`<button type="button" class="yg-desktop-nav-item ${view===t[0]?'on':''}" data-nav-view="${t[0]}" aria-current="${view===t[0]?'page':'false'}"><span>${IC[t[0]]||IC.file}</span><b>${t[0]==='dash'?'Dashboard':t[1]}</b></button>`).join('')}</div></section>`).join('');
   if(isMaster()||isPengawas()){
