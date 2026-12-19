@@ -3609,6 +3609,25 @@ html body #root #app .yg-mobile-menu-backdrop.open{
   grid-template-columns:minmax(0,1fr);
  }
 }
+
+/* Perapian form Monitoring Lulusan & Penempatan */
+.ov:has(.yg-grad-editor){align-items:flex-start!important;overflow-y:auto!important;padding:24px 16px!important}
+.ov:has(.yg-grad-editor) .md{width:min(760px,100%)!important;max-width:760px!important;max-height:none!important;margin:auto!important;padding:24px!important;box-sizing:border-box!important}
+.ov:has(.yg-grad-editor) .md>div{min-width:0!important}
+.yg-grad-editor{display:flex!important;flex-direction:column!important;gap:12px!important;min-width:0!important}
+.yg-grad-editor>p{margin:0 0 4px!important}
+.yg-grad-editor>label{display:grid!important;grid-template-columns:minmax(180px, .8fr) minmax(0,1.2fr)!important;align-items:center!important;gap:12px!important;width:100%!important;margin:0!important;font-size:14px!important;line-height:1.4!important;min-width:0!important}
+.yg-grad-editor>label select,.yg-grad-editor>label input:not([type=checkbox]),.yg-grad-editor>label textarea{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+.yg-grad-editor>label textarea{min-height:92px!important;resize:vertical!important}
+.yg-grad-editor>label:has(input[type=checkbox]){display:flex!important;gap:10px!important;justify-content:flex-start!important;align-items:center!important;padding:3px 0!important}
+.yg-grad-editor>label input[type=checkbox]{width:17px!important;height:17px!important;flex:0 0 17px!important;margin:0!important}
+.yg-grad-editor>hr{width:100%!important;margin:5px 0!important;border:0!important;border-top:1px solid var(--bd)!important}
+.yg-grad-editor>strong,.yg-grad-editor>b{display:block!important;margin-top:2px!important}
+@media(max-width:600px){
+ .ov:has(.yg-grad-editor){padding:10px!important}
+ .ov:has(.yg-grad-editor) .md{padding:16px!important;width:100%!important}
+ .yg-grad-editor>label{grid-template-columns:1fr!important;gap:5px!important}
+}
 </style>
 
 <style id="mobile-navigation-layout-hotfix">
