@@ -3611,7 +3611,14 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 }
 
 /* Perapian form Monitoring Lulusan & Penempatan */
-.ov:has(.yg-multi details{position:relative}.yg-multi summary{cursor:pointer;list-style:none;padding:10px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg)}.yg-multi summary::-webkit-details-marker{display:none}.yg-multi-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border:1px solid var(--bd);border-radius:8px;margin-top:4px;background:var(--bg)}.yg-multi-options label{display:flex;align-items:center;gap:7px;font-weight:400}.yg-multi-options input{width:auto;margin:0}.yg-grad-editor){align-items:flex-start!important;overflow-y:auto!important;padding:24px 16px!important}
+.ov:has(.yg-grad-editor){align-items:flex-start!important;overflow-y:auto!important;padding:24px 16px!important}
+.yg-multi{width:100%;min-width:0}
+.yg-multi details{position:relative;width:100%}
+.yg-multi summary{display:block;cursor:pointer;list-style:none;padding:10px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);line-height:1.4}
+.yg-multi summary::-webkit-details-marker{display:none}
+.yg-multi-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;padding:12px;border:1px solid var(--bd);border-radius:8px;margin-top:6px;background:var(--bg);max-height:190px;overflow-y:auto}
+.yg-multi-options label{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;margin:0!important;font-size:14px!important;line-height:1.4!important;white-space:normal!important}
+.yg-multi-options input{width:17px!important;height:17px!important;flex:0 0 17px!important;margin:0!important}
 .ov:has(.yg-grad-editor) .md{width:min(760px,100%)!important;max-width:760px!important;max-height:none!important;margin:auto!important;padding:24px!important;box-sizing:border-box!important}
 .ov:has(.yg-grad-editor) .md>div{min-width:0!important}
 .yg-grad-editor{display:flex!important;flex-direction:column!important;gap:12px!important;min-width:0!important}
