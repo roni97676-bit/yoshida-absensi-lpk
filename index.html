@@ -3635,6 +3635,29 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  .ov:has(.yg-grad-editor) .md{padding:16px!important;width:100%!important}
  .yg-grad-editor>label{grid-template-columns:1fr!important;gap:5px!important}
 }
+
+/* Monitoring lulusan — penyempurnaan tampilan */
+.yg-grad-card{min-width:0}
+.yg-grad-toolbar{display:grid;grid-template-columns:minmax(240px,1fr) minmax(150px,220px) auto;gap:10px;align-items:center}
+.yg-grad-toolbar #gradQ,.yg-grad-toolbar #gradBatch{width:100%;min-width:0;min-height:40px}
+.yg-grad-toolbar #gradExport{min-height:40px;white-space:nowrap}
+.yg-grad-table th{position:sticky;top:0;z-index:2}
+.yg-grad-table td:last-child{text-align:center}
+.yg-grad-table td:last-child button{min-width:76px;min-height:34px;white-space:nowrap}
+.yg-grad-table td{vertical-align:middle}
+@media(max-width:760px){
+ .yg-grad-toolbar{grid-template-columns:minmax(0,1fr) minmax(120px,.65fr)}
+ .yg-grad-toolbar #gradExport{grid-column:1/-1;width:100%}
+ .yg-grad-card{padding:12px}
+ .yg-grad-table{min-width:980px}
+ .yg-grad-table th,.yg-grad-table td{padding:10px 8px;font-size:12px}
+ .yg-grad-table th{top:0}
+}
+@media(max-width:420px){
+ .yg-grad-toolbar{grid-template-columns:1fr}
+ .yg-grad-toolbar #gradExport{grid-column:auto}
+}
+
 </style>
 
 <style id="mobile-navigation-layout-hotfix">
@@ -6197,10 +6220,10 @@ function monitorLulusanPenempatan(m){
  const count=fn=>rows.filter(([n,s])=>fn(data(s))).length;
  const completed=count(t=>t.departureCompleted===true),withCountry=count(t=>!!t.destinationCountry),withAgency=count(t=>!!t.placementAgency),withStatus=count(t=>!!t.currentStatus);
  const fields=[['Sertifikasi Bahasa Jepang','qualification'],['Bidang SSW','field'],['Tahapan Keberangkatan Selesai','departureCompleted'],['Negara Tujuan','destinationCountry'],['Lembaga / Jalur Penempatan','placementAgency'],['Program Penempatan','program'],['Status Saat Ini','currentStatus']];
- const show=(t,k)=>k==='departureCompleted'?(t[k]===true?'√':t[k]===false?'Belum selesai':'Belum diisi'):t[k]||'';
+ const show=(t,k)=>k==='departureCompleted'?(t[k]===true?'√':t[k]===false?'Belum selesai':'Belum diisi'):(t[k]||'—');
  m.innerHTML=ph('Monitoring Lulusan & Penempatan')+
  '<div class="grid"><div class="stat"><b>'+rows.length+'</b><span>Total siswa</span></div><div class="stat"><b>'+completed+'</b><span>Tahapan keberangkatan selesai</span></div><div class="stat"><b>'+withCountry+'</b><span>Negara tujuan terisi</span></div><div class="stat"><b>'+withAgency+'</b><span>Lembaga/jalur terisi</span></div><div class="stat"><b>'+withStatus+'</b><span>Status saat ini terisi</span></div></div>'+
- '<div class="card"><div class="row"><input id="gradQ" placeholder="Cari NIS, nama, bidang, negara, lembaga" value="'+esc(q)+'"><select id="gradBatch"><option value="semua">Semua batch</option>'+batchOptions+'</select><button class="g" id="gradExport">Export CSV</button></div><p class="mu">Menampilkan '+filtered.length+' dari '+rows.length+' data. Kolom mengikuti tujuh kategori pada file monitoring.</p><div class="tw"><table class="yg-grad-table"><tr><th>NIS</th><th>Nama</th><th>Batch</th>'+fields.map(x=>'<th>'+esc(x[0])+'</th>').join('')+'<th>Aksi</th></tr>'+
+ '<div class="card yg-grad-card"><div class="row yg-grad-toolbar"><input id="gradQ" placeholder="Cari NIS, nama, bidang, negara, lembaga" value="'+esc(q)+'"><select id="gradBatch"><option value="semua">Semua batch</option>'+batchOptions+'</select><button class="g" id="gradExport">Export CSV</button></div><p class="mu">Menampilkan '+filtered.length+' dari '+rows.length+' data. Kolom mengikuti tujuh kategori pada file monitoring.</p><div class="tw"><table class="yg-grad-table"><tr><th>NIS</th><th>Nama</th><th>Batch</th>'+fields.map(x=>'<th>'+esc(x[0])+'</th>').join('')+'<th>Aksi</th></tr>'+
  filtered.map(([nis,s])=>{const t=data(s);return '<tr><td>'+esc(nis)+'</td><td>'+esc(s.name||'-')+'</td><td>'+esc(bName(studentBatchId(s))||'-')+'</td>'+fields.map(x=>'<td>'+esc(show(t,x[1]))+'</td>').join('')+'<td><button class="g" data-grad="'+esc(nis)+'">'+(editable?'Kelola':'Lihat')+'</button></td></tr>'}).join('')+'</table></div></div>';
  $('#gradQ').oninput=e=>{window._gradQ=e.target.value;clearTimeout(window._gradTimer);window._gradTimer=setTimeout(()=>render(),200)};
  $('#gradBatch').onchange=e=>{window._gradBatch=e.target.value;render()};
