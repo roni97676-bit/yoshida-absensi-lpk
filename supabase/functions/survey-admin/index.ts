@@ -73,7 +73,7 @@ Deno.serve(async req=>{
    if(!name||name.length>120)return out({error:"Nama atau judul angket wajib diisi dan maksimal 120 karakter."},400);
    if(notes.length>1000)return out({error:"Catatan angket maksimal 1000 karakter."},400);
    if(dates.error)return out({error:dates.error},400);
-   const {data:current,error:currentError}=await db.from("survey_periods").select("id,status").eq("id",id).maybeSingle();if(currentError)throw currentError;if(!current)return out({error:"Periode angket tidak ditemukan."},404);if(current.status==="closed")return out({error:"Pulihkan angket dari Arsip sebelum mengubah informasinya."},409);
+   const {data:current,error:currentError}=await db.from("survey_periods").select("id,status").eq("id",id).maybeSingle();if(currentError)throw currentError;if(!current)return out({error:"Periode angket tidak ditemukan."},404);if(current.status==="closed")return out({error:"Pulihkan angket dari Arsip sebelum mengubah informasinya."},409);if(current.status==="open"&&(!dates.starts_on||!dates.ends_on))return out({error:"Angket yang sedang berjalan harus memiliki tanggal mulai dan selesai."},400);
    const {data,error}=await db.from("survey_periods").update({name,notes:notes||null,starts_on:dates.starts_on,ends_on:dates.ends_on,updated_at:new Date().toISOString()}).eq("id",id).select("*").maybeSingle();
    if(error)throw error;if(!data)return out({error:"Periode angket tidak ditemukan."},404);return out({period:data});
   }
