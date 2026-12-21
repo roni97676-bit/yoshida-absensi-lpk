@@ -64,11 +64,8 @@ Deno.serve(async req=>{
    return out({period:data});
   }
   if(a==="period_delete"){
-   if(!master)return out({error:"Hanya Master Admin yang dapat menghapus periode."},403);
-   const id=String(b.id||"");if(!id)return out({error:"Periode wajib dipilih."},400);
-   const {data:p,error:pe}=await db.from("survey_periods").select("id").eq("id",id).maybeSingle();if(pe)throw pe;if(!p)return out({error:"Periode tidak ditemukan."},404);
-   const {error}=await db.rpc("yg_survey_delete_period",{p_period_id:id});if(error)throw error;
-   return out({success:true});
+   if(!master)return out({error:"Hanya Master Admin yang dapat mengarsipkan periode."},403);
+   return out({error:"Hapus permanen dinonaktifkan. Tutup periode untuk memindahkannya ke Arsip tanpa menghapus pertanyaan atau hasil."},409);
   }
   if(a==="period_status"){
    const id=String(b.id||""),status=String(b.status||"");if(!["draft","open","closed"].includes(status))return out({error:"Status tidak valid."},400);
