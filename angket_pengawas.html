@@ -175,7 +175,7 @@ function exportSurveyPdf(){
   const average=summaries.length
    ?(summaries.reduce((sum,item)=>sum+Number(item.average||0),0)/summaries.length).toFixed(2)
    :'0.00';
-  const doc=new PDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
+  const doc=new PDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
   const pageWidth=doc.internal.pageSize.getWidth();
   const pageHeight=doc.internal.pageSize.getHeight();
   const margin={left:14,right:14,top:16,bottom:15};
@@ -265,33 +265,32 @@ function exportSurveyPdf(){
    doc.text(clean(sensei.sensei_name||'Sensei'),margin.left,y);
    y+=4;
 
-   const body=questions.map(question=>{
+   const body=questions.map((question,index)=>{
     const reasons=Array.isArray(question.reasons)?question.reasons:[];
     const reasonText=reasons.length
-     ?reasons.map((reason,index)=>(index+1)+'. '+clean(reason)).join('\n')
+     ?reasons.map((reason,reasonIndex)=>(reasonIndex+1)+'. '+clean(reason)).join('\n')
      :'Tidak ada alasan anonim.';
-    const detail=clean(question.question_text||'Pertanyaan')+'\nAlasan anonim: '+reasonText;
-    return [
-     detail,
-     Number(question.average||0).toFixed(2),
-     String(Number(question.answer_count||0))
-    ];
+    const detail=(index+1)+'. '+clean(question.question_text||'Pertanyaan')
+     +'\nRata-rata: '+Number(question.average||0).toFixed(2)+' / 5'
+     +'  |  Jumlah jawaban: '+String(Number(question.answer_count||0))
+     +'\nAlasan anonim:\n'+reasonText;
+    return [detail];
    });
 
    if(!body.length){
-    body.push(['Belum ada jawaban untuk pertanyaan pada Sensei ini.','-','0']);
+    body.push(['Belum ada jawaban untuk pertanyaan pada Sensei ini.']);
    }
 
    doc.autoTable({
     startY:y,
     margin:{left:margin.left,right:margin.right,top:margin.top,bottom:margin.bottom},
-    head:[['Pertanyaan dan alasan anonim','Rata-rata','Jumlah jawaban']],
+    head:[['Pertanyaan, nilai, jumlah jawaban, dan alasan anonim']],
     body,
     theme:'grid',
-    styles:{font:'helvetica',fontSize:7.5,cellPadding:2.5,overflow:'linebreak',valign:'top',textColor:[41,56,70],lineColor:[220,226,232],lineWidth:.15},
+    styles:{font:'helvetica',fontSize:8.5,cellPadding:3.2,overflow:'linebreak',valign:'top',textColor:[41,56,70],lineColor:[220,226,232],lineWidth:.15},
     headStyles:{fillColor:[32,57,77],textColor:[255,255,255],fontStyle:'bold'},
     alternateRowStyles:{fillColor:[247,249,251]},
-    columnStyles:{0:{cellWidth:usableWidth-62},1:{cellWidth:31,halign:'center'},2:{cellWidth:31,halign:'center'}},
+    columnStyles:{0:{cellWidth:usableWidth}},
     rowPageBreak:'avoid',
     showHead:'everyPage'
    });
