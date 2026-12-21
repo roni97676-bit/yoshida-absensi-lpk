@@ -87,17 +87,22 @@ Deno.serve(async req=>{
   }
   if(a==="period_delete"){
    if(!master)return out({error:"Hanya Master Admin yang dapat mengarsipkan periode."},403);
-   return out({error:"Hapus permanen dinonaktifkan. Tutup periode untuk memindahkannya ke Arsip tanpa menghapus pertanyaan atau hasil."},409);
+   return out({error:"Hapus permanen dinonaktifkan. Gunakan Arsipkan untuk menyimpan pertanyaan dan hasil tanpa menghapusnya."},409);
   }
   if(a==="period_status"){
-   const id=String(b.id||""),status=String(b.status||"");if(!["draft","open","closed"].includes(status))return out({error:"Status tidak valid."},400);
+   const id=String(b.id||"").trim(),status=String(b.status||"");if(!id)return out({error:"Periode angket tidak ditemukan."},400);if(!["draft","open","finished","closed"].includes(status))return out({error:"Status tidak valid."},400);
+   const {data:current,error:currentError}=await db.from("survey_periods").select("id,status").eq("id",id).maybeSingle();if(currentError)throw currentError;if(!current)return out({error:"Periode angket tidak ditemukan."},404);
+   if(status==="finished"&&current.status!=="open")return out({error:"Angket hanya dapat ditutup saat sedang berjalan."},409);
+   if(status==="closed"&&!["draft","finished","closed"].includes(current.status))return out({error:"Tutup angket terlebih dahulu sebelum mengarsipkannya."},409);
+   if(status==="draft"&&current.status!=="closed")return out({error:"Hanya angket di Arsip yang dapat dipulihkan ke Draf."},409);
+   if(status==="open"&&!["draft","open"].includes(current.status))return out({error:"Angket hanya dapat dibuka dari Draf. Angket di Arsip perlu dipulihkan terlebih dahulu."},409);
    if(status==="open"){const {data:target,error:targetError}=await db.from("survey_periods").select("id,starts_on,ends_on").eq("id",id).maybeSingle();if(targetError)throw targetError;if(!target)return out({error:"Periode angket tidak ditemukan."},404);if(!target.starts_on||!target.ends_on)return out({error:"Tentukan tanggal mulai dan selesai sebelum membuka angket."},400);const {data,error}=await db.from("survey_periods").select("id").eq("status","open").neq("id",id).limit(1);if(error)throw error;if(data?.length)return out({error:"Masih ada periode lain yang terbuka."},409);}
    const {data,error}=await db.from("survey_periods").update({status,updated_at:new Date().toISOString()}).eq("id",id).select().single();if(error)throw error;return out({period:data});
   }
   if(a==="question_seed_defaults"){
    if(!master)return out({error:"Hanya Master Admin yang dapat memasukkan pertanyaan standar."},403);
    const period_id=String(b.period_id||"");if(!period_id)return out({error:"Periode wajib dipilih."},400);
-   const {data:p,error:pe}=await db.from("survey_periods").select("status").eq("id",period_id).maybeSingle();if(pe)throw pe;if(!p)return out({error:"Periode tidak ditemukan."},404);if(p.status==="closed")return out({error:"Periode sudah ditutup."},409);
+   const {data:p,error:pe}=await db.from("survey_periods").select("status").eq("id",period_id).maybeSingle();if(pe)throw pe;if(!p)return out({error:"Periode tidak ditemukan."},404);if(p.status==="finished"||p.status==="closed")return out({error:"Angket sudah ditutup; pertanyaan tidak dapat diubah."},409);
    const {count,error:ce}=await db.from("survey_questions").select("id",{count:"exact",head:true}).eq("period_id",period_id);if(ce)throw ce;if((count||0)>0)return out({error:"Periode ini sudah memiliki pertanyaan. Pertanyaan standar hanya dapat dimasukkan jika masih kosong."},409);
    const defaults=DEFAULT_SURVEY_QUESTIONS;
    const rows=defaults.map((question_text:string,i:number)=>({period_id,question_text,position:i+1,is_active:true,is_required:true,created_by:me.id,updated_by:me.id}));
@@ -105,20 +110,20 @@ Deno.serve(async req=>{
   }
   if(a==="question_save"){
    const id=String(b.id||""),period_id=String(b.period_id||""),question_text=String(b.question_text||"").trim();if(!period_id||!question_text)return out({error:"Pertanyaan dan periode wajib diisi."},400);
-   const {data:p,error:pe}=await db.from("survey_periods").select("status").eq("id",period_id).single();if(pe)throw pe;if(p.status==="closed")return out({error:"Periode sudah ditutup."},409);
+   const {data:p,error:pe}=await db.from("survey_periods").select("status").eq("id",period_id).single();if(pe)throw pe;if(p.status==="finished"||p.status==="closed")return out({error:"Angket sudah ditutup; pertanyaan tidak dapat diubah."},409);
    if(id){const {data,error}=await db.from("survey_questions").update({question_text,is_active:b.is_active!==false,is_required:b.is_required!==false,updated_by:me.id,updated_at:new Date().toISOString()}).eq("id",id).eq("period_id",period_id).select().single();if(error)throw error;if(!data)return out({error:"Pertanyaan tidak ditemukan pada periode tersebut."},404);return out({question:data});}
    const {data:last,error:le}=await db.from("survey_questions").select("position").eq("period_id",period_id).order("position",{ascending:false}).limit(1);if(le)throw le;
    const {data,error}=await db.from("survey_questions").insert({period_id,question_text,position:(last?.[0]?.position||0)+1,is_active:b.is_active!==false,is_required:b.is_required!==false,created_by:me.id,updated_by:me.id}).select().single();if(error)throw error;return out({question:data});
   }
   if(a==="question_delete"){
    const {data:q,error:qe}=await db.from("survey_questions").select("period_id").eq("id",b.id).single();if(qe)throw qe;
-   const {data:p,error:pe}=await db.from("survey_periods").select("status").eq("id",q.period_id).single();if(pe)throw pe;if(p.status==="closed")return out({error:"Periode sudah ditutup."},409);
+   const {data:p,error:pe}=await db.from("survey_periods").select("status").eq("id",q.period_id).single();if(pe)throw pe;if(p.status==="finished"||p.status==="closed")return out({error:"Angket sudah ditutup; pertanyaan tidak dapat diubah."},409);
    const {error}=await db.from("survey_questions").update({is_active:false,updated_by:me.id,updated_at:new Date().toISOString()}).eq("id",b.id);if(error)throw error;return out({success:true,archived:true});
   }
   if(a==="question_reorder"){
    const period_id=String(b.period_id||"");
    if(!period_id||!Array.isArray(b.ids)||b.ids.some((id:any)=>typeof id!=="string"))return out({error:"Urutan tidak valid."},400);
-   const {data:p,error:pe}=await db.from("survey_periods").select("status").eq("id",period_id).single();if(pe)throw pe;if(p.status==="closed")return out({error:"Periode sudah ditutup."},409);
+   const {data:p,error:pe}=await db.from("survey_periods").select("status").eq("id",period_id).single();if(pe)throw pe;if(p.status==="finished"||p.status==="closed")return out({error:"Angket sudah ditutup; pertanyaan tidak dapat diubah."},409);
    const {error}=await db.rpc("yg_survey_reorder_questions",{p_period_id:period_id,p_question_ids:b.ids,p_updated_by:me.id});if(error){if(error.message?.includes("INVALID_ORDER"))return out({error:"Daftar urutan pertanyaan tidak valid."},400);if(error.message?.includes("PERIOD_CLOSED"))return out({error:"Periode sudah ditutup."},409);throw error;}return out({success:true});
   }
   return out({error:"Aksi tidak dikenal."},400);
