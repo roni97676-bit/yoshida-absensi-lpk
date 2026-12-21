@@ -147,7 +147,9 @@ function renderReport(data){
  html+='</tbody></table></div><h3>Nilai dan Alasan per Pertanyaan</h3>';
  for(const x of s){
   const questionScores=orderedSurveyQuestionScores(data.questions,x.question_scores);
+  const comments=Array.isArray(x.comments)?x.comments.filter(comment=>typeof comment==="string"&&comment.trim()):[];
   html+='<h3>'+esc(x.sensei_name)+'</h3><div style="overflow-x:auto"><table class="report-table"><thead><tr><th>Pertanyaan</th><th>Rata-rata</th><th>Jumlah jawaban</th></tr></thead><tbody>'+questionScores.map(q=>'<tr><td>'+esc(q.question_text)+(q.reasons&&q.reasons.length?'<div class="muted" style="margin-top:7px">Alasan anonim:</div>'+q.reasons.map(reason=>'<div class="comment-item">'+esc(reason)+'</div>').join(''):'')+'</td><td>'+Number(q.average||0).toFixed(2)+'</td><td>'+q.answer_count+'</td></tr>').join('')+'</tbody></table></div>';
+  if(comments.length)html+='<h4>Komentar atau saran umum (anonim)</h4>'+comments.map((comment,index)=>'<div class="comment-item">'+(index+1)+'. '+esc(comment)+'</div>').join('');
  }
  $('reportContent').innerHTML=html;$('downloadPdf').disabled=false;
 }
@@ -295,6 +297,25 @@ function exportSurveyPdf(){
     showHead:'everyPage'
    });
    y=(doc.lastAutoTable?.finalY||y)+9;
+   const comments=Array.isArray(sensei.comments)?sensei.comments.filter(comment=>typeof comment==="string"&&comment.trim()):[];
+   if(comments.length){
+    if(y>pageHeight-margin.bottom-24){doc.addPage();y=margin.top+5;}
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(10);
+    doc.setTextColor(32,57,77);
+    doc.text('Komentar atau saran umum (anonim)',margin.left,y);
+    y+=5;
+    doc.autoTable({
+     startY:y,
+     margin:{left:margin.left,right:margin.right,top:margin.top,bottom:margin.bottom},
+     body:comments.map((comment,index)=>[(index+1)+'. '+clean(comment)]),
+     theme:'grid',
+     styles:{font:'helvetica',fontSize:8.5,cellPadding:3.2,overflow:'linebreak',valign:'top',textColor:[41,56,70],lineColor:[220,226,232],lineWidth:.15},
+     alternateRowStyles:{fillColor:[247,249,251]},
+     columnStyles:{0:{cellWidth:usableWidth}},
+     rowPageBreak:'avoid'
+    });
+   }
   }
 
   // Add running title and page number to every page after all tables are laid out.
