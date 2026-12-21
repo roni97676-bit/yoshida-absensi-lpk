@@ -30,7 +30,7 @@ Deno.serve(async req=>{
    if(!periodId)return out({error:"Pilih periode angket."},400);
    const [pRes,rRes,qRes]=await Promise.all([
     db.from("survey_periods").select("*").eq("id",periodId).single(),
-    db.from("survey_responses").select("id,sensei_id,sensei_name_snapshot,submitted_at").eq("period_id",periodId).order("submitted_at",{ascending:false}),
+    db.from("survey_responses").select("id,sensei_id,sensei_name_snapshot,submitted_at,comment").eq("period_id",periodId).order("submitted_at",{ascending:false}),
     db.from("survey_questions").select("*").eq("period_id",periodId).order("position")
    ]);
    for(const x of [pRes,rRes,qRes])if(x.error)throw x.error;
@@ -38,10 +38,10 @@ Deno.serve(async req=>{
    let answers:any[]=[];
    if(ids.length){const {data,error}=await db.from("survey_answers").select("*").in("response_id",ids);if(error)throw error;answers=data||[];}
    const groups=new Map<string,any>();
-   for(const r of responses){const key=String(r.sensei_id).toLowerCase();if(!groups.has(key))groups.set(key,{sensei_id:r.sensei_id,sensei_name:r.sensei_name_snapshot,response_count:0,total:0,count:0,questions:{}});groups.get(key).response_count++;}
+   for(const r of responses){const key=String(r.sensei_id).toLowerCase();if(!groups.has(key))groups.set(key,{sensei_id:r.sensei_id,sensei_name:r.sensei_name_snapshot,response_count:0,total:0,count:0,questions:{},comments:[]});const group=groups.get(key);group.response_count++;if(typeof r.comment==="string"&&r.comment.trim())group.comments.push(r.comment.trim());}
    const responseById=new Map(responses.map((x:any)=>[x.id,x]));
    for(const arow of answers){const r=responseById.get(arow.response_id);if(!r)continue;const g=groups.get(String(r.sensei_id).toLowerCase());if(!g)continue;g.total+=Number(arow.score);g.count++;const key=String(arow.question_id||arow.question_text_snapshot);if(!g.questions[key])g.questions[key]={question_id:arow.question_id,question_text:arow.question_text_snapshot,total:0,count:0,reasons:[]};g.questions[key].total+=Number(arow.score);g.questions[key].count++;if(arow.reason)g.questions[key].reasons.push(arow.reason);}
-   const summary=[...groups.values()].map(g=>({sensei_id:g.sensei_id,sensei_name:g.sensei_name,response_count:g.response_count,average:g.count?Number((g.total/g.count).toFixed(2)):0,question_scores:Object.values(g.questions).map((q:any)=>({question_id:q.question_id,question_text:q.question_text,average:Number((q.total/q.count).toFixed(2)),answer_count:q.count,reasons:q.reasons}))}));
+   const summary=[...groups.values()].map(g=>({sensei_id:g.sensei_id,sensei_name:g.sensei_name,response_count:g.response_count,average:g.count?Number((g.total/g.count).toFixed(2)):0,comments:g.comments,question_scores:Object.values(g.questions).map((q:any)=>({question_id:q.question_id,question_text:q.question_text,average:Number((q.total/q.count).toFixed(2)),answer_count:q.count,reasons:q.reasons}))}));
    return out({period:pRes.data,questions:qRes.data||[],summary});
   }
   if(a==="response_delete_period"){
