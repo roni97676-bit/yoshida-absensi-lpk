@@ -45,12 +45,12 @@ Deno.serve(async req=>{
    return out({period:pRes.data,questions:qRes.data||[],summary});
   }
   if(a==="response_delete_period"){
-   if(!master)return out({error:"Hanya Master Admin yang dapat menghapus hasil angket."},403);
+   
    const periodId=String(b.period_id||"");if(!periodId)return out({error:"Periode wajib dipilih."},400);
    const {data:period,error:periodError}=await db.from("survey_periods").select("id,name").eq("id",periodId).maybeSingle();if(periodError)throw periodError;if(!period)return out({error:"Periode tidak ditemukan."},404);
    const {data:deleted,error}=await db.from("survey_responses").delete().eq("period_id",periodId).select("id");if(error)throw error;return out({success:true,deleted_count:deleted?.length||0,period_name:period.name});
   }
-  if(a.startsWith("period_")&&!master)return out({error:"Hanya Master Admin yang dapat mengelola periode."},403);
+  
   if(a==="period_create"){
    const name=String(b.name||"").trim(),notes=String(b.notes||"").trim(),templateId=String(b.template_period_id||"").trim(),dates=normalizePeriodDates(b.starts_on,b.ends_on);
    if(!name||name.length>120)return out({error:"Nama atau judul angket wajib diisi dan maksimal 120 karakter."},400);
@@ -78,7 +78,7 @@ Deno.serve(async req=>{
    if(error)throw error;if(!data)return out({error:"Periode angket tidak ditemukan."},404);return out({period:data});
   }
   if(a==="period_rename"){
-   if(!master)return out({error:"Hanya Master Admin yang dapat mengubah nama angket."},403);
+   
    const id=String(b.id||""),name=String(b.name||"").trim();
    if(!id||!name||name.length>120)return out({error:"Nama angket wajib diisi dan maksimal 120 karakter."},400);
    const {data,error}=await db.from("survey_periods").update({name,updated_at:new Date().toISOString()}).eq("id",id).select("id,name,status,starts_on,ends_on").maybeSingle();
@@ -86,7 +86,7 @@ Deno.serve(async req=>{
    return out({period:data});
   }
   if(a==="period_delete"){
-   if(!master)return out({error:"Hanya Master Admin yang dapat mengarsipkan periode."},403);
+   
    return out({error:"Hapus permanen dinonaktifkan. Gunakan Arsipkan untuk menyimpan pertanyaan dan hasil tanpa menghapusnya."},409);
   }
   if(a==="period_status"){
@@ -100,7 +100,7 @@ Deno.serve(async req=>{
    const {data,error}=await db.from("survey_periods").update({status,updated_at:new Date().toISOString()}).eq("id",id).select().single();if(error)throw error;return out({period:data});
   }
   if(a==="question_seed_defaults"){
-   if(!master)return out({error:"Hanya Master Admin yang dapat memasukkan pertanyaan standar."},403);
+   
    const period_id=String(b.period_id||"");if(!period_id)return out({error:"Periode wajib dipilih."},400);
    const {data:p,error:pe}=await db.from("survey_periods").select("status").eq("id",period_id).maybeSingle();if(pe)throw pe;if(!p)return out({error:"Periode tidak ditemukan."},404);if(p.status==="finished"||p.status==="closed")return out({error:"Angket sudah ditutup; pertanyaan tidak dapat diubah."},409);
    const {count,error:ce}=await db.from("survey_questions").select("id",{count:"exact",head:true}).eq("period_id",period_id);if(ce)throw ce;if((count||0)>0)return out({error:"Periode ini sudah memiliki pertanyaan. Pertanyaan standar hanya dapat dimasukkan jika masih kosong."},409);
