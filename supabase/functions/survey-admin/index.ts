@@ -51,9 +51,18 @@ Deno.serve(async req=>{
   }
   if(a.startsWith("period_")&&!master)return out({error:"Hanya Master Admin yang dapat mengelola periode."},403);
   if(a==="period_create"){
-   const name=String(b.name||"").trim(),start=String(b.starts_on||""),end=String(b.ends_on||"");
+   const name=String(b.name||"").trim(),start=String(b.starts_on||""),end=String(b.ends_on||""),templateId=String(b.template_period_id||"").trim();
    if(!name||!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||end<start)return out({error:"Nama dan tanggal periode tidak valid."},400);
-   const {data,error}=await db.from("survey_periods").insert({name,starts_on:start,ends_on:end,status:"draft",created_by:me.id}).select().single();if(error)throw error;const rows=DEFAULT_SURVEY_QUESTIONS.map((question_text:string,i:number)=>({period_id:data.id,question_text,position:i+1,is_active:true,is_required:true,created_by:me.id,updated_by:me.id}));const seeded=await db.from("survey_questions").insert(rows);if(seeded.error){await db.from("survey_periods").delete().eq("id",data.id);throw seeded.error;}return out({period:data,default_questions:rows.length});
+   let templateName="",seedQuestions=DEFAULT_SURVEY_QUESTIONS.map((question_text:string)=>({question_text,is_active:true,is_required:true}));
+   if(templateId){
+    const {data:template,error:te}=await db.from("survey_periods").select("id,name").eq("id",templateId).maybeSingle();if(te)throw te;if(!template)return out({error:"Template angket tidak ditemukan."},404);
+    const {data:templateQuestions,error:qe}=await db.from("survey_questions").select("question_text,position,is_active,is_required").eq("period_id",templateId).order("position");if(qe)throw qe;if(!templateQuestions?.length)return out({error:"Template angket belum memiliki pertanyaan."},409);
+    templateName=template.name;seedQuestions=templateQuestions.map((question:any)=>({question_text:question.question_text,is_active:question.is_active!==false,is_required:question.is_required!==false}));
+   }
+   const {data,error}=await db.from("survey_periods").insert({name,starts_on:start,ends_on:end,status:"draft",created_by:me.id}).select().single();if(error)throw error;
+   const rows=seedQuestions.map((question:any,i:number)=>({period_id:data.id,question_text:question.question_text,position:i+1,is_active:question.is_active,is_required:question.is_required,created_by:me.id,updated_by:me.id}));
+   const seeded=await db.from("survey_questions").insert(rows);if(seeded.error){await db.from("survey_periods").delete().eq("id",data.id);throw seeded.error;}
+   return out({period:data,default_questions:rows.length,question_count:rows.length,template_name:templateName});
   }
   if(a==="period_rename"){
    if(!master)return out({error:"Hanya Master Admin yang dapat mengubah nama angket."},403);
