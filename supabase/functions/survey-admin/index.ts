@@ -4,6 +4,7 @@ const out=(d:unknown,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{.
 const jakartaDate=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const sha256=async(value:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");};
 const newAccessToken=()=>{const bytes=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");};
+const normalizePeriodDates=(startValue:unknown,endValue:unknown)=>{const start=String(startValue??"").trim(),end=String(endValue??"").trim();if(!start&&!end)return{starts_on:null,ends_on:null,error:""};const valid=(value:string)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const date=new Date(value+"T00:00:00.000Z");return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value;};if(!start||!end)return{starts_on:null,ends_on:null,error:"Isi tanggal mulai dan tanggal selesai bersama-sama, atau kosongkan keduanya."};if(!valid(start)||!valid(end)||end<start)return{starts_on:null,ends_on:null,error:"Rentang tanggal angket tidak valid."};return{starts_on:start,ends_on:end,error:""};};
 const DEFAULT_SURVEY_QUESTIONS=["Apakah Sensei menjelaskan materi pelajaran dengan jelas dan mudah dipahami?","Apakah Sensei menguasai materi yang diajarkan?","Apakah Sensei mengajar sesuai jadwal dan menggunakan waktu belajar dengan baik?","Apakah Sensei memberikan kesempatan kepada siswa untuk bertanya?","Apakah Sensei menjawab pertanyaan siswa dengan jelas dan sabar?","Apakah Sensei memperlakukan seluruh siswa secara adil tanpa membeda-bedakan?","Apakah Sensei bersikap sopan, ramah, dan menghargai siswa?","Apakah Sensei memberikan koreksi dan arahan ketika siswa melakukan kesalahan?","Apakah Sensei membantu meningkatkan kemampuan Bahasa Jepang dan pemahaman siswa?","Apakah metode mengajar Sensei membuat siswa termotivasi untuk belajar?"];
 
 Deno.serve(async req=>{
@@ -51,18 +52,30 @@ Deno.serve(async req=>{
   }
   if(a.startsWith("period_")&&!master)return out({error:"Hanya Master Admin yang dapat mengelola periode."},403);
   if(a==="period_create"){
-   const name=String(b.name||"").trim(),start=String(b.starts_on||""),end=String(b.ends_on||""),templateId=String(b.template_period_id||"").trim();
-   if(!name||!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||end<start)return out({error:"Nama dan tanggal periode tidak valid."},400);
+   const name=String(b.name||"").trim(),notes=String(b.notes||"").trim(),templateId=String(b.template_period_id||"").trim(),dates=normalizePeriodDates(b.starts_on,b.ends_on);
+   if(!name||name.length>120)return out({error:"Nama atau judul angket wajib diisi dan maksimal 120 karakter."},400);
+   if(notes.length>1000)return out({error:"Catatan angket maksimal 1000 karakter."},400);
+   if(dates.error)return out({error:dates.error},400);
    let templateName="",seedQuestions=DEFAULT_SURVEY_QUESTIONS.map((question_text:string)=>({question_text,is_active:true,is_required:true}));
    if(templateId){
     const {data:template,error:te}=await db.from("survey_periods").select("id,name").eq("id",templateId).maybeSingle();if(te)throw te;if(!template)return out({error:"Template angket tidak ditemukan."},404);
     const {data:templateQuestions,error:qe}=await db.from("survey_questions").select("question_text,position,is_active,is_required").eq("period_id",templateId).order("position");if(qe)throw qe;if(!templateQuestions?.length)return out({error:"Template angket belum memiliki pertanyaan."},409);
     templateName=template.name;seedQuestions=templateQuestions.map((question:any)=>({question_text:question.question_text,is_active:question.is_active!==false,is_required:question.is_required!==false}));
    }
-   const {data,error}=await db.from("survey_periods").insert({name,starts_on:start,ends_on:end,status:"draft",created_by:me.id}).select().single();if(error)throw error;
+   const {data,error}=await db.from("survey_periods").insert({name,notes:notes||null,starts_on:dates.starts_on,ends_on:dates.ends_on,status:"draft",created_by:me.id}).select().single();if(error)throw error;
    const rows=seedQuestions.map((question:any,i:number)=>({period_id:data.id,question_text:question.question_text,position:i+1,is_active:question.is_active,is_required:question.is_required,created_by:me.id,updated_by:me.id}));
    const seeded=await db.from("survey_questions").insert(rows);if(seeded.error){await db.from("survey_periods").delete().eq("id",data.id);throw seeded.error;}
    return out({period:data,default_questions:rows.length,question_count:rows.length,template_name:templateName});
+  }
+  if(a==="period_update"){
+   const id=String(b.id||"").trim(),name=String(b.name||"").trim(),notes=String(b.notes||"").trim(),dates=normalizePeriodDates(b.starts_on,b.ends_on);
+   if(!id)return out({error:"Periode angket tidak ditemukan."},400);
+   if(!name||name.length>120)return out({error:"Nama atau judul angket wajib diisi dan maksimal 120 karakter."},400);
+   if(notes.length>1000)return out({error:"Catatan angket maksimal 1000 karakter."},400);
+   if(dates.error)return out({error:dates.error},400);
+   const {data:current,error:currentError}=await db.from("survey_periods").select("id,status").eq("id",id).maybeSingle();if(currentError)throw currentError;if(!current)return out({error:"Periode angket tidak ditemukan."},404);if(current.status==="closed")return out({error:"Pulihkan angket dari Arsip sebelum mengubah informasinya."},409);
+   const {data,error}=await db.from("survey_periods").update({name,notes:notes||null,starts_on:dates.starts_on,ends_on:dates.ends_on,updated_at:new Date().toISOString()}).eq("id",id).select("*").maybeSingle();
+   if(error)throw error;if(!data)return out({error:"Periode angket tidak ditemukan."},404);return out({period:data});
   }
   if(a==="period_rename"){
    if(!master)return out({error:"Hanya Master Admin yang dapat mengubah nama angket."},403);
@@ -78,7 +91,7 @@ Deno.serve(async req=>{
   }
   if(a==="period_status"){
    const id=String(b.id||""),status=String(b.status||"");if(!["draft","open","closed"].includes(status))return out({error:"Status tidak valid."},400);
-   if(status==="open"){const {data,error}=await db.from("survey_periods").select("id").eq("status","open").neq("id",id).limit(1);if(error)throw error;if(data?.length)return out({error:"Masih ada periode lain yang terbuka."},409);}
+   if(status==="open"){const {data:target,error:targetError}=await db.from("survey_periods").select("id,starts_on,ends_on").eq("id",id).maybeSingle();if(targetError)throw targetError;if(!target)return out({error:"Periode angket tidak ditemukan."},404);if(!target.starts_on||!target.ends_on)return out({error:"Tentukan tanggal mulai dan selesai sebelum membuka angket."},400);const {data,error}=await db.from("survey_periods").select("id").eq("status","open").neq("id",id).limit(1);if(error)throw error;if(data?.length)return out({error:"Masih ada periode lain yang terbuka."},409);}
    const {data,error}=await db.from("survey_periods").update({status,updated_at:new Date().toISOString()}).eq("id",id).select().single();if(error)throw error;return out({period:data});
   }
   if(a==="question_seed_defaults"){
