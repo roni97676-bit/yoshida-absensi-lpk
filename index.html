@@ -3732,6 +3732,18 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  #app .yg-early-warning-card .yg-ews-list-heading{gap:8px;flex-wrap:wrap}
  #app .yg-early-warning-card .yg-ews-list-heading>button{position:static}
 }
+/* Header calendar launcher and shared popup on every page. */
+#root #app .yg-header-calendar{display:inline-grid!important;place-items:center!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:12px!important;background:rgba(255,255,255,.1)!important;color:#fff!important;cursor:pointer!important;transition:background .16s ease,transform .16s ease!important}
+#root #app .yg-header-calendar svg{display:block!important;width:21px!important;height:21px!important}
+#root #app .yg-header-calendar:hover{background:rgba(255,255,255,.2)!important;transform:translateY(-1px)!important}
+#root #app .yg-header-calendar:focus-visible{outline:2px solid #e9c979!important;outline-offset:2px!important}
+#root #app .yg-module-ph .yg-header-calendar{border-color:#cbd8e8!important;background:#edf3fb!important;color:#174f91!important}
+#root #app .yg-module-ph .yg-header-calendar:hover{background:#dfeafb!important;border-color:#8eadd4!important}
+#root #app .yg-cal-overlay{display:flex!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .18s ease,visibility .18s ease!important}
+#root #app .yg-cal-overlay.open{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+#root #app .yg-cal-overlay .yg-cal-panel{transform:translateY(8px) scale(.98)!important;transition:transform .2s cubic-bezier(.2,.75,.25,1)!important}
+#root #app .yg-cal-overlay.open .yg-cal-panel{transform:translateY(0) scale(1)!important}
+@media(prefers-reduced-motion:reduce){#root #app .yg-header-calendar,#root #app .yg-cal-overlay,#root #app .yg-cal-overlay .yg-cal-panel{transition:none!important}#root #app .yg-header-calendar:hover{transform:none!important}}
 </style>
 
 <style id="mobile-navigation-layout-hotfix">
@@ -4638,18 +4650,6 @@ tr{break-inside:avoid;page-break-inside:avoid}
   height:0!important;
 }
 
-/* Header calendar launcher and shared popup on every page. */
-#root #app .yg-header-calendar{display:inline-grid!important;place-items:center!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:12px!important;background:rgba(255,255,255,.1)!important;color:#fff!important;cursor:pointer!important;transition:background .16s ease,transform .16s ease!important}
-#root #app .yg-header-calendar svg{display:block!important;width:21px!important;height:21px!important}
-#root #app .yg-header-calendar:hover{background:rgba(255,255,255,.2)!important;transform:translateY(-1px)!important}
-#root #app .yg-header-calendar:focus-visible{outline:2px solid #e9c979!important;outline-offset:2px!important}
-#root #app .yg-module-ph .yg-header-calendar{border-color:#cbd8e8!important;background:#edf3fb!important;color:#174f91!important}
-#root #app .yg-module-ph .yg-header-calendar:hover{background:#dfeafb!important;border-color:#8eadd4!important}
-#root #app .yg-cal-overlay{display:flex!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .18s ease,visibility .18s ease!important}
-#root #app .yg-cal-overlay.open{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
-#root #app .yg-cal-overlay .yg-cal-panel{transform:translateY(8px) scale(.98)!important;transition:transform .2s cubic-bezier(.2,.75,.25,1)!important}
-#root #app .yg-cal-overlay.open .yg-cal-panel{transform:translateY(0) scale(1)!important}
-@media(prefers-reduced-motion:reduce){#root #app .yg-header-calendar,#root #app .yg-cal-overlay,#root #app .yg-cal-overlay .yg-cal-panel{transition:none!important}#root #app .yg-header-calendar:hover{transform:none!important}}
 </style>
 </head><body>
 <main class="report">
