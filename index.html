@@ -3715,6 +3715,22 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  .yg-grad-toolbar #gradExport{grid-column:auto}
 }
 
+
+/* Center the Early Warning title, risk cards, and list heading. */
+#app .yg-early-warning-card .yg-ews-heading{position:relative;justify-content:center;text-align:center}
+#app .yg-early-warning-card .yg-ews-heading>div{flex:1;text-align:center}
+#app .yg-early-warning-card .yg-ews-heading .yg-ews-total{position:absolute;right:0}
+#app .yg-early-warning-card .yg-ews-stat{align-items:center;text-align:center}
+#app .yg-early-warning-card .yg-ews-list-heading{position:relative;justify-content:center!important;text-align:center}
+#app .yg-early-warning-card .yg-ews-list-heading>b{text-align:center}
+#app .yg-early-warning-card .yg-ews-list-heading>button{position:absolute;right:0}
+@media(max-width:520px){
+ #app .yg-early-warning-card .yg-ews-heading{align-items:center;flex-direction:column}
+ #app .yg-early-warning-card .yg-ews-heading>div{flex:initial}
+ #app .yg-early-warning-card .yg-ews-heading .yg-ews-total{position:static}
+ #app .yg-early-warning-card .yg-ews-list-heading{gap:8px;flex-wrap:wrap}
+ #app .yg-early-warning-card .yg-ews-list-heading>button{position:static}
+}
 </style>
 
 <style id="mobile-navigation-layout-hotfix">
@@ -5653,7 +5669,7 @@ function dash4(m){
   </div>
   ${todayAlpaPanel}
   ${missingPanel}
-  <div class='row' style='justify-content:space-between;margin:12px 0 8px'><b>Daftar siswa dengan risiko rendah, sedang, atau tinggi</b>${alertRows.length>8?'<button class="g" id="pall">'+(F.all?'Ringkas':'Lihat Semua ('+alertRows.length+')')+'</button>':''}</div>
+  <div class='row yg-ews-list-heading' style='justify-content:space-between;margin:12px 0 8px'><b>Daftar siswa dengan risiko rendah, sedang, atau tinggi</b>${alertRows.length>8?'<button class="g" id="pall">'+(F.all?'Ringkas':'Lihat Semua ('+alertRows.length+')')+'</button>':''}</div>
   <div class='tw yg-ews-table-wrap'><table><tr><th>Level risiko</th><th>Nama siswa</th><th>Kelas</th><th>Indikator terdeteksi</th><th>Kelengkapan data</th><th>Absensi hari ini</th><th></th></tr>${alertShown.map(item=>'<tr><td>'+ewsTag(item.level)+'</td><td><b>'+esc(item.s.name)+'</b><div class="mu">'+esc(item.n)+'</div></td><td>'+esc(cls(item.s.classId))+'</td><td>'+ewsFlagsHtml(item)+'</td><td>'+(item.missing.length?'<span class="yg-ews-flag">'+item.missing.length+' aspek belum cukup</span>':'<span class="mu">Cukup</span>')+'</td><td>'+ewsToday(item)+'</td><td><button class="g" data-mon="'+esc(item.n)+'" title="Buka profil siswa di Monitoring">Lihat</button></td></tr>').join('')||'<tr><td colspan="7" class="mu">Tidak ada siswa dalam kategori risiko pada periode ini.</td></tr>'}</table></div>
  </div>`;
  const missingDetails=m.querySelector('#ygEwsMissingPanel');
