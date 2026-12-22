@@ -1470,7 +1470,7 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #app .yg-dashboard-calendar-day.selected{border-color:var(--pr);background:var(--pr);color:#fff;font-weight:750}
 #app .yg-dashboard-calendar-day i{position:absolute;top:1px;right:3px;font-size:9px;font-style:normal;line-height:1}
 #app .yg-dashboard-calendar-day:disabled{opacity:.35;cursor:not-allowed}
-#app .yg-dashboard-calendar-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);font-size:12px}
+#app .yg-dashboard-calendar-foot{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);font-size:12px}#app .yg-dashboard-calendar-foot button{min-height:36px;padding:0 10px;white-space:nowrap}
 @media(max-width:760px){#app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field.is-calendar{flex:1 1 100%!important;min-width:0!important}}
 @media(max-width:520px){#app .yg-dashboard-calendar-popover{max-width:calc(100vw - 44px)}}
 #app .yg-filter-hint{font-size:11px;color:var(--mu);align-self:center;flex:1 1 180px}
@@ -5173,7 +5173,7 @@ function perRange(p){const to=today(),k=p.k||'all';
 function dashboardCalendarHTML(p){
  const currentMonth=today().slice(0,7),shown=/^[0-9]{4}-[0-9]{2}$/.test(p.month||'')?p.month:currentMonth;
  const [year,monthNumber]=shown.split('-').map(Number),offset=(new Date(Date.UTC(year,monthNumber-1,1)).getUTCDay()+6)%7,totalDays=new Date(Date.UTC(year,monthNumber,0)).getUTCDate();
- const selected=new Set(p.dates||[]),cells=[];
+ const selected=new Set(Array.isArray(p.draftDates)?p.draftDates:(p.dates||[])),cells=[];
  for(let slot=0;slot<42;slot++){
   const day=slot-offset+1;
   if(day<1||day>totalDays){cells.push(`<span class='yg-dashboard-calendar-empty'></span>`);continue}
@@ -5185,11 +5185,11 @@ function dashboardCalendarHTML(p){
   <div class='yg-dashboard-calendar-head'><button type='button' data-period-month='-1' aria-label='Bulan sebelumnya'>‹</button><strong>${title}</strong><button type='button' data-period-month='1' aria-label='Bulan berikutnya' ${canGoForward?'':'disabled'}>›</button><button type='button' id='ygDashCalendarClose' aria-label='Tutup kalender'>×</button></div>
   <div class='yg-dashboard-calendar-weekdays'>${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(day=>`<span>${day}</span>`).join('')}</div>
   <div class='yg-dashboard-calendar-days'>${cells.join('')}</div>
-  <div class='yg-dashboard-calendar-foot'><span>${selected.size} tanggal dipilih</span><button type='button' class='g' id='ygDashCalendarToday'>Pilih hari ini</button></div>
+  <div class='yg-dashboard-calendar-foot'><span>${selected.size} tanggal dipilih</span><button type='button' class='g' id='ygDashCalendarToday'>Pilih hari ini</button><button type='button' class='b' id='ygDashCalendarOk'>OK</button></div>
  </div>`;
 }
 function dashboardPeriodControl(p){
- const calendar=p.k==='calendar',count=Array.isArray(p.dates)?p.dates.length:0;
+ const calendar=p.k==='calendar',activeDates=p.open&&Array.isArray(p.draftDates)?p.draftDates:p.dates,count=Array.isArray(activeDates)?activeDates.length:0;
  return `<div class='yg-dashboard-period-control'><select id='dpMode' aria-label='Periode dashboard'><option value='today' ${calendar?'':'selected'}>Hari ini</option><option value='calendar' ${calendar?'selected':''}>Kalender</option></select>${calendar?`<button type='button' class='g yg-dashboard-calendar-toggle' id='ygDashCalendarToggle' aria-expanded='${!!p.open}'><span>Pilih tanggal</span><b>${count}</b></button>${p.open?dashboardCalendarHTML(p):''}`:''}</div>`;
 }
 function perHTML(p,id,options=PERS,compactRange=false){return `<div class='per ${compactRange?'per-dashboard':''} ${compactRange&&p.k==='range'?'per-dashboard-range':''}'><select id='${id}k'>${options.map(([k,l])=>`<option value='${k}' ${k===(p.k||'all')?'selected':''}>${l}</option>`).join('')}</select>${p.k==='date'?`<input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' id='${id}d' value='${p.d||today()}'>`:''}${p.k==='range'?compactRange?`<div class='per-range'><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' id='${id}f' aria-label='Tanggal mulai' value='${p.from||''}'><span class='mu per-range-sep'>s/d</span><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' id='${id}t' aria-label='Tanggal akhir' value='${p.to||today()}'></div>`:`<input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' id='${id}f' value='${p.from||''}'><span class='mu'>s/d</span><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' id='${id}t' value='${p.to||today()}'>`:''}</div>`}
@@ -5474,6 +5474,7 @@ function dash4(m){
    F.p.dates=dates.length?dates:[today()];
    if(!/^[0-9]{4}-[0-9]{2}$/.test(F.p.month||''))F.p.month=F.p.dates[F.p.dates.length-1].slice(0,7);
    if(typeof F.p.open!=='boolean')F.p.open=false;
+   if(F.p.open){const draft=[...new Set((Array.isArray(F.p.draftDates)?F.p.draftDates:F.p.dates).filter(d=>/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(d))&&d<=today()))].sort();F.p.draftDates=draft.length?draft:[...F.p.dates]}else delete F.p.draftDates;
   }
  if(F.missingAll===undefined)F.missingAll=false;
  if(F.missingOpen===undefined)F.missingOpen=false;
@@ -5662,25 +5663,31 @@ function dash4(m){
  $('#dpMode').onchange=e=>{
    if(e.target.value==='calendar'){
     const dates=Array.isArray(F.p.dates)&&F.p.dates.length?F.p.dates:[today()],last=dates[dates.length-1]||today();
-    F.p={...F.p,k:'calendar',dates,month:/^[0-9]{4}-[0-9]{2}$/.test(F.p.month||'')?F.p.month:last.slice(0,7),open:true};
+    F.p={...F.p,k:'calendar',dates, draftDates:[...dates],month:/^[0-9]{4}-[0-9]{2}$/.test(F.p.month||'')?F.p.month:last.slice(0,7),open:true};
    }else F.p={...F.p,k:'today'};
    dirty=false;render();
   };
   const calendarToggle=$('#ygDashCalendarToggle');
-  if(calendarToggle)calendarToggle.onclick=()=>{F.p.open=!F.p.open;dirty=false;render()};
+  if(calendarToggle)calendarToggle.onclick=()=>{
+   if(F.p.open){F.p.open=false;delete F.p.draftDates}
+   else{F.p.draftDates=[...(F.p.dates||[today()])];F.p.open=true}
+   dirty=false;render();
+  };
   const calendarClose=$('#ygDashCalendarClose');
-  if(calendarClose)calendarClose.onclick=()=>{F.p.open=false;dirty=false;render()};
+  if(calendarClose)calendarClose.onclick=()=>{F.p.open=false;delete F.p.draftDates;dirty=false;render()};
   const calendarToday=$('#ygDashCalendarToday');
-  if(calendarToday)calendarToday.onclick=()=>{F.p.dates=[today()];F.p.month=today().slice(0,7);dirty=false;render()};
+  if(calendarToday)calendarToday.onclick=()=>{F.p.draftDates=[today()];F.p.month=today().slice(0,7);dirty=false;render()};
+  const calendarOk=$('#ygDashCalendarOk');
+  if(calendarOk)calendarOk.onclick=()=>{F.p.dates=[...(F.p.draftDates||F.p.dates||[today()])].sort();delete F.p.draftDates;F.p.open=false;dirty=false;render()};
   m.querySelectorAll('[data-period-month]').forEach(button=>button.onclick=()=>{
    const [year,monthNumber]=F.p.month.split('-').map(Number);
    F.p.month=new Date(Date.UTC(year,monthNumber-1+Number(button.dataset.periodMonth),1)).toISOString().slice(0,7);
    dirty=false;render();
   });
   m.querySelectorAll('[data-period-date]').forEach(button=>button.onclick=()=>{
-   const date=button.dataset.periodDate,dates=new Set(F.p.dates||[]);
+   const date=button.dataset.periodDate,dates=new Set(F.p.draftDates||F.p.dates||[]);
    if(dates.has(date)){if(dates.size===1){toast('Pilih minimal satu tanggal.');return}dates.delete(date)}else dates.add(date);
-   F.p.dates=[...dates].sort();dirty=false;render();
+   F.p.draftDates=[...dates].sort();dirty=false;render();
   });
  $('#db').onchange=e=>{F.b=e.target.value;F.c='';dirty=false;render()};$('#dc').onchange=e=>{F.c=e.target.value;dirty=false;render()};
  $('#ygDashReset').onclick=()=>{F.p={k:'today'};F.b='';F.c='';dirty=false;render()};
