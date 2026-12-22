@@ -122,11 +122,15 @@ Private channel memerlukan policy `SELECT` dan `INSERT` pada `realtime.messages`
 
 Pesan dirender sebagai teks, bukan HTML.
 
+## Penempatan antarmuka
+
+Tombol Pesan berada di header, tepat di samping kartu nama akun. Tombol membuka popup di atas halaman yang sedang dipakai; pengguna tidak berpindah halaman. Popup menyediakan daftar chat, pencarian pengguna, percakapan aktif, serta pembuatan dan pengelolaan grup. Pada layar sempit popup memenuhi layar agar tetap mudah digunakan, dan tombol tutup mengembalikan ke halaman sebelumnya.
+
 ## Perubahan yang diperlukan setelah rancangan disetujui
 
 1. Migration untuk tabel, constraint, index, grants, RLS, dan fungsi terbatas untuk pencarian direktori, membuat chat/grup, mengelola anggota, menyembunyikan/menghapus pesan, dan menandai pesan terbaca.
 2. Menambahkan tabel chat yang perlu disiarkan ke `supabase_realtime`; memasang policy Presence private pada `realtime.messages` setelah memastikan pengaturan channel.
-3. Menyambungkan `index.html` ke `chat.html`, `chat-app.js`, dan `chat-badge.js`. Persiapan antarmuka dan alur utama sudah dibuat di branch; fungsi belum aktif sebelum migration tersedia.
+3. Menyambungkan `index.html` ke popup chat dan `chat-app.js`/`chat-badge.js`. Persiapan antarmuka dan alur utama sudah dibuat di branch; fungsi belum aktif sebelum migration tersedia.
 4. Menambahkan `yg_discipline_weekly_scores` ke publikasi Realtime dan menghapus polling 45 detik khusus tabel itu setelah listener ditangani.
 5. Pemeriksaan nanti memakai dua atau lebih akun dummy untuk direct chat, grup, kedua pilihan hapus, badge baca, dan join/leave Presence. Jangan menguji menggunakan data siswa aktif.
 
@@ -141,7 +145,7 @@ Asumsi produk yang saya tetapkan:
 - penulis dapat menghapus untuk semua tanpa batas waktu; peserta dapat menghapus untuk dirinya sendiri;
 - status hijau berarti minimal satu sesi akun tersambung ke Realtime.
 
-**Yang sudah disiapkan di branch:** halaman chat, pemilihan pengguna/grup, pengiriman langsung, status online Realtime, dua cara menghapus pesan, badge pesan belum dibaca, navigasi utama, dan draft migration.
+**Yang sudah disiapkan di branch:** popup chat di samping profil akun, pemilihan pengguna/grup, pengiriman langsung, status online Realtime, dua cara menghapus pesan, badge pesan belum dibaca, dan draft migration.
 
 **Belum dilakukan:** draft migration belum dijalankan, tidak ada tabel/policy/publication database yang diubah, dan alur belum dicoba end-to-end karena Preview dan Production memakai database Supabase yang sama.
 
