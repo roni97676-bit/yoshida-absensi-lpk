@@ -1173,7 +1173,7 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #root #app main#main .yg-autumn-banner .yg-layer-air{left:45.5%;top:66%;width:34%;height:34%}
 #root #app main#main .yg-autumn-banner .yg-layer-air img{
  width:294.117647%!important;left:-133.823529%!important;top:-194.117647%!important;
- filter:url(#ygAutumnRipple);animation:ygAutumnWater 9s ease-in-out infinite alternate;
+ animation:ygAutumnWater 9s ease-in-out infinite alternate;
 }
 #root #app main#main .yg-autumn-banner .yg-layer-wanita{left:74%;top:0;width:26%;height:100%}
 #root #app main#main .yg-autumn-banner .yg-layer-wanita img{
@@ -5664,14 +5664,7 @@ function dash4(m){
  <div class='yg-banner-layer yg-layer-wanita' aria-hidden='true'><img src='/dashboard-yoshida-banner.webp' alt='' width='1788' height='424'></div>
  <div class='yg-banner-sinar' aria-hidden='true'></div>
  <canvas class='yg-banner-daun' aria-hidden='true'></canvas>
- <svg class='yg-banner-filter' width='0' height='0' aria-hidden='true'>
-  <filter id='ygAutumnRipple' x='0' y='0' width='100%' height='100%'>
-   <feTurbulence type='fractalNoise' baseFrequency='0.004 0.045' numOctaves='2' seed='3' result='ygNoise'>
-    <animate attributeName='baseFrequency' dur='14s' repeatCount='indefinite' values='0.004 0.045;0.007 0.06;0.004 0.045'/>
-   </feTurbulence>
-   <feDisplacementMap in='SourceGraphic' in2='ygNoise' scale='4.5' xChannelSelector='R' yChannelSelector='G'/>
-  </filter>
- </svg>
+ 
 </section>
  <div class='card yg-dashboard-filter-card'><div class='tb yg-dashboard-filter-row'><div class='fld yg-dashboard-period-field ${F.p.k==='calendar'?'is-calendar':''}'><span>Periode</span>${dashboardPeriodControl(F.p)}</div><div class='fld'><span>Batch</span><select id='db'>${dashBOpts(F.b,'Semua batch')}</select></div><div class='fld'><span>Kelas</span><select id='dc'>${dashCOpts(F.b,F.c,'Semua kelas')}</select></div><div class='yg-filter-active'><b>Filter aktif</b><span class='yg-filter-chip'>${esc(pl_)}</span><span class='yg-filter-chip'>${esc(F.b==='_none'?'Tanpa batch':F.b?bName(F.b):'Semua batch')}</span><span class='yg-filter-chip'>${esc(F.c?(S.classes[F.c]?.name||'Kelas terpilih'):'Semua kelas')}</span></div><button type='button' class='g yg-filter-reset' id='ygDashReset' ${(F.p.k==='today'&&!F.b&&!F.c)?'disabled':''}>Reset filter</button></div></div>
  <div class='sc5'>${dashboardCards}</div>
