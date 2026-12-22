@@ -1446,20 +1446,33 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #app .yg-dashboard-filter-row .fld{display:flex!important;flex-direction:column!important;gap:5px!important;min-width:160px!important;flex:1 1 180px!important}
 #app .yg-dashboard-filter-row .fld>span{display:block!important;font-size:11px!important;font-weight:750!important;color:var(--mu)!important}
 #app .yg-dashboard-filter-row select{width:100%;min-height:42px;background:var(--bg)}
-#app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field.is-calendar{flex:0 1 430px!important;min-width:360px!important}
-#app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field .per-dashboard{display:grid!important;grid-template-columns:minmax(0,1fr);gap:6px!important;width:100%;min-width:0}
-#app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field .per-dashboard.per-dashboard-range{grid-template-columns:minmax(138px,.8fr) minmax(0,1.2fr)}
-#app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field .per-dashboard select{width:100%!important;min-width:0!important;box-sizing:border-box!important}
-#app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field .per-range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:5px;min-width:0}
-#app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field .per-range input{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;min-height:42px}
-#app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field .per-range-sep{font-size:11px;white-space:nowrap}
-@media(max-width:760px){
- #app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field.is-calendar{flex:1 1 100%!important;min-width:0!important}
-}
-@media(max-width:520px){
- #app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field .per-dashboard.per-dashboard-range{grid-template-columns:minmax(0,1fr)}
- #app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field .per-range{grid-column:1}
-}
+#app .yg-dashboard-filter-card{position:relative;z-index:5;overflow:visible!important}
+#app .yg-dashboard-filter-row{gap:16px!important}
+#app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field{flex:1 1 200px!important;min-width:190px!important}
+#app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field.is-calendar{flex:1.1 1 275px!important;min-width:260px!important}
+#app .yg-dashboard-period-control{position:relative;display:flex;align-items:center;gap:8px;width:100%;min-width:0}
+#app .yg-dashboard-period-control select{flex:1 1 130px;width:auto!important;min-width:0!important}
+#app .yg-dashboard-calendar-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;min-height:42px;padding:8px 12px;white-space:nowrap;background:var(--pr2);color:var(--pr);border:1px solid var(--bd)}
+#app .yg-dashboard-calendar-toggle b{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:999px;background:var(--pr);color:#fff;font-size:11px}
+#app .yg-dashboard-calendar-popover{position:absolute;top:calc(100% + 10px);left:0;z-index:1100;width:320px;max-width:min(320px,calc(100vw - 32px));padding:14px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;box-shadow:0 18px 42px rgba(16,38,65,.22)}
+#app .yg-dashboard-calendar-head{display:grid;grid-template-columns:34px minmax(0,1fr) 34px 30px;align-items:center;gap:5px;margin-bottom:10px}
+#app .yg-dashboard-calendar-head button{width:34px;height:34px;min-height:34px;padding:0;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:18px}
+#app .yg-dashboard-calendar-head button:last-child{width:30px;font-size:20px}
+#app .yg-dashboard-calendar-head button:disabled{opacity:.38;cursor:not-allowed}
+#app .yg-dashboard-calendar-head strong{text-align:center;text-transform:capitalize;font-size:14px}
+#app .yg-dashboard-calendar-weekdays,#app .yg-dashboard-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#app .yg-dashboard-calendar-weekdays{margin-bottom:5px}
+#app .yg-dashboard-calendar-weekdays span{text-align:center;color:var(--mu);font-size:10px;font-weight:700}
+#app .yg-dashboard-calendar-empty{height:34px}
+#app .yg-dashboard-calendar-day{position:relative;display:grid;place-items:center;width:100%;height:34px;min-height:34px;padding:0;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--tx);font-size:12px}
+#app .yg-dashboard-calendar-day:hover:not(:disabled){background:var(--pr2)}
+#app .yg-dashboard-calendar-day.today:not(.selected){border-color:var(--A);font-weight:750}
+#app .yg-dashboard-calendar-day.selected{border-color:var(--pr);background:var(--pr);color:#fff;font-weight:750}
+#app .yg-dashboard-calendar-day i{position:absolute;top:1px;right:3px;font-size:9px;font-style:normal;line-height:1}
+#app .yg-dashboard-calendar-day:disabled{opacity:.35;cursor:not-allowed}
+#app .yg-dashboard-calendar-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);font-size:12px}
+@media(max-width:760px){#app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field.is-calendar{flex:1 1 100%!important;min-width:0!important}}
+@media(max-width:520px){#app .yg-dashboard-calendar-popover{max-width:calc(100vw - 44px)}}
 #app .yg-filter-hint{font-size:11px;color:var(--mu);align-self:center;flex:1 1 180px}
 #app .yg-filter-reset{min-height:40px;white-space:nowrap}
 #app .yg-dashboard-recap .row{align-items:center}
@@ -1553,17 +1566,6 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #app .sc-sub{display:block!important;min-height:15px!important;margin-top:4px!important;font:600 11px/1.2 system-ui,sans-serif!important;color:transparent}
 #app .sc-sub.ok{color:#18834b!important}
 @media(max-width:820px){#app .yg-filter-active{flex-basis:100%;min-width:100%}#app .yg-filter-chip{font-size:10px}}
-@media(min-width:1600px){
- #app main#main .yg-dashboard-filter-row{display:grid!important;grid-template-columns:minmax(430px,1.35fr) minmax(205px,1fr) minmax(205px,1fr) minmax(510px,1.35fr) max-content;gap:16px!important;align-items:end!important}
- #app main#main .yg-dashboard-filter-row>.fld,#app main#main .yg-dashboard-filter-row>.yg-filter-active{min-width:0!important}
- #app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field.is-calendar{min-width:0!important;flex:none!important}
- #app main#main .yg-dashboard-filter-row>.yg-filter-active{gap:8px!important;flex:none!important}
-}
-@media(min-width:761px) and (max-width:1599px){
- #app main#main .yg-dashboard-filter-row{gap:16px!important}
-}
-#app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field .per-dashboard.per-dashboard-range{column-gap:12px!important}
-#app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field .per-range{gap:8px}
 
 
 /* CSS section: yg-tahap10-module-menu-visibility */
@@ -4291,7 +4293,8 @@ function an(n,mo){
  }else if(mo && typeof mo==='object' && mo.from && mo.to){
   disciplineRange={from:mo.from,to:mo.to};
  }
- const weekly=(S.disciplineWeeks||[]).filter(x=>x.nis===n&&ygCalWeekHasLearningDay(String(x.week_start))&&(!disciplineRange||(String(x.week_start)<=disciplineRange.to&&weekEndOf(String(x.week_start))>=disciplineRange.from)));
+ const selectedDates=Array.isArray(mo?.dates)?mo.dates:null;
+  const weekly=(S.disciplineWeeks||[]).filter(x=>x.nis===n&&ygCalWeekHasLearningDay(String(x.week_start))&&(!disciplineRange||(selectedDates?selectedDates.some(day=>day>=String(x.week_start)&&day<=weekEndOf(String(x.week_start))):(String(x.week_start)<=disciplineRange.to&&weekEndOf(String(x.week_start))>=disciplineRange.from))));
  const discipline=avg(weekly.map(x=>Number(x.score)));
  return{at,pct,G,cats,catCounts,av,discipline,disciplineWeeks:weekly.length};
 }
@@ -4363,7 +4366,7 @@ function pdf(title,sub,secs,fname,ori,meta={}){
  dl.save({filename:fname,data:d.output('arraybuffer')}).catch(()=>{});log('laporan','Unduh PDF: '+title)}
 const addD=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
 const addM=(d,n)=>{const x=new Date(Date.parse(d));x.setUTCMonth(x.getUTCMonth()+n);return addD(x.toISOString().slice(0,10),-1)};
-const inM=(d,mo)=>!mo||(typeof mo==='string'?d.startsWith(mo):(d>=mo.from&&d<=mo.to));
+const inM=(d,mo)=>!mo||(typeof mo==='string'?d.startsWith(mo):(Array.isArray(mo.dates)?mo.dates.includes(d):d>=mo.from&&d<=mo.to));
 function laporan(m){
  const r=window._lr=window._lr||{t:'gab',cid:'',batch:'',m:'bulan',mo:month(),len:4,q:'',kinds:['all'],selected:{}};
  if(!r.m)r.m='bulan';if(!r.len)r.len=4;
@@ -5160,12 +5163,35 @@ const PERS=[['today','Hari ini'],['date','Tanggal tertentu'],...Array.from({leng
 const subM=(d,n)=>{const x=new Date(Date.parse(d)),day=x.getUTCDate();x.setUTCDate(1);x.setUTCMonth(x.getUTCMonth()-n);const dim=new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,0)).getUTCDate();x.setUTCDate(Math.min(day,dim));return addD(x.toISOString().slice(0,10),1)};
 function perRange(p){const to=today(),k=p.k||'all';
  if(k==='today')return{r:{from:to,to},label:'Hari ini ('+to+')'};
+  if(k==='calendar'){const dates=[...new Set((Array.isArray(p.dates)?p.dates:[]).filter(d=>/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(d))&&d<=to))].sort();return dates.length?{r:{dates,from:dates[0],to:dates[dates.length-1]},label:dates.length+' tanggal dipilih'}:{r:{dates:[]},label:'Belum ada tanggal dipilih'}}
  if(k==='date'){const d=p.d||to;return{r:{from:d,to:d},label:'Tanggal '+d}}
  if(k==='7d')return{r:{from:addD(to,-6),to},label:'1 minggu terakhir'};
  if(/^\d+d$/.test(k)){const n=Math.max(1,Math.min(31,parseInt(k,10)||1));return{r:{from:addD(to,-(n-1)),to},label:n+' hari terakhir'}}
  if(/^\d+m$/.test(k)){const n=parseInt(k);return{r:{from:subM(to,n),to},label:n+' bulan terakhir'}}
  if(k==='range'){let f=p.from||'',t=p.to||to;if(f&&f>t)[f,t]=[t,f];return{r:f?{from:f,to:t}:{from:'0000-01-01',to:t},label:(f||'awal')+' s/d '+t}}
  return{r:'',label:'Keseluruhan periode'}}
+function dashboardCalendarHTML(p){
+ const currentMonth=today().slice(0,7),shown=/^[0-9]{4}-[0-9]{2}$/.test(p.month||'')?p.month:currentMonth;
+ const [year,monthNumber]=shown.split('-').map(Number),offset=(new Date(Date.UTC(year,monthNumber-1,1)).getUTCDay()+6)%7,totalDays=new Date(Date.UTC(year,monthNumber,0)).getUTCDate();
+ const selected=new Set(p.dates||[]),cells=[];
+ for(let slot=0;slot<42;slot++){
+  const day=slot-offset+1;
+  if(day<1||day>totalDays){cells.push(`<span class='yg-dashboard-calendar-empty'></span>`);continue}
+  const date=String(year).padStart(4,'0')+'-'+String(monthNumber).padStart(2,'0')+'-'+String(day).padStart(2,'0'),checked=selected.has(date),disabled=date>today();
+  cells.push(`<button type='button' class='yg-dashboard-calendar-day ${checked?'selected':''} ${date===today()?'today':''}' data-period-date='${date}' aria-label='${date}' aria-pressed='${checked}' ${disabled?'disabled':''}><span>${day}</span>${checked?`<i aria-hidden='true'>✓</i>`:''}</button>`);
+ }
+ const title=new Date(Date.UTC(year,monthNumber-1,1)).toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'}),canGoForward=shown<currentMonth;
+ return `<div class='yg-dashboard-calendar-popover' id='ygDashCalendar' role='dialog' aria-label='Pilih tanggal periode dashboard'>
+  <div class='yg-dashboard-calendar-head'><button type='button' data-period-month='-1' aria-label='Bulan sebelumnya'>‹</button><strong>${title}</strong><button type='button' data-period-month='1' aria-label='Bulan berikutnya' ${canGoForward?'':'disabled'}>›</button><button type='button' id='ygDashCalendarClose' aria-label='Tutup kalender'>×</button></div>
+  <div class='yg-dashboard-calendar-weekdays'>${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(day=>`<span>${day}</span>`).join('')}</div>
+  <div class='yg-dashboard-calendar-days'>${cells.join('')}</div>
+  <div class='yg-dashboard-calendar-foot'><span>${selected.size} tanggal dipilih</span><button type='button' class='g' id='ygDashCalendarToday'>Pilih hari ini</button></div>
+ </div>`;
+}
+function dashboardPeriodControl(p){
+ const calendar=p.k==='calendar',count=Array.isArray(p.dates)?p.dates.length:0;
+ return `<div class='yg-dashboard-period-control'><select id='dpMode' aria-label='Periode dashboard'><option value='today' ${calendar?'':'selected'}>Hari ini</option><option value='calendar' ${calendar?'selected':''}>Kalender</option></select>${calendar?`<button type='button' class='g yg-dashboard-calendar-toggle' id='ygDashCalendarToggle' aria-expanded='${!!p.open}'><span>Pilih tanggal</span><b>${count}</b></button>${p.open?dashboardCalendarHTML(p):''}`:''}</div>`;
+}
 function perHTML(p,id,options=PERS,compactRange=false){return `<div class='per ${compactRange?'per-dashboard':''} ${compactRange&&p.k==='range'?'per-dashboard-range':''}'><select id='${id}k'>${options.map(([k,l])=>`<option value='${k}' ${k===(p.k||'all')?'selected':''}>${l}</option>`).join('')}</select>${p.k==='date'?`<input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' id='${id}d' value='${p.d||today()}'>`:''}${p.k==='range'?compactRange?`<div class='per-range'><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' id='${id}f' aria-label='Tanggal mulai' value='${p.from||''}'><span class='mu per-range-sep'>s/d</span><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' id='${id}t' aria-label='Tanggal akhir' value='${p.to||today()}'></div>`:`<input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' id='${id}f' value='${p.from||''}'><span class='mu'>s/d</span><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' id='${id}t' value='${p.to||today()}'>`:''}</div>`}
 function perBind(p,id,cb,calendarToday=false){const g=s=>document.getElementById(id+s);if(g('k'))g('k').onchange=e=>{p.k=e.target.value;if(p.k==='date'&&!p.d)p.d=today();if(calendarToday&&p.k==='range'){if(!p.from)p.from=today();if(!p.to)p.to=today()}cb()};[['d','d'],['f','from'],['t','to']].forEach(([s,f])=>{if(g(s))g(s).onchange=e=>{p[f]=e.target.value;cb()}})}
 const FUJI = `<img class="sidebar-scenic" src="sidebar-scenic-bottom.png" alt="Gunung Fuji, pagoda, torii, sakura, dan danau">`;
@@ -5407,7 +5433,8 @@ function ygEwsEvaluate(input={}){
 }
 
 function ygEwsDisciplineContext({entries=[],nis,range=null,periodDays=Infinity,asOfDate=today(),joined='',ended=''}={}){
- const currentWeekStart=weekStartOf(asOfDate),currentWeekEnd=weekEndOf(currentWeekStart);
+ const currentWeekStart=weekStartOf(asOfDate),currentWeekEnd=weekEndOf(currentWeekStart),selectedDates=Array.isArray(range?.dates)?range.dates:null;
+  const weekMatchesRange=weekStart=>!range||(selectedDates?selectedDates.some(date=>date>=weekStart&&date<=weekEndOf(weekStart)):weekStart<=range.to&&weekEndOf(weekStart)>=range.from);
  const currentWeekFinished=currentWeekEnd<=asOfDate;
  const latestCompletedWeekStart=currentWeekFinished?currentWeekStart:addD(currentWeekStart,-7);
  const studentEntries=entries.filter(item=>item.nis===nis&&/^\d{4}-\d{2}-\d{2}$/.test(String(item.week_start||''))&&
@@ -5416,7 +5443,7 @@ function ygEwsDisciplineContext({entries=[],nis,range=null,periodDays=Infinity,a
   (!joined||weekEndOf(String(item.week_start))>=joined)&&(!ended||String(item.week_start)<=ended));
  const completed=studentEntries.filter(item=>weekEndOf(String(item.week_start))<=asOfDate);
  let selected;
- if(periodDays<7){
+ if(selectedDates){selected=completed.filter(item=>weekMatchesRange(String(item.week_start)))}else if(periodDays<7){
   selected=completed.filter(item=>String(item.week_start)===latestCompletedWeekStart);
   if(!selected.length&&currentWeekFinished){
    const fallback=completed.filter(item=>String(item.week_start)<latestCompletedWeekStart)
@@ -5424,13 +5451,12 @@ function ygEwsDisciplineContext({entries=[],nis,range=null,periodDays=Infinity,a
    if(fallback)selected=[fallback];
   }
  }else{
-  selected=completed.filter(item=>!range||(String(item.week_start)<=range.to&&weekEndOf(String(item.week_start))>=range.from));
+  selected=completed.filter(item=>weekMatchesRange(String(item.week_start)));
  }
  let dueWeekStart=null;
- if(periodDays<7){
+ if(selectedDates){const selectedWeeks=[...new Set(selectedDates.map(weekStartOf))].filter(weekStart=>weekEndOf(weekStart)<=asOfDate).sort();dueWeekStart=selectedWeeks[selectedWeeks.length-1]||null}else if(periodDays<7){
   if(currentWeekFinished)dueWeekStart=currentWeekStart;
- }else if(weekEndOf(latestCompletedWeekStart)<=asOfDate&&
-  (!range||(latestCompletedWeekStart<=range.to&&weekEndOf(latestCompletedWeekStart)>=range.from))){
+ }else if(weekEndOf(latestCompletedWeekStart)<=asOfDate&&weekMatchesRange(latestCompletedWeekStart)){
   dueWeekStart=latestCompletedWeekStart;
  }
  const dueWeekApplies=!!dueWeekStart&&ygCalWeekHasLearningDay(dueWeekStart)&&
@@ -5442,6 +5468,13 @@ function ygEwsDisciplineContext({entries=[],nis,range=null,periodDays=Infinity,a
 
 function dash4(m){
  const F=window._D=window._D||{p:{k:'today'},b:'',c:'',all:false,missingAll:false,missingOpen:false};
+  if(!F.p||!['today','calendar'].includes(F.p.k))F.p={k:'today'};
+  if(F.p.k==='calendar'){
+   const dates=[...new Set((Array.isArray(F.p.dates)?F.p.dates:[]).filter(d=>/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(d))&&d<=today()))].sort();
+   F.p.dates=dates.length?dates:[today()];
+   if(!/^[0-9]{4}-[0-9]{2}$/.test(F.p.month||''))F.p.month=F.p.dates[F.p.dates.length-1].slice(0,7);
+   if(typeof F.p.open!=='boolean')F.p.open=false;
+  }
  if(F.missingAll===undefined)F.missingAll=false;
  if(F.missingOpen===undefined)F.missingOpen=false;
  const masterView=isMaster(),supervisorView=isPengawas(),assignedOnly=!masterView&&!supervisorView&&me?.role!=='sensei';
@@ -5456,8 +5489,8 @@ function dash4(m){
  const dashCOpts=(bid,sel,all)=>(all?`<option value=''>${all}</option>`:'')+dashClassesIn(bid).map(([id,c])=>`<option value='${id}' ${id===sel?'selected':''}>${esc(c.name)}</option>`).join('');
  if(F.b&&F.b!=='_none'&&!availableBatches.some(([id])=>id===F.b))F.b='';if(F.b==='_none'&&!hasAvailableNoBatch)F.b='';
  if(F.c&&!dashClassesIn(F.b).some(([id])=>id===F.c))F.c='';
- const {r:rng,label:pl_}=perRange(F.p),inR=d=>!rng||(d>=rng.from&&d<=rng.to);
- const periodDays=rng?Math.max(1,Math.round((Date.parse(rng.to+'T00:00:00Z')-Date.parse(rng.from+'T00:00:00Z'))/86400000)+1):Infinity;
+ const {r:rng,label:pl_}=perRange(F.p),inR=d=>!rng||(Array.isArray(rng.dates)?rng.dates.includes(d):d>=rng.from&&d<=rng.to);
+ const periodDays=rng?(Array.isArray(rng.dates)?rng.dates.length:Math.max(1,Math.round((Date.parse(rng.to+'T00:00:00Z')-Date.parse(rng.from+'T00:00:00Z'))/86400000)+1)):Infinity;
  const academicDue=periodDays>=7;
  const evaluationDate=rng?.to||today();
  const sc=scopeS(F.b,F.c).filter(([n,s])=>!assignedOnly||assignedClassIds.has(s.classId)),ids=new Set(sc.map(x=>x[0])),nAct=sc.filter(([,s])=>s.status!=='Nonaktif').length;
@@ -5469,7 +5502,7 @@ function dash4(m){
  const rows=dashClassesIn(F.b).filter(([i])=>!F.c||i===F.c).map(([i,c])=>{const k=byC[i]||{H:0,I:0,S:0,A:0,L:0},d=k.H+k.I+k.S+k.A;return{i,c,k,n:Object.values(S.students).filter(s=>s.classId===i&&s.status!=='Nonaktif').length,p:d?Math.round(k.H/d*1000)/10:null}});
  const tot=rows.reduce((q,x)=>{ST.forEach(s=>q[s]+=x.k[s]);q.n+=x.n;return q},{H:0,I:0,S:0,A:0,L:0,n:0}),td=tot.H+tot.I+tot.S+tot.A;
  const todayMap={};Object.values(S.att).filter(a=>a.date===today()).forEach(a=>{const old=todayMap[a.nis];if(!old||String(a.at||'')>String(old.at||''))todayMap[a.nis]=a});
- const includesToday=!rng||(today()>=rng.from&&today()<=rng.to);
+ const includesToday=!rng||(Array.isArray(rng.dates)?rng.dates.includes(today()):today()>=rng.from&&today()<=rng.to);
  const ewsStudentIds=new Set(sc.filter(([,student])=>student.status!=='Nonaktif').map(([nis])=>nis));
  const classTeachingDates=new Map(),classNonLearningDates=new Map(),ewsAttendanceStats=new Map();
  Object.values(S.att).forEach(rec=>{
@@ -5493,18 +5526,25 @@ function dash4(m){
   const joined=String(student.joined||'').slice(0,10),ended=String(student.ended||'').slice(0,10);
   const off=classNonLearningDates.get(student.classId)||new Set();
   let dates=[];
-  const from=rng?.from||'',to=rng?.to||'';
-  const fromMs=Date.parse(from+'T00:00:00Z'),toMs=Date.parse(to+'T00:00:00Z'),span=toMs-fromMs;
-  if(rng&&Number.isFinite(fromMs)&&Number.isFinite(toMs)&&span>=0&&span<=366*86400000){
-   for(let dt=from;dt<=to;dt=addD(dt,1)){
+  if(rng&&Array.isArray(rng.dates)){
+   dates=rng.dates.filter(dt=>{
     const weekday=new Date(dt+'T00:00:00Z').getUTCDay();
-    if(weekday<1||weekday>5||ygCalIsHolidayDate(dt)||off.has(dt))continue;
-    if(joined&&dt<joined)continue;
-    if(ended&&dt>ended)continue;
-    dates.push(dt);
-   }
+    return weekday>=1&&weekday<=5&&!ygCalIsHolidayDate(dt)&&!off.has(dt)&&(!joined||dt>=joined)&&(!ended||dt<=ended);
+   });
   }else{
-   dates=[...(classTeachingDates.get(student.classId)||[])].filter(dt=>(!joined||dt>=joined)&&(!ended||dt<=ended)&&!off.has(dt)&&!ygCalIsHolidayDate(dt));
+   const from=rng?.from||'',to=rng?.to||'';
+   const fromMs=Date.parse(from+'T00:00:00Z'),toMs=Date.parse(to+'T00:00:00Z'),span=toMs-fromMs;
+   if(rng&&Number.isFinite(fromMs)&&Number.isFinite(toMs)&&span>=0&&span<=366*86400000){
+    for(let dt=from;dt<=to;dt=addD(dt,1)){
+     const weekday=new Date(dt+'T00:00:00Z').getUTCDay();
+     if(weekday<1||weekday>5||ygCalIsHolidayDate(dt)||off.has(dt))continue;
+     if(joined&&dt<joined)continue;
+     if(ended&&dt>ended)continue;
+     dates.push(dt);
+    }
+   }else{
+    dates=[...(classTeachingDates.get(student.classId)||[])].filter(dt=>(!joined||dt>=joined)&&(!ended||dt<=ended)&&!off.has(dt)&&!ygCalIsHolidayDate(dt));
+   }
   }
   return dates;
  };
@@ -5597,7 +5637,7 @@ function dash4(m){
   </filter>
  </svg>
 </section>
- <div class='card yg-dashboard-filter-card'><div class='tb yg-dashboard-filter-row'><div class='fld yg-dashboard-period-field ${F.p.k==='range'?'is-calendar':''}'><span>Periode</span>${perHTML(F.p,'dp',[['today','Hari ini'],['range','Kalender']],true)}</div><div class='fld'><span>Batch</span><select id='db'>${dashBOpts(F.b,'Semua batch')}</select></div><div class='fld'><span>Kelas</span><select id='dc'>${dashCOpts(F.b,F.c,'Semua kelas')}</select></div><div class='yg-filter-active'><b>Filter aktif</b><span class='yg-filter-chip'>${esc(pl_)}</span><span class='yg-filter-chip'>${esc(F.b==='_none'?'Tanpa batch':F.b?bName(F.b):'Semua batch')}</span><span class='yg-filter-chip'>${esc(F.c?(S.classes[F.c]?.name||'Kelas terpilih'):'Semua kelas')}</span></div><button type='button' class='g yg-filter-reset' id='ygDashReset' ${(F.p.k==='today'&&!F.b&&!F.c)?'disabled':''}>Reset filter</button></div></div>
+ <div class='card yg-dashboard-filter-card'><div class='tb yg-dashboard-filter-row'><div class='fld yg-dashboard-period-field ${F.p.k==='calendar'?'is-calendar':''}'><span>Periode</span>${dashboardPeriodControl(F.p)}</div><div class='fld'><span>Batch</span><select id='db'>${dashBOpts(F.b,'Semua batch')}</select></div><div class='fld'><span>Kelas</span><select id='dc'>${dashCOpts(F.b,F.c,'Semua kelas')}</select></div><div class='yg-filter-active'><b>Filter aktif</b><span class='yg-filter-chip'>${esc(pl_)}</span><span class='yg-filter-chip'>${esc(F.b==='_none'?'Tanpa batch':F.b?bName(F.b):'Semua batch')}</span><span class='yg-filter-chip'>${esc(F.c?(S.classes[F.c]?.name||'Kelas terpilih'):'Semua kelas')}</span></div><button type='button' class='g yg-filter-reset' id='ygDashReset' ${(F.p.k==='today'&&!F.b&&!F.c)?'disabled':''}>Reset filter</button></div></div>
  <div class='sc5'>${dashboardCards}</div>
  <div class='card yg-dashboard-recap'><div class='row' style='justify-content:space-between;margin-bottom:10px'><b style='font-size:17px'>${recapTitle}</b><span class='mu'>${assignedOnly?'Hanya kelas yang ditugaskan':'Mengikuti filter global'}</span></div><div class='tw'><table><tr><th>Kelas</th><th>Batch</th><th>Siswa</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Libur</th><th>Kehadiran</th><th></th></tr>${rows.map(x=>`<tr><td><b>${esc(x.c.name)}</b></td><td class='mu'>${esc(noB(x.c)?'-':bName(x.c.batchId))}</td><td>${x.n}</td><td>${x.k.H}</td><td>${x.k.I}</td><td>${x.k.S}</td><td>${x.k.A}</td><td>${x.k.L}</td><td><div class='row' style='margin:0;gap:8px;flex-wrap:nowrap'><b style='min-width:46px'>${x.p===null?'–':fm(x.p)+'%'}</b><div class='pb'><i style='width:${x.p||0}%'></i></div></div></td><td><button class='g' data-go='${x.i}' title='Lihat kelas ini'>›</button></td></tr>`).join('')||"<tr><td colspan='10' class='mu'>Belum ada kelas.</td></tr>"}${rows.length>1?`<tr style='font-weight:700;background:var(--pr2)'><td>Total</td><td></td><td>${tot.n}</td><td>${tot.H}</td><td>${tot.I}</td><td>${tot.S}</td><td>${tot.A}</td><td>${tot.L}</td><td>${td?fm(Math.round(tot.H/td*1000)/10)+'%':'–'}</td><td></td></tr>`:''}</table></div></div>
  <div class='card yg-dashboard-attendance'><b style='font-size:17px'>📈 Rekap Kehadiran</b> <span class='mu'>${esc(pl_)}</span><div class='row' style='margin:14px 0 0;gap:18px;flex-wrap:wrap'><div class='donut' style='background:${dn?`conic-gradient(${seg})`:'var(--bd)'}'><div><b style='font-size:24px'>${pc===null?'–':fm(pc)+'%'}</b><span class='mu'>Hadir</span></div></div><div style='flex:1'>${['H','I','S','A'].map(k=>`<div class='lg'><span class='dot' style='background:var(--${k})'></span>${SN[k]} (${k})<b>${cnt[k]}</b><span class='mu'>${dn?fm(Math.round(cnt[k]/dn*1000)/10)+'%':'–'}</span></div>`).join('')}<div class='lg mu'><span class='dot' style='background:var(--L)'></span>Libur (L)<b>${cnt.L}</b></div></div></div></div>
@@ -5619,7 +5659,29 @@ function dash4(m){
  if(missingDetails)missingDetails.addEventListener('toggle',()=>{F.missingOpen=missingDetails.open});
  setupYgAutumnBanner(m);
  bindYgCalendarShared(m);
- perBind(F.p,'dp',()=>{dirty=false;render()},true);
+ $('#dpMode').onchange=e=>{
+   if(e.target.value==='calendar'){
+    const dates=Array.isArray(F.p.dates)&&F.p.dates.length?F.p.dates:[today()],last=dates[dates.length-1]||today();
+    F.p={...F.p,k:'calendar',dates,month:/^[0-9]{4}-[0-9]{2}$/.test(F.p.month||'')?F.p.month:last.slice(0,7),open:true};
+   }else F.p={...F.p,k:'today'};
+   dirty=false;render();
+  };
+  const calendarToggle=$('#ygDashCalendarToggle');
+  if(calendarToggle)calendarToggle.onclick=()=>{F.p.open=!F.p.open;dirty=false;render()};
+  const calendarClose=$('#ygDashCalendarClose');
+  if(calendarClose)calendarClose.onclick=()=>{F.p.open=false;dirty=false;render()};
+  const calendarToday=$('#ygDashCalendarToday');
+  if(calendarToday)calendarToday.onclick=()=>{F.p.dates=[today()];F.p.month=today().slice(0,7);dirty=false;render()};
+  m.querySelectorAll('[data-period-month]').forEach(button=>button.onclick=()=>{
+   const [year,monthNumber]=F.p.month.split('-').map(Number);
+   F.p.month=new Date(Date.UTC(year,monthNumber-1+Number(button.dataset.periodMonth),1)).toISOString().slice(0,7);
+   dirty=false;render();
+  });
+  m.querySelectorAll('[data-period-date]').forEach(button=>button.onclick=()=>{
+   const date=button.dataset.periodDate,dates=new Set(F.p.dates||[]);
+   if(dates.has(date)){if(dates.size===1){toast('Pilih minimal satu tanggal.');return}dates.delete(date)}else dates.add(date);
+   F.p.dates=[...dates].sort();dirty=false;render();
+  });
  $('#db').onchange=e=>{F.b=e.target.value;F.c='';dirty=false;render()};$('#dc').onchange=e=>{F.c=e.target.value;dirty=false;render()};
  $('#ygDashReset').onclick=()=>{F.p={k:'today'};F.b='';F.c='';dirty=false;render()};
  m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const c=S.classes[b.dataset.go];F.b=noB(c)?'_none':c.batchId;F.c=b.dataset.go;dirty=false;render()});
