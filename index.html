@@ -4013,7 +4013,7 @@ async function refreshDisciplineWeeklyCache(){
 }
 let raf;function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(me&&dirty&&!ok._force)return;render()})}
 let dataUnsubs=[],sessionStarted=false,heartbeatTimer=null;
-function stopDataSubscriptions(){dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
+function stopDataSubscriptions(){dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;dirty=false;window._cpw=false;view='dash';Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
 function startSession(){
   if(sessionStarted)return;
   sessionStarted=true;window._gr=Date.now();beat();
@@ -4059,6 +4059,7 @@ async function init(){
   if(!db||!window.ygSupabase){const msg=window.ygConfigError||'Supabase belum dapat diinisialisasi.';$("#root").innerHTML=`<div id="login"><div class="card"><h2>Konfigurasi belum siap</h2><p class="mu">${esc(msg)}</p></div></div>`;return}
   const loadProfile = async session => {
     if(!session){stopDataSubscriptions();me=null;render();return}
+    if(!me||me.id!==session.user.id){if(sessionStarted)stopDataSubscriptions();dirty=false;window._cpw=false;view='dash'}
     const {data,error}=await window.ygSupabase.from('app_users').select('*').eq('id',session.user.id).maybeSingle();
     if(error){console.error('Gagal membaca profil app_users:',error);const er=$('#er');if(er)er.textContent='Gagal membaca profil akun: '+error.message;return}
     if(!data||data.active===false){me=null;await window.ygSupabase.auth.signOut();render();return}
