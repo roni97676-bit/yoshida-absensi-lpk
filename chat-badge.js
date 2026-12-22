@@ -11,7 +11,9 @@
       let badge=button.querySelector('.yg-chat-nav-badge');
       if(!count){badge?.remove();continue;}
       if(!badge){badge=document.createElement('span');badge.className='yg-chat-nav-badge';button.appendChild(badge);}
-      badge.textContent=count>99?'99+':String(count);badge.setAttribute('aria-label',`${count} pesan belum dibaca`);
+      const value=count>99?'99+':String(count),label=`${count} pesan belum dibaca`;
+      if(badge.textContent!==value)badge.textContent=value;
+      if(badge.getAttribute('aria-label')!==label)badge.setAttribute('aria-label',label);
     }
   };
   const refresh=async()=>{if(!userId||!sb())return;try{const {data,error}=await sb().from('yg_chat_inbox').select('unread_count');if(error)return;count=(data||[]).reduce((n,x)=>n+(Number(x.unread_count)||0),0);paint();}catch(_){/* Chat migration may not exist yet. */}};
