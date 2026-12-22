@@ -39,7 +39,7 @@
   const ui = Object.fromEntries([
     'ygChatPopup yg-chat-panel startup-error startup-notice conversation-list directory-list directory-search show-conversations show-directory account-role empty-thread active-thread thread-avatar thread-online thread-title thread-sub group-actions messages compose-form message-input global-unread group-modal group-modal-title close-group-modal new-direct new-group close-popup group-title group-search group-choices group-count save-group rename-group manage-group load-older'
   ][0].split(' ').map(id => [id.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), $(`#${id}`)]));
-  const s = { sb:null, me:null, directory:[], inbox:[], profiles:new Map(), online:new Set(), mode:'conversations', activeId:null, active:null, messages:[], hasOlder:false, olderBusy:false, groupMode:'create', groupTarget:null, groupMembers:[], dataChannel:null, presence:null, searchTimer:0, refreshTimer:0, sending:false };
+  const s = { sb:null, me:null, directory:[], inbox:[], profiles:new Map(), online:new Set(), mode:'conversations', activeId:null, active:null, messages:[], hasOlder:false, olderBusy:false, groupMode:'create', groupTarget:null, groupMembers:[], dataChannel:null, searchTimer:0, refreshTimer:0, sending:false };
   const hidden = (el, yes) => el?.classList.toggle('hidden', !!yes);
   const el = (tag, cls='', text) => { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text; return n; };
   const roleName = r => ({master:'Master Admin',sensei:'Sensei',admin:'Pengawas',pengawas:'Pengawas',tester:'Tester'}[r]||'Pengguna');
@@ -175,28 +175,30 @@
     }catch(e){showError(e.message||e);}finally{ui.saveGroup.disabled=false;}
   }
   async function renameGroup(){const title=window.prompt('Nama grup baru:',s.active?.title||'');if(title==null||!title.trim())return;try{const {error}=await s.sb.rpc('yg_chat_group_rename',{p_conversation_id:s.activeId,p_title:title.trim()});if(error)throw error;await fetchInbox();await openConversation(s.activeId);}catch(e){showError(e.message||e);}}
-  function updatePresence(){
-    s.online=new Set();if(s.presence){for(const [key,sessions] of Object.entries(s.presence.presenceState()||{})){if(key)s.online.add(key);for(const session of sessions||[])if(session.user_id)s.online.add(session.user_id);}}
+  async function updatePresence(){
+    const {data,error}=await s.sb.from('app_docs').select('id,data').eq('collection','presence');
+    if(error)throw error;
+    const now=Date.now();s.online=new Set();
+    for(const row of data||[]){const at=Date.parse(row.data?.at);const userId=row.data?.byId;if(userId&&Number.isFinite(at)&&now-at<120000)s.online.add(userId);}
     renderDirectory();renderInbox();if(s.active)renderHeader(s.active);
   }
   function startRealtime(){
     if(s.dataChannel||!s.me)return;
-    // Postgres Changes visibility is enforced by table RLS; keep this channel public.
-    s.dataChannel=s.sb.channel(`yg-chat-data-${s.me.id}`)
+    // The per-account topic is authorized by realtime.messages; source rows also use table RLS.
+    s.dataChannel=s.sb.channel(`yg-chat-data-${s.me.id}`,{config:{private:true}})
       .on('postgres_changes',{event:'*',schema:'public',table:'yg_chat_messages'},payload=>{
         clearTimeout(s.refreshTimer);s.refreshTimer=setTimeout(async()=>{try{await fetchInbox();if(s.activeId&&payload.new?.conversation_id===s.activeId){await loadMessages(s.activeId);await markRead(s.activeId);}}catch(e){showNotice(`Percakapan belum dapat diperbarui: ${e.message||e}`);}},120);
       })
       .on('postgres_changes',{event:'*',schema:'public',table:'yg_chat_members'},()=>{clearTimeout(s.refreshTimer);s.refreshTimer=setTimeout(()=>fetchInbox().catch(e=>showNotice(e.message||e)),250);})
       .on('postgres_changes',{event:'*',schema:'public',table:'yg_chat_conversations'},()=>{clearTimeout(s.refreshTimer);s.refreshTimer=setTimeout(()=>fetchInbox().catch(e=>showNotice(e.message||e)),250);})
+      .on('postgres_changes',{event:'*',schema:'public',table:'app_docs',filter:'collection=eq.presence'},()=>updatePresence().catch(e=>showNotice(`Status online belum dapat diperbarui: ${e.message||e}`)))
       .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')showNotice('Koneksi chat langsung bermasalah. Coba buka kembali halaman Pesan.');if(status==='SUBSCRIBED')showNotice('');});
-    s.presence=s.sb.channel('yg-online-users',{config:{private:true,presence:{key:s.me.id}}});
-    s.presence.on('presence',{event:'sync'},updatePresence).on('presence',{event:'join'},updatePresence).on('presence',{event:'leave'},updatePresence)
-      .subscribe(async status=>{if(status==='SUBSCRIBED'){try{const sessionId=crypto.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;await s.presence.track({user_id:s.me.id,session_id:sessionId});updatePresence();}catch(e){showNotice(`Status online belum tersambung: ${e.message||e}`);}}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')showNotice('Status online belum tersambung. Periksa izin Presence Realtime.');});
+    updatePresence().catch(e=>showNotice(`Status online belum dapat dimuat: ${e.message||e}`));
   }
   async function setSession(session){
     if(!session){
-      if(s.dataChannel)s.sb.removeChannel(s.dataChannel);if(s.presence)s.sb.removeChannel(s.presence);
-      s.dataChannel=null;s.presence=null;s.me=null;closePopup();return;
+      if(s.dataChannel)s.sb.removeChannel(s.dataChannel);
+      s.dataChannel=null;s.me=null;closePopup();return;
     }
     const {data:me,error}=await s.sb.from('app_users').select('id,name,role,active').eq('id',session.user.id).maybeSingle();
     if(error)throw error;
@@ -217,7 +219,7 @@
     if(rect&&window.innerWidth>760){const top=Math.min(rect.bottom+10,Math.max(10,window.innerHeight-440));ui.ygChatPanel.style.top=`${top}px`;ui.ygChatPanel.style.right=`${Math.max(12,window.innerWidth-rect.right)}px`;}
     if(!s.me){showError('Silakan masuk ke akun aktif untuk membuka pesan.');return;}
     setMode('conversations');
-    try{await fetchInbox();if(!s.dataChannel)startRealtime();}catch(e){showError(`Chat belum siap: ${e.message||e}`);}
+    try{await fetchInbox();await updatePresence();if(!s.dataChannel)startRealtime();}catch(e){showError(`Chat belum siap: ${e.message||e}`);}
   }
   window.YGChat={open:openPopup,close:closePopup,toggle:()=>ui.ygChatPopup.classList.contains('hidden')?openPopup():closePopup()};
   ui.closePopup.onclick=closePopup;
