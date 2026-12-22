@@ -515,6 +515,5 @@ alter publication supabase_realtime add table
   public.yg_chat_conversations,
   public.yg_chat_members,
   public.yg_chat_messages,
-  public.yg_chat_message_hides,
-  public.yg_discipline_weekly_scores;
+  public.yg_chat_message_hides;
 
