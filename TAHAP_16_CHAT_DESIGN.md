@@ -19,8 +19,9 @@ Rancangan versi awal memakai chat teks. Lampiran file, edit pesan, dan chat grup
 
 - Publikasi `supabase_realtime` sudah berisi `app_docs`, `app_users`, dan `yg_student_notes`.
 - `yg_discipline_weekly_scores` belum masuk publikasi. Halaman mencoba berlangganan ke tabel itu, tetapi juga memuat ulang datanya tiap 45 detik.
-- Situs sudah punya heartbeat ke collection `presence` di `app_docs`. Indikator online saat ini memakai batas 120 detik dan tampil di daftar akun pada halaman Master Admin. Untuk ikon profil chat yang berubah langsung, gunakan Supabase Realtime Presence.
-- Saat diaudit, `realtime.messages` belum memiliki policy RLS. Private Presence perlu policy khusus untuk topik online dan pengguna aktif; toggle `Allow public access` belum dapat dibaca lewat konektor yang tersedia.
+- Situs sudah punya heartbeat ke collection `presence` di `app_docs`, diperbarui saat masuk dan setiap 45 detik. Indikator memakai batas 120 detik. Popup chat memakai heartbeat yang sama dan mendengarkan perubahan `app_docs` lewat Realtime untuk memperbarui titik hijau tanpa refresh.
+- `realtime.messages` belum memiliki policy RLS. Migration chat menambah satu policy `SELECT` yang membatasi join ke topik chat milik pengguna aktif. Status online memakai heartbeat tabel, bukan private Presence.
+- Jangan mengubah `Allow public access` untuk migration ini. Setting itu berlaku untuk seluruh proyek, sedangkan channel situs yang sekarang belum memakai `config.private`; mematikannya bisa memutus pembaruan langsung fitur lama.
 - Kebijakan RLS `app_users` membatasi akun biasa pada profil sendiri; admin bisa membaca direktori. Chat perlu pencarian penerima yang aman dan hanya menampilkan data profil minimal.
 - Kebijakan baca `app_docs` tidak membatasi data per percakapan. Pesan privat dan grup harus menggunakan tabel khusus.
 - Cloudflare Preview dan Production memakai proyek Supabase yang sama. Migration yang dijalankan pada proyek ini berdampak pada keduanya.
@@ -99,9 +100,11 @@ Fungsi `yg_chat_inbox_profiles` mengembalikan nama, role, dan status keanggotaan
 
 ### Titik online
 
-Gunakan satu private Realtime Presence channel untuk sesi akun aktif. Payload hanya berisi ID pengguna dan ID sesi, bukan email atau telepon. Event `sync`, `join`, dan `leave` memperbarui titik hijau pada hasil pencarian, daftar percakapan, dan profil anggota grup. Beberapa tab/perangkat dihitung online selama masih ada satu sesi aktif.
+Gunakan collection `app_docs` `presence` yang sudah diperbarui oleh setiap sesi situs. Chat membaca `byId` dan `at`, lalu menganggap akun online jika heartbeat berumur kurang dari 120 detik. Perubahan baris `presence` dikirim lewat Realtime karena `app_docs` sudah masuk publikasi dan dibaca dengan akses aktif yang sama seperti fitur situs saat ini. Ini juga memperhitungkan akun yang membuka halaman apa pun di situs, bukan hanya popup chat.
 
-Private channel memerlukan policy `SELECT` dan `INSERT` pada `realtime.messages` untuk pengguna aktif dan topik online saja, serta pemeriksaan bahwa akses publik ke channel dimatikan. Audit menemukan tabel ini belum memiliki policy. Toggle akses publik perlu diperiksa di pengaturan proyek sebelum migration diterapkan.
+### Kanal perubahan chat
+
+Pesan dan percakapan menggunakan kanal privat bernama `yg-chat-data-<user_id>`. Policy `SELECT` pada `realtime.messages` hanya mengizinkan pengguna aktif bergabung ke topiknya sendiri. RLS pada tabel pesan tetap memastikan tiap event baris hanya dikirim kepada anggota percakapan. Policy ini tidak memerlukan perubahan global `Allow public access`.
 
 ### Angka pesan belum dibaca
 
@@ -129,9 +132,9 @@ Tombol Pesan berada di header, tepat di samping kartu nama akun. Tombol membuka 
 ## Perubahan yang diperlukan setelah rancangan disetujui
 
 1. Migration untuk tabel, constraint, index, grants, RLS, dan fungsi terbatas untuk pencarian direktori, membuat chat/grup, mengelola anggota, menyembunyikan/menghapus pesan, dan menandai pesan terbaca.
-2. Menambahkan tabel chat yang perlu disiarkan ke `supabase_realtime`; memasang policy Presence private pada `realtime.messages` setelah memastikan pengaturan channel.
+2. Menambahkan tabel chat ke `supabase_realtime` dan policy topik privat per pengguna pada `realtime.messages`. Status online memakai heartbeat `app_docs` yang sudah ada; pengaturan global Realtime tidak diubah.
 3. Menyambungkan `index.html` ke popup chat dan `chat-app.js`/`chat-badge.js`. Persiapan antarmuka dan alur utama sudah dibuat di branch; fungsi belum aktif sebelum migration tersedia.
-4. Pemeriksaan nanti memakai dua atau lebih akun dummy untuk direct chat, grup, kedua pilihan hapus, badge baca, dan join/leave Presence. Jangan menguji menggunakan data siswa aktif.
+4. Pemeriksaan nanti memakai dua atau lebih akun dummy untuk direct chat, grup, kedua pilihan hapus, badge baca, dan titik hijau yang berubah dari heartbeat. Jangan menguji menggunakan data siswa aktif.
 
 Perubahan Realtime untuk `yg_discipline_weekly_scores` tetap terpisah; migration chat tidak mengubah alur data siswa yang sudah ada.
 
@@ -153,8 +156,8 @@ Asumsi produk yang saya tetapkan:
 ## Rujukan
 
 - [Supabase Realtime: Postgres Changes](https://supabase.com/docs/guides/realtime/postgres-changes) — tabel perlu masuk publikasi untuk mengirim event database.
-- [Supabase Realtime: Presence](https://supabase.com/docs/guides/realtime/presence) — Presence mengirim event `sync`, `join`, dan `leave`, cocok untuk status online yang jarang berubah.
-- [Supabase Realtime Authorization](https://supabase.com/docs/guides/realtime/authorization) — private Presence dikontrol melalui policy `realtime.messages` dan channel private.
+- [Supabase Realtime Settings](https://supabase.com/docs/guides/realtime/settings) — `Allow public access` berlaku pada seluruh proyek dan berdampak ke semua channel.
+- [Supabase Realtime Authorization](https://supabase.com/docs/guides/realtime/authorization) — akses kanal privat dibatasi dengan policy `realtime.messages`.
 - [Supabase Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security) — akses tabel dibatasi dengan policy RLS.
 - [Supabase Database Views](https://supabase.com/docs/guides/database/views) — `security_invoker` menerapkan hak pengguna dan RLS tabel asal pada view.
 - [README proyek](https://github.com/roni97676-bit/yoshida-absensi-lpk/blob/REVISI_TAHAP_16/README.md) — Preview dan Production memakai proyek Supabase yang sama.
