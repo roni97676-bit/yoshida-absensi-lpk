@@ -5048,6 +5048,47 @@ async function editAcademicGradeValue(id,nis){
  }
 }
 
+async function deleteAcademicGradeValue(id,nis){
+ if(!canEditStudentScores()){
+  toast('Hanya Sensei dan Master Admin yang dapat menghapus nilai.');
+  return;
+ }
+ const record=S.grades?.[id],student=S.students?.[nis];
+ if(!record||record.nis!==nis||!student||!canViewStudentRecord(student)){
+  toast('Catatan nilai tidak ditemukan atau akses siswa tidak tersedia.');
+  return;
+ }
+ const details=[
+  'Siswa: '+(student.name||nis)+' ('+nis+')',
+  'Kategori: '+(record.category||'-'),
+  'Ujian / materi: '+(record.title||'-'),
+  'Tanggal: '+formatDateDMY(record.date),
+  'Nilai: '+(record.score??'-'),
+  '',
+  'Nilai ini akan dihapus dari riwayat, rata-rata, dan rekap penilaian. Tindakan tidak dapat dibatalkan.'
+ ].join('\n');
+ if(!await confirmX(details,'Hapus nilai'))return;
+ try{
+  const current=S.grades?.[id];
+  if(!canEditStudentScores()||!canViewStudentRecord(S.students?.[nis]))
+   throw new Error('Hak akses berubah. Muat ulang halaman sebelum mencoba lagi.');
+  if(!current||current.nis!==nis)
+   throw new Error('Catatan nilai sudah berubah atau tidak tersedia. Muat ulang riwayat.');
+  await db.collection('grades').doc(id).delete();
+  delete S.grades[id];
+  if(window._gid===id){
+   window._gid=null;
+   if(window._nf?.sel)delete window._nf.sel[nis];
+  }
+  await log('nilai','Hapus nilai akademik '+(student.name||nis)+' · '+(record.category||'-')+' · '+(record.title||'-')+' · '+record.score+' (catatan '+id+')');
+  dirty=false;
+  toast('Nilai berhasil dihapus dari riwayat, rata-rata, dan rekap.');
+  render();
+ }catch(e){
+  toast('Gagal menghapus nilai: '+(e.message||e.code||e));
+ }
+}
+
 function monDetail(n,mo,pl_,analysisOverride=null){
  const s=S.students[n];
  if(!s||!canViewStudentRecord(s))return `<div class='card'><b>Profil tidak tersedia.</b><p class='mu'>Siswa tidak ditemukan atau tidak termasuk kelas yang dapat Anda lihat.</p></div>`;
@@ -6211,7 +6252,7 @@ function riwayatPenilaian(m){
  const tableRows=shown.map(g=>{
   const student=S.students[g.nis],studentClass=S.classes[student?.classId];
   const profileButton=student?'<button type="button" class="g" data-gh-student="'+esc(g.nis)+'">Profil</button>':'-';
-  const editButton=canEditStudentScores()&&student?'<button type="button" class="g" data-gh-edit="'+esc(g.id)+'" data-gh-nis="'+esc(g.nis)+'">Edit</button>':'-';
+  const actionButtons=canEditStudentScores()&&student?'<div class="row" style="gap:6px;justify-content:center;margin:0"><button type="button" class="g" data-gh-edit="'+esc(g.id)+'" data-gh-nis="'+esc(g.nis)+'">Edit</button><button type="button" class="g" data-gh-delete="'+esc(g.id)+'" data-gh-nis="'+esc(g.nis)+'">Hapus</button></div>':'-';
   return '<tr>'+
    '<td>'+esc(formatDateDMY(g.date))+'</td>'+
    '<td>'+esc(g.nis||'-')+'</td>'+
@@ -6224,7 +6265,7 @@ function riwayatPenilaian(m){
    '<td>'+esc(g.note||'-')+'</td>'+
    '<td>'+esc(g.by||'-')+'</td>'+
    '<td>'+profileButton+'</td>'+
-   '<td>'+editButton+'</td>'+
+   '<td>'+actionButtons+'</td>'+
   '</tr>';
  }).join('');
  m.innerHTML=[
@@ -6276,6 +6317,7 @@ function riwayatPenilaian(m){
  $('#ghPrev').onclick=()=>{if(H.page>0){H.page--;dirty=false;render()}};
  $('#ghNext').onclick=()=>{if(H.page<pageCount-1){H.page++;dirty=false;render()}};
  m.querySelectorAll('[data-gh-edit]').forEach(button=>button.onclick=()=>editAcademicGradeValue(button.dataset.ghEdit,button.dataset.ghNis));
+ m.querySelectorAll('[data-gh-delete]').forEach(button=>button.onclick=()=>deleteAcademicGradeValue(button.dataset.ghDelete,button.dataset.ghNis));
  m.querySelectorAll('[data-gh-student]').forEach(button=>button.onclick=()=>{
   const nis=button.dataset.ghStudent;
   if(!S.students[nis]||!canViewStudentRecord(S.students[nis]))return;
