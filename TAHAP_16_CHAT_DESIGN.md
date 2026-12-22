@@ -1,6 +1,6 @@
 # Rancangan Chat Real-Time — Tahap 16
 
-**Status:** rancangan diperbarui sesuai kebutuhan; belum diimplementasikan dan belum diterapkan ke database.  
+**Status:** skema chat sudah diterapkan pada database Supabase; popup dan kode chat tersedia di branch. Pengujian antar-akun end-to-end belum dilakukan.  
 **Branch kerja:** `REVISI_TAHAP_16`  
 **Tanggal audit:** 22 Desember 2026
 
@@ -26,7 +26,7 @@ Rancangan versi awal memakai chat teks. Lampiran file, edit pesan, dan chat grup
 - Kebijakan baca `app_docs` tidak membatasi data per percakapan. Pesan privat dan grup harus menggunakan tabel khusus.
 - Cloudflare Preview dan Production memakai proyek Supabase yang sama. Migration yang dijalankan pada proyek ini berdampak pada keduanya.
 
-## Skema yang diusulkan
+## Skema yang diterapkan
 
 ### `public.yg_chat_conversations`
 
@@ -129,12 +129,12 @@ Pesan dirender sebagai teks, bukan HTML.
 
 Tombol Pesan berada di header, tepat di samping kartu nama akun. Tombol membuka popup di atas halaman yang sedang dipakai; pengguna tidak berpindah halaman. Popup menyediakan daftar chat, pencarian pengguna, percakapan aktif, serta pembuatan dan pengelolaan grup. Pada layar sempit popup memenuhi layar agar tetap mudah digunakan, dan tombol tutup mengembalikan ke halaman sebelumnya.
 
-## Perubahan yang diperlukan setelah rancangan disetujui
+## Status implementasi dan langkah berikutnya
 
-1. Migration untuk tabel, constraint, index, grants, RLS, dan fungsi terbatas untuk pencarian direktori, membuat chat/grup, mengelola anggota, menyembunyikan/menghapus pesan, dan menandai pesan terbaca.
-2. Menambahkan tabel chat ke `supabase_realtime` dan policy topik privat per pengguna pada `realtime.messages`. Status online memakai heartbeat `app_docs` yang sudah ada; pengaturan global Realtime tidak diubah.
-3. Menyambungkan `index.html` ke popup chat dan `chat-app.js`/`chat-badge.js`. Persiapan antarmuka dan alur utama sudah dibuat di branch; fungsi belum aktif sebelum migration tersedia.
-4. Pemeriksaan nanti memakai dua atau lebih akun dummy untuk direct chat, grup, kedua pilihan hapus, badge baca, dan titik hijau yang berubah dari heartbeat. Jangan menguji menggunakan data siswa aktif.
+- Migration `supabase/migrations/20261222072957_tahap_16_chat_messaging.sql` sudah diterapkan pada proyek Supabase bersama yang dipakai Preview dan Production. Tabel chat, view inbox, policy RLS, fungsi RPC, dan publikasi Realtime sudah dikonfirmasi di database.
+- Tombol header dan popup chat tetap berada di branch `REVISI_TAHAP_16`; chat tidak memakai halaman baru.
+- `Allow public access` global dibiarkan menyala agar channel Realtime lama yang belum memakai `config.private: true` tetap berjalan. Chat menggunakan channel per akun dan policy topic tersendiri.
+- Alur multi-akun belum diuji end-to-end. Muat ulang website satu kali agar browser mengambil skema baru. Setelah itu, pesan diharapkan muncul lewat Realtime tanpa refresh selama langganan aktif.
 
 Perubahan Realtime untuk `yg_discipline_weekly_scores` tetap terpisah; migration chat tidak mengubah alur data siswa yang sudah ada.
 
@@ -149,9 +149,9 @@ Asumsi produk yang saya tetapkan:
 - penulis dapat menghapus untuk semua tanpa batas waktu; peserta dapat menghapus untuk dirinya sendiri;
 - status hijau berarti minimal satu sesi akun tersambung ke Realtime.
 
-**Yang sudah disiapkan di branch:** popup chat di samping profil akun, pemilihan pengguna/grup, pengiriman langsung, status online Realtime, dua cara menghapus pesan, badge pesan belum dibaca, dan draft migration.
+**Yang sudah disiapkan di branch:** popup chat di samping profil akun, pemilihan pengguna/grup, pengiriman langsung, status online, dua cara menghapus pesan, badge pesan belum dibaca, dan migration database yang sudah diterapkan.
 
-**Belum dilakukan:** draft migration belum dijalankan, tidak ada tabel/policy/publication database yang diubah, dan alur belum dicoba end-to-end karena Preview dan Production memakai database Supabase yang sama.
+**Belum dilakukan:** uji end-to-end antar-akun. Preview dan Production memakai proyek Supabase yang sama.
 
 ## Rujukan
 
