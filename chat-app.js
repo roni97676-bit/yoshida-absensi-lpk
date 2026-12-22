@@ -47,7 +47,11 @@
   const getProfile = (cid, uid) => s.profiles.get(pkey(cid,uid));
   const online = uid => s.online.has(uid);
   const initials = name => String(name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'?';
-  const showError = message => { ui.startupError.textContent=String(message||'Terjadi kendala.'); hidden(ui.startupError,false); };
+  const showError = message => {
+    let text=String(message||'Terjadi kendala.');
+    if(/yg_chat_inbox/i.test(text)&&/schema cache|could not find the table/i.test(text))text='Chat belum aktif: struktur database chat belum diterapkan.';
+    ui.startupError.textContent=text;hidden(ui.startupError,false);
+  };
   const showNotice = message => { ui.startupNotice.textContent=String(message||''); hidden(ui.startupNotice,!message); };
   const avatar = (name, isOn) => { const a=el('span','avatar',initials(name)); if(isOn)a.appendChild(el('span','online')); return a; };
   const unreadTotal = () => s.inbox.reduce((n,x)=>n+(Number(x.unread_count)||0),0);
