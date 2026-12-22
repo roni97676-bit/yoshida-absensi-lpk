@@ -5066,7 +5066,7 @@ async function deleteAcademicGradeValue(id,nis){
   'Nilai: '+(record.score??'-'),
   '',
   'Nilai ini akan dihapus dari riwayat, rata-rata, dan rekap penilaian. Tindakan tidak dapat dibatalkan.'
- ].join('\\n');
+ ].join('\n');
  if(!await confirmX(details,'Hapus nilai'))return;
  try{
   const current=S.grades?.[id];
