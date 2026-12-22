@@ -131,8 +131,9 @@ Tombol Pesan berada di header, tepat di samping kartu nama akun. Tombol membuka 
 1. Migration untuk tabel, constraint, index, grants, RLS, dan fungsi terbatas untuk pencarian direktori, membuat chat/grup, mengelola anggota, menyembunyikan/menghapus pesan, dan menandai pesan terbaca.
 2. Menambahkan tabel chat yang perlu disiarkan ke `supabase_realtime`; memasang policy Presence private pada `realtime.messages` setelah memastikan pengaturan channel.
 3. Menyambungkan `index.html` ke popup chat dan `chat-app.js`/`chat-badge.js`. Persiapan antarmuka dan alur utama sudah dibuat di branch; fungsi belum aktif sebelum migration tersedia.
-4. Menambahkan `yg_discipline_weekly_scores` ke publikasi Realtime dan menghapus polling 45 detik khusus tabel itu setelah listener ditangani.
-5. Pemeriksaan nanti memakai dua atau lebih akun dummy untuk direct chat, grup, kedua pilihan hapus, badge baca, dan join/leave Presence. Jangan menguji menggunakan data siswa aktif.
+4. Pemeriksaan nanti memakai dua atau lebih akun dummy untuk direct chat, grup, kedua pilihan hapus, badge baca, dan join/leave Presence. Jangan menguji menggunakan data siswa aktif.
+
+Perubahan Realtime untuk `yg_discipline_weekly_scores` tetap terpisah; migration chat tidak mengubah alur data siswa yang sudah ada.
 
 ## Hasil tinjauan
 
