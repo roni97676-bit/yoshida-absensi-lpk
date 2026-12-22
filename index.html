@@ -3739,10 +3739,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 #root #app .yg-header-calendar:focus-visible{outline:2px solid #e9c979!important;outline-offset:2px!important}
 #root #app .yg-module-ph .yg-header-calendar{border-color:#cbd8e8!important;background:#edf3fb!important;color:#174f91!important}
 #root #app .yg-module-ph .yg-header-calendar:hover{background:#dfeafb!important;border-color:#8eadd4!important}
-#root #app .yg-cal-overlay{display:flex!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .18s ease,visibility .18s ease!important}
-#root #app .yg-cal-overlay.open{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
-#root #app .yg-cal-overlay .yg-cal-panel{transform:translateY(8px) scale(.98)!important;transition:transform .2s cubic-bezier(.2,.75,.25,1)!important}
-#root #app .yg-cal-overlay.open .yg-cal-panel{transform:translateY(0) scale(1)!important}
+#root #app .yg-cal-overlay{display:flex!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .22s cubic-bezier(.2,.7,.2,1),visibility 0s linear .22s!important}
+#root #app .yg-cal-overlay.open{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transition-delay:0s!important}
+#root #app .yg-cal-overlay .yg-cal-panel{opacity:0!important;transform:translateY(12px) scale(.97)!important;transition:opacity .22s ease,transform .24s cubic-bezier(.2,.75,.25,1)!important}
+#root #app .yg-cal-overlay.open .yg-cal-panel{opacity:1!important;transform:translateY(0) scale(1)!important}
 @media(prefers-reduced-motion:reduce){#root #app .yg-header-calendar,#root #app .yg-cal-overlay,#root #app .yg-cal-overlay .yg-cal-panel{transition:none!important}#root #app .yg-header-calendar:hover{transform:none!important}}
 </style>
 
@@ -5338,10 +5338,33 @@ function ygCalPanelHTML(){
 }
 function bindYgCalendarShared(m){
  const c=ygCalState();
- const draw=()=>{const old=$('#ygCalOverlay');if(old)old.remove();m.insertAdjacentHTML('beforeend',ygCalPanelHTML());bind();m.querySelectorAll('[data-yg-cal-open]').forEach(btn=>btn.setAttribute('aria-expanded',String(c.open)));};
+ const close=()=>{
+  c.open=false;c.form=false;
+  const overlay=$('#ygCalOverlay');
+  m.querySelectorAll('[data-yg-cal-open]').forEach(btn=>btn.setAttribute('aria-expanded','false'));
+  if(!overlay)return;
+  overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');
+  m.querySelector('#ygCalOpen')?.focus({preventScroll:true});
+  window.setTimeout(()=>{if(!c.open&&overlay.isConnected)overlay.remove()},260);
+ };
+ const draw=(animateOpen=false)=>{
+  const old=$('#ygCalOverlay');if(old)old.remove();
+  m.insertAdjacentHTML('beforeend',ygCalPanelHTML());
+  const overlay=$('#ygCalOverlay');
+  bind();
+  m.querySelectorAll('[data-yg-cal-open]').forEach(btn=>btn.setAttribute('aria-expanded',String(c.open)));
+  if(animateOpen&&c.open&&overlay){
+   overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(!c.open||!overlay.isConnected)return;
+    overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
+    $('#ygCalClose')?.focus({preventScroll:true});
+   }));
+  }
+ };
  const bind=()=>{
   const overlay=$('#ygCalOverlay');if(!overlay)return;
-  $('#ygCalClose').onclick=()=>{c.open=false;c.form=false;draw()};overlay.addEventListener('click',e=>{if(e.target===overlay){c.open=false;c.form=false;draw()}});
+  $('#ygCalClose').onclick=close;overlay.addEventListener('click',e=>{if(e.target===overlay)close()});overlay.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}});
   $('#ygCalPrev').onclick=()=>{c.month=new Date(c.month.getFullYear(),c.month.getMonth()-1,1);draw()};$('#ygCalNext').onclick=()=>{c.month=new Date(c.month.getFullYear(),c.month.getMonth()+1,1);draw()};
   overlay.querySelectorAll('[data-cal-day]').forEach(b=>b.onclick=()=>{c.selected=b.dataset.calDay;const d=ygCalParse(c.selected);c.month=new Date(d.getFullYear(),d.getMonth(),1);c.form=false;c.editId=null;draw()});
   const addBtn=$('#ygCalAdd');if(addBtn)addBtn.onclick=()=>{if(isPengawas())return;c.form=true;c.editId=null;draw()};$('#ygCalCancel')?.addEventListener('click',()=>{c.form=false;c.editId=null;draw()});
@@ -5363,7 +5386,7 @@ function bindYgCalendarShared(m){
    }catch(err){toast('Gagal menyimpan: '+(err.message||err.code||'periksa koneksi/izin'))}
   });
  };
- m.querySelectorAll('[data-yg-cal-open]').forEach(open=>open.onclick=()=>{c.open=!c.open;if(!c.open)c.form=false;draw()});
+ m.querySelectorAll('[data-yg-cal-open]').forEach(open=>open.onclick=()=>{if(c.open){close();return}c.open=true;draw(true)});
  if(c.open)draw();
 }
 
