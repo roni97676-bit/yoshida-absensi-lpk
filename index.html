@@ -4012,8 +4012,9 @@ async function refreshDisciplineWeeklyCache(){
  return all;
 }
 let raf;function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(me&&dirty&&!ok._force)return;render()})}
-let dataUnsubs=[],sessionStarted=false,heartbeatTimer=null;
-function stopDataSubscriptions(){dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;dirty=false;window._cpw=false;view='dash';Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
+let dataUnsubs=[],sessionStarted=false,heartbeatTimer=null,startupLoadTimer=null,startupLoadTimedOut=false;
+const startupLabels={users:"akun pengguna",classes:"kelas",students:"data siswa",attendance:"absensi",batches:"batch"};
+function stopDataSubscriptions(){if(startupLoadTimer)clearTimeout(startupLoadTimer);startupLoadTimer=null;startupLoadTimedOut=false;window._ygStartupInitError='';dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;dirty=false;window._cpw=false;view='dash';Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
 function startSession(){
   if(sessionStarted)return;
   sessionStarted=true;window._gr=Date.now();beat();
@@ -4063,7 +4064,9 @@ async function init(){
     const {data,error}=await window.ygSupabase.from('app_users').select('*').eq('id',session.user.id).maybeSingle();
     if(error){console.error('Gagal membaca profil app_users:',error);const er=$('#er');if(er)er.textContent='Gagal membaca profil akun: '+error.message;return}
     if(!data||data.active===false){me=null;await window.ygSupabase.auth.signOut();render();return}
-    me={...data,email:data.email,phone:data.phone||data.email};window._gr=Date.now();startSession();render();
+    me={...data,email:data.email,phone:data.phone||data.email};window._gr=Date.now();
+    try{startSession()}catch(e){console.error('Gagal memulai data sesi:',e);window._ygStartupInitError=e?.message||String(e);startupLoadTimedOut=true}
+    render();
   };
   const {data:{session},error}=await window.ygSupabase.auth.getSession();
   if(error)console.error('Gagal memeriksa sesi login:',error);
@@ -4075,7 +4078,20 @@ function render(){
   if(typeof window._ygBannerCleanup==='function')window._ygBannerCleanup();
   if(!me){document.getElementById('ygPageScrollTools')?.remove();loginView();return}
   ensureYgPageScrollTools();
-  if(!ok.users||!ok.classes||!ok.students||!ok.attendance||!ok.batches){return}
+  const startupPending=["users","classes","students","attendance","batches"].filter(k=>!ok[k]);
+  if(startupPending.length){
+    if(!startupLoadTimer&&!startupLoadTimedOut)startupLoadTimer=setTimeout(()=>{startupLoadTimer=null;startupLoadTimedOut=true;render()},12000);
+    if(startupLoadTimedOut){
+      const waiting=startupPending.map(k=>startupLabels[k]||k).join(", ");
+      const initError=window._ygStartupInitError?'<p class="bad">Detail: '+esc(window._ygStartupInitError)+'</p>':'';
+      $("#root").innerHTML='<div id="login"><div class="card"><h2>Data akun belum selesai dimuat</h2><p>Login berhasil, tetapi halaman masih menunggu data berikut:</p><p class="bad">'+esc(waiting)+'</p>'+initError+'<div class="row"><button class="b" id="ygStartupRetry">Muat ulang</button><button class="g" id="ygStartupLogout">Keluar</button></div><p class="mu">Jika berulang, kirimkan nama data yang tercantum di atas kepada admin.</p></div></div>';
+      $("#ygStartupRetry").onclick=()=>location.reload();
+      $("#ygStartupLogout").onclick=async()=>{try{const {error}=await window.ygSupabase.auth.signOut();if(error)throw error;stopDataSubscriptions();me=null;render()}catch(e){toast('Gagal keluar: '+(e.message||e))}};
+    }
+    return;
+  }
+  if(startupLoadTimer)clearTimeout(startupLoadTimer);
+  startupLoadTimer=null;startupLoadTimedOut=false;window._ygStartupInitError='';
   if(me&&S.users[me.email]?.active===false){window.ygSupabase.auth.signOut();me=null}
   if(me&&S.users[me.email])me={...S.users[me.email],email:me.email,phone:S.users[me.email].phone||me.phone};
   if(!me)return loginView();if(me.mustChange||window._cpw)return pwView();
@@ -6478,7 +6494,7 @@ function monitorLulusanPenempatan(m){
 }
 function loginView(){
  $('#root').innerHTML=`<div id='login'><div class='card'><h2>Absensi Yoshida Gakkou</h2><input id='em' type='email' placeholder='Email' autocomplete='username' style='width:100%;margin-bottom:8px'><input id='pw' type='password' placeholder='Password' autocomplete='current-password' style='width:100%;margin-bottom:10px'><button class='b' id='go' style='width:100%'>Masuk</button><p id='er' class='bad'></p></div></div>`;
- const go=async()=>{const er=$('#er');er.textContent='';try{const {error}=await window.ygSupabase.auth.signInWithPassword({email:$('#em').value.trim().toLowerCase(),password:$('#pw').value});if(error)throw error;}catch(e){er.textContent='Login gagal: '+(e.message||'Periksa email dan password.')}};
+ const go=async()=>{const er=$('#er'),btn=$('#go');if(!er||!btn||btn.disabled)return;er.className='mu';er.textContent='Menghubungkan akun...';btn.disabled=true;btn.textContent='Memeriksa...';try{const {error}=await window.ygSupabase.auth.signInWithPassword({email:$('#em').value.trim().toLowerCase(),password:$('#pw').value});if(error)throw error;if($('#er')===er){er.className='mu';er.textContent='Login berhasil. Menyiapkan halaman...'}}catch(e){if($('#er')===er){er.className='bad';er.textContent='Login gagal: '+(e.message||'Periksa email dan password.');btn.disabled=false;btn.textContent='Masuk'}}};
  $('#go').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()}
 }
 function pwView(){
