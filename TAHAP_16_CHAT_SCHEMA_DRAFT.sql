@@ -500,17 +500,16 @@ grant execute on function public.yg_chat_mark_read(uuid) to authenticated;
 grant execute on function public.yg_chat_hide_message(uuid) to authenticated;
 grant execute on function public.yg_chat_delete_message_for_everyone(uuid) to authenticated;
 
--- Presence is restricted to active users on one topic. The Realtime dashboard
--- must also have "Allow public access" disabled before this channel is private.
-create policy yg_chat_presence_receive
+-- Only the signed-in account can join its private chat data topic.
+create policy yg_chat_private_topic_select
 on realtime.messages for select to authenticated
-using (realtime.topic() = 'yg-online-users' and (select public.yg_is_active()));
+using (
+  realtime.topic() = ('yg-chat-data-' || (select auth.uid())::text)
+  and (select public.yg_is_active())
+);
 
-create policy yg_chat_presence_publish
-on realtime.messages for insert to authenticated
-with check (realtime.topic() = 'yg-online-users' and (select public.yg_is_active()));
-
--- New chat tables and the existing weekly score table need publication events.
+-- Online indicators reuse the existing app_docs presence heartbeat.
+-- Only the new chat tables are added to the Realtime publication here.
 alter publication supabase_realtime add table
   public.yg_chat_conversations,
   public.yg_chat_members,
