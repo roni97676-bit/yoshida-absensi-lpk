@@ -352,7 +352,7 @@ function exportSurveyPdf(){
   console.error('Gagal mengekspor PDF angket:',error);
   note('Gagal mengekspor PDF: '+(error?.message||error),true);
  }finally{
-  if(button){button.disabled=false;button.textContent='Ekspor PDF'}
+  if(button){button.disabled=false;button.textContent=reportSenseiFilter?'Ekspor PDF: '+reportSenseiFilter:'Ekspor PDF: Semua Sensei'}
  }
 }
 
