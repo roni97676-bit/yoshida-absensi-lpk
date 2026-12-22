@@ -2,7 +2,7 @@
 <style>
 :root{--navy:#20394d;--ink:#293846;--muted:#71808d;--line:#e1e6e9;--bg:#f4f6f7;--white:#fff;--accent:#795b4b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,sans-serif}header{background:var(--navy);color:#fff;padding:22px max(18px,calc((100% - 1050px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}header b{font:600 22px Georgia,serif}header small{display:block;color:#d2dce4}.back-dashboard{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--navy);padding:9px 12px;border-radius:8px;font-size:13px;font-weight:650;text-decoration:none;white-space:nowrap}.back-dashboard:hover{background:#e9eef1}main{max-width:1050px;margin:24px auto;padding:0 16px}.card{background:var(--white);border:1px solid var(--line);border-radius:13px;padding:19px;margin-bottom:16px;box-shadow:0 5px 18px #20394d0b}h2{font:600 20px Georgia,serif;color:var(--navy);margin:0 0 12px}h3{font-size:15px;margin:0 0 10px}.muted{color:var(--muted);font-size:12px}label{display:block;font-size:12px;font-weight:650;margin:8px 0 5px}input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit}button{border:0;border-radius:8px;background:var(--navy);color:#fff;padding:10px 14px;font-weight:650;cursor:pointer}button.secondary{background:#e9eef1;color:var(--navy)}a.secondary{display:inline-block;background:#e9eef1;color:var(--navy);padding:7px 9px;border-radius:8px;font-size:12px;font-weight:650;text-decoration:none}button.danger{background:#fff0f0;color:#a33}button:disabled{opacity:.5}.grid{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:10px;align-items:end}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.status{padding:10px 12px;border-radius:8px;background:#edf1f3;margin:10px 0}.status.err{background:#fff0f0;color:#a33}.period{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0}.period.selected{border-color:#8296a5;background:#f7f9fa}.folder-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.folder-tabs button{background:#edf1f3;color:var(--navy);padding:8px 12px}.folder-tabs button.active{background:var(--navy);color:#fff}.folder-count{display:inline-flex;min-width:20px;justify-content:center;margin-left:4px;padding:1px 6px;border-radius:12px;background:#fff3;color:inherit;font-size:11px}.period-title{font-weight:700}.tag{font-size:11px;border-radius:20px;padding:3px 8px;background:#edf1f3;color:#52616d}.tag.open{background:#e8f4ec;color:#27633d}.tag.closed{background:#f1eeee;color:#775b5b}.tag.finished{background:#fff3df;color:#8a5a00}.qrow{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.qnum{font-weight:700;color:var(--muted)}.qtext{font-weight:600}.qmeta{font-size:11px;color:var(--muted)}.actions{display:flex;gap:5px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:12px}.hidden{display:none!important}@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.grid button{grid-column:1/-1}.qrow{grid-template-columns:26px 1fr}.actions{grid-column:2}.card{padding:15px}}
 
-.report-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.metric{background:#f4f6f7;border:1px solid var(--line);border-radius:10px;padding:13px}.metric b{display:block;font-size:22px;color:var(--navy)}.metric span{font-size:11px;color:var(--muted)}.report-table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}.report-table th,.report-table td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.report-table th{background:#f4f6f7;color:var(--navy)}.barline{height:8px;background:#e9eef1;border-radius:10px;overflow:hidden;margin-top:5px}.barline i{display:block;height:100%;background:#55758d}.report-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.report-actions button{flex:0 0 auto}.comment-item{border-left:3px solid #8296a5;padding:8px 12px;margin:8px 0;background:#f7f9fa}.print-only{display:none}
+.report-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.metric{background:#f4f6f7;border:1px solid var(--line);border-radius:10px;padding:13px}.metric b{display:block;font-size:22px;color:var(--navy)}.metric span{font-size:11px;color:var(--muted)}.report-table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}.report-table th,.report-table td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.report-table th{background:#f4f6f7;color:var(--navy)}.barline{height:8px;background:#e9eef1;border-radius:10px;overflow:hidden;margin-top:5px}.barline i{display:block;height:100%;background:#55758d}.report-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.report-actions button{flex:0 0 auto}.sensei-report-nav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.sensei-report-nav button{background:#e9eef1;color:var(--navy);min-height:38px}.sensei-report-nav button.active{background:var(--navy);color:#fff}.sensei-report-nav button:focus-visible{outline:3px solid #8296a5;outline-offset:2px}.comment-item{border-left:3px solid #8296a5;padding:8px 12px;margin:8px 0;background:#f7f9fa}.print-only{display:none}
 @media(max-width:700px){.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-table{font-size:12px}.report-table th,.report-table td{padding:7px}}@media(max-width:700px){header{align-items:flex-start;flex-direction:column;gap:12px}.back-dashboard{white-space:normal}}
 @media print{
  body{background:#fff}
@@ -61,7 +61,7 @@
 </div></div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script><script>
-(()=>{const $=id=>document.getElementById(id),cfg=window.YOSHIDA_CONFIG||{};let sb,periods=[],questions=[],master=false,editing=null,editingPeriodId=null,selected="",periodFolder="all",createFormOpen=false;const studentSurveyUrl=location.hostname==="yoshida-absensi-lpk.pages.dev"?"https://yoshida-absensi-lpk.pages.dev/angket_sensei.html?v=20261221-thankyou-v2":"https://revisi-tahap-15.yoshida-absensi-lpk.pages.dev/angket_sensei.html?v=20261221-thankyou-v2";
+(()=>{const $=id=>document.getElementById(id),cfg=window.YOSHIDA_CONFIG||{};let sb,periods=[],questions=[],master=false,editing=null,editingPeriodId=null,selected="",periodFolder="all",createFormOpen=false,reportSenseiFilter="";const studentSurveyUrl=location.hostname==="yoshida-absensi-lpk.pages.dev"?"https://yoshida-absensi-lpk.pages.dev/angket_sensei.html?v=20261221-thankyou-v2":"https://revisi-tahap-15.yoshida-absensi-lpk.pages.dev/angket_sensei.html?v=20261221-thankyou-v2";
 function setSurveyView(view){const showQuestions=view==="questions";$("surveyDashboardView").classList.toggle("hidden",showQuestions);$("surveyQuestionsView").classList.toggle("hidden",!showQuestions);$("surveyDashboardTab").classList.toggle("active",!showQuestions);$("surveyQuestionsTab").classList.toggle("active",showQuestions);$("surveyDashboardTab").setAttribute("aria-pressed",String(!showQuestions));$("surveyQuestionsTab").setAttribute("aria-pressed",String(showQuestions));}
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function formatDateDMY(v){if(!v)return"Belum ditentukan";const m=String(v).slice(0,10).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+"/"+m[2]+"/"+m[1]:String(v)}
@@ -143,21 +143,26 @@ function orderedSurveyQuestionScores(catalog,scores){
  });
 }
 function renderReport(data){
- currentReport=data;const s=data.summary||[];const total=s.reduce((n,x)=>n+Number(x.response_count||0),0);const avg=s.length?(s.reduce((n,x)=>n+Number(x.average||0),0)/s.length).toFixed(2):'0.00';
+ currentReport=data;const s=data.summary||[];if(reportSenseiFilter&&!s.some(x=>String(x.sensei_name||"")===reportSenseiFilter))reportSenseiFilter="";const total=s.reduce((n,x)=>n+Number(x.response_count||0),0);const avg=s.length?(s.reduce((n,x)=>n+Number(x.average||0),0)/s.length).toFixed(2):'0.00';
  let html='<div class="print-only"><h2>'+esc(data.period.name)+'</h2><p>'+esc(formatPeriodRange(data.period))+'</p></div>';
  html+='<div class="report-grid"><div class="metric"><b>'+s.length+'</b><span>Sensei dinilai</span></div><div class="metric"><b>'+total+'</b><span>Total respons anonim</span></div><div class="metric"><b>'+avg+'</b><span>Rata-rata nilai Sensei</span></div></div>';
  html+='<h3>Ringkasan per Sensei</h3><div style="overflow-x:auto"><table class="report-table"><thead><tr><th>Sensei</th><th>Rata-rata</th><th>Respons</th></tr></thead><tbody>';
  html+=s.map(x=>'<tr><td><b>'+esc(x.sensei_name)+'</b></td><td><b>'+Number(x.average||0).toFixed(2)+'</b><div class="barline"><i style="width:'+Math.max(0,Math.min(100,Number(x.average||0)/5*100))+'%"></i></div></td><td>'+x.response_count+'</td></tr>').join('')||'<tr><td colspan="3">Belum ada respons.</td></tr>';
- html+='</tbody></table></div><h3>Nilai dan Alasan per Pertanyaan</h3>';
- for(const x of s){
+ html+='</tbody></table></div><h3>Analisis jawaban per Sensei</h3><p class="muted">Ringkasan di atas tetap gabungan. Pilih sensei untuk melihat nilai, alasan, dan komentar secara terpisah.</p>';
+ html+='<div class="sensei-report-nav no-print" role="group" aria-label="Pilih hasil per Sensei"><button type="button" class="'+(!reportSenseiFilter?'active':'')+'" data-report-sensei="">Semua Sensei</button>';
+ for(const x of s){const name=String(x.sensei_name||"");html+='<button type="button" class="'+(name===reportSenseiFilter?'active':'')+'" data-report-sensei="'+esc(name)+'">'+esc(name)+'</button>'}
+ html+='</div><h3>Nilai dan alasan per pertanyaan'+(reportSenseiFilter?' — '+esc(reportSenseiFilter):'')+'</h3>';
+ const detailSummaries=reportSenseiFilter?s.filter(x=>String(x.sensei_name||"")===reportSenseiFilter):s;
+ for(const x of detailSummaries){
   const questionScores=orderedSurveyQuestionScores(data.questions,x.question_scores);
   const comments=Array.isArray(x.comments)?x.comments.filter(comment=>typeof comment==="string"&&comment.trim()):[];
   html+='<h3>'+esc(x.sensei_name)+'</h3><div style="overflow-x:auto"><table class="report-table"><thead><tr><th>Pertanyaan</th><th>Rata-rata</th><th>Jumlah jawaban</th></tr></thead><tbody>'+questionScores.map(q=>'<tr><td>'+esc(q.question_text)+(q.reasons&&q.reasons.length?'<div class="muted" style="margin-top:7px">Alasan anonim:</div>'+q.reasons.map(reason=>'<div class="comment-item">'+esc(reason)+'</div>').join(''):'')+'</td><td>'+Number(q.average||0).toFixed(2)+'</td><td>'+q.answer_count+'</td></tr>').join('')+'</tbody></table></div>';
   if(comments.length)html+='<h4>Komentar atau saran umum (anonim)</h4>'+comments.map((comment,index)=>'<div class="comment-item">'+(index+1)+'. '+esc(comment)+'</div>').join('');
  }
- $('reportContent').innerHTML=html;$('downloadPdf').disabled=false;
+ const reportContent=$('reportContent');reportContent.innerHTML=html;reportContent.querySelectorAll('[data-report-sensei]').forEach(button=>button.onclick=()=>{reportSenseiFilter=button.dataset.reportSensei||'';renderReport(data)});
+ const pdfButton=$('downloadPdf');pdfButton.disabled=false;pdfButton.textContent=reportSenseiFilter?'Ekspor PDF: '+reportSenseiFilter:'Ekspor PDF: Semua Sensei';
 }
-async function loadReport(){const id=$('reportPeriod').value;if(!id){note('Pilih periode hasil terlebih dahulu.',true);return}try{note('Mengambil hasil angket...');const data=await call('report',{period_id:id});renderReport(data);note('Hasil angket berhasil dimuat.')}catch(e){note(e.message,true)}}
+async function loadReport(){const id=$('reportPeriod').value;if(!id){note('Pilih periode hasil terlebih dahulu.',true);return}reportSenseiFilter="";try{note('Mengambil hasil angket...');const data=await call('report',{period_id:id});renderReport(data);note('Hasil angket berhasil dimuat.')}catch(e){note(e.message,true)}}
 
 function pdfSafeText(value){
  return String(value??'-')
@@ -176,7 +181,7 @@ function exportSurveyPdf(){
  try{
   const report=currentReport;
   const period=report.period||{};
-  const summaries=Array.isArray(report.summary)?report.summary:[];
+  const allSummaries=Array.isArray(report.summary)?report.summary:[];const summaries=reportSenseiFilter?allSummaries.filter(item=>String(item.sensei_name||"")===reportSenseiFilter):allSummaries;
   const totalResponses=summaries.reduce((sum,item)=>sum+Number(item.response_count||0),0);
   const average=summaries.length
    ?(summaries.reduce((sum,item)=>sum+Number(item.average||0),0)/summaries.length).toFixed(2)
@@ -188,11 +193,12 @@ function exportSurveyPdf(){
   const usableWidth=pageWidth-margin.left-margin.right;
   const clean=pdfSafeText;
   const periodName=clean(period.name||'Periode Angket');
-  const filenameBase=String(period.name||'hasil-angket')
-   .normalize('NFKD').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'')||'hasil-angket';
+  const safePeriodName=String(period.name||'hasil-angket').normalize('NFKD').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'')||'hasil-angket';
+  const safeSenseiName=String(reportSenseiFilter||'').normalize('NFKD').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'');
+  const filenameBase=safePeriodName+(safeSenseiName?'_'+safeSenseiName:'_semua_sensei');
 
   doc.setProperties({
-   title:'Hasil Angket Sensei - '+periodName,
+   title:'Hasil Angket Sensei - '+periodName+(reportSenseiFilter?' - '+reportSenseiFilter:' - Semua Sensei'),
    subject:'Ringkasan hasil angket anonim LPK Yoshida Gakkou',
    creator:'LPK Yoshida Gakkou'
   });
