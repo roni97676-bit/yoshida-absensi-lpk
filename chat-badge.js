@@ -6,7 +6,7 @@
   style.textContent='.yg-chat-nav-badge{position:absolute;right:5px;top:3px;z-index:3;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#d43f49;color:#fff;display:grid;place-items:center;font:700 10px/1 system-ui,sans-serif;box-shadow:0 0 0 2px #fff}';
   document.head.appendChild(style);
   const paint=()=>{
-    for(const button of document.querySelectorAll('[data-nav-view="chat"],[data-v="chat"]')){
+    for(const button of document.querySelectorAll('#ygChatToggle')){
       button.style.position='relative';
       let badge=button.querySelector('.yg-chat-nav-badge');
       if(!count){badge?.remove();continue;}
