@@ -141,7 +141,8 @@
     renderDirectory();renderInbox();if(s.active)renderHeader(s.active);
   }
   function startRealtime(){
-    s.dataChannel=s.sb.channel(`yg-chat-data-${s.me.id}`,{config:{private:true}})
+    // Postgres Changes visibility is enforced by table RLS; keep this channel public.
+    s.dataChannel=s.sb.channel(`yg-chat-data-${s.me.id}`)
       .on('postgres_changes',{event:'*',schema:'public',table:'yg_chat_messages'},payload=>{
         clearTimeout(s.refreshTimer);s.refreshTimer=setTimeout(async()=>{try{await fetchInbox();if(s.activeId&&payload.new?.conversation_id===s.activeId){await loadMessages(s.activeId);await markRead(s.activeId);}}catch(e){showNotice(`Percakapan belum dapat diperbarui: ${e.message||e}`);}},120);
       })
@@ -150,7 +151,7 @@
       .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')showNotice('Koneksi chat langsung bermasalah. Coba buka kembali halaman Pesan.');if(status==='SUBSCRIBED')showNotice('');});
     s.presence=s.sb.channel('yg-online-users',{config:{private:true,presence:{key:s.me.id}}});
     s.presence.on('presence',{event:'sync'},updatePresence).on('presence',{event:'join'},updatePresence).on('presence',{event:'leave'},updatePresence)
-      .subscribe(async status=>{if(status==='SUBSCRIBED'){try{await s.presence.track({user_id:s.me.id,session_id:crypto.randomUUID()});updatePresence();}catch(e){showNotice(`Status online belum tersambung: ${e.message||e}`);}}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')showNotice('Status online belum tersambung. Periksa izin Presence Realtime.');});
+      .subscribe(async status=>{if(status==='SUBSCRIBED'){try{const sessionId=crypto.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;await s.presence.track({user_id:s.me.id,session_id:sessionId});updatePresence();}catch(e){showNotice(`Status online belum tersambung: ${e.message||e}`);}}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')showNotice('Status online belum tersambung. Periksa izin Presence Realtime.');});
   }
   async function boot(){
     if(!window.ygSupabase)throw new Error(window.ygConfigError||'Konfigurasi Supabase tidak tersedia.');s.sb=window.ygSupabase;
