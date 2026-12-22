@@ -74,6 +74,8 @@ Catatan pesan yang disembunyikan hanya dari satu akun: `message_id`, `user_id`, 
 
 View `yg_chat_inbox` dapat menyediakan pesan terakhir dan jumlah belum dibaca per percakapan. View harus menggunakan `security_invoker = true` agar kebijakan RLS tabel asal tetap berlaku.
 
+Fungsi `yg_chat_inbox_profiles` mengembalikan nama, role, dan status keanggotaan hanya untuk percakapan yang boleh dibaca pemanggil. Dengan ini UI dapat memberi nama untuk chat pribadi dan pengirim grup tanpa membuka direktori `app_users` secara luas.
+
 ## Perilaku hapus pesan
 
 - **Hapus untuk saya:** pengguna menyembunyikan pesan hanya dari tampilannya sendiri. Pesan tetap tersedia untuk peserta lain.
@@ -124,7 +126,7 @@ Pesan dirender sebagai teks, bukan HTML.
 
 1. Migration untuk tabel, constraint, index, grants, RLS, dan fungsi terbatas untuk pencarian direktori, membuat chat/grup, mengelola anggota, menyembunyikan/menghapus pesan, dan menandai pesan terbaca.
 2. Menambahkan tabel chat yang perlu disiarkan ke `supabase_realtime`; memasang policy Presence private pada `realtime.messages` setelah memastikan pengaturan channel.
-3. Memperbarui `index.html` dengan wadah Pesan, pencarian akun aktif, chat pribadi/grup, profil online, hapus pesan, dan badge belum dibaca.
+3. Menyambungkan `index.html` ke `chat.html`, `chat-app.js`, dan `chat-badge.js`. Persiapan antarmuka dan alur utama sudah dibuat di branch; fungsi belum aktif sebelum migration tersedia.
 4. Menambahkan `yg_discipline_weekly_scores` ke publikasi Realtime dan menghapus polling 45 detik khusus tabel itu setelah listener ditangani.
 5. Pemeriksaan nanti memakai dua atau lebih akun dummy untuk direct chat, grup, kedua pilihan hapus, badge baca, dan join/leave Presence. Jangan menguji menggunakan data siswa aktif.
 
@@ -139,7 +141,9 @@ Asumsi produk yang saya tetapkan:
 - penulis dapat menghapus untuk semua tanpa batas waktu; peserta dapat menghapus untuk dirinya sendiri;
 - status hijau berarti minimal satu sesi akun tersambung ke Realtime.
 
-**Belum dilakukan:** tidak ada tabel, policy, publication, data, atau halaman yang diubah. Rancangan belum diuji end-to-end karena fitur chat belum dibuat.
+**Yang sudah disiapkan di branch:** halaman chat, pemilihan pengguna/grup, pengiriman langsung, status online Realtime, dua cara menghapus pesan, badge pesan belum dibaca, navigasi utama, dan draft migration.
+
+**Belum dilakukan:** draft migration belum dijalankan, tidak ada tabel/policy/publication database yang diubah, dan alur belum dicoba end-to-end karena Preview dan Production memakai database Supabase yang sama.
 
 ## Rujukan
 
