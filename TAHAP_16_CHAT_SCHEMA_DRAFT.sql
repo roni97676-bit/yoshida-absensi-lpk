@@ -107,8 +107,31 @@ as $function$
       nullif(btrim(p_query), '') is null
       or position(lower(left(btrim(p_query), 80)) in lower(coalesce(u.name, ''))) > 0
     )
-  order by u.name, u.id
-  limit 100;
+  order by u.name, u.id;
+$function$;
+
+-- Return only the minimal profile fields for members of conversations visible
+-- to the caller. This keeps the UI from needing broad access to app_users.
+create or replace function public.yg_chat_inbox_profiles(p_conversation_ids uuid[])
+returns table (
+  conversation_id uuid,
+  user_id uuid,
+  display_name text,
+  user_role text,
+  member_role text,
+  left_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select m.conversation_id, u.id, u.name, u.role, m.member_role, m.left_at
+  from public.yg_chat_members m
+  join public.app_users u on u.id = m.user_id and u.active is true
+  where public.yg_is_active()
+    and m.conversation_id = any(coalesce(p_conversation_ids, array[]::uuid[]))
+    and private.yg_chat_is_member(m.conversation_id, (select auth.uid()));
 $function$;
 
 create or replace function public.yg_chat_create_direct(p_other_user_id uuid)
@@ -457,6 +480,7 @@ grant execute on function private.yg_chat_is_active_user(uuid) to authenticated;
 grant execute on function private.yg_chat_is_member(uuid, uuid) to authenticated;
 
 revoke all on function public.yg_chat_directory(text) from public, anon;
+revoke all on function public.yg_chat_inbox_profiles(uuid[]) from public, anon;
 revoke all on function public.yg_chat_create_direct(uuid) from public, anon;
 revoke all on function public.yg_chat_create_group(text, uuid[]) from public, anon;
 revoke all on function public.yg_chat_group_add_members(uuid, uuid[]) from public, anon;
@@ -466,6 +490,7 @@ revoke all on function public.yg_chat_mark_read(uuid) from public, anon;
 revoke all on function public.yg_chat_hide_message(uuid) from public, anon;
 revoke all on function public.yg_chat_delete_message_for_everyone(uuid) from public, anon;
 grant execute on function public.yg_chat_directory(text) to authenticated;
+grant execute on function public.yg_chat_inbox_profiles(uuid[]) to authenticated;
 grant execute on function public.yg_chat_create_direct(uuid) to authenticated;
 grant execute on function public.yg_chat_create_group(text, uuid[]) to authenticated;
 grant execute on function public.yg_chat_group_add_members(uuid, uuid[]) to authenticated;
