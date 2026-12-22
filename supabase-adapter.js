@@ -65,6 +65,7 @@
       let q=sb.from('app_docs').select('id,data',{count:'exact'})
         .eq('collection','students')
         .in('data->>classId',classIds);
+      if (filters?.activeOnly === true) q=q.neq('data->>status','Nonaktif');
       const search=String(filters?.search??'').trim().slice(0,80)
         .replace(/[^\p{L}\p{N}\s@._'-]/gu,' ')
         .replace(/\s+/g,' ').trim();
