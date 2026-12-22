@@ -20,12 +20,18 @@
     .yg-chat-popup #load-older{align-self:center;margin:8px 0 0;font-size:11px}.yg-chat-popup .messages{flex:1;min-height:0;overflow:auto;padding:13px;display:flex;flex-direction:column;gap:9px;background:color-mix(in srgb,var(--bg,#f5f8fc) 48%,var(--card,#fff))}.yg-chat-popup .msg{max-width:82%;align-self:flex-start;background:var(--card,#fff);border:1px solid var(--bd,#dbe6f6);border-radius:12px;padding:8px 10px}.yg-chat-popup .msg.mine{align-self:flex-end;background:color-mix(in srgb,var(--pr,#1e4fa3) 12%,var(--card,#fff))}.yg-chat-popup .msg-head{display:flex;gap:8px;margin-bottom:4px;color:var(--mu,#62718c);font-size:10px}.yg-chat-popup .msg-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4;font-size:13px}.yg-chat-popup .msg.deleted .msg-body{font-style:italic;color:var(--mu,#62718c)}.yg-chat-popup .msg-actions{display:flex;gap:10px;margin-top:6px}.yg-chat-popup .tiny{padding:0;border:0;background:none;color:var(--mu,#62718c);font-size:10px;text-decoration:underline;cursor:pointer}
     .yg-chat-popup .compose{display:flex;gap:7px;padding:10px;border-top:1px solid var(--bd,#dbe6f6)}.yg-chat-popup .compose input{flex:1}.yg-chat-popup .compose button{min-width:64px}
     .yg-chat-popup .modal-backdrop{position:absolute;inset:0;z-index:2;background:rgba(18,32,52,.4);display:grid;place-items:center;padding:16px}.yg-chat-popup .modal{width:min(520px,100%);max-height:86%;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--bd,#dbe6f6);border-radius:14px;background:var(--card,#fff);box-shadow:0 20px 60px rgba(9,25,48,.25)}.yg-chat-popup .modal-head,.yg-chat-popup .modal-foot{padding:11px 13px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bd,#dbe6f6)}.yg-chat-popup .modal-head strong{margin-right:auto}.yg-chat-popup .modal-body{padding:12px;overflow:auto}.yg-chat-popup .group-title{margin-bottom:9px}.yg-chat-popup .check-person{display:flex;align-items:center;gap:8px;padding:7px;border-radius:8px}.yg-chat-popup .check-person:hover{background:var(--bg,#f5f8fc)}.yg-chat-popup .check-person input{accent-color:var(--pr,#1e4fa3)}.yg-chat-popup .modal-foot{justify-content:space-between;border:0;border-top:1px solid var(--bd,#dbe6f6)}
+    .yg-chat-overlay{opacity:0;visibility:hidden;pointer-events:none;transition:opacity 190ms ease,visibility 0s linear 190ms}
+    .yg-chat-overlay.is-open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 190ms ease,visibility 0s}
+    .yg-chat-panel{opacity:0;transform:translateY(12px) scale(.985);transition:opacity 190ms ease,transform 190ms cubic-bezier(.2,.8,.2,1)}
+    .yg-chat-overlay.is-open .yg-chat-panel{opacity:1;transform:translateY(0) scale(1)}
     .yg-chat-overlay.hidden,.yg-chat-popup .hidden{display:none!important}
+    @media(max-width:760px){.yg-chat-panel{transform:translateY(14px) scale(1)}.yg-chat-overlay.is-open .yg-chat-panel{transform:translateY(0) scale(1)}}
+    @media(prefers-reduced-motion:reduce){.yg-chat-overlay,.yg-chat-panel{transition:none!important}}
     @media(max-width:760px){.yg-chat-panel{inset:0!important;width:100vw!important;height:100dvh!important;min-height:0!important;border:0;border-radius:0}.yg-chat-popup-header{height:58px;flex-basis:58px;padding:8px 10px}.yg-chat-popup-shell{grid-template-columns:1fr;grid-template-rows:minmax(150px,38%) minmax(0,1fr)}.yg-chat-popup aside{border-right:0;border-bottom:1px solid var(--bd,#dbe6f6)}.yg-chat-popup .side-head{padding:8px}.yg-chat-popup .list{padding:3px}.yg-chat-popup .conversation,.yg-chat-popup .person{padding:6px}.yg-chat-popup .avatar{width:33px;height:33px;flex-basis:33px}.yg-chat-popup .thread-head{padding:8px}.yg-chat-popup .messages{padding:9px}.yg-chat-popup .msg{max-width:90%}.yg-chat-popup .compose{padding:7px}.yg-chat-popup .group-actions .btn{padding:6px}.yg-chat-popup .popup-action-label{display:none}}
   `;
   document.head.appendChild(popupStyle);
   const popupHost=document.createElement('div');
-  popupHost.innerHTML=`<div class="yg-chat-overlay hidden" id="ygChatPopup">
+  popupHost.innerHTML=`<div class="yg-chat-overlay hidden" aria-hidden="true" id="ygChatPopup">
     <section class="yg-chat-panel yg-chat-popup" role="dialog" aria-modal="true" aria-label="Pesan" id="yg-chat-panel">
       <header class="yg-chat-popup-header"><div class="yg-chat-popup-title"><strong>Pesan</strong> <span class="count hidden" id="global-unread">0</span><small id="account-role"></small></div><div class="yg-chat-popup-actions"><button class="btn" id="new-direct" type="button">Chat baru</button><button class="btn primary" id="new-group" type="button">Grup</button><button class="btn icon" id="close-popup" type="button" aria-label="Tutup pesan">×</button></div></header>
       <div id="startup-error" class="error hidden"></div><div id="startup-notice" class="notice hidden"></div>
@@ -40,6 +46,7 @@
     'ygChatPopup yg-chat-panel startup-error startup-notice conversation-list directory-list directory-search show-conversations show-directory account-role empty-thread active-thread thread-avatar thread-online thread-title thread-sub group-actions messages compose-form message-input global-unread group-modal group-modal-title close-group-modal new-direct new-group close-popup group-title group-search group-choices group-count save-group rename-group manage-group load-older'
   ][0].split(' ').map(id => [id.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), $(`#${id}`)]));
   const s = { sb:null, me:null, directory:[], inbox:[], profiles:new Map(), online:new Set(), mode:'conversations', activeId:null, active:null, messages:[], hasOlder:false, olderBusy:false, groupMode:'create', groupTarget:null, groupMembers:[], dataChannel:null, searchTimer:0, refreshTimer:0, sending:false };
+  let popupCloseTimer=0,popupOpenRaf=0;
   const hidden = (el, yes) => el?.classList.toggle('hidden', !!yes);
   const el = (tag, cls='', text) => { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text; return n; };
   const roleName = r => ({master:'Master Admin',sensei:'Sensei',admin:'Pengawas',pengawas:'Pengawas',tester:'Tester'}[r]||'Pengguna');
@@ -212,9 +219,22 @@
     s.sb.auth.onAuthStateChange((_event,session)=>setTimeout(()=>setSession(session).catch(e=>showError(e.message||e)),0));
     const {data:{session},error:sessionError}=await s.sb.auth.getSession();if(sessionError)throw sessionError;await setSession(session);
   }
-  function closePopup(){hidden(ui.ygChatPopup,true);document.querySelector('#ygChatToggle')?.setAttribute('aria-expanded','false');}
+  function closePopup(){
+    clearTimeout(popupCloseTimer);
+    if(popupOpenRaf){cancelAnimationFrame(popupOpenRaf);popupOpenRaf=0;}
+    document.querySelector('#ygChatToggle')?.setAttribute('aria-expanded','false');
+    ui.ygChatPopup.setAttribute('aria-hidden','true');
+    if(ui.ygChatPopup.classList.contains('hidden'))return;
+    ui.ygChatPopup.classList.remove('is-open');
+    popupCloseTimer=setTimeout(()=>{hidden(ui.ygChatPopup,true);popupCloseTimer=0;},200);
+  }
   async function openPopup(){
-    hidden(ui.ygChatPopup,false);document.querySelector('#ygChatToggle')?.setAttribute('aria-expanded','true');
+    clearTimeout(popupCloseTimer);popupCloseTimer=0;
+    hidden(ui.ygChatPopup,false);
+    ui.ygChatPopup.setAttribute('aria-hidden','false');
+    document.querySelector('#ygChatToggle')?.setAttribute('aria-expanded','true');
+    if(popupOpenRaf)cancelAnimationFrame(popupOpenRaf);
+    popupOpenRaf=requestAnimationFrame(()=>{popupOpenRaf=0;if(!ui.ygChatPopup.classList.contains('hidden'))ui.ygChatPopup.classList.add('is-open');});
     const trigger=document.querySelector('#ygChatToggle'),rect=trigger?.getBoundingClientRect();
     if(rect&&window.innerWidth>760){const top=Math.min(rect.bottom+10,Math.max(10,window.innerHeight-440));ui.ygChatPanel.style.top=`${top}px`;ui.ygChatPanel.style.right=`${Math.max(12,window.innerWidth-rect.right)}px`;}
     if(!s.me){showError('Silakan masuk ke akun aktif untuk membuka pesan.');return;}
