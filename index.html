@@ -4157,7 +4157,8 @@ function render(){
   m.querySelector('#ygDesktopMenuBtn')?.addEventListener('click',openT10Menu);
   m.querySelector('#ygChatToggle')?.addEventListener('click',()=>window.YGChat?.toggle());
 }
-const act=()=>Object.entries(S.students).filter(([,s])=>s.status!=="Nonaktif");
+const isActiveStudentRecord=s=>!!s&&s.status!=="Nonaktif";
+const act=()=>Object.entries(S.students).filter(([,s])=>isActiveStudentRecord(s));
 const month=()=>today().slice(0,7);
 function pct(h,i,s,a){const t=h+i+s+a;return t?Math.round(h/t*100):null}
 function cat(p){return p===null?'<span class="mu">-</span>':p>=90?'<span class="ok">Sangat Baik</span>':p>=80?'<span class="ok">Baik</span>':'<span class="bad">Perlu Perhatian</span>'}
@@ -4426,11 +4427,14 @@ function laporan(m){
  const q=(r.q||'').trim().toLocaleLowerCase('id');
  const reportActiveClassIds=new Set(classesIn('').map(([id])=>id));
  const ss=Object.entries(S.students).filter(([nis,s])=>
+  isActiveStudentRecord(s)&&
   reportActiveClassIds.has(s.classId)&&
   (!r.cid||s.classId===r.cid)&&
   (!r.batch||S.classes[s.classId]?.batchId===r.batch)&&
   (!q||String(nis).toLocaleLowerCase('id').includes(q)||String(s.name||'').toLocaleLowerCase('id').includes(q))
  ).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+ const reportActiveNis=new Set(ss.map(([nis])=>nis));
+ Object.keys(r.selected).forEach(nis=>{if(!reportActiveNis.has(nis))delete r.selected[nis]});
  const selectedAllKinds=r.kinds.includes('all');
  const selectedAcademicKinds=selectedAllKinds?TYPES:r.kinds.filter(kind=>kind!=='discipline');
  const includeDiscipline=r.t!=='abs'&&(selectedAllKinds||r.kinds.includes('discipline'));
@@ -4651,17 +4655,17 @@ tr{break-inside:avoid;page-break-inside:avoid}
   w.document.close();
  };
  const printSelected=async()=>{
-  const chosen=A.filter(x=>!!r.selected[x.n]);
+  const chosen=A.filter(x=>!!r.selected[x.n]&&isActiveStudentRecord(S.students[x.n]));
   if(!chosen.length){toast('Pilih minimal satu siswa.');return}
   const w=window.open('','_blank');
   if(!w){toast('Izinkan pop-up untuk mencetak laporan.');return}
   try{
    await refreshDisciplineWeeklyCache();
-   const live=chosen.map(x=>({...x,a:reportAnalysis(x.n,rng)}));
+   const live=chosen.filter(x=>isActiveStudentRecord(S.students[x.n])).map(x=>({...x,s:S.students[x.n],a:reportAnalysis(x.n,rng)}));
    renderRecapPrint(w,live,'Siswa terpilih: '+live.length);
   }catch(e){w.close();toast('Gagal menyiapkan laporan cetak: '+(e.message||e))}
  }; $('#rprintselected').onclick=printSelected;
- $('#rpdfselected').onclick=async()=>{const chosen=A.filter(x=>!!r.selected[x.n]);if(!chosen.length){toast('Pilih minimal satu siswa.');return}try{await refreshDisciplineWeeklyCache();const live=chosen.map(x=>({...x,a:reportAnalysis(x.n,rng)}));const subSel=makeSubtitle(live)+'  |  Siswa dipilih: '+live.length;pdf(TT,subSel,[{head,rows:live.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}};
+ $('#rpdfselected').onclick=async()=>{const chosen=A.filter(x=>!!r.selected[x.n]&&isActiveStudentRecord(S.students[x.n]));if(!chosen.length){toast('Pilih minimal satu siswa.');return}try{await refreshDisciplineWeeklyCache();const live=chosen.filter(x=>isActiveStudentRecord(S.students[x.n])).map(x=>({...x,s:S.students[x.n],a:reportAnalysis(x.n,rng)}));const subSel=makeSubtitle(live)+'  |  Siswa dipilih: '+live.length;pdf(TT,subSel,[{head,rows:live.map(row)}],'Laporan-Siswa-Terpilih-'+r.t+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}};
  const apply=()=>{dirty=false;render()};
  $('#rt').onchange=e=>{r.t=e.target.value;r.selected={};apply()};
  $('#rbatch').onchange=e=>{r.batch=e.target.value;r.cid='';r.selected={};apply()};
@@ -4690,11 +4694,11 @@ tr{break-inside:avoid;page-break-inside:avoid}
   if(!w){toast('Izinkan pop-up untuk mencetak laporan.');return}
   try{
    await refreshDisciplineWeeklyCache();
-   const live=A.map(x=>({...x,a:reportAnalysis(x.n,rng)}));
+   const live=A.filter(x=>isActiveStudentRecord(S.students[x.n])).map(x=>({...x,s:S.students[x.n],a:reportAnalysis(x.n,rng)}));
    renderRecapPrint(w,live,'');
   }catch(e){w.close();toast('Gagal menyiapkan laporan cetak: '+(e.message||e))}
  };
- if($('#pd'))$('#pd').onclick=async()=>{try{await refreshDisciplineWeeklyCache();const live=A.map(x=>({...x,a:reportAnalysis(x.n,rng)}));pdf(TT,makeSubtitle(live),[{head,rows:live.map(row)}],'Laporan-'+r.t+'-'+r.m+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}}
+ if($('#pd'))$('#pd').onclick=async()=>{try{await refreshDisciplineWeeklyCache();const live=A.filter(x=>isActiveStudentRecord(S.students[x.n])).map(x=>({...x,s:S.students[x.n],a:reportAnalysis(x.n,rng)}));pdf(TT,makeSubtitle(live),[{head,rows:live.map(row)}],'Laporan-'+r.t+'-'+r.m+'.pdf','landscape',recapSignatureMeta(live))}catch(e){toast('Gagal memperbarui data laporan: '+(e.message||e))}}
 }
 
 function pengirimanLaporan(m){
@@ -5810,9 +5814,11 @@ function nilaiv3(m){
  if(!okB)f.b=bl.length?bl[bl.length-1][0]:(hasNone()?'_none':'');
  const cl=classesIn(f.b);if(!cl.find(x=>x[0]===f.cid)){f.cid=cl[0]?.[0]||'';f.sel={}}
  const ss=act().filter(([,s])=>s.classId===f.cid).sort(byName);
+ const activeAssessmentNis=new Set(ss.map(([nis])=>nis));
+ Object.keys(f.sel).forEach(nis=>{if(!activeAssessmentNis.has(nis))delete f.sel[nis]});
  const np=window._nfPeriod=window._nfPeriod||{k:'all'};
  const {r:gradeRange,label:gradePeriodLabel}=perRange(np);
- const periodGrades=Object.values(S.grades).filter(g=>g.category!=='Sikap & Kedisiplinan'&&S.students[g.nis]?.classId===f.cid&&(!gradeRange||(g.date>=gradeRange.from&&g.date<=gradeRange.to)));
+ const periodGrades=Object.values(S.grades).filter(g=>g.category!=='Sikap & Kedisiplinan'&&isActiveStudentRecord(S.students[g.nis])&&S.students[g.nis].classId===f.cid&&(!gradeRange||(g.date>=gradeRange.from&&g.date<=gradeRange.to)));
  const periodAverage=avg(periodGrades.map(g=>+g.score));
  const periodStudentCount=new Set(periodGrades.map(g=>g.nis)).size;
  const op=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
@@ -5834,7 +5840,7 @@ function nilaiv3(m){
  $('#sp').onclick=()=>{const v=$('#sv').value,x=Number(v);if(!cn()){toast('Centang dulu siswa yang akan diberi nilai.');return}if(v===''||isNaN(x)||x<minScore||x>maxScore){toast('Isi nilai '+scoreRange+'.');return}Object.keys(f.sel).forEach(n=>f.sel[n]=String(x));f.tip=true;render()};
  m.querySelectorAll('[data-c]').forEach(el=>el.onchange=()=>{const n=el.dataset.c;if(el.checked)f.sel[n]=f.sel[n]??'';else delete f.sel[n];$('#cn').textContent='Dipilih: '+cn()+' siswa'});
  m.querySelectorAll('[data-s]').forEach(el=>el.oninput=()=>{const n=el.dataset.s;f.sel[n]=el.value;el.closest('tr').querySelector('[data-c]').checked=true;$('#cn').textContent='Dipilih: '+cn()+' siswa'});
- $('#gs').onclick=async()=>{const es=Object.entries(f.sel);if(!es.length){toast('Pilih minimal satu siswa.');return}
+ $('#gs').onclick=async()=>{const selectedEntries=Object.entries(f.sel),es=selectedEntries.filter(([nis])=>isActiveStudentRecord(S.students[nis])&&S.students[nis].classId===f.cid);if(es.length!==selectedEntries.length){f.sel=Object.fromEntries(es);dirty=false;render();toast('Siswa nonaktif dikeluarkan dari pilihan. Periksa daftar sebelum menyimpan.');return}if(!es.length){toast('Pilih minimal satu siswa.');return}
   const bad=es.filter(([,v])=>v===''||isNaN(Number(v))||Number(v)<minScore||Number(v)>maxScore);if(bad.length){toast('Isi nilai '+scoreRange+' untuk semua siswa yang dipilih ('+bad.length+' belum atau di luar batas).');return}
   try{
    if(window._gid){
@@ -6354,9 +6360,9 @@ function mon3(m){
  const monitorCOpts=(bid,sel,all)=>(all?`<option value=''>${all}</option>`:'')+monitorClassesIn(bid).map(([id,c])=>`<option value='${id}' ${id===sel?'selected':''}>${esc(c.name)}</option>`).join('');
  if(M.b&&M.b!=='_none'&&!monitorBatches.some(([id])=>id===M.b))M.b='';if(M.b==='_none'&&!monitorHasNoBatch)M.b='';if(M.c&&!monitorClassesIn(M.b).some(([id])=>id===M.c))M.c='';
  const {r:rng,label:pl_}=perRange(M.p);
- const sel=window._mset=window._mset||{};Object.keys(sel).forEach(k=>{const student=S.students[k],isAlumniBatch=M.b&&M.b!=='_none'&&S.batches?.[M.b]?.active===false&&studentBatchId(student)===M.b;if(!student||!canViewStudentRecord(student)||(!classIsActive(S.classes[student.classId])&&!isAlumniBatch))delete sel[k]});
+ const sel=window._mset=window._mset||{};Object.keys(sel).forEach(k=>{const student=S.students[k],isAlumniBatch=M.b&&M.b!=='_none'&&S.batches?.[M.b]?.active===false&&studentBatchId(student)===M.b;if(!isActiveStudentRecord(student)||!canViewStudentRecord(student)||(!classIsActive(S.classes[student.classId])&&!isAlumniBatch))delete sel[k]});
  const q=String(M.q||'').toLowerCase().trim().replace(/[^\p{L}\p{N}\s@._'-]/gu,' ').replace(/\s+/g,' ').trim();
- const fl=scopeS(M.b,M.c).filter(([n,s])=>canViewStudentRecord(s)&&(!q||(n+' '+s.name).toLowerCase().includes(q))).sort((a,b)=>NAT(ckey(a[1].classId),ckey(b[1].classId))||byName(a,b));
+ const fl=scopeS(M.b,M.c).filter(([n,s])=>isActiveStudentRecord(s)&&canViewStudentRecord(s)&&(!q||(n+' '+s.name).toLowerCase().includes(q))).sort((a,b)=>NAT(ckey(a[1].classId),ckey(b[1].classId))||byName(a,b));
  const pageSize=50;
  const pageClassIds=(isMaster()||isPengawas()||me?.role==='sensei')
   ?monitorClassesIn(M.b).filter(([id])=>!M.c||id===M.c).map(([id])=>id)
@@ -6383,7 +6389,7 @@ function mon3(m){
   M.serverLoadedKey=serverKey;M.serverLoadingKey='';M.serverError='';
  }else if((M.serverLoadedKey!==serverKey||M.serverSource!==sourceStudents)&&M.serverLoadingKey!==serverKey){
   M.serverLoadingKey=serverKey;M.serverRequestSource=sourceStudents;M.serverError='';
-  db.collection('students').page(pageStart,pageSize,{classIds:pageClassIds,search:q}).then(page=>{
+  db.collection('students').page(pageStart,pageSize,{classIds:pageClassIds,search:q,activeOnly:true}).then(page=>{
    if(window._M!==M||M.serverLoadingKey!==serverKey)return;
    if(M.serverRequestSource!==S.students){
     M.serverLoadingKey='';
@@ -6392,7 +6398,7 @@ function mon3(m){
    }
    const total=Number(page?.total)||0;
    M.serverRows=(page?.docs||[]).map(d=>[d.id,d.data()])
-    .filter(([n,s])=>s&&canViewStudentRecord(s)&&classIsActive(S.classes[s.classId]))
+    .filter(([n,s])=>isActiveStudentRecord(s)&&canViewStudentRecord(s)&&classIsActive(S.classes[s.classId]))
     .sort((a,b)=>NAT(ckey(a[1].classId),ckey(b[1].classId))||byName(a,b));
    M.serverTotal=total;M.serverSource=sourceStudents;
    M.serverLoadedKey=serverKey;M.serverLoadingKey='';M.serverError='';
@@ -6417,7 +6423,7 @@ function mon3(m){
  const serverReady=M.serverLoadedKey===serverKey&&M.serverSource===S.students;
  const shown=serverReady?M.serverRows:[];
  const inf={};shown.forEach(([n])=>inf[n]=monitorAnalysis(n,rng));
- const ns=Object.keys(sel).sort((a,b)=>byName([a,S.students[a]],[b,S.students[b]])),DD=ns.map(n=>({n,s:S.students[n],a:monitorAnalysis(n,rng)}));
+ const ns=Object.keys(sel).filter(n=>isActiveStudentRecord(S.students[n])).sort((a,b)=>byName([a,S.students[a]],[b,S.students[b]])),DD=ns.map(n=>({n,s:S.students[n],a:monitorAnalysis(n,rng)}));
  const monitorExtraHead=[...(monitorHasAcademic?['Rata-rata Akademik','Predikat']:[]),...(monitorIncludeDiscipline?['Rata-rata Disiplin']:[])];
  const monitorCompareHead=['NIS','Nama','Kelas','H','I','S','A','L','% Hadir',...monitorExtraHead];
  const monitorTableHead=['','NIS','Nama','Kelas','Kehadiran',...monitorExtraHead];
@@ -6453,7 +6459,7 @@ function mon3(m){
  $('#ma').onclick=()=>{fl.forEach(([i])=>sel[i]=1);dirty=false;render()};$('#mPrev').onclick=()=>{if(M.page>0){M.page--;dirty=false;render()}};$('#mNext').onclick=()=>{if(M.page<pageCount-1){M.page++;dirty=false;render()}};$('#mx').onclick=()=>{Object.keys(sel).forEach(k=>delete sel[k]);dirty=false;render()};if($('#mReload'))$('#mReload').onclick=()=>{M.serverLoadedKey='';M.serverError='';dirty=false;render()};
  if($('#pv'))$('#pv').onclick=()=>{const i=fl.findIndex(x=>x[0]===DD[0].n);if(i>0){Object.keys(sel).forEach(k=>delete sel[k]);sel[fl[i-1][0]]=1;render()}};
  if($('#nx'))$('#nx').onclick=()=>{const i=fl.findIndex(x=>x[0]===DD[0].n);if(i>=0&&i<fl.length-1){Object.keys(sel).forEach(k=>delete sel[k]);sel[fl[i+1][0]]=1;render()}};
- if($('#mpf'))$('#mpf').onclick=async()=>{const btn=$('#mpf');btn.disabled=true;try{await refreshDisciplineWeeklyCache();const liveDD=ns.map(n=>({n,s:S.students[n],a:monitorAnalysis(n,rng)})).filter(x=>x.s);if(!liveDD.length){toast('Pilih minimal satu siswa.');return}const one=liveDD.length===1,secs=[];if(!one){const h=['NIS','Nama','Kelas','% Hadir',...(monitorHasAcademic?['Rata-rata Akademik ('+monitorAcademicLabel+')','Predikat']:[]),...(monitorIncludeDiscipline?['Rata-rata Disiplin']:[])];secs.push({t:'Perbandingan siswa',head:h,rows:liveDD.map(({n,s,a})=>[n,s.name,cls(s.classId),a.pct===null?'-':a.pct+'%',...(monitorHasAcademic?[a.av??'-',gl(a.av)]:[]),...(monitorIncludeDiscipline?[a.discipline??'-']:[])])});}liveDD.forEach(({n,s,a})=>secs.push(...secsFor(n,s,a,one?'':s.name+' - ')));const signerNames=[...new Set(liveDD.flatMap(({s})=>senseiForClass(s.classId)))],senseiName=signerNames.join(' / ')||'Belum ditugaskan';const printed=reportDateText();pdf('Laporan Monitoring Siswa',(one?'Nama: '+liveDD[0].s.name+'  |  NIS: '+liveDD[0].n+'  |  Kelas: '+clsB(liveDD[0].s.classId):'Jumlah siswa: '+liveDD.length)+'  |  Periode monitoring: '+pl_+'  |  Jenis penilaian: '+monitorKindSummary+'  |  Tanggal laporan: '+printed,secs,'Monitoring-'+(one?liveDD[0].n:'beberapa-siswa')+'.pdf','portrait',{showMonitoringSignatures:true,senseiName})}catch(e){toast('Gagal memperbarui nilai disiplin untuk PDF: '+(e.message||e))}finally{btn.disabled=false}}}
+ if($('#mpf'))$('#mpf').onclick=async()=>{const btn=$('#mpf');btn.disabled=true;try{await refreshDisciplineWeeklyCache();const liveDD=ns.map(n=>({n,s:S.students[n],a:monitorAnalysis(n,rng)})).filter(x=>isActiveStudentRecord(x.s));if(!liveDD.length){toast('Pilih minimal satu siswa.');return}const one=liveDD.length===1,secs=[];if(!one){const h=['NIS','Nama','Kelas','% Hadir',...(monitorHasAcademic?['Rata-rata Akademik ('+monitorAcademicLabel+')','Predikat']:[]),...(monitorIncludeDiscipline?['Rata-rata Disiplin']:[])];secs.push({t:'Perbandingan siswa',head:h,rows:liveDD.map(({n,s,a})=>[n,s.name,cls(s.classId),a.pct===null?'-':a.pct+'%',...(monitorHasAcademic?[a.av??'-',gl(a.av)]:[]),...(monitorIncludeDiscipline?[a.discipline??'-']:[])])});}liveDD.forEach(({n,s,a})=>secs.push(...secsFor(n,s,a,one?'':s.name+' - ')));const signerNames=[...new Set(liveDD.flatMap(({s})=>senseiForClass(s.classId)))],senseiName=signerNames.join(' / ')||'Belum ditugaskan';const printed=reportDateText();pdf('Laporan Monitoring Siswa',(one?'Nama: '+liveDD[0].s.name+'  |  NIS: '+liveDD[0].n+'  |  Kelas: '+clsB(liveDD[0].s.classId):'Jumlah siswa: '+liveDD.length)+'  |  Periode monitoring: '+pl_+'  |  Jenis penilaian: '+monitorKindSummary+'  |  Tanggal laporan: '+printed,secs,'Monitoring-'+(one?liveDD[0].n:'beberapa-siswa')+'.pdf','portrait',{showMonitoringSignatures:true,senseiName})}catch(e){toast('Gagal memperbarui nilai disiplin untuk PDF: '+(e.message||e))}finally{btn.disabled=false}}}
 function kelas2(m){
  const bl=bList(),cr=classesInAll('');
  const hint=e=>/row-level|policy|permission|denied/i.test(e.message||'')?'Gagal: periksa hak akses Master Admin dan kebijakan RLS di Supabase. Jangan jalankan SQL tanpa pemeriksaan.':'Gagal: '+(e.message||e.code||'');
