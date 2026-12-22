@@ -1553,6 +1553,17 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 #app .sc-sub{display:block!important;min-height:15px!important;margin-top:4px!important;font:600 11px/1.2 system-ui,sans-serif!important;color:transparent}
 #app .sc-sub.ok{color:#18834b!important}
 @media(max-width:820px){#app .yg-filter-active{flex-basis:100%;min-width:100%}#app .yg-filter-chip{font-size:10px}}
+@media(min-width:1600px){
+ #app main#main .yg-dashboard-filter-row{display:grid!important;grid-template-columns:minmax(430px,1.35fr) minmax(205px,1fr) minmax(205px,1fr) minmax(430px,1.35fr) max-content;gap:18px!important;align-items:end!important}
+ #app main#main .yg-dashboard-filter-row>.fld,#app main#main .yg-dashboard-filter-row>.yg-filter-active{min-width:0!important}
+ #app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field.is-calendar{min-width:0!important;flex:none!important}
+ #app main#main .yg-dashboard-filter-row>.yg-filter-active{gap:8px!important;flex:none!important}
+}
+@media(min-width:761px) and (max-width:1599px){
+ #app main#main .yg-dashboard-filter-row{gap:16px!important}
+}
+#app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field .per-dashboard.per-dashboard-range{column-gap:12px!important}
+#app main#main .yg-dashboard-filter-row>.yg-dashboard-period-field .per-range{gap:8px}
 
 
 /* CSS section: yg-tahap10-module-menu-visibility */
