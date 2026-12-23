@@ -3,9 +3,8 @@
 -- Apply through the normal Supabase migration process after Preview validation.
 
 -- The audit view reads the newest 100 records ordered by JSON timestamp.
-CREATE INDEX IF NOT EXISTS app_docs_audit_at_id_idx
-  ON public.app_docs ((data ->> 'at') DESC, id DESC)
-  WHERE collection = 'audit';
+CREATE INDEX IF NOT EXISTS app_docs_collection_at_id_idx
+  ON public.app_docs (collection, (data ->> 'at') DESC, id DESC);
 
 -- Foreign-key indexes reported by the Supabase performance advisor.
 CREATE INDEX IF NOT EXISTS survey_answers_question_id_idx
