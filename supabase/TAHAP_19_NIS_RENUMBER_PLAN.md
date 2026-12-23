@@ -4,7 +4,7 @@
 Mengganti NIS 219 siswa berdasarkan urutan Batch tanpa menghapus atau membuat ulang profil siswa maupun riwayatnya. Setiap siswa memiliki UUID permanen `student_id`; NIS adalah nomor yang dapat berubah.
 
 ## Pemetaan yang sudah diverifikasi
-Batch 1–11 mengikuti `sourcePdfRow` pada PDF, urut naik. Batch 12 tidak mempunyai nomor baris PDF sehingga diurutkan berdasarkan nama secara alfabetis (case-insensitive, dengan NIS lama sebagai pemutus seri).
+Batch 1–11 mengikuti `sourcePdfRow` pada PDF, urut naik. Batch 12 tidak mempunyai nomor baris PDF sehingga urutannya mempertahankan NIS lama secara naik. Ini menjaga urutan yang sekarang sudah melekat pada daftar Batch tersebut.
 
 | Batch | Jumlah siswa | Rentang NIS baru |
 |---|---:|---|
