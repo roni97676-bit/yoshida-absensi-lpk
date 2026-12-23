@@ -28,7 +28,8 @@ with ranked as (
   where collection='students'
 )
 select batch_no,count(*) as students,min(id) as first_nis,max(id) as last_nis,
-       min(seq) as expected_first_sequence,max(seq) as expected_last_sequence
+       min(seq) as expected_first_sequence,max(seq) as expected_last_sequence,
+       count(*) filter(where id is distinct from 'YG'||lpad(seq::text,4,'0')) as assigned_sequence_mismatches
 from ranked
 group by batch_no
 order by batch_no;
