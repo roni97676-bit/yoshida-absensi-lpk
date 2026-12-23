@@ -612,8 +612,7 @@ comment on function public.yg_create_student_with_next_nis(jsonb) is
     with expected(batch_no, expected_count) as (
       values (1,7),(2,6),(3,7),(4,10),(5,9),(6,6),
              (7,16),(8,45),(9,37),(10,23),(11,25),(12,28)
-    ),
-    actual as (
+    ), actual as (
       select substring(data->>'batchId' from '([0-9]+)
   if exists (
     select 1 from public.app_docs
@@ -1130,16 +1129,13 @@ comment on function public.yg_create_student_with_next_nis(jsonb) is
   'Membuat profil siswa dengan NIS otomatis yang berurutan dan student_id permanen.';
 )::integer as batch_no,
              count(*)::integer as actual_count
-      from public.app_docs
-      where collection = 'students'
+      from public.app_docs where collection = 'students'
       group by data->>'batchId'
     )
     select 1 from expected e left join actual a using (batch_no)
     where coalesce(a.actual_count, 0) <> e.expected_count
-  ) or (
-    select count(*) from public.app_docs where collection = 'students'
-  ) <> 219 then
-    raise exception 'NIS renumber dibatalkan: komposisi Batch berubah dari pemetaan yang diverifikasi (219 siswa).';
+  ) or (select count(*) from public.app_docs where collection = 'students') <> 219 then
+    raise exception 'NIS renumber dibatalkan: komposisi Batch berubah dari pemetaan terverifikasi (219 siswa).';
   end if;
   if (
     select count(*) = 191
@@ -2702,7 +2698,7 @@ comment on table private.yg_student_nis_history is
 comment on function public.yg_create_student_with_next_nis(jsonb) is
   'Membuat profil siswa dengan NIS otomatis yang berurutan dan student_id permanen.';
 
--- Batch imports use one transaction so an invalid row cannot leave a partial import.
+-- Batch imports are atomic: if one row fails, the complete import rolls back.
 create or replace function public.yg_create_students_with_next_nis(p_students jsonb)
 returns jsonb
 language plpgsql
@@ -2719,27 +2715,22 @@ begin
      or not public.yg_can_manage_students() then
     raise exception 'Tidak memiliki izin untuk menambahkan siswa.';
   end if;
-
   if jsonb_typeof(p_students) is distinct from 'array' then
     raise exception 'Daftar import harus berupa array.';
   end if;
   if jsonb_array_length(p_students) < 1 or jsonb_array_length(p_students) > 500 then
     raise exception 'Daftar import harus berisi 1 sampai 500 siswa.';
   end if;
-
   for v_item in
     select value from jsonb_array_elements(p_students) as rows(value)
   loop
     v_created := public.yg_create_student_with_next_nis(v_item);
     v_results := v_results || jsonb_build_array(v_created);
   end loop;
-
   return v_results;
 end
 $function$;
-
 revoke all on function public.yg_create_students_with_next_nis(jsonb) from public, anon;
 grant execute on function public.yg_create_students_with_next_nis(jsonb) to authenticated;
-
 comment on function public.yg_create_students_with_next_nis(jsonb) is
   'Import siswa secara atomik dengan NIS otomatis dan student_id permanen.';
