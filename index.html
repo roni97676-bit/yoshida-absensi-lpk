@@ -4300,8 +4300,8 @@ function sensei(m){if(!adm()){m.innerHTML=denied('Sensei & Hak Akses');return}
   const masterEditing=!!(e&&isMasterUser(e));
   m.innerHTML=`${ph('Sensei & Hak Akses')}<div class="card"><div class="row"><button class="b" id="ua">+ Daftarkan Akun</button><button class="g" id="backup">Unduh Backup Data</button></div>
   ${e?`<div class="card"><div class="row"><input id="ue" type="email" placeholder="Email login" value="${esc(e.email||"")}" ${ed!=="_new"?"disabled":""}><input id="up" placeholder="Nomor HP" value="${esc(e.phone||"")}"><input id="un" placeholder="Nama pengguna" value="${esc(e.name)}"><input id="upw" type="password" autocomplete="new-password" placeholder="${ed==="_new"?"Password awal (min 8)":"Password baru (opsional)"}"><select id="ur" ${masterEditing?"disabled":""}><option value="sensei" ${e.role==="sensei"?"selected":""}>Sensei</option><option value="pengawas" ${["admin","pengawas"].includes(e.role)&&!masterEditing?"selected":""}>Pengawas</option><option value="tester" ${e.role==="tester"?"selected":""}>Tester</option></select>${masterEditing?`<span class="tag" style="background:var(--brand)">Master Admin · akun pemilik</span>`:""}</div><div class="row">${Object.entries(PM).map(([k,v])=>`<label><input type="checkbox" data-p="${k}" ${e.perms&&e.perms[k]?"checked":""} ${masterEditing?"disabled":""}> ${v}</label>`).join("")}</div><button class="b" id="uv">Simpan</button> <button class="g" id="ux">Batal</button></div>`:""}
-  <div class="tw"><table><tr><th>Nama</th><th>Email</th><th>Login Terakhir</th><th>HP</th><th>Peran</th><th>Izin</th><th>Aktif</th><th></th></tr>${Object.entries(S.users).map(([email,u])=>`<tr><td>${isOn(email)?`<span title='Online' style='display:inline-block;width:9px;height:9px;border-radius:50%;background:#5b9a70;margin-right:7px'></span>`:`<span title='Offline' style='display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bd);margin-right:7px'></span>`}${esc(u.name)}</td><td>${esc(email)}</td><td><span class="mu" data-login-email="${esc(email)}">Memuat...</span></td><td>${esc(u.phone||'-')}</td><td>${esc(roleLabel(u))}</td><td class="mu">${isMasterUser(u)?"semua":Object.keys(PM).filter(k=>u.perms&&u.perms[k]).join(", ")||"izin belum dipilih"}</td><td>${u.active===false?"Tidak":"Ya"}</td><td><button class="g" data-e="${esc(email)}">Edit</button> ${email!==me.email&&!isMasterUser(u)?`<button class="g" data-t="${esc(email)}">${u.active===false?"Aktifkan":"Nonaktifkan"}</button>`:""}</td></tr>`).join('')}</table></div></div>`;
-  const invoke=async body=>{const {data,error}=await window.ygSupabase.functions.invoke('admin-users',{body});if(error)throw error;if(data?.error)throw new Error(data.error);return data};
+  <div class="tw"><table><tr><th>Nama</th><th>Email</th><th>Login Terakhir</th><th>HP</th><th>Peran</th><th>Izin</th><th>Aktif</th><th></th></tr>${Object.entries(S.users).map(([email,u])=>`<tr><td>${isOn(email)?`<span title='Online' style='display:inline-block;width:9px;height:9px;border-radius:50%;background:#5b9a70;margin-right:7px'></span>`:`<span title='Offline' style='display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bd);margin-right:7px'></span>`}${esc(u.name)}</td><td>${esc(email)}</td><td><span class="mu" data-login-email="${esc(email)}">Memuat...</span></td><td>${esc(u.phone||'-')}</td><td>${esc(roleLabel(u))}</td><td class="mu">${isMasterUser(u)?"semua":Object.keys(PM).filter(k=>u.perms&&u.perms[k]).join(", ")||"izin belum dipilih"}</td><td>${u.active===false?"Tidak":"Ya"}</td><td><button class="g" data-e="${esc(email)}">Edit</button> ${email.toLowerCase()!==String(me.email||"").toLowerCase()&&!isMasterUser(u)?`<button class="g" data-t="${esc(email)}">${u.active===false?"Aktifkan":"Nonaktifkan"}</button> <button class="g" data-d="${esc(email)}" style="color:#b42318">Hapus</button>`:""}</td></tr>`).join('')}</table></div></div>`;
+  const invoke=async body=>{const {data,error}=await window.ygSupabase.functions.invoke('admin-users-tahap17',{body});if(error)throw error;if(data?.error)throw new Error(data.error);return data};
   const loadLoginActivity=async()=>{
     const cells=[...m.querySelectorAll('[data-login-email]')];
     if(!cells.length)return;
@@ -4382,6 +4382,26 @@ function sensei(m){if(!adm()){m.innerHTML=denied('Sensei & Hak Akses');return}
   if($('#ux'))$('#ux').onclick=()=>{window._eu=null;dirty=false;render()};
   if($('#uv'))$('#uv').onclick=async()=>{try{const email=$('#ue').value.trim().toLowerCase(),name=$('#un').value.trim(),phone=$('#up').value.trim(),password=$('#upw').value;if(!email||!name){toast('Isi email dan nama.');return}if(ed==='_new'&&password.length<8){toast('Password awal minimal 8 karakter.');return}if(password&&password.length<8){toast('Password minimal 8 karakter.');return}const perms={};m.querySelectorAll('[data-p]').forEach(c=>perms[c.dataset.p]=c.checked);const role=masterEditing?'admin':$('#ur').value;await invoke({action:ed==='_new'?'create':'update',email,name,phone,role,perms,password:password||undefined});await log('akses',(ed==='_new'?'Tambah ':'Ubah ')+name+' ('+email+')');window._eu=null;dirty=false;toast('Akun tersimpan.');render()}catch(e){toast('Gagal: '+(e.message||e))}};
   m.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{try{const u=S.users[b.dataset.t];await invoke({action:'set-active',email:b.dataset.t,active:u.active===false});await log('akses',(u.active===false?'Aktifkan ':'Nonaktifkan ')+u.name);toast('Status akun diperbarui.')}catch(e){toast('Gagal: '+e.message)}});
+  m.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{
+    const email=String(b.dataset.d||'').trim().toLowerCase(),u=S.users[email];
+    if(!u||email===String(me?.email||'').trim().toLowerCase()||isMasterUser(u))return;
+    const typed=await dlg('Hapus akun permanen',
+      `<p>Akun <b>${esc(u.name||email)}</b> (${esc(email)}) akan dihapus dari autentikasi dan daftar pengguna.</p><p class="bad">Tindakan ini tidak bisa dibatalkan. Akun yang masih memiliki riwayat kedisiplinan, catatan siswa, laporan, atau aktivitas chat akan ditolak agar riwayatnya tidak hilang. Untuk akun seperti itu, gunakan Nonaktifkan.</p><p class="mu">Ketik alamat email akun untuk konfirmasi:</p><input type="email" style="width:100%" placeholder="Email akun">`,
+      'Hapus permanen');
+    if(typed===null)return;
+    if(String(typed).trim().toLowerCase()!==email){toast('Konfirmasi email tidak cocok. Akun tidak dihapus.');return}
+    b.disabled=true;b.textContent='Memeriksa...';
+    try{
+      await invoke({action:'delete',email});
+      await log('akses','Hapus akun '+email);
+      delete S.users[email];window._eu=null;
+      toast('Akun '+(u.name||email)+' berhasil dihapus.');
+      render();
+    }catch(e){
+      toast('Gagal menghapus akun: '+(e.message||e));
+      b.disabled=false;b.textContent='Hapus';
+    }
+  });
 }
 const CATS=['Hiragana','Katakana','Kosakata','Bunpou','Kanji','Kaiwa'],TYPES=['Ujian','Tugas','Harian','Praktik'];
 const gl=v=>v===null||v===undefined?'-':v>=90?'Sangat Baik':v>=80?'Baik':v>=70?'Cukup':'Perlu Perbaikan';
