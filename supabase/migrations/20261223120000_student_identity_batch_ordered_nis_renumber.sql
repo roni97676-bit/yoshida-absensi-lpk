@@ -30,10 +30,6 @@ create unique index if not exists yg_student_nis_history_one_current
 create index if not exists yg_student_nis_history_student
   on private.yg_student_nis_history(student_id, assigned_at desc);
 
--- A retired NIS is never assigned to another student.
-create unique index if not exists yg_student_nis_history_nis_ever
-  on private.yg_student_nis_history(nis);
-
 create table if not exists private.yg_student_nis_counter (
   singleton_id smallint primary key check (singleton_id = 1),
   last_value integer not null check (last_value between 0 and 9999),
@@ -369,8 +365,13 @@ from _yg_student_nis_renumber_map;
 
 -- The counter continues after the final assigned NIS; deleted NIS values
 -- are never reused.
+-- Continue after the highest NIS ever used before renumbering.
+-- Old values that are no longer current are still not recycled for new students.
 insert into private.yg_student_nis_counter(singleton_id, last_value)
-select 1, count(*) from _yg_student_nis_renumber_map
+select 1, greatest(
+  count(*)::integer,
+  max(substring(old_nis from 3)::integer)
+) from _yg_student_nis_renumber_map
 on conflict (singleton_id) do update
 set last_value = greatest(private.yg_student_nis_counter.last_value, excluded.last_value),
     updated_at = now();
