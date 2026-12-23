@@ -85,3 +85,28 @@ Deno.test('report preview rejects invalid month, period, grade type, and oversiz
   throws(() => normalizeRequest({ reportType: 'nilai', periodType: 'all', gradeType: 'unknown' }), 'invalid grade type');
   throws(() => normalizeRequest({ reportType: 'abs', periodType: 'range', from: '2000-01-01', to: '2026-01-01' }), 'date range over ten years');
 });
+
+Deno.test('report preview keeps records attached after current NIS changes', () => {
+  const data = fixture();
+  data.students = [
+    { id: 'YG0001', data: { name: 'ARDI', classId: 'class-a', student_id: 'student-uuid-1' } },
+  ];
+  data.attendance = [
+    { id: 'a1', data: { nis: 'YG0204', student_id: 'student-uuid-1', date: '2026-12-01', status: 'H' } },
+    { id: 'a2', data: { nis: 'YG0204', student_id: 'student-uuid-1', date: '2026-12-02', status: 'A' } },
+  ];
+  data.grades = [
+    { id: 'g1', data: { nis: 'YG0204', student_id: 'student-uuid-1', date: '2026-12-01', category: 'Kanji', type: 'Ujian', score: 90 } },
+  ];
+  data.discipline = [
+    { nis: 'YG0204', student_id: 'student-uuid-1', week_start: '2026-12-01', score: 8 },
+  ];
+  const r = normalizeRequest({ reportType: 'gab', periodType: 'month', month: '2026-12' });
+  const report = buildReport(data, r, '2026-12-16');
+  equal(report.summary.students, 1, 'renumbered student count');
+  equal(report.rows[0][0], 'YG0001', 'current NIS displayed');
+  equal(report.rows[0][3], 1, 'attendance remains linked');
+  equal(report.rows[0][8], '100%', 'attendance percentage remains linked');
+  equal(report.rows[0][9], 90, 'grades remain linked');
+  equal(report.rows[0][11], 8, 'discipline remains linked');
+});
