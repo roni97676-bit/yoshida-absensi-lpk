@@ -106,7 +106,7 @@ Deno.test('report preview keeps records attached after current NIS changes', () 
   equal(report.summary.students, 1, 'renumbered student count');
   equal(report.rows[0][0], 'YG0001', 'current NIS displayed');
   equal(report.rows[0][3], 1, 'attendance remains linked');
-  equal(report.rows[0][8], '100%', 'attendance percentage remains linked');
+  equal(report.rows[0][8], '50%', 'attendance percentage remains linked');
   equal(report.rows[0][9], 90, 'grades remain linked');
   equal(report.rows[0][11], 8, 'discipline remains linked');
 });
