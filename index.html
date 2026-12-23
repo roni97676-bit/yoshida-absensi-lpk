@@ -5955,7 +5955,7 @@ function abs(m){
  $('#sv').onclick=async()=>{if(!can('edit')&&date<today()){toast('Izin edit absensi tanggal lalu tidak tersedia.');return}const ch=list.filter(([n])=>!!D[n]);if(!ch.length){toast('Belum ada status yang diisi.');return}
   const over=ch.filter(([n])=>S.att[date+'_'+n]&&S.att[date+'_'+n].status!==D[n].status).length;
   if(!await confirmX(`Simpan absensi ${clsB(cid)} tanggal ${date}?\n${ch.length} siswa${over?`, ${over} menimpa data lama`:''}.`))return;
-  try{const diff=[];await Promise.all(ch.map(([n])=>{const o=S.att[date+'_'+n],v=D[n];if(!v.status){if(o){diff.push(n+':'+o.status+'→kosong');return db.collection('attendance').doc(date+'_'+n).delete()}return Promise.resolve()}if(!o||o.status!==v.status)diff.push(n+':'+(o?o.status:'-')+'→'+v.status);return db.collection('attendance').doc(date+'_'+n).set({date,nis:n,classId:cid,status:v.status,note:v.note||'',by:me.name,byPhone:me.phone,byId:me.id,at:new Date().toISOString()})}));
+  try{const diff=[];await Promise.all(ch.map(([n])=>{const o=S.att[date+'_'+n],v=D[n];if(!v.status){if(o){diff.push(n+':'+o.status+'→kosong');return db.collection('attendance').doc(date+'_'+n).delete()}return Promise.resolve()}if(!o||o.status!==v.status)diff.push(n+':'+(o?o.status:'-')+'→'+v.status);return db.collection('attendance').doc(date+'_'+n).set({date,nis:n,student_id:studentIdentityForNis(n),classId:cid,status:v.status,note:v.note||'',by:me.name,byPhone:me.phone,byId:me.id,at:new Date().toISOString()})}));
    await log('absensi',`${clsB(cid)} ${date}: ${ch.length} disimpan`+(diff.length?' | '+diff.slice(0,30).join(', '):''));D={};dirty=false;toast('Absensi berhasil disimpan.');render()}catch(e){toast('Gagal menyimpan: '+(e.message||e.code||''))}};
 }
 function nilaiv3(m){
@@ -6005,7 +6005,7 @@ function nilaiv3(m){
     await log('nilai','Edit catatan '+(S.students[old.nis]?.name||old.nis)+' - '+f.cat+(f.title?' ('+f.title+')':''));
     f.sel={};f.note='';window._gid=null;dirty=false;toast('Catatan nilai berhasil diperbarui.');render();
    }else{
-    await Promise.all(es.map(([n,v])=>{const id=Date.now()+'_'+Math.random().toString(36).slice(2,8);return db.collection('grades').doc(id).set({date:f.date,nis:n,category:f.cat,type:f.type,title:f.title,score:Number(v),note:f.note,by:me.name,byPhone:me.phone,byId:me.id,at:new Date().toISOString()})}));
+    await Promise.all(es.map(([n,v])=>{const id=Date.now()+'_'+Math.random().toString(36).slice(2,8);return db.collection('grades').doc(id).set({date:f.date,nis:n,student_id:studentIdentityForNis(n),category:f.cat,type:f.type,title:f.title,score:Number(v),note:f.note,by:me.name,byPhone:me.phone,byId:me.id,at:new Date().toISOString()})}));
     await log('nilai',es.length+' nilai '+f.cat+(f.title?' ('+f.title+')':'')+' - '+clsB(f.cid));f.sel={};f.note='';dirty=false;toast(es.length+' nilai tersimpan.');render();
    }
   }catch(e){toast('Gagal: '+(e.message||e.code))}};
@@ -6017,7 +6017,7 @@ function nilaiv3(m){
   modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(10,24,40,.58);display:flex;align-items:center;justify-content:center;padding:18px';
   modal.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="yg-note-edit-title" style="background:#fff;color:#26384a;width:min(520px,100%);border-radius:14px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.25)">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px"><b id="yg-note-edit-title" style="font-size:18px">Edit Catatan</b><button type="button" id="yg-note-close" class="g">Tutup</button></div>
-   <div style="font-size:13px;color:#64748b;margin-bottom:12px">${esc(S.students[g.nis]?.name||g.nis)} · ${esc(g.category||'')} · Nilai ${esc(g.score)}</div>
+   <div style="font-size:13px;color:#64748b;margin-bottom:12px">${esc(studentForRecord(g)?.name||currentNisForRecord(g))} · ${esc(g.category||'')} · Nilai ${esc(g.score)}</div>
    <label for="yg-note-edit-input" style="display:block;font-weight:600;margin-bottom:7px">Catatan</label>
    <textarea id="yg-note-edit-input" rows="5" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:9px;padding:11px;font:inherit;resize:vertical">${esc(g.note||'')}</textarea>
    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button type="button" id="yg-note-cancel" class="g">Batal</button><button type="button" id="yg-note-save" class="b">Simpan Catatan</button></div>
@@ -6031,12 +6031,12 @@ function nilaiv3(m){
    const btn=modal.querySelector('#yg-note-save');btn.disabled=true;btn.textContent='Menyimpan...';
    try{
     await db.collection('grades').doc(id).update({note:input.value,updatedAt:new Date().toISOString()});
-    await log('nilai','Edit catatan '+(S.students[g.nis]?.name||g.nis)+' - '+(g.category||''));
+    await log('nilai','Edit catatan '+(studentForRecord(g)?.name||currentNisForRecord(g))+' - '+(g.category||''));
     close();dirty=false;toast('Catatan berhasil diperbarui.');render();
    }catch(e){btn.disabled=false;btn.textContent='Simpan Catatan';toast('Gagal menyimpan catatan: '+(e.message||e.code))}
   };
  });
- m.querySelectorAll('[data-gx]').forEach(b=>b.onclick=async()=>{dirty=false;if(await confirmX('Hapus nilai ini?','Hapus')){const g=S.grades[b.dataset.gx];await db.collection('grades').doc(b.dataset.gx).delete();await log('nilai','Hapus '+(S.students[g.nis]?.name||g.nis)+' '+g.category+' '+g.score)}});
+ m.querySelectorAll('[data-gx]').forEach(b=>b.onclick=async()=>{dirty=false;if(await confirmX('Hapus nilai ini?','Hapus')){const g=S.grades[b.dataset.gx];await db.collection('grades').doc(b.dataset.gx).delete();await log('nilai','Hapus '+(studentForRecord(g)?.name||currentNisForRecord(g))+' '+g.category+' '+g.score)}});
  loadDisciplinePanel();
 }
 async function loadDisciplinePanel(){
@@ -6074,16 +6074,16 @@ async function loadDisciplinePanel(){
  window._disciplineWeekStart=selectedWeek;
 
  try{
-  const nisList=allStudents.map(([nis])=>nis);
-  const sr=nisList.length&&selectedWeek
+  const studentIds=allStudents.map(([,student])=>student.student_id).filter(Boolean);
+  const sr=studentIds.length&&selectedWeek
    ?await window.ygSupabase.from('yg_discipline_weekly_scores')
      .select('student_id,nis,week_start,score,updated_at,updated_by_name')
-     .in('nis',nisList).eq('week_start',selectedWeek)
+     .in('student_id',studentIds).eq('week_start',selectedWeek)
    :{data:[],error:null};
   if(sr.error)throw sr.error;
 
 
-  const scores=Object.fromEntries((sr.data||[]).map(x=>[x.nis,x]));
+  const scores=Object.fromEntries((sr.data||[]).map(x=>[currentNisForRecord(x),x]));
 
   const paint=()=>{
    const q=(window._disciplineQuery||'').trim().toLowerCase();
@@ -6266,9 +6266,9 @@ function editUnifiedProfileNote(collection,id,nis){
  }
  const bucket=collection==='attendance'?S.att:collection==='grades'?S.grades:null;
  const record=collection==='student_notes'
-  ?(S.studentNotes||[]).find(x=>x.id===id&&x.nis===nis)
+  ?(S.studentNotes||[]).find(x=>x.id===id&&recordBelongsToStudent(x,nis))
   :bucket?.[id];
- if(!record||record.nis!==nis){
+ if(!record||!recordBelongsToStudent(record,nis)){
   toast('Catatan tidak ditemukan. Muat ulang halaman lalu coba lagi.');
   return;
  }
@@ -6299,7 +6299,7 @@ function editUnifiedProfileNote(collection,id,nis){
    if(collection==='student_notes'){
     const {data,error}=await window.ygSupabase.from('yg_student_notes')
      .update({note:nextNote,updated_at:updatedAt,updated_by:me.id,updated_by_name:me.name})
-     .eq('id',id).eq('nis',nis)
+     .eq('id',id).eq('student_id',studentIdentityForNis(nis))
      .select('id,student_id,nis,note,created_at,created_by,created_by_name,updated_at,updated_by,updated_by_name')
      .maybeSingle();
     if(error)throw error;
@@ -6356,7 +6356,7 @@ function addUnifiedProfileNote(nis){
   try{
    if(!canEditProfileNotes()||!canViewStudentRecord(S.students[nis]))throw new Error('Hak akses berubah. Catatan tidak disimpan.');
    const {data,error}=await window.ygSupabase.from('yg_student_notes')
-    .insert({nis,note,created_by_name:me.name})
+    .insert({nis,student_id:studentIdentityForNis(nis),note,created_by_name:me.name})
     .select('id,student_id,nis,note,created_at,created_by,created_by_name,updated_at,updated_by,updated_by_name')
     .single();
    if(error)throw error;
