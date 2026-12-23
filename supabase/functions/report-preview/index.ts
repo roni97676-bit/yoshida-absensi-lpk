@@ -69,7 +69,7 @@ async function disciplineRows(db) {
   for (let from = 0; ; from += PAGE) {
     if (from >= MAX_ROWS) throw new Error('Data kedisiplinan melebihi batas pratinjau.');
     const { data, error } = await db.from('yg_discipline_weekly_scores')
-      .select('nis,week_start,score').order('week_start', { ascending: false })
+      .select('student_id,nis,week_start,score').order('week_start', { ascending: false })
       .order('nis', { ascending: true }).range(from, Math.min(from + PAGE - 1, MAX_ROWS - 1));
     if (error) throw new Error('Gagal membaca nilai kedisiplinan: ' + error.message);
     all.push(...(data || []));
@@ -151,34 +151,35 @@ export function buildReport(data, r, today) {
 
   const discipline = new Map();
   for (const raw of data.discipline) {
-    const w = String(raw.week_start || '').slice(0, 10), score = Number(raw.score), nis = String(raw.nis || '');
-    if (!nis || !validDate(w) || !Number.isFinite(score)) continue;
+    const w = String(raw.week_start || '').slice(0, 10), score = Number(raw.score), key = String(raw.student_id || raw.nis || '');
+    if (!key || !validDate(w) || !Number.isFinite(score)) continue;
     if (disciplineRange && !(w <= disciplineRange.to && addDays(w, 4) >= disciplineRange.from)) continue;
     if (!holidayWeek(w)) continue;
-    const list = discipline.get(nis) || []; list.push(score); discipline.set(nis, list);
+    const list = discipline.get(key) || []; list.push(score); discipline.set(key, list);
   }
   const attendance = new Map(), grades = new Map();
   for (const raw of data.attendance) {
-    const a = itemData(raw), nis = String(a.nis || '');
-    if (nis && matches(a.date)) { const list = attendance.get(nis) || []; list.push(a); attendance.set(nis, list); }
+    const a = itemData(raw), key = String(a.student_id || a.nis || '');
+    if (key && matches(a.date)) { const list = attendance.get(key) || []; list.push(a); attendance.set(key, list); }
   }
   for (const raw of data.grades) {
-    const g = itemData(raw), nis = String(g.nis || '');
-    if (nis && g.category !== 'Sikap & Kedisiplinan' && matches(g.date)) { const list = grades.get(nis) || []; list.push(g); grades.set(nis, list); }
+    const g = itemData(raw), key = String(g.student_id || g.nis || '');
+    if (key && g.category !== 'Sikap & Kedisiplinan' && matches(g.date)) { const list = grades.get(key) || []; list.push(g); grades.set(key, list); }
   }
   const results = selected.map(([nis, s]) => {
+    const studentKey = String(s.student_id || nis);
     const counts = { H: 0, I: 0, S: 0, A: 0, L: 0 };
-    for (const a of attendance.get(nis) || []) {
+    for (const a of attendance.get(studentKey) || []) {
       const status = String(a.status) as keyof typeof counts;
       if (STATUSES.includes(status)) counts[status]++;
     }
     const days = counts.H + counts.I + counts.S + counts.A;
     const percent = days ? Math.round(counts.H / days * 100) : null;
-    const G = (grades.get(nis) || []).filter(g => r.gradeType === 'all' || String(g.type || '') === r.gradeType);
+    const G = (grades.get(studentKey) || []).filter(g => r.gradeType === 'all' || String(g.type || '') === r.gradeType);
     const groups: Record<string, number[]> = {};
     for (const g of G) (groups[String(g.category || 'Lainnya')] ||= []).push(Number(g.score));
     const categories = Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, avg(v)]));
-    const disciplineScores = discipline.get(nis) || [];
+    const disciplineScores = discipline.get(studentKey) || [];
     const academic = avg(G.map(g => Number(g.score)));
     const className = String(classes[s.classId]?.name || '-');
     return { nis, student: s, counts, percent, G, categories, academic, discipline: avg(disciplineScores), className };
