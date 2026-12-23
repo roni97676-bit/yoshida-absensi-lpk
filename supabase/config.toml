@@ -18,3 +18,6 @@ verify_jwt = true
 
 [functions.admin-backup]
 verify_jwt = true
+
+[functions.admin-users-tahap17]
+verify_jwt = true
