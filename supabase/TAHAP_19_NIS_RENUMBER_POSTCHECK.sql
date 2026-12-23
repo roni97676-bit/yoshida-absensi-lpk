@@ -21,7 +21,6 @@ with ranked as (
       substring(data->>'batchId' from '([0-9]+)$')::integer,
       case when coalesce(data->>'sourcePdfRow','') ~ '^[0-9]+$' then 0 else 1 end,
       case when coalesce(data->>'sourcePdfRow','') ~ '^[0-9]+$' then (data->>'sourcePdfRow')::integer end nulls last,
-      lower(btrim(data->>'name')) collate "C",
       id
     ) as seq
   from public.app_docs
