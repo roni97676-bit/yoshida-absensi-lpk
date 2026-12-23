@@ -3958,6 +3958,22 @@ const canViewStudentRecord=student=>!!student&&!!me&&(isMaster()||isPengawas()||
 // Catatan terbaru: hanya Master Admin dan Sensei yang dapat mengedit.
 const canEditProfileNotes=()=>!!me&&(isMaster()||me.role==='sensei');
 const canEditStudentScores=()=>!!me&&me.active===true&&(isMaster()||me.role==='sensei');
+// NIS is a display label; historical relationships use the immutable student_id.
+const studentIdentityForNis=nis=>S.students?.[nis]?.student_id||null;
+const currentNisForRecord=record=>{
+ const sid=record?.student_id;
+ if(sid){const found=Object.entries(S.students||{}).find(([,student])=>String(student?.student_id||'')===String(sid));if(found)return found[0]}
+ return String(record?.nis||'');
+};
+const studentForRecord=record=>{
+ const sid=record?.student_id;
+ if(sid){const found=Object.values(S.students||{}).find(student=>String(student?.student_id||'')===String(sid));if(found)return found}
+ return S.students?.[record?.nis]||null;
+};
+const recordBelongsToStudent=(record,nis)=>{
+ const sid=studentIdentityForNis(nis);
+ return sid&&record?.student_id?String(record.student_id)===String(sid):String(record?.nis||'')===String(nis);
+};
 document.addEventListener('click',e=>{
  const b=e.target.closest('#ygThemeToggle');if(!b)return;
  const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
@@ -4026,7 +4042,7 @@ async function refreshDisciplineWeeklyCache(){
  const all=[];let from=0;const step=1000;
  while(true){
   const {data,error}=await window.ygSupabase.from('yg_discipline_weekly_scores')
-   .select('nis,week_start,score,updated_at,updated_by_name')
+   .select('student_id,nis,week_start,score,updated_at,updated_by_name')
    .order('week_start',{ascending:false}).order('nis',{ascending:true})
    .range(from,from+step-1);
   if(error)throw error;
@@ -4097,7 +4113,7 @@ function startSession(){
   const loadStudentNotes=async()=>{
    try{
     const {data,error}=await window.ygSupabase.from('yg_student_notes')
-     .select('id,nis,note,created_at,created_by,created_by_name,updated_at,updated_by,updated_by_name')
+     .select('id,student_id,nis,note,created_at,created_by,created_by_name,updated_at,updated_by,updated_by_name')
      .order('created_at',{ascending:false});
     if(error)throw error;
     S.studentNotes=data||[];
@@ -4426,9 +4442,9 @@ const pk=d=>Math.floor((Date.parse(d)/864e5+3)/14),pl=k=>new Date((k*14-3)*864e5
 const stb=s=>'<span class='+(s==='BERKEMBANG POSITIF'?'ok':s==='PERLU EVALUASI'?'':'bad')+' style="'+(s==='PERLU EVALUASI'?'color:var(--S);font-weight:600':'')+'">'+s+'</span>';
 const bar=v=>"<div style='background:var(--pr2);border-radius:6px;height:8px;min-width:120px'><div style='width:"+Math.min(100,v)+"%;height:8px;border-radius:6px;background:"+(v<70?'var(--A)':'var(--pr)')+"'></div></div>";
 function an(n,mo){
- const at={H:0,I:0,S:0,A:0,L:0};Object.values(S.att).forEach(a=>{if(a.nis===n&&inM(a.date,mo))at[a.status]++});
+ const at={H:0,I:0,S:0,A:0,L:0};Object.values(S.att).forEach(a=>{if(recordBelongsToStudent(a,n)&&inM(a.date,mo))at[a.status]++});
  const dn=at.H+at.I+at.S+at.A,pct=dn?Math.round(at.H/dn*100):null;
- const all=Object.entries(S.grades).filter(([,g])=>g.nis===n&&g.category!=='Sikap & Kedisiplinan').map(([id,g])=>({...g,id})),G=all.filter(g=>inM(g.date,mo));
+ const all=Object.entries(S.grades).filter(([,g])=>recordBelongsToStudent(g,n)&&g.category!=='Sikap & Kedisiplinan').map(([id,g])=>({...g,id})),G=all.filter(g=>inM(g.date,mo));
  const cats={},catCounts={};G.forEach(g=>{(cats[g.category]=cats[g.category]||[]).push(+g.score);catCounts[g.category]=(catCounts[g.category]||0)+1});Object.keys(cats).forEach(k=>cats[k]=avg(cats[k]));
  const av=avg(G.map(g=>+g.score));
  let disciplineRange=null;
@@ -4441,7 +4457,7 @@ function an(n,mo){
   disciplineRange={from:mo.from,to:mo.to};
  }
  const selectedDates=Array.isArray(mo?.dates)?mo.dates:null;
-  const weekly=(S.disciplineWeeks||[]).filter(x=>x.nis===n&&ygCalWeekHasLearningDay(String(x.week_start))&&(!disciplineRange||(selectedDates?selectedDates.some(day=>day>=String(x.week_start)&&day<=weekEndOf(String(x.week_start))):(String(x.week_start)<=disciplineRange.to&&weekEndOf(String(x.week_start))>=disciplineRange.from))));
+  const weekly=(S.disciplineWeeks||[]).filter(x=>recordBelongsToStudent(x,n)&&ygCalWeekHasLearningDay(String(x.week_start))&&(!disciplineRange||(selectedDates?selectedDates.some(day=>day>=String(x.week_start)&&day<=weekEndOf(String(x.week_start))):(String(x.week_start)<=disciplineRange.to&&weekEndOf(String(x.week_start))>=disciplineRange.from))));
  const discipline=avg(weekly.map(x=>Number(x.score)));
  return{at,pct,G,cats,catCounts,av,discipline,disciplineWeeks:weekly.length};
 }
@@ -4591,7 +4607,7 @@ function laporan(m){
   const totalHadir=list.reduce((sum,x)=>sum+x.a.at.H,0);
   const totalHari=list.reduce((sum,x)=>sum+x.a.at.H+x.a.at.I+x.a.at.S+x.a.at.A,0);
   const academicScores=hasAcademicSelection?list.flatMap(x=>x.a.G.map(g=>Number(g.score))):[];
-  const selectedNis=new Set(list.map(x=>x.n));
+  const selectedNis=new Set(list.map(x=>x.n)),selectedStudentIds=new Set(list.map(x=>String(x.s?.student_id||'')).filter(Boolean));
   let disciplineRange=null;
   if(typeof rng==='string'&&/^\d{4}-\d{2}$/.test(rng)){
    const [year,monthNumber]=rng.split('-').map(Number);
@@ -4603,7 +4619,7 @@ function laporan(m){
    disciplineRange={from:rng.from,to:rng.to};
   }
   const disciplineScores=includeDiscipline?(S.disciplineWeeks||[])
-   .filter(item=>selectedNis.has(item.nis)&&ygCalWeekHasLearningDay(String(item.week_start))&&
+   .filter(item=>(selectedStudentIds.has(String(item.student_id||''))||(!item.student_id&&selectedNis.has(item.nis)))&&ygCalWeekHasLearningDay(String(item.week_start))&&
     (!disciplineRange||(String(item.week_start)<=disciplineRange.to&&weekEndOf(String(item.week_start))>=disciplineRange.from)))
    .map(item=>Number(item.score)):[];
   return {
@@ -5129,7 +5145,7 @@ async function editAcademicGradeValue(id,nis){
   return;
  }
  const record=S.grades[id],student=S.students[nis];
- if(!record||record.nis!==nis||!student||!canViewStudentRecord(student)){
+ if(!record||!recordBelongsToStudent(record,nis)||!student||!canViewStudentRecord(student)){
   toast('Catatan nilai tidak ditemukan atau akses siswa tidak tersedia.');
   return;
  }
@@ -5170,7 +5186,7 @@ async function deleteAcademicGradeValue(id,nis){
   return;
  }
  const record=S.grades?.[id],student=S.students?.[nis];
- if(!record||record.nis!==nis||!student||!canViewStudentRecord(student)){
+ if(!record||!recordBelongsToStudent(record,nis)||!student||!canViewStudentRecord(student)){
   toast('Catatan nilai tidak ditemukan atau akses siswa tidak tersedia.');
   return;
  }
@@ -5188,7 +5204,7 @@ async function deleteAcademicGradeValue(id,nis){
   const current=S.grades?.[id];
   if(!canEditStudentScores()||!canViewStudentRecord(S.students?.[nis]))
    throw new Error('Hak akses berubah. Muat ulang halaman sebelum mencoba lagi.');
-  if(!current||current.nis!==nis)
+  if(!current||!recordBelongsToStudent(current,nis))
    throw new Error('Catatan nilai sudah berubah atau tidak tersedia. Muat ulang riwayat.');
   await db.collection('grades').doc(id).delete();
   delete S.grades[id];
@@ -5212,7 +5228,7 @@ function monDetail(n,mo,pl_,analysisOverride=null){
  const hasAcademicSelection=monitorSelection?monitorSelection.hasAcademicSelection:true;
  const includeDiscipline=monitorSelection?monitorSelection.includeDiscipline:true;
  const classData=S.classes?.[s.classId]||{},teacherNames=senseiForClass(s.classId);
- const attendanceRows=Object.entries(S.att).filter(([id,x])=>x.nis===n&&inM(x.date,mo)).map(([id,x])=>({...x,id})).sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.at||'').localeCompare(String(x.at||'')));
+ const attendanceRows=Object.entries(S.att).filter(([id,x])=>recordBelongsToStudent(x,n)&&inM(x.date,mo)).map(([id,x])=>({...x,id})).sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.at||'').localeCompare(String(x.at||'')));
  const gradeRows=(analysisOverride?an(n,mo).G:a.G).slice().sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.at||'').localeCompare(String(x.at||'')));
  let disciplineRange=null;
  if(typeof mo==='string'&&/^\\d{4}-\\d{2}$/.test(mo)){
@@ -5220,8 +5236,8 @@ function monDetail(n,mo,pl_,analysisOverride=null){
   disciplineRange={from:mo+'-01',to:mo+'-'+String(last).padStart(2,'0')};
  }else if(typeof mo==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(mo))disciplineRange={from:mo,to:mo};
  else if(mo&&typeof mo==='object'&&mo.from&&mo.to)disciplineRange={from:mo.from,to:mo.to};
- const disciplineRows=(S.disciplineWeeks||[]).filter(x=>x.nis===n&&ygCalWeekHasLearningDay(String(x.week_start))&&(!disciplineRange||(String(x.week_start)<=disciplineRange.to&&weekEndOf(String(x.week_start))>=disciplineRange.from))).sort((x,y)=>String(y.week_start).localeCompare(String(x.week_start)));
- const profileNoteRows=(S.studentNotes||[]).filter(x=>x.nis===n&&inM(String(x.created_at||'').slice(0,10),mo)).map(x=>({
+ const disciplineRows=(S.disciplineWeeks||[]).filter(x=>recordBelongsToStudent(x,n)&&ygCalWeekHasLearningDay(String(x.week_start))&&(!disciplineRange||(String(x.week_start)<=disciplineRange.to&&weekEndOf(String(x.week_start))>=disciplineRange.from))).sort((x,y)=>String(y.week_start).localeCompare(String(x.week_start)));
+ const profileNoteRows=(S.studentNotes||[]).filter(x=>recordBelongsToStudent(x,n)&&inM(String(x.created_at||'').slice(0,10),mo)).map(x=>({
   id:x.id,collection:'student_notes',date:String(x.created_at||'').slice(0,10),sortAt:x.updated_at||x.created_at,
   source:'Catatan Profil',text:x.note,by:x.updated_by_name||x.created_by_name||'-'
  }));
@@ -5653,7 +5669,7 @@ function ygEwsDisciplineContext({entries=[],nis,range=null,periodDays=Infinity,a
   const weekMatchesRange=weekStart=>!range||(selectedDates?selectedDates.some(date=>date>=weekStart&&date<=weekEndOf(weekStart)):weekStart<=range.to&&weekEndOf(weekStart)>=range.from);
  const currentWeekFinished=currentWeekEnd<=asOfDate;
  const latestCompletedWeekStart=currentWeekFinished?currentWeekStart:addD(currentWeekStart,-7);
- const studentEntries=entries.filter(item=>item.nis===nis&&/^\d{4}-\d{2}-\d{2}$/.test(String(item.week_start||''))&&
+ const studentEntries=entries.filter(item=>recordBelongsToStudent(item,nis)&&/^\d{4}-\d{2}-\d{2}$/.test(String(item.week_start||''))&&
   Number.isFinite(Number(item.score))&&Number(item.score)>=1&&Number(item.score)<=10&&
   ygCalWeekHasLearningDay(String(item.week_start))&&
   (!joined||weekEndOf(String(item.week_start))>=joined)&&(!ended||String(item.week_start)<=ended));
@@ -5711,19 +5727,19 @@ function dash4(m){
  const academicDue=periodDays>=7;
  const evaluationDate=rng?.to||today();
  const sc=scopeS(F.b,F.c).filter(([n,s])=>!assignedOnly||assignedClassIds.has(s.classId)),ids=new Set(sc.map(x=>x[0])),nAct=sc.filter(([,s])=>s.status!=='Nonaktif').length;
- const cnt={H:0,I:0,S:0,A:0,L:0};Object.values(S.att).forEach(a=>{if(ids.has(a.nis)&&inR(a.date))cnt[a.status]++});
+ const cnt={H:0,I:0,S:0,A:0,L:0};Object.values(S.att).forEach(a=>{if(ids.has(currentNisForRecord(a))&&inR(a.date))cnt[a.status]++});
  const dn=cnt.H+cnt.I+cnt.S+cnt.A,pc=dn?Math.round(cnt.H/dn*1000)/10:null;
- const av=avg(Object.values(S.grades).filter(g=>ids.has(g.nis)&&inR(g.date)&&g.category!=='Sikap & Kedisiplinan').map(g=>+g.score));
+ const av=avg(Object.values(S.grades).filter(g=>ids.has(currentNisForRecord(g))&&inR(g.date)&&g.category!=='Sikap & Kedisiplinan').map(g=>+g.score));
  const nSen=masterView?Object.values(S.users).filter(u=>u.active!==false).length:null,nCls=dashClassesIn(F.b).filter(([i])=>!F.c||i===F.c).length;
- const byC={};Object.values(S.att).forEach(a=>{if(!inR(a.date))return;const c=S.students[a.nis]?.classId;if(!c)return;(byC[c]=byC[c]||{H:0,I:0,S:0,A:0,L:0})[a.status]++});
+ const byC={};Object.values(S.att).forEach(a=>{if(!inR(a.date))return;const c=studentForRecord(a)?.classId;if(!c)return;(byC[c]=byC[c]||{H:0,I:0,S:0,A:0,L:0})[a.status]++});
  const rows=dashClassesIn(F.b).filter(([i])=>!F.c||i===F.c).map(([i,c])=>{const k=byC[i]||{H:0,I:0,S:0,A:0,L:0},d=k.H+k.I+k.S+k.A;return{i,c,k,n:Object.values(S.students).filter(s=>s.classId===i&&s.status!=='Nonaktif').length,p:d?Math.round(k.H/d*1000)/10:null}});
  const tot=rows.reduce((q,x)=>{ST.forEach(s=>q[s]+=x.k[s]);q.n+=x.n;return q},{H:0,I:0,S:0,A:0,L:0,n:0}),td=tot.H+tot.I+tot.S+tot.A;
- const todayMap={};Object.values(S.att).filter(a=>a.date===today()).forEach(a=>{const old=todayMap[a.nis];if(!old||String(a.at||'')>String(old.at||''))todayMap[a.nis]=a});
+ const todayMap={};Object.values(S.att).filter(a=>a.date===today()).forEach(a=>{const nis=currentNisForRecord(a),old=todayMap[nis];if(!old||String(a.at||'')>String(old.at||''))todayMap[nis]=a});
  const includesToday=!rng||(Array.isArray(rng.dates)?rng.dates.includes(today()):today()>=rng.from&&today()<=rng.to);
  const ewsStudentIds=new Set(sc.filter(([,student])=>student.status!=='Nonaktif').map(([nis])=>nis));
  const classTeachingDates=new Map(),classNonLearningDates=new Map(),ewsAttendanceStats=new Map();
  Object.values(S.att).forEach(rec=>{
-  const nis=String(rec.nis||''),student=S.students[nis],dt=String(rec.date||'').slice(0,10);
+  const nis=currentNisForRecord(rec),student=studentForRecord(rec),dt=String(rec.date||'').slice(0,10);
   if(!ewsStudentIds.has(nis)||!student?.classId||!dt||!inR(dt))return;
   if(student.joined&&dt<String(student.joined).slice(0,10))return;
   if(student.ended&&dt>String(student.ended).slice(0,10))return;
@@ -5772,7 +5788,7 @@ function dash4(m){
   const joined=String(student.joined||'').slice(0,10),ended=String(student.ended||'').slice(0,10);
   const gradeValues=Object.values(S.grades).filter(grade=>{
    const dt=String(grade.date||'').slice(0,10);
-   return grade.nis===nis&&inR(dt)&&(!joined||dt>=joined)&&(!ended||dt<=ended)&&grade.category!=='Sikap & Kedisiplinan'&&grade.score!==null&&grade.score!==undefined&&String(grade.score).trim()!=='';
+   return recordBelongsToStudent(grade,nis)&&inR(dt)&&(!joined||dt>=joined)&&(!ended||dt<=ended)&&grade.category!=='Sikap & Kedisiplinan'&&grade.score!==null&&grade.score!==undefined&&String(grade.score).trim()!=='';
   }).map(grade=>Number(grade.score)).filter(value=>Number.isFinite(value)&&value>=0&&value<=100);
   const academicAverage=avg(gradeValues);
   const disciplineWindow=ygEwsDisciplineContext({
@@ -5954,9 +5970,9 @@ function nilaiv3(m){
  Object.keys(f.sel).forEach(nis=>{if(!activeAssessmentNis.has(nis))delete f.sel[nis]});
  const np=window._nfPeriod=window._nfPeriod||{k:'all'};
  const {r:gradeRange,label:gradePeriodLabel}=perRange(np);
- const periodGrades=Object.values(S.grades).filter(g=>g.category!=='Sikap & Kedisiplinan'&&isActiveStudentRecord(S.students[g.nis])&&S.students[g.nis].classId===f.cid&&(!gradeRange||(g.date>=gradeRange.from&&g.date<=gradeRange.to)));
+ const periodGrades=Object.values(S.grades).filter(g=>{const student=studentForRecord(g);return g.category!=='Sikap & Kedisiplinan'&&isActiveStudentRecord(student)&&student?.classId===f.cid&&(!gradeRange||(g.date>=gradeRange.from&&g.date<=gradeRange.to))});
  const periodAverage=avg(periodGrades.map(g=>+g.score));
- const periodStudentCount=new Set(periodGrades.map(g=>g.nis)).size;
+ const periodStudentCount=new Set(periodGrades.map(g=>currentNisForRecord(g))).size;
  const op=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
  const cn=()=>Object.keys(f.sel).length;
  m.innerHTML=`${ph('Penilaian')}
@@ -6061,7 +6077,7 @@ async function loadDisciplinePanel(){
   const nisList=allStudents.map(([nis])=>nis);
   const sr=nisList.length&&selectedWeek
    ?await window.ygSupabase.from('yg_discipline_weekly_scores')
-     .select('nis,week_start,score,updated_at,updated_by_name')
+     .select('student_id,nis,week_start,score,updated_at,updated_by_name')
      .in('nis',nisList).eq('week_start',selectedWeek)
    :{data:[],error:null};
   if(sr.error)throw sr.error;
@@ -6284,7 +6300,7 @@ function editUnifiedProfileNote(collection,id,nis){
     const {data,error}=await window.ygSupabase.from('yg_student_notes')
      .update({note:nextNote,updated_at:updatedAt,updated_by:me.id,updated_by_name:me.name})
      .eq('id',id).eq('nis',nis)
-     .select('id,nis,note,created_at,created_by,created_by_name,updated_at,updated_by,updated_by_name')
+     .select('id,student_id,nis,note,created_at,created_by,created_by_name,updated_at,updated_by,updated_by_name')
      .maybeSingle();
     if(error)throw error;
     if(!data)throw new Error('Catatan tidak ditemukan atau tidak memiliki izin edit.');
@@ -6341,7 +6357,7 @@ function addUnifiedProfileNote(nis){
    if(!canEditProfileNotes()||!canViewStudentRecord(S.students[nis]))throw new Error('Hak akses berubah. Catatan tidak disimpan.');
    const {data,error}=await window.ygSupabase.from('yg_student_notes')
     .insert({nis,note,created_by_name:me.name})
-    .select('id,nis,note,created_at,created_by,created_by_name,updated_at,updated_by,updated_by_name')
+    .select('id,student_id,nis,note,created_at,created_by,created_by_name,updated_at,updated_by,updated_by_name')
     .single();
    if(error)throw error;
    S.studentNotes=[data,...(S.studentNotes||[])];
@@ -6371,7 +6387,7 @@ function riwayatPenilaian(m){
  const q=String(H.q||'').trim().toLowerCase();
  const records=Object.entries(S.grades||{}).map(([id,g])=>({id,...g})).filter(g=>{
   if(g.category==='Sikap & Kedisiplinan')return false;
-  const student=S.students[g.nis],studentClass=student?.classId||'',classData=S.classes[studentClass];
+  const student=studentForRecord(g),studentNis=currentNisForRecord(g),studentClass=student?.classId||'',classData=S.classes[studentClass];
   if(!canViewStudentRecord(student))return false;
   if(H.b==='_none'&&classData?.batchId)return false;
   if(H.b&&H.b!=='_none'&&classData?.batchId!==H.b)return false;
@@ -6380,7 +6396,7 @@ function riwayatPenilaian(m){
   if(H.type&&g.type!==H.type)return false;
   if(rng&&(String(g.date||'')<rng.from||String(g.date||'')>rng.to))return false;
   if(q){
-   const hay=[g.nis,student?.name,studentClass,classData?.name,g.category,g.type,g.title,g.note,g.by].join(' ').toLowerCase();
+   const hay=[studentNis,student?.name,studentClass,classData?.name,g.category,g.type,g.title,g.note,g.by].join(' ').toLowerCase();
    if(!hay.includes(q))return false;
   }
   return true;
@@ -6388,16 +6404,16 @@ function riwayatPenilaian(m){
  const pageSize=50,total=records.length,pageCount=Math.max(1,Math.ceil(total/pageSize));
  H.page=Math.max(0,Math.min(Number(H.page)||0,pageCount-1));
  const start=H.page*pageSize,shown=records.slice(start,start+pageSize);
- const studentsCount=new Set(records.map(g=>g.nis).filter(Boolean)).size;
+ const studentsCount=new Set(records.map(g=>currentNisForRecord(g)).filter(Boolean)).size;
  const average=avg(records.map(g=>Number(g.score)).filter(Number.isFinite));
  const selectOptions=(items,current,label)=>'<option value="" '+(!current?'selected':'')+'>'+label+'</option>'+items.map(x=>'<option value="'+esc(x)+'" '+(current===x?'selected':'')+'>'+esc(x)+'</option>').join('');
  const tableRows=shown.map(g=>{
-  const student=S.students[g.nis],studentClass=S.classes[student?.classId];
-  const profileButton=student?'<button type="button" class="g" data-gh-student="'+esc(g.nis)+'">Profil</button>':'-';
-  const actionButtons=canEditStudentScores()&&student?'<div class="row" style="gap:6px;justify-content:center;margin:0"><button type="button" class="g" data-gh-edit="'+esc(g.id)+'" data-gh-nis="'+esc(g.nis)+'">Edit</button><button type="button" class="g" data-gh-delete="'+esc(g.id)+'" data-gh-nis="'+esc(g.nis)+'">Hapus</button></div>':'-';
+  const student=studentForRecord(g),studentNis=currentNisForRecord(g),studentClass=S.classes[student?.classId];
+  const profileButton=student?'<button type="button" class="g" data-gh-student="'+esc(studentNis)+'">Profil</button>':'-';
+  const actionButtons=canEditStudentScores()&&student?'<div class="row" style="gap:6px;justify-content:center;margin:0"><button type="button" class="g" data-gh-edit="'+esc(g.id)+'" data-gh-nis="'+esc(studentNis)+'">Edit</button><button type="button" class="g" data-gh-delete="'+esc(g.id)+'" data-gh-nis="'+esc(studentNis)+'">Hapus</button></div>':'-';
   return '<tr>'+
    '<td>'+esc(formatDateDMY(g.date))+'</td>'+
-   '<td>'+esc(g.nis||'-')+'</td>'+
+   '<td>'+esc(studentNis||'-')+'</td>'+
    '<td><b>'+esc(student?.name||'Siswa tidak ditemukan')+'</b></td>'+
    '<td>'+esc(studentClass?.name||'-')+'</td>'+
    '<td>'+esc(g.category||'-')+'</td>'+
