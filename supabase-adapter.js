@@ -170,16 +170,19 @@
       const filter = isUsers ? undefined : `collection=eq.${this.name}`;
       // Register fallback before subscribing; the status callback may run immediately.
       const initialLoadTimer = setTimeout(() => load(), 1200);
+      let hasSubscribed = false;
       const channel = sb.channel(`yg-${this.name}-${Math.random().toString(36).slice(2)}`)
         .on('postgres_changes', {event:'*',schema:'public',table,...(filter?{filter}:{})}, applyEvent)
         .subscribe((status,error) => {
           if (status === 'SUBSCRIBED') {
             clearTimeout(initialLoadTimer);
-            load();
+            // Rehydrate after reconnect so writes made while offline are not missed.
+            load(hasSubscribed);
+            hasSubscribed = true;
           } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
             clearTimeout(initialLoadTimer);
             if (onError) onError(error || new Error(`Realtime ${this.name} tidak tersambung.`));
-            load();
+            load(initialized);
           }
         });
       return () => {
