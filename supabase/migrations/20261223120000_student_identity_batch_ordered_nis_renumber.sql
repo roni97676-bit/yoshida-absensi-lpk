@@ -185,7 +185,6 @@ ranked as (
         batch_number,
         case when pdf_row is null then 1 else 0 end,
         pdf_row nulls last,
-        lower(btrim(data->>'name')) collate "C",
         old_nis
     ) as sequence_number
   from source
