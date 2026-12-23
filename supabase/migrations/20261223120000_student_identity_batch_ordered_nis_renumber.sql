@@ -30,6 +30,10 @@ create unique index if not exists yg_student_nis_history_one_current
 create index if not exists yg_student_nis_history_student
   on private.yg_student_nis_history(student_id, assigned_at desc);
 
+-- A retired NIS is never assigned to another student.
+create unique index if not exists yg_student_nis_history_nis_ever
+  on private.yg_student_nis_history(nis);
+
 create table if not exists private.yg_student_nis_counter (
   singleton_id smallint primary key check (singleton_id = 1),
   last_value integer not null check (last_value between 0 and 9999),
@@ -436,6 +440,13 @@ begin
     end if;
 
     if v_student_id is null then
+      if exists (
+        select 1 from private.yg_student_nis_history
+        where nis = new.id
+      ) then
+        raise exception 'NIS ini pernah digunakan dan tidak boleh dipakai ulang.';
+      end if;
+
       v_student_id := gen_random_uuid();
       insert into private.yg_student_registry(student_id, current_nis)
       values (v_student_id, new.id)
