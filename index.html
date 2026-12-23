@@ -3884,6 +3884,22 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  text-align:center!important;
 }
 </style>
+<style id="yg-grad-row-colors-v17">
+#root #app main#main table.yg-grad-table tr.yg-grad-row-a>td{background:#fff0b8!important;color:#493b16!important;border-bottom:2px solid #e5cc75!important}
+#root #app main#main table.yg-grad-table tr.yg-grad-row-b>td{background:#c6e6ff!important;color:#173b5b!important;border-bottom:2px solid #8fc5ef!important}
+#root #app main#main table.yg-grad-table tr.yg-grad-row-a>td:first-child{border-left:5px solid #d5a51b!important}
+#root #app main#main table.yg-grad-table tr.yg-grad-row-b>td:first-child{border-left:5px solid #2585c7!important}
+#root #app main#main table.yg-grad-table tr.yg-grad-row-a:hover>td,
+#root #app main#main table.yg-grad-table tr.yg-grad-row-b:hover>td{background:#a9d7ff!important;color:#12324d!important}
+:root[data-theme="light"] #root #app main#main table.yg-grad-table tr.yg-grad-row-a>td{background:#fff0b8!important;color:#493b16!important}
+:root[data-theme="light"] #root #app main#main table.yg-grad-table tr.yg-grad-row-b>td{background:#c6e6ff!important;color:#173b5b!important}
+:root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-a>td{background:#51452a!important;color:#fff2d0!important;border-bottom-color:#806b3d!important}
+:root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-b>td{background:#214763!important;color:#edf7ff!important;border-bottom-color:#376b91!important}
+:root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-a>td:first-child{border-left-color:#d8ad4d!important}
+:root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-b>td:first-child{border-left-color:#65b8ec!important}
+:root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-a:hover>td,
+:root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-b:hover>td{background:#315b7d!important;color:#fff!important}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
@@ -3967,7 +3983,7 @@ function ensureYgPageScrollTools(){
  document.body.appendChild(host);
 }
 function toast(t,duration=2800){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",duration)}
-function dlg(title,inner,ok,wide){return new Promise(res=>{const o=document.createElement('div');o.className='ov'+(wide?' wide':'');o.innerHTML='<div class="md"><h3>'+title+'</h3><div>'+inner+'</div><div class="row" style="justify-content:flex-end;margin:16px 0 0"><button class="g" id="dn">Batal</button><button class="b" id="dy">'+ok+'</button></div></div>';document.body.appendChild(o);const i=o.querySelector('input'),c=v=>{o.remove();res(v)};o.querySelector('#dn').onclick=()=>c(null);o.querySelector('#dy').onclick=()=>{const form=o.querySelector('[data-dlg-collect]');if(form){const values={};form.querySelectorAll('select').forEach(x=>values[x.id]=x.value);form.querySelectorAll('input[type=checkbox]').forEach(x=>{if(!values[x.className])values[x.className]=[];if(x.checked)values[x.className].push(x.value)});c(values)}else c(i?i.value:true)};if(i){i.focus();i.select();i.onkeydown=e=>{if(e.key==='Enter')c(i.value)}}})}
+function dlg(title,inner,ok,wide){return new Promise(res=>{const o=document.createElement('div');o.className='ov'+(wide?' wide':'');o.innerHTML='<div class="md"><h3>'+title+'</h3><div>'+inner+'</div><div class="row" style="justify-content:flex-end;margin:16px 0 0"><button class="g" id="dn">Batal</button><button class="b" id="dy">'+ok+'</button></div></div>';document.body.appendChild(o);const i=o.querySelector('input'),c=v=>{o.remove();document.dispatchEvent(new Event('yg:dialog-close'));res(v)};o.querySelector('#dn').onclick=()=>c(null);o.querySelector('#dy').onclick=()=>{const form=o.querySelector('[data-dlg-collect]');if(form){const values={};form.querySelectorAll('select').forEach(x=>values[x.id]=x.value);form.querySelectorAll('input[type=checkbox]').forEach(x=>{if(!values[x.className])values[x.className]=[];if(x.checked)values[x.className].push(x.value)});c(values)}else c(i?i.value:true)};if(i){i.focus();i.select();i.onkeydown=e=>{if(e.key==='Enter')c(i.value)}}})}
 const confirmX=(t,ok)=>dlg('Konfirmasi','<p>'+esc(t).replace(/\n/g,'<br>')+'</p>',ok||'Ya').then(v=>v===true);
 const askX=(t,def)=>dlg(esc(t),'<input style="width:100%" value="'+esc(def)+'">','Simpan').then(v=>v===null?null:String(v).trim());
 async function log(action,detail){
@@ -3990,7 +4006,7 @@ async function log(action,detail){
   return false;
  }
 }
-function sub(name,cb,q){const c=q||db.collection(name);return c.onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());cb(o);ok[name]=1;schedule()},e=>{console.error(name,e);ok[name]=1;schedule()})}
+function sub(name,cb,q){const c=q||db.collection(name);return c.onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());cb(o);ok[name]=1;schedule(name)},e=>{console.error(name,e);ok[name]=1;schedule(name)})}
 function weekStartOf(dateText=today()){
  const d=new Date(String(dateText).slice(0,10)+'T00:00:00Z');
  const day=d.getUTCDay()||7;
@@ -4023,10 +4039,51 @@ async function refreshDisciplineWeeklyCache(){
  S.discipline=Object.fromEntries(latest.map(x=>[x.nis,x]));
  return all;
 }
-let raf;function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(me&&dirty&&!ok._force)return;render()})}
+const viewDataDependencies={
+ dash:['users','classes','students','attendance','grades','batches','presence','discipline','calendar'],
+ abs:['classes','students','attendance','calendar'],
+ nilai:['classes','students','grades','discipline'],
+ nilaiHistory:['classes','students','grades'],
+ mon:['classes','students','attendance','grades','studentNotes','discipline','calendar'],
+ rekap:['classes','students','attendance','grades','discipline','calendar'],
+ lulusan:['classes','students','batches'],
+ siswa:['users','classes','students','batches'],
+ kelas:['users','classes','students','batches'],
+ sensei:['users','classes','presence'],
+ log:['audit','users'],
+ send:['users','classes','students','attendance','grades','batches']
+};
+function isStartupDataReady(){return ['users','classes','students','attendance','batches'].every(k=>!!ok[k])}
+function viewUsesDataSource(source){
+ const deps=viewDataDependencies[view];
+ return !deps||deps.includes(source);
+}
+function hasActiveInteraction(){
+ if(document.querySelector('.ov,.yg-cal-overlay.open,.yg-date-popup:not([hidden]),.yg-chat-overlay:not(.hidden),#ygMobileMenu.open,#main details[open]'))return true;
+ const active=document.activeElement;
+ return !!(active&&active.isConnected&&active.matches('input,select,textarea,[contenteditable="true"]'));
+}
+let raf=0,pendingRender=false;
+function schedule(source){
+ if(source&&!viewUsesDataSource(source)&&isStartupDataReady()&&window._ygInitialRenderDone)return;
+ cancelAnimationFrame(raf);
+ raf=requestAnimationFrame(()=>{
+  if(me&&dirty&&!ok._force){pendingRender=true;return}
+  if(hasActiveInteraction()){pendingRender=true;return}
+  pendingRender=false;
+  render();
+ });
+}
+function flushPendingRender(){
+ if(!pendingRender||hasActiveInteraction())return;
+ schedule();
+}
+document.addEventListener('focusout',()=>setTimeout(flushPendingRender,0),true);
+document.addEventListener('toggle',()=>setTimeout(flushPendingRender,0),true);
+document.addEventListener('yg:dialog-close',()=>setTimeout(flushPendingRender,0));
 let dataUnsubs=[],sessionStarted=false,heartbeatTimer=null,startupLoadTimer=null,startupLoadTimedOut=false;
 const startupLabels={users:"akun pengguna",classes:"kelas",students:"data siswa",attendance:"absensi",batches:"batch"};
-function stopDataSubscriptions(){if(startupLoadTimer)clearTimeout(startupLoadTimer);startupLoadTimer=null;startupLoadTimedOut=false;window._ygStartupInitError='';dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;dirty=false;window._cpw=false;view='dash';Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
+function stopDataSubscriptions(){window._ygInitialRenderDone=false;if(startupLoadTimer)clearTimeout(startupLoadTimer);startupLoadTimer=null;startupLoadTimedOut=false;window._ygStartupInitError='';dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;dirty=false;window._cpw=false;view='dash';Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
 function startSession(){
   if(sessionStarted)return;
   sessionStarted=true;window._gr=Date.now();beat();
@@ -4044,7 +4101,7 @@ function startSession(){
      .order('created_at',{ascending:false});
     if(error)throw error;
     S.studentNotes=data||[];
-    if(!dirty&&view==='mon'&&me)render();
+    if(!dirty&&view==='mon'&&me)schedule('studentNotes');
    }catch(e){
     console.error('Catatan profil siswa gagal dimuat:',e.message||e);
    }
@@ -4055,18 +4112,18 @@ function startSession(){
    .subscribe((status,error)=>{if(status==='CHANNEL_ERROR')console.warn('Realtime catatan siswa:',error?.message||status)});
   dataUnsubs.push(()=>window.ygSupabase.removeChannel(studentNotesChannel));
 
-  const loadDiscipline=async()=>{try{await refreshDisciplineWeeklyCache();if(!dirty&&['dash','mon','rekap','nilai'].includes(view))render()}catch(e){console.warn('Nilai kedisiplinan mingguan belum tersedia:',e.message||e);S.disciplineWeeks=[];S.discipline={}}};
+  const loadDiscipline=async()=>{try{await refreshDisciplineWeeklyCache();if(!dirty&&['dash','mon','rekap','nilai'].includes(view))schedule('discipline')}catch(e){console.warn('Nilai kedisiplinan mingguan belum tersedia:',e.message||e);S.disciplineWeeks=[];S.discipline={}}};
   loadDiscipline();
   const disciplineChannel=window.ygSupabase.channel('yg-discipline-weekly-scores').on('postgres_changes',{event:'*',schema:'public',table:'yg_discipline_weekly_scores'},loadDiscipline).subscribe();
   dataUnsubs.push(()=>window.ygSupabase.removeChannel(disciplineChannel));
   // Kalender bersama: realtime dari collection calendar pada app_docs.
   window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalError=null;
-  dataUnsubs.push(db.collection('calendar').onSnapshot(s=>{window._ygCalEvents=s.docs.map(d=>({id:d.id,...d.data()}));window._ygCalLoaded=true;window._ygCalError=null;if(window._ygCalState)window._ygCalState.events=window._ygCalEvents;schedule()},e=>{console.error('calendar',e);window._ygCalLoaded=true;window._ygCalError=e?.message||'Gagal memuat kalender';schedule()}));
-  dataUnsubs.push(db.collection('presence').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.presence=o;if(view==='sensei'&&me&&!dirty)render()},e=>console.error('presence',e)));
+  dataUnsubs.push(db.collection('calendar').onSnapshot(s=>{window._ygCalEvents=s.docs.map(d=>({id:d.id,...d.data()}));window._ygCalLoaded=true;window._ygCalError=null;if(window._ygCalState)window._ygCalState.events=window._ygCalEvents;schedule('calendar')},e=>{console.error('calendar',e);window._ygCalLoaded=true;window._ygCalError=e?.message||'Gagal memuat kalender';schedule('calendar')}));
+  dataUnsubs.push(db.collection('presence').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.presence=o;if(view==='sensei'&&me&&!dirty)schedule('presence')},e=>console.error('presence',e)));
   window._ygAuditOlder=[];window._ygAuditOffset=100;window._ygAuditHasMore=true;window._ygAuditBusy=false;
-  dataUnsubs.push(db.collection("audit").orderBy("at","desc").limit(100).onSnapshot(s=>{S.audit=s.docs.map(d=>({id:d.id,...d.data()}));ok.audit=1;schedule()},e=>{console.error('audit',e);ok.audit=1;schedule()}));
+  dataUnsubs.push(db.collection("audit").orderBy("at","desc").limit(100).onSnapshot(s=>{S.audit=s.docs.map(d=>({id:d.id,...d.data()}));ok.audit=1;schedule('audit')},e=>{console.error('audit',e);ok.audit=1;schedule('audit')}));
   // Refresh berkala menjadi fallback bila tabel belum diaktifkan pada Supabase Realtime.
-  if(!heartbeatTimer)heartbeatTimer=setInterval(()=>{if(me){beat();loadDiscipline();if(view==='sensei'&&!dirty)render()}},45000);
+  if(!heartbeatTimer)heartbeatTimer=setInterval(()=>{if(me){beat();loadDiscipline();if(view==='sensei'&&!dirty)schedule('presence')}},45000);
 }
 async function init(){
   if(!db||!window.ygSupabase){const msg=window.ygConfigError||'Supabase belum dapat diinisialisasi.';$("#root").innerHTML=`<div id="login"><div class="card"><h2>Konfigurasi belum siap</h2><p class="mu">${esc(msg)}</p></div></div>`;return}
@@ -4103,7 +4160,7 @@ function render(){
     return;
   }
   if(startupLoadTimer)clearTimeout(startupLoadTimer);
-  startupLoadTimer=null;startupLoadTimedOut=false;window._ygStartupInitError='';
+  startupLoadTimer=null;startupLoadTimedOut=false;window._ygStartupInitError='';window._ygInitialRenderDone=true;
   if(me&&S.users[me.email]?.active===false){window.ygSupabase.auth.signOut();me=null}
   if(me&&S.users[me.email])me={...S.users[me.email],email:me.email,phone:S.users[me.email].phone||me.phone};
   if(!me)return loginView();if(me.mustChange||window._cpw)return pwView();
@@ -4120,7 +4177,7 @@ function render(){
   const mobileItems=[...preferredMobile.map(id=>tabs.find(t=>t[0]===id)).filter(Boolean),...tabs.filter(t=>!preferredMobile.includes(t[0]))].filter((t,i,a)=>a.findIndex(x=>x[0]===t[0])===i).slice(0,4);
   const menuItems=tabs;
   $("#root").innerHTML=`<div id="app" class="yg-app-shell"><main id="main"></main><nav class="yg-mobile-nav" aria-label="Navigasi cepat">${mobileItems.map(t=>`<button type="button" class="${view===t[0]?"on":""}" data-v="${t[0]}" aria-label="${t[1]}"><span>${IC[t[0]]||'•'}</span><small>${t[0]==='dash'?'Beranda':t[1].replace(' Harian','').replace('Rekap Laporan','Laporan').replace('Data ','')}</small></button>`).join("")}<button type="button" id="ygMobileMenuBtn" aria-label="Buka menu"><span>☰</span><small>Menu</small></button></nav><div class="yg-mobile-menu-backdrop" id="ygMobileMenuBackdrop"></div><section class="yg-mobile-menu" id="ygMobileMenu" aria-label="Menu aplikasi" aria-hidden="true"><div class="yg-mobile-menu-head"><b>Menu Yoshida Gakkou</b><button type="button" id="ygMobileMenuClose" aria-label="Tutup menu">×</button></div><div class="yg-mobile-menu-links">${menuItems.map(t=>`<button type="button" class="${view===t[0]?'on':''}" data-v="${t[0]}"><span>${IC[t[0]]||'•'}</span>${t[1]}</button>`).join("")}</div><div class="yg-mobile-menu-actions"><button type="button" id="ygMobileCpw">Ganti Password</button><button type="button" id="ygMobileOut">Keluar</button></div></section></div>`;
-  const closeT10Menu=()=>{$("#ygMobileMenu")?.classList.remove("open");$("#ygMobileMenuBackdrop")?.classList.remove("open");$("#ygMobileMenu")?.setAttribute("aria-hidden","true")};
+  const closeT10Menu=()=>{$("#ygMobileMenu")?.classList.remove("open");$("#ygMobileMenuBackdrop")?.classList.remove("open");$("#ygMobileMenu")?.setAttribute("aria-hidden","true");document.dispatchEvent(new Event('yg:dialog-close'))};
   const openT10Menu=()=>{$("#ygMobileMenu").classList.add("open");$("#ygMobileMenuBackdrop").classList.add("open");$("#ygMobileMenu").setAttribute("aria-hidden","false")};
   document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;dirty=false;closeT10Menu();render()});
   $("#ygMobileMenuBtn").onclick=openT10Menu;
@@ -4128,7 +4185,13 @@ function render(){
   const changeT10Password=()=>{closeT10Menu();window._cpw=true;render()};
   const signOutT10=async()=>{closeT10Menu();if(me)db.collection('presence').doc(me.email).delete().catch(()=>{});await window.ygSupabase.auth.signOut();me=null;render()};
   $("#ygMobileCpw").onclick=changeT10Password;$("#ygMobileOut").onclick=signOutT10;
-  const m=$("#main");m.oninput=()=>{if(view!=="abs"||0)dirty=true};
+  const m=$("#main");m.oninput=e=>{
+    if(view==="abs")return;
+    const target=e?.target;
+    // Search/filter controls are view state, not unsaved database edits.
+    if(target?.matches('input[type="search"],input[placeholder*="Cari" i],input[aria-label*="Cari" i],[data-filter-control]'))return;
+    dirty=true;
+  };
   try{
     ({dash:dash4,abs,nilai:nilaiv3,nilaiHistory:riwayatPenilaian,mon:mon3,rekap:laporan,send:pengirimanLaporan,siswa,lulusan:monitorLulusanPenempatan,kelas:kelas2,sensei,log:logv})[view](m);
   }catch(renderError){
@@ -4180,7 +4243,7 @@ function siswa(m){
   const e=editNis?S.students[editNis]||{}:null,f=window._sf||"",fb=window._sfBatch||"",fc=window._sfClass||"";
   const classesForBatch=classesIn(fb);
   const list=Object.entries(S.students).filter(([n,s])=>(!f||(n+" "+s.name).toLowerCase().includes(f.toLowerCase()))&&(!fb||(studentBatchId(s)===fb))&&(!fc||s.classId===fc)).sort((a,b)=>a[0].localeCompare(b[0]));
-  m.innerHTML=`${ph('Database Siswa')}<div class="card"><div class="row"><input id="sf" placeholder="Cari NIS / nama" value="${esc(f)}"><select id="sfb"><option value="">Semua Batch</option>${Object.entries(S.batches).map(([id,b])=>`<option value="${esc(id)}" ${fb===id?'selected':''}>${esc(b.name||b.label||id)}</option>`).join('')}</select><select id="sfc"><option value="">Semua Kelas</option>${classesForBatch.map(([id,c])=>`<option value="${esc(id)}" ${fc===id?'selected':''}>${esc(c.name)}</option>`).join('')}</select><button class="b" id="add">+ Tambah siswa</button><label class="g" style="padding:7px 12px;border-radius:8px;border:1px solid var(--bd);cursor:pointer">Import Excel / PDF / CSV<input type="file" id="imp" accept=".xlsx,.xls,.csv,.pdf" hidden></label>${can("export")?'<button class="g" id="ex">Export CSV</button>':""}</div>
+  m.innerHTML=`${ph('Database Siswa')}<div class="card"><div class="row"><input id="sf" placeholder="Cari NIS / nama" value="${esc(f)}"><select id="sfb"><option value="">Semua Batch</option>${bList().map(([id,b])=>`<option value="${esc(id)}" ${fb===id?'selected':''}>${esc(b.name||b.label||id)}</option>`).join('')}</select><select id="sfc"><option value="">Semua Kelas</option>${classesForBatch.map(([id,c])=>`<option value="${esc(id)}" ${fc===id?'selected':''}>${esc(c.name)}</option>`).join('')}</select><button class="b" id="add">+ Tambah siswa</button><label class="g" style="padding:7px 12px;border-radius:8px;border:1px solid var(--bd);cursor:pointer">Import Excel / PDF / CSV<input type="file" id="imp" accept=".xlsx,.xls,.csv,.pdf" hidden></label>${can("export")?'<button class="g" id="ex">Export CSV</button>':""}</div>
   ${!e?`<div class="card" style="margin-top:12px"><b>Ubah tanggal massal</b><div class="row yg-bulk-date-row"><label>Periode mulai baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="bulkJoined"></label><label>Tanggal selesai baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="bulkEnded"></label><button class="b" id="bulkDates" ${(!fb&&!fc)?'disabled':''}>Terapkan ke ${list.length} siswa</button></div></div>`:''}
   ${e?`<div class="card"><div class="row fm"><label>NIS<input id="fn" value="${esc(editNis==="_new"?"":editNis)}" ${editNis!=="_new"?"disabled":""}></label><label>Nama lengkap<input id="fm" value="${esc(e.name)}"></label><label>Jenis kelamin<select id="fj"><option>L</option><option ${e.gender==="P"?"selected":""}>P</option></select></label><label>Periode (mulai)<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="fi" value="${e.joined||today()}"></label><label>Selesai<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="fo" value="${e.ended||""}"></label><label>Batch<select id="fbatch"><option value="">Tanpa batch</option>${bList().map(([i,b])=>`<option value="${i}" ${studentBatchId(e)===i?'selected':''}>${esc(b.name||i)}</option>`).join('')}</select></label><label>Kelas<select id="fc"><option value="" ${!e.classId?'selected':''}>Tanpa kelas</option>${[...classesIn(''),...(e.classId&&S.classes[e.classId]&&!classIsActive(S.classes[e.classId])?[[e.classId,S.classes[e.classId]]]:[])].map(([i,c])=>`<option value="${i}" ${e.classId===i?"selected":""}>${esc(c.name)}${classIsActive(c)?'':' (Nonaktif)'}${noB(c)?'':' ('+esc(bName(c.batchId))+')'}</option>`).join('')}</select></label><label>Status<select id="fs"><option>Aktif</option><option ${e.status==="Nonaktif"?"selected":""}>Nonaktif</option></select></label><label>Keterangan<input id="fk" value="${esc(e.note)}"></label><button class="b" id="fv">Simpan</button><button class="g" id="fx">Batal</button></div></div>`:""}
   <div class="tw"><table><tr><th>NIS</th><th>Nama</th><th>JK</th><th>Kelas</th><th>Batch</th><th>Periode</th><th>Selesai</th><th>Status</th><th>${isMaster()&&list.length?`<button class='g' id='dall' style='color:var(--A)'>Hapus semua (${list.length})</button>`:''}</th></tr>${list.map(([n,s])=>`<tr><td>${esc(n)}</td><td><input class='ie' data-n='${esc(n)}' data-k='name' value='${esc(s.name)}' style='min-width:200px'></td><td><select class='ie' data-n='${esc(n)}' data-k='gender'><option ${s.gender==='L'?'selected':''}>L</option><option ${s.gender==='P'?'selected':''}>P</option></select></td><td><select class='ie' data-n='${esc(n)}' data-k='classId'><option value=''>-</option>${[...classesIn(''),...(s.classId&&S.classes[s.classId]&&!classIsActive(S.classes[s.classId])?[[s.classId,S.classes[s.classId]]]:[])].map(([i,c])=>`<option value='${i}' ${s.classId===i?'selected':''}>${esc(c.name)}${classIsActive(c)?'':' (Nonaktif)'}${noB(c)?'':' ('+esc(bName(c.batchId))+')'}</option>`).join('')}</select></td><td><select class='ie' data-n='${esc(n)}' data-k='batchId'><option value=''>Tanpa batch</option>${bList().map(([i,b])=>`<option value='${i}' ${studentBatchId(s)===i?'selected':''}>${esc(b.name||i)}</option>`).join('')}</select></td><td><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' class='ie' data-n='${esc(n)}' data-k='joined' value='${esc(s.joined)}'></td><td><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' class='ie' data-n='${esc(n)}' data-k='ended' value='${esc(s.ended)}'></td><td><select class='ie' data-n='${esc(n)}' data-k='status'><option ${s.status!=='Nonaktif'?'selected':''}>Aktif</option><option ${s.status==='Nonaktif'?'selected':''}>Nonaktif</option></select></td><td><button class='g' data-x='${esc(n)}'>Hapus</button></td></tr>`).join("")}</table></div></div>`;
@@ -4237,8 +4300,23 @@ function sensei(m){if(!adm()){m.innerHTML=denied('Sensei & Hak Akses');return}
   const masterEditing=!!(e&&isMasterUser(e));
   m.innerHTML=`${ph('Sensei & Hak Akses')}<div class="card"><div class="row"><button class="b" id="ua">+ Daftarkan Akun</button><button class="g" id="backup">Unduh Backup Data</button></div>
   ${e?`<div class="card"><div class="row"><input id="ue" type="email" placeholder="Email login" value="${esc(e.email||"")}" ${ed!=="_new"?"disabled":""}><input id="up" placeholder="Nomor HP" value="${esc(e.phone||"")}"><input id="un" placeholder="Nama pengguna" value="${esc(e.name)}"><input id="upw" type="password" autocomplete="new-password" placeholder="${ed==="_new"?"Password awal (min 8)":"Password baru (opsional)"}"><select id="ur" ${masterEditing?"disabled":""}><option value="sensei" ${e.role==="sensei"?"selected":""}>Sensei</option><option value="pengawas" ${["admin","pengawas"].includes(e.role)&&!masterEditing?"selected":""}>Pengawas</option><option value="tester" ${e.role==="tester"?"selected":""}>Tester</option></select>${masterEditing?`<span class="tag" style="background:var(--brand)">Master Admin · akun pemilik</span>`:""}</div><div class="row">${Object.entries(PM).map(([k,v])=>`<label><input type="checkbox" data-p="${k}" ${e.perms&&e.perms[k]?"checked":""} ${masterEditing?"disabled":""}> ${v}</label>`).join("")}</div><button class="b" id="uv">Simpan</button> <button class="g" id="ux">Batal</button></div>`:""}
-  <div class="tw"><table><tr><th>Nama</th><th>Email</th><th>Login Terakhir</th><th>HP</th><th>Peran</th><th>Izin</th><th>Aktif</th><th></th></tr>${Object.entries(S.users).map(([email,u])=>`<tr><td>${isOn(email)?`<span title='Online' style='display:inline-block;width:9px;height:9px;border-radius:50%;background:#5b9a70;margin-right:7px'></span>`:`<span title='Offline' style='display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bd);margin-right:7px'></span>`}${esc(u.name)}</td><td>${esc(email)}</td><td><span class="mu" data-login-email="${esc(email)}">Memuat...</span></td><td>${esc(u.phone||'-')}</td><td>${esc(roleLabel(u))}</td><td class="mu">${isMasterUser(u)?"semua":Object.keys(PM).filter(k=>u.perms&&u.perms[k]).join(", ")||"izin belum dipilih"}</td><td>${u.active===false?"Tidak":"Ya"}</td><td><button class="g" data-e="${esc(email)}">Edit</button> ${email!==me.email&&!isMasterUser(u)?`<button class="g" data-t="${esc(email)}">${u.active===false?"Aktifkan":"Nonaktifkan"}</button>`:""}</td></tr>`).join('')}</table></div></div>`;
-  const invoke=async body=>{const {data,error}=await window.ygSupabase.functions.invoke('admin-users',{body});if(error)throw error;if(data?.error)throw new Error(data.error);return data};
+  <div class="tw"><table><tr><th>Nama</th><th>Email</th><th>Login Terakhir</th><th>HP</th><th>Peran</th><th>Izin</th><th>Aktif</th><th></th></tr>${Object.entries(S.users).map(([email,u])=>`<tr><td>${isOn(email)?`<span title='Online' style='display:inline-block;width:9px;height:9px;border-radius:50%;background:#5b9a70;margin-right:7px'></span>`:`<span title='Offline' style='display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bd);margin-right:7px'></span>`}${esc(u.name)}</td><td>${esc(email)}</td><td><span class="mu" data-login-email="${esc(email)}">Memuat...</span></td><td>${esc(u.phone||'-')}</td><td>${esc(roleLabel(u))}</td><td class="mu">${isMasterUser(u)?"semua":Object.keys(PM).filter(k=>u.perms&&u.perms[k]).join(", ")||"izin belum dipilih"}</td><td>${u.active===false?"Tidak":"Ya"}</td><td><button class="g" data-e="${esc(email)}">Edit</button> ${email.toLowerCase()!==String(me.email||"").toLowerCase()&&!isMasterUser(u)?`<button class="g" data-t="${esc(email)}">${u.active===false?"Aktifkan":"Nonaktifkan"}</button> <button class="g" data-d="${esc(email)}" style="color:#b42318">Hapus</button>`:""}</td></tr>`).join('')}</table></div></div>`;
+  const invoke=async body=>{
+    const {data,error}=await window.ygSupabase.functions.invoke('admin-users-tahap17',{body});
+    if(error){
+      let message=error.message||'Permintaan pengelolaan akun gagal.';
+      try{
+        const response=error.context;
+        if(response&&typeof response.clone==='function'){
+          const payload=await response.clone().json();
+          if(typeof payload?.error==='string'&&payload.error.trim())message=payload.error;
+        }
+      }catch{}
+      throw new Error(message);
+    }
+    if(data?.error)throw new Error(data.error);
+    return data;
+  };
   const loadLoginActivity=async()=>{
     const cells=[...m.querySelectorAll('[data-login-email]')];
     if(!cells.length)return;
@@ -4319,6 +4397,26 @@ function sensei(m){if(!adm()){m.innerHTML=denied('Sensei & Hak Akses');return}
   if($('#ux'))$('#ux').onclick=()=>{window._eu=null;dirty=false;render()};
   if($('#uv'))$('#uv').onclick=async()=>{try{const email=$('#ue').value.trim().toLowerCase(),name=$('#un').value.trim(),phone=$('#up').value.trim(),password=$('#upw').value;if(!email||!name){toast('Isi email dan nama.');return}if(ed==='_new'&&password.length<8){toast('Password awal minimal 8 karakter.');return}if(password&&password.length<8){toast('Password minimal 8 karakter.');return}const perms={};m.querySelectorAll('[data-p]').forEach(c=>perms[c.dataset.p]=c.checked);const role=masterEditing?'admin':$('#ur').value;await invoke({action:ed==='_new'?'create':'update',email,name,phone,role,perms,password:password||undefined});await log('akses',(ed==='_new'?'Tambah ':'Ubah ')+name+' ('+email+')');window._eu=null;dirty=false;toast('Akun tersimpan.');render()}catch(e){toast('Gagal: '+(e.message||e))}};
   m.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{try{const u=S.users[b.dataset.t];await invoke({action:'set-active',email:b.dataset.t,active:u.active===false});await log('akses',(u.active===false?'Aktifkan ':'Nonaktifkan ')+u.name);toast('Status akun diperbarui.')}catch(e){toast('Gagal: '+e.message)}});
+  m.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{
+    const email=String(b.dataset.d||'').trim().toLowerCase(),u=S.users[email];
+    if(!u||email===String(me?.email||'').trim().toLowerCase()||isMasterUser(u))return;
+    const typed=await dlg('Hapus akun permanen',
+      `<p>Akun <b>${esc(u.name||email)}</b> (${esc(email)}) akan dihapus dari autentikasi dan daftar pengguna.</p><p class="bad">Tindakan ini tidak bisa dibatalkan. Akun yang masih memiliki riwayat kedisiplinan, catatan siswa, laporan, atau aktivitas chat akan ditolak agar riwayatnya tidak hilang. Untuk akun seperti itu, gunakan Nonaktifkan.</p><p class="mu">Ketik alamat email akun untuk konfirmasi:</p><input type="email" style="width:100%" placeholder="Email akun">`,
+      'Hapus permanen');
+    if(typed===null)return;
+    if(String(typed).trim().toLowerCase()!==email){toast('Konfirmasi email tidak cocok. Akun tidak dihapus.');return}
+    b.disabled=true;b.textContent='Memeriksa...';
+    try{
+      await invoke({action:'delete',email});
+      await log('akses','Hapus akun '+email);
+      delete S.users[email];window._eu=null;
+      toast('Akun '+(u.name||email)+' berhasil dihapus.');
+      render();
+    }catch(e){
+      toast('Gagal menghapus akun: '+(e.message||e));
+      b.disabled=false;b.textContent='Hapus';
+    }
+  });
 }
 const CATS=['Hiragana','Katakana','Kosakata','Bunpou','Kanji','Kaiwa'],TYPES=['Ujian','Tugas','Harian','Praktik'];
 const gl=v=>v===null||v===undefined?'-':v>=90?'Sangat Baik':v>=80?'Baik':v>=70?'Cukup':'Perlu Perbaikan';
@@ -5223,7 +5321,7 @@ const secsFor=(n,s,a,pre)=>{
 };
 /*== TAHAP 1: batch, periode, dashboard ==*/
 const NAT=(a,b)=>String(a).localeCompare(String(b),'id',{numeric:true});
-const bList=()=>Object.entries(S.batches||{}).sort((a,b)=>NAT(a[1].name,b[1].name));
+const bList=()=>Object.entries(S.batches||{}).sort((a,b)=>NAT(b[1].name,a[1].name));
 const bName=id=>S.batches?.[id]?.name||'Tanpa batch';
 const studentBatchId=s=>s&&Object.prototype.hasOwnProperty.call(s,'batchId')?String(s.batchId||''):S.classes?.[s?.classId]?.batchId||'';
 const noB=c=>!(c.batchId&&S.batches?.[c.batchId]);
@@ -5339,13 +5437,13 @@ function ygCalPanelHTML(){
 function bindYgCalendarShared(m){
  const c=ygCalState();
  const close=()=>{
-  c.open=false;c.form=false;
+  c.open=false;c.form=false;dirty=false;
   const overlay=$('#ygCalOverlay');
   m.querySelectorAll('[data-yg-cal-open]').forEach(btn=>btn.setAttribute('aria-expanded','false'));
   if(!overlay)return;
   overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');
   m.querySelector('#ygCalOpen')?.focus({preventScroll:true});
-  window.setTimeout(()=>{if(!c.open&&overlay.isConnected)overlay.remove()},260);
+  window.setTimeout(()=>{if(!c.open&&overlay.isConnected)overlay.remove();if(!c.open)document.dispatchEvent(new Event('yg:dialog-close'))},260);
  };
  const draw=(animateOpen=false)=>{
   const old=$('#ygCalOverlay');if(old)old.remove();
@@ -5810,7 +5908,7 @@ function dash4(m){
 function abs(m){
  const A=window._A=window._A||{b:null,c:'',d:today()};
  const bl=bListActive(),okB=A.b===null?false:(A.b===''?false:(A.b==='_none'?hasNone():!!S.batches?.[A.b]));
- if(!okB)A.b=bl.length?bl[bl.length-1][0]:(hasNone()?'_none':'');
+ if(!okB)A.b=bl.length?bl[0][0]:(hasNone()?'_none':'');
  const cl=classesIn(A.b);if(!cl.find(x=>x[0]===A.c))A.c=cl[0]?.[0]||'';
  if(!can('edit')&&A.d<today())A.d=today();
  const cid=A.c,date=A.d||today(),key=date+'|'+cid;
@@ -5849,7 +5947,7 @@ function nilaiv3(m){
  if(!CATS.includes(f.cat))f.cat=CATS[0];if(!TYPES.includes(f.type))f.type=TYPES[0];
  const maxScore=100,minScore=0,scoreRange='0-100';
  const bl=bListActive(),okB=f.b===null||f.b===''?false:(f.b==='_none'?hasNone():!!S.batches?.[f.b]);
- if(!okB)f.b=bl.length?bl[bl.length-1][0]:(hasNone()?'_none':'');
+ if(!okB)f.b=bl.length?bl[0][0]:(hasNone()?'_none':'');
  const cl=classesIn(f.b);if(!cl.find(x=>x[0]===f.cid)){f.cid=cl[0]?.[0]||'';f.sel={}}
  const ss=act().filter(([,s])=>s.classId===f.cid).sort(byName);
  const activeAssessmentNis=new Set(ss.map(([nis])=>nis));
@@ -6550,9 +6648,9 @@ function monitorLulusanPenempatan(m){
   fields.forEach((_,idx)=>{centered[idx+3]={halign:'center'}});
   d.autoTable({startY:35,head:[head],body,theme:'grid',margin:{left:8,right:8,top:10,bottom:13},
    styles:{font:'helvetica',fontSize:6.2,cellPadding:1.35,overflow:'linebreak',valign:'middle',halign:'center',textColor:[35,45,55],lineColor:[155,170,185],lineWidth:.18},
-   headStyles:{fillColor:[41,75,107],textColor:[255,255,255],fontStyle:'bold',fontSize:6.2,halign:'center'},
+   headStyles:{fillColor:[20,53,94],textColor:[255,255,255],fontStyle:'bold',fontSize:6.2,halign:'center'},
    columnStyles:{...centered,1:{cellWidth:34,halign:'left'}},
-   didParseCell:(ctx)=>{if(ctx.section==='body'){const even=ctx.row.index%2===0;ctx.cell.styles.fillColor=even?[255,224,128]:[126,198,245];ctx.cell.styles.textColor=even?[55,42,12]:[12,43,68];if(ctx.column.index!==1)ctx.cell.styles.halign='center';else ctx.cell.styles.halign='left'}},
+   didParseCell:(ctx)=>{if(ctx.section==='body'){const blue=ctx.row.index%2===0;ctx.cell.styles.fillColor=blue?[42,85,128]:[255,255,255];ctx.cell.styles.textColor=blue?[255,255,255]:[35,45,55];if(ctx.column.index!==1)ctx.cell.styles.halign='center';else ctx.cell.styles.halign='left'}},
    didDrawPage:()=>{d.setFont('helvetica','normal');d.setFontSize(7);d.setTextColor(110,120,130);d.text('Dicetak '+printed,8,H-5);d.text('Halaman '+d.internal.getNumberOfPages(),W-8,H-5,{align:'right'})}
   });
   dl.save({filename:'Monitoring-Lulusan-Penempatan-'+today()+'.pdf',data:d.output('arraybuffer')}).then(()=>log('lulusan','Unduh PDF monitoring ('+filtered.length+' data)')).catch(()=>toast('Gagal mengunduh PDF.'));
@@ -6568,7 +6666,7 @@ function monitorLulusanPenempatan(m){
    '<label>Lembaga / Jalur Penempatan<select id="gAgency" '+(canEdit?'':'disabled')+'>'+[['','Pilih lembaga/jalur'],['YOSHIDA GAKKOU','YOSHIDA GAKKOU'],['LPK LAIN','LPK LAIN'],['JALUR LAIN','JALUR LAIN']].map(([v,l])=>'<option value="'+esc(v)+'" '+((t.placementAgency||'')===v?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label>'+
    '<label>Program Penempatan<select id="gProgram" '+(canEdit?'':'disabled')+'>'+[['','Pilih program'],['TOKUTEI GINOU','TOKUTEI GINOU'],['MAGANG','MAGANG'],['NIHONGO GAKKOU','NIHONGO GAKKOU'],['LAIN-LAIN','LAIN-LAIN']].map(([v,l])=>'<option value="'+esc(v)+'" '+((t.program||'')===v?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label>'+
    '<label>Kondisi Setelah Lulus<select id="gStatus" '+(canEdit?'':'disabled')+'>'+[['','Pilih kondisi'],['Belum berangkat','Belum bekerja / Belum ditempatkan'],['Bekerja di Jepang','Bekerja di Jepang'],['Bekerja di Indonesia','Bekerja di Indonesia'],['Bekerja di negara lain','Bekerja di negara lain'],['Melanjutkan pendidikan','Melanjutkan pendidikan'],['Sedang proses penempatan','Sedang proses penempatan'],['Belum diketahui','Belum diketahui']].map(([v,l])=>'<option value="'+esc(v)+'" '+((t.currentStatus||'')===v?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label></div>';
-  dlg('Detail Lulusan & Penempatan',html,canEdit?'Simpan perubahan':'Tutup').then(async value=>{if(value===null||!canEdit)return;const updated={qualification:String(value.gQual||''),field:(value.gFieldOption||[]).join(', '),departureCompleted:value.gDeparture===''?null:value.gDeparture==='yes',destinationCountry:String(value.gCountry||''),placementAgency:String(value.gAgency||''),program:String(value.gProgram||''),currentStatus:String(value.gStatus||''),updatedAt:new Date().toISOString(),updatedBy:me?.email||me?.name||''};try{const payload={...s,graduateTracking:updated};const {data:written,error}=await window.ygSupabase.from('app_docs').update({data:payload}).eq('collection','students').eq('id',nis).select('id').maybeSingle();if(error)throw error;if(!written)throw new Error('Data siswa tidak ditemukan atau akun tidak memiliki izin menyimpan.');S.students[nis]=payload;await log('lulusan','Perbarui monitoring '+s.name+' ('+nis+')');dirty=false;toast('Kondisi setelah lulus berhasil disimpan.');render()}catch(e){toast('Gagal menyimpan: '+(e.message||e.code||e))}});
+  dlg('Detail Lulusan & Penempatan',html,canEdit?'Simpan perubahan':'Tutup').then(async value=>{if(value===null||!canEdit)return;const updated={qualification:String(value.gQual||''),field:(value.gFieldOption||[]).join(', '),departureCompleted:value.gDeparture===''?null:value.gDeparture==='yes',destinationCountry:String(value.gCountry||''),placementAgency:String(value.gAgency||''),program:String(value.gProgram||''),currentStatus:String(value.gStatus||''),updatedAt:new Date().toISOString(),updatedBy:me?.email||me?.name||''};try{const latest=S.students[nis]||s;const payload={...latest,graduateTracking:updated};const {data:written,error}=await window.ygSupabase.from('app_docs').update({data:payload}).eq('collection','students').eq('id',nis).select('id').maybeSingle();if(error)throw error;if(!written)throw new Error('Data siswa tidak ditemukan atau akun tidak memiliki izin menyimpan.');S.students[nis]=payload;await log('lulusan','Perbarui monitoring '+s.name+' ('+nis+')');dirty=false;toast('Kondisi setelah lulus berhasil disimpan.');render()}catch(e){toast('Gagal menyimpan: '+(e.message||e.code||e))}});
  }
 }
 function loginView(){
@@ -6599,10 +6697,10 @@ function logv(m){
  };
 }
 (function(){
- const root=document.getElementById('root');
- if(!root)return;
- const applyAlignment=()=>{
-  root.querySelectorAll('table').forEach(table=>{
+  const root=document.getElementById('root');
+  if(!root)return;
+  const alignTable=table=>{
+   if(!table||!table.isConnected)return;
    const headerRow=[...table.rows].find(row=>row.querySelector('th'));
    const nameColumns=new Set();
    if(headerRow){
@@ -6627,18 +6725,35 @@ function logv(m){
      logicalColumn+=span;
     });
    });
+  };
+  const collectTables=(node,tables)=>{
+   if(!node||node.nodeType!==1)return;
+   if(node.matches?.('table'))tables.add(node);
+   const parentTable=node.closest?.('table');
+   if(parentTable)tables.add(parentTable);
+   node.querySelectorAll?.('table').forEach(table=>tables.add(table));
+  };
+  root.querySelectorAll('table').forEach(alignTable);
+  let scheduled=false;
+  const changedTables=new Set();
+  const observer=new MutationObserver(records=>{
+   records.forEach(record=>{
+    if(record.type!=='childList')return;
+    const targetTable=record.target?.closest?.('table');
+    if(targetTable)changedTables.add(targetTable);
+    record.addedNodes.forEach(node=>collectTables(node,changedTables));
+   });
+   if(scheduled||!changedTables.size)return;
+   scheduled=true;
+   requestAnimationFrame(()=>{
+    scheduled=false;
+    const tables=[...changedTables];
+    changedTables.clear();
+    tables.forEach(alignTable);
+   });
   });
- };
- let scheduled=false;
- const schedule=()=>{
-  if(scheduled)return;
-  scheduled=true;
-  requestAnimationFrame(()=>{scheduled=false;applyAlignment()});
- };
- applyAlignment();
- const observer=new MutationObserver(schedule);
- observer.observe(root,{childList:true,subtree:true,characterData:true});
-})();
+  observer.observe(root,{childList:true,subtree:true});
+ })();
 init();
 </script>
 </body>

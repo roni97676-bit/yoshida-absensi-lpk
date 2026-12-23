@@ -224,9 +224,16 @@
     if(popupOpenRaf){cancelAnimationFrame(popupOpenRaf);popupOpenRaf=0;}
     document.querySelector('#ygChatToggle')?.setAttribute('aria-expanded','false');
     ui.ygChatPopup.setAttribute('aria-hidden','true');
-    if(ui.ygChatPopup.classList.contains('hidden'))return;
+    if(ui.ygChatPopup.classList.contains('hidden')){
+      document.dispatchEvent(new Event('yg:dialog-close'));
+      return;
+    }
     ui.ygChatPopup.classList.remove('is-open');
-    popupCloseTimer=setTimeout(()=>{hidden(ui.ygChatPopup,true);popupCloseTimer=0;},200);
+    popupCloseTimer=setTimeout(()=>{
+      hidden(ui.ygChatPopup,true);
+      popupCloseTimer=0;
+      document.dispatchEvent(new Event('yg:dialog-close'));
+    },200);
   }
   async function openPopup(){
     clearTimeout(popupCloseTimer);popupCloseTimer=0;

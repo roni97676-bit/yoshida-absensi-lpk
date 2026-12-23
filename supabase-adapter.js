@@ -84,23 +84,115 @@
       };
     }
     onSnapshot(callback, onError) {
-      let dead = false, busy = false, pending = false;
-      const refresh = async () => {
-        if (dead) return;
-        if (busy) { pending = true; return; }
-        busy = true;
-        try { const rows = await this.rows(); if (!dead) callback(snapshot(rows)); }
-        catch(e) { if (!dead && onError) onError(e); }
-        busy = false;
-        if (pending) { pending = false; refresh(); }
+      const isUsers = this.name === 'users';
+      let dead = false, initialized = false, loading = false;
+      const pendingEvents = [];
+      const cache = new Map();
+      const maxRows = Number.isInteger(this.max) && this.max >= 0 ? this.max : Infinity;
+
+      const normalize = row => {
+        if (!row) return null;
+        const id = isUsers ? row.email : row.id;
+        if (id === undefined || id === null || id === '') return null;
+        return {__id:String(id), __data:isUsers ? row : (row.data || {})};
       };
-      refresh();
-      const table = this.name === 'users' ? 'app_users' : 'app_docs';
-      const filter = this.name === 'users' ? undefined : `collection=eq.${this.name}`;
+
+      const orderedRows = () => {
+        const rows = [...cache.values()];
+        if (this.sort) {
+          const field = String(this.sort.field || '');
+          const ascending = this.sort.direction !== 'desc';
+          rows.sort((a,b) => {
+            const av = String(a.__data?.[field] ?? '');
+            const bv = String(b.__data?.[field] ?? '');
+            const cmp = av.localeCompare(bv);
+            if (cmp) return ascending ? cmp : -cmp;
+            return String(a.__id).localeCompare(String(b.__id)) * (ascending ? 1 : -1);
+          });
+        }
+        return Number.isFinite(maxRows) ? rows.slice(0,maxRows) : rows;
+      };
+
+      const publish = () => {
+        if (!dead) callback(snapshot(orderedRows()));
+      };
+
+      const load = async (force = false) => {
+        if (dead || loading || (initialized && !force)) return;
+        loading = true;
+        try {
+          const rows = await this.rows();
+          if (dead) return;
+          cache.clear();
+          rows.forEach(row => cache.set(String(row.__id), row));
+          initialized = true;
+        } catch (e) {
+          if (!dead && onError) onError(e);
+        } finally {
+          loading = false;
+          if (!dead && initialized) {
+            const queued = pendingEvents.splice(0);
+            queued.forEach(applyEvent);
+            publish();
+          }
+        }
+      };
+
+      const applyEvent = payload => {
+        if (dead) return;
+        if (!initialized || loading) {
+          pendingEvents.push(payload);
+          return;
+        }
+
+        const eventType = payload?.eventType || payload?.event;
+        if (eventType === 'DELETE') {
+          const oldRow = payload.old || {};
+          if (isUsers || oldRow.id === undefined || oldRow.id === null) {
+            load(true);
+            return;
+          }
+          cache.delete(String(oldRow.id));
+          if (Number.isFinite(maxRows)) load(true);
+          else publish();
+          return;
+        }
+
+        const row = payload?.new;
+        if (!row) return;
+        if (!isUsers && row.collection && row.collection !== this.name) return;
+        const normalized = normalize(row);
+        if (!normalized) return;
+        cache.set(normalized.__id, normalized);
+        publish();
+      };
+
+      const table = isUsers ? 'app_users' : 'app_docs';
+      const filter = isUsers ? undefined : `collection=eq.${this.name}`;
+      // Register fallback before subscribing; the status callback may run immediately.
+      const initialLoadTimer = setTimeout(() => load(), 1200);
+      let hasSubscribed = false;
       const channel = sb.channel(`yg-${this.name}-${Math.random().toString(36).slice(2)}`)
-        .on('postgres_changes', {event:'*',schema:'public',table,...(filter?{filter}:{})}, refresh)
-        .subscribe();
-      return () => { dead = true; sb.removeChannel(channel); };
+        .on('postgres_changes', {event:'*',schema:'public',table,...(filter?{filter}:{})}, applyEvent)
+        .subscribe((status,error) => {
+          if (status === 'SUBSCRIBED') {
+            clearTimeout(initialLoadTimer);
+            // Rehydrate after reconnect so writes made while offline are not missed.
+            load(hasSubscribed);
+            hasSubscribed = true;
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            clearTimeout(initialLoadTimer);
+            if (onError) onError(error || new Error(`Realtime ${this.name} tidak tersambung.`));
+            load(initialized);
+          }
+        });
+      return () => {
+        dead = true;
+        clearTimeout(initialLoadTimer);
+        pendingEvents.length = 0;
+        cache.clear();
+        sb.removeChannel(channel);
+      };
     }
   }
   class Doc {
