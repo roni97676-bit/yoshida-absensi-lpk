@@ -44,7 +44,7 @@ NIS pada seluruh 458 absensi, 348 nilai, dan empat tabel riwayat memiliki pasang
 5. Ganti semua NIS dengan YG0001–YG0219. ID dokumen absensi `tanggal_NIS` juga diperbarui.
 6. Simpan NIS lama sebagai riwayat nonaktif dan NIS baru sebagai NIS aktif.
 7. Tambahkan trigger agar penulisan riwayat baru otomatis membawa UUID yang benar.
-8. Pembuatan dan import siswa baru memakai allocator NIS berurutan. Setelah migrasi, nomor berikutnya adalah YG0220. Penambahan di masa depan menggunakan nomor global berikutnya, tidak menyisipkan ulang siswa lama ke urutan Batch.
+8. Pembuatan dan import siswa baru memakai allocator NIS berurutan. Setelah migrasi, nomor berikutnya adalah YG0229, karena rentang NIS lama berakhir di YG0228 dan nomor yang pernah dipakai tidak digunakan ulang. Penambahan di masa depan menggunakan nomor global berikutnya, tidak menyisipkan ulang siswa lama ke urutan Batch.
 
 Dokumen audit lama sengaja tidak diubah karena merupakan catatan historis saat NIS lama masih berlaku.
 
