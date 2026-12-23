@@ -6362,11 +6362,11 @@ function addUnifiedProfileNote(nis){
 function riwayatPenilaian(m){
  const H=window._nilaiHistory=window._nilaiHistory||{b:'',cid:'',cat:'',type:'',q:'',p:{k:'all'},page:0};
  if(!H.p)H.p={k:'all'};
- const classes=classesInAll(H.b);
+ const classes=classesIn(H.b);
  if(H.cid&&!classes.some(([id])=>id===H.cid))H.cid='';
  const batchOptions=bList().map(([id,b])=>'<option value="'+esc(id)+'" '+(H.b===id?'selected':'')+'>'+esc(b.name||id)+'</option>').join('');
- const noBatchOption=classesInAll('_none').length?'<option value="_none" '+(H.b==='_none'?'selected':'')+'>Tanpa Batch</option>':'';
- const classOptions=classes.map(([id,c])=>'<option value="'+esc(id)+'" '+(H.cid===id?'selected':'')+'>'+esc(c.name||id)+(classIsActive(c)?'':' (Nonaktif)')+'</option>').join('');
+ const noBatchOption=classesIn('_none').length?'<option value="_none" '+(H.b==='_none'?'selected':'')+'>Tanpa Batch</option>':'';
+ const classOptions=classes.map(([id,c])=>'<option value="'+esc(id)+'" '+(H.cid===id?'selected':'')+'>'+esc(c.name||id)+'</option>').join('');
  const {r:rng,label:periodLabel}=perRange(H.p);
  const q=String(H.q||'').trim().toLowerCase();
  const records=Object.entries(S.grades||{}).map(([id,g])=>({id,...g})).filter(g=>{
