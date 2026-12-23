@@ -4059,7 +4059,7 @@ function viewUsesDataSource(source){
  return !deps||deps.includes(source);
 }
 function hasActiveInteraction(){
- if(document.querySelector('.ov,.yg-cal-overlay.open,.yg-date-popup:not([hidden]),#ygMobileMenu.open,#main details[open]'))return true;
+ if(document.querySelector('.ov,.yg-cal-overlay.open,.yg-date-popup:not([hidden]),.yg-chat-overlay:not(.hidden),#ygMobileMenu.open,#main details[open]'))return true;
  const active=document.activeElement;
  return !!(active&&active.isConnected&&active.matches('input,select,textarea,[contenteditable="true"]'));
 }
@@ -4118,7 +4118,7 @@ function startSession(){
   dataUnsubs.push(()=>window.ygSupabase.removeChannel(disciplineChannel));
   // Kalender bersama: realtime dari collection calendar pada app_docs.
   window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalError=null;
-  dataUnsubs.push(db.collection('calendar').onSnapshot(s=>{window._ygCalEvents=s.docs.map(d=>({id:d.id,...d.data()}));window._ygCalLoaded=true;window._ygCalError=null;if(window._ygCalState)window._ygCalState.events=window._ygCalEvents;schedule('calendar')},e=>{console.error('calendar',e);window._ygCalLoaded=true;window._ygCalError=e?.message||'Gagal memuat kalender';schedule()}));
+  dataUnsubs.push(db.collection('calendar').onSnapshot(s=>{window._ygCalEvents=s.docs.map(d=>({id:d.id,...d.data()}));window._ygCalLoaded=true;window._ygCalError=null;if(window._ygCalState)window._ygCalState.events=window._ygCalEvents;schedule('calendar')},e=>{console.error('calendar',e);window._ygCalLoaded=true;window._ygCalError=e?.message||'Gagal memuat kalender';schedule('calendar')}));
   dataUnsubs.push(db.collection('presence').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.presence=o;if(view==='sensei'&&me&&!dirty)schedule('presence')},e=>console.error('presence',e)));
   window._ygAuditOlder=[];window._ygAuditOffset=100;window._ygAuditHasMore=true;window._ygAuditBusy=false;
   dataUnsubs.push(db.collection("audit").orderBy("at","desc").limit(100).onSnapshot(s=>{S.audit=s.docs.map(d=>({id:d.id,...d.data()}));ok.audit=1;schedule('audit')},e=>{console.error('audit',e);ok.audit=1;schedule('audit')}));
@@ -5396,7 +5396,7 @@ function ygCalPanelHTML(){
 function bindYgCalendarShared(m){
  const c=ygCalState();
  const close=()=>{
-  c.open=false;c.form=false;
+  c.open=false;c.form=false;dirty=false;
   const overlay=$('#ygCalOverlay');
   m.querySelectorAll('[data-yg-cal-open]').forEach(btn=>btn.setAttribute('aria-expanded','false'));
   if(!overlay)return;
