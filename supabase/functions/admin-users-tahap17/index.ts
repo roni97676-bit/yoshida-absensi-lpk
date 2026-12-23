@@ -316,7 +316,7 @@ Deno.serve(async (req) => {
         },
       ];
 
-      const linked = [];
+      const linked: string[] = [];
       for (const reference of protectedReferences) {
         const { count, error: referenceError } = await reference.query();
         if (referenceError) {
