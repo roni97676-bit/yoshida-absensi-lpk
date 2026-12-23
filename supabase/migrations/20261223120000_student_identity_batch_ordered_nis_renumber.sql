@@ -607,3 +607,46 @@ comment on table private.yg_student_nis_history is
   'Riwayat seluruh NIS yang pernah dipasangkan dengan student_id.';
 comment on function public.yg_create_student_with_next_nis(jsonb) is
   'Membuat profil siswa dengan NIS otomatis yang berurutan dan student_id permanen.';
+
+
+-- Batch imports use one transaction so an invalid row cannot leave a partial
+-- import with only some of the students created.
+create or replace function public.yg_create_students_with_next_nis(p_students jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, auth, pg_temp
+as $function$
+declare
+  v_item jsonb;
+  v_created jsonb;
+  v_results jsonb := '[]'::jsonb;
+begin
+  if auth.uid() is null
+     or not public.yg_is_active()
+     or not public.yg_can_manage_students() then
+    raise exception 'Tidak memiliki izin untuk menambahkan siswa.';
+  end if;
+
+  if jsonb_typeof(p_students) is distinct from 'array'
+     or jsonb_array_length(p_students) < 1
+     or jsonb_array_length(p_students) > 500 then
+    raise exception 'Daftar import harus berisi 1 sampai 500 siswa.';
+  end if;
+
+  for v_item in
+    select value from jsonb_array_elements(p_students) as rows(value)
+  loop
+    v_created := public.yg_create_student_with_next_nis(v_item);
+    v_results := v_results || jsonb_build_array(v_created);
+  end loop;
+
+  return v_results;
+end
+$function$;
+
+revoke all on function public.yg_create_students_with_next_nis(jsonb) from public, anon;
+grant execute on function public.yg_create_students_with_next_nis(jsonb) to authenticated;
+
+comment on function public.yg_create_students_with_next_nis(jsonb) is
+  'Import siswa secara atomik dengan NIS otomatis dan student_id permanen.';
