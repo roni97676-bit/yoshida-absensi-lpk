@@ -4059,13 +4059,13 @@ function viewUsesDataSource(source){
  return !deps||deps.includes(source);
 }
 function hasActiveInteraction(){
- if(document.querySelector('.ov,.yg-cal-overlay.open,.yg-date-popup:not([hidden]),.yg-chat-overlay,#ygMobileMenu.open,#main details[open]'))return true;
+ if(document.querySelector('.ov,.yg-cal-overlay.open,.yg-date-popup:not([hidden]),#ygMobileMenu.open,#main details[open]'))return true;
  const active=document.activeElement;
  return !!(active&&active.isConnected&&active.matches('input,select,textarea,[contenteditable="true"]'));
 }
 let raf=0,pendingRender=false;
 function schedule(source){
- if(source&&!viewUsesDataSource(source)&&isStartupDataReady())return;
+ if(source&&!viewUsesDataSource(source)&&isStartupDataReady()&&window._ygInitialRenderDone)return;
  cancelAnimationFrame(raf);
  raf=requestAnimationFrame(()=>{
   if(me&&dirty&&!ok._force){pendingRender=true;return}
@@ -4083,7 +4083,7 @@ document.addEventListener('toggle',()=>setTimeout(flushPendingRender,0),true);
 document.addEventListener('yg:dialog-close',()=>setTimeout(flushPendingRender,0));
 let dataUnsubs=[],sessionStarted=false,heartbeatTimer=null,startupLoadTimer=null,startupLoadTimedOut=false;
 const startupLabels={users:"akun pengguna",classes:"kelas",students:"data siswa",attendance:"absensi",batches:"batch"};
-function stopDataSubscriptions(){if(startupLoadTimer)clearTimeout(startupLoadTimer);startupLoadTimer=null;startupLoadTimedOut=false;window._ygStartupInitError='';dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;dirty=false;window._cpw=false;view='dash';Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
+function stopDataSubscriptions(){window._ygInitialRenderDone=false;if(startupLoadTimer)clearTimeout(startupLoadTimer);startupLoadTimer=null;startupLoadTimedOut=false;window._ygStartupInitError='';dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;dirty=false;window._cpw=false;view='dash';Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
 function startSession(){
   if(sessionStarted)return;
   sessionStarted=true;window._gr=Date.now();beat();
@@ -4160,7 +4160,7 @@ function render(){
     return;
   }
   if(startupLoadTimer)clearTimeout(startupLoadTimer);
-  startupLoadTimer=null;startupLoadTimedOut=false;window._ygStartupInitError='';
+  startupLoadTimer=null;startupLoadTimedOut=false;window._ygStartupInitError='';window._ygInitialRenderDone=true;
   if(me&&S.users[me.email]?.active===false){window.ygSupabase.auth.signOut();me=null}
   if(me&&S.users[me.email])me={...S.users[me.email],email:me.email,phone:S.users[me.email].phone||me.phone};
   if(!me)return loginView();if(me.mustChange||window._cpw)return pwView();
@@ -4177,7 +4177,7 @@ function render(){
   const mobileItems=[...preferredMobile.map(id=>tabs.find(t=>t[0]===id)).filter(Boolean),...tabs.filter(t=>!preferredMobile.includes(t[0]))].filter((t,i,a)=>a.findIndex(x=>x[0]===t[0])===i).slice(0,4);
   const menuItems=tabs;
   $("#root").innerHTML=`<div id="app" class="yg-app-shell"><main id="main"></main><nav class="yg-mobile-nav" aria-label="Navigasi cepat">${mobileItems.map(t=>`<button type="button" class="${view===t[0]?"on":""}" data-v="${t[0]}" aria-label="${t[1]}"><span>${IC[t[0]]||'•'}</span><small>${t[0]==='dash'?'Beranda':t[1].replace(' Harian','').replace('Rekap Laporan','Laporan').replace('Data ','')}</small></button>`).join("")}<button type="button" id="ygMobileMenuBtn" aria-label="Buka menu"><span>☰</span><small>Menu</small></button></nav><div class="yg-mobile-menu-backdrop" id="ygMobileMenuBackdrop"></div><section class="yg-mobile-menu" id="ygMobileMenu" aria-label="Menu aplikasi" aria-hidden="true"><div class="yg-mobile-menu-head"><b>Menu Yoshida Gakkou</b><button type="button" id="ygMobileMenuClose" aria-label="Tutup menu">×</button></div><div class="yg-mobile-menu-links">${menuItems.map(t=>`<button type="button" class="${view===t[0]?'on':''}" data-v="${t[0]}"><span>${IC[t[0]]||'•'}</span>${t[1]}</button>`).join("")}</div><div class="yg-mobile-menu-actions"><button type="button" id="ygMobileCpw">Ganti Password</button><button type="button" id="ygMobileOut">Keluar</button></div></section></div>`;
-  const closeT10Menu=()=>{$("#ygMobileMenu")?.classList.remove("open");$("#ygMobileMenuBackdrop")?.classList.remove("open");$("#ygMobileMenu")?.setAttribute("aria-hidden","true")};
+  const closeT10Menu=()=>{$("#ygMobileMenu")?.classList.remove("open");$("#ygMobileMenuBackdrop")?.classList.remove("open");$("#ygMobileMenu")?.setAttribute("aria-hidden","true");document.dispatchEvent(new Event('yg:dialog-close'))};
   const openT10Menu=()=>{$("#ygMobileMenu").classList.add("open");$("#ygMobileMenuBackdrop").classList.add("open");$("#ygMobileMenu").setAttribute("aria-hidden","false")};
   document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;dirty=false;closeT10Menu();render()});
   $("#ygMobileMenuBtn").onclick=openT10Menu;
@@ -5402,7 +5402,7 @@ function bindYgCalendarShared(m){
   if(!overlay)return;
   overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');
   m.querySelector('#ygCalOpen')?.focus({preventScroll:true});
-  window.setTimeout(()=>{if(!c.open&&overlay.isConnected)overlay.remove()},260);
+  window.setTimeout(()=>{if(!c.open&&overlay.isConnected)overlay.remove();if(!c.open)document.dispatchEvent(new Event('yg:dialog-close'))},260);
  };
  const draw=(animateOpen=false)=>{
   const old=$('#ygCalOverlay');if(old)old.remove();
