@@ -168,6 +168,8 @@
 
       const table = isUsers ? 'app_users' : 'app_docs';
       const filter = isUsers ? undefined : `collection=eq.${this.name}`;
+      // Register fallback before subscribing; the status callback may run immediately.
+      const initialLoadTimer = setTimeout(() => load(), 1200);
       const channel = sb.channel(`yg-${this.name}-${Math.random().toString(36).slice(2)}`)
         .on('postgres_changes', {event:'*',schema:'public',table,...(filter?{filter}:{})}, applyEvent)
         .subscribe((status,error) => {
@@ -180,9 +182,6 @@
             load();
           }
         });
-
-      // Keep initial loading resilient if the realtime websocket takes unusually long to connect.
-      const initialLoadTimer = setTimeout(() => load(), 1200);
       return () => {
         dead = true;
         clearTimeout(initialLoadTimer);
