@@ -628,9 +628,10 @@ begin
     raise exception 'Tidak memiliki izin untuk menambahkan siswa.';
   end if;
 
-  if jsonb_typeof(p_students) is distinct from 'array'
-     or jsonb_array_length(p_students) < 1
-     or jsonb_array_length(p_students) > 500 then
+  if jsonb_typeof(p_students) is distinct from 'array' then
+    raise exception 'Daftar import harus berupa array.';
+  end if;
+  if jsonb_array_length(p_students) < 1 or jsonb_array_length(p_students) > 500 then
     raise exception 'Daftar import harus berisi 1 sampai 500 siswa.';
   end if;
 
