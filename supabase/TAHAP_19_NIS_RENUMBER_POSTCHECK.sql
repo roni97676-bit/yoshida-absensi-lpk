@@ -89,7 +89,7 @@ select
   count(*) filter(where retired_at is not null) as retired_nis_rows
 from private.yg_student_nis_history;
 
--- 8) Counter should allocate YG0220 next for the verified 219-student roster.
+-- 8) Counter should allocate YG0229 next: legacy NIS reached YG0228, so retired values are not reused.
 select last_value,
        'YG'||lpad((last_value+1)::text,4,'0') as next_nis
 from private.yg_student_nis_counter
