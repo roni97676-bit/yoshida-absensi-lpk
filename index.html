@@ -5140,17 +5140,28 @@ async function impFile(ev){
   else{if(!window.XLSX)throw new Error('Pembaca Excel belum siap, muat ulang halaman');const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});const sn=wb.SheetNames.find(x=>/siswa/i.test(x))||wb.SheetNames[0];rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:'',dateNF:'yyyy-mm-dd'})}
   const list=parseStudents(rows.map(r=>r.map(c=>String(c??'').trim())));
   if(!list.length){toast('Data siswa tidak terbaca. Pastikan ada kolom NIS dan Nama.');return}
-  const seen=new Set();
-  list.forEach(x=>{x.st=(!x.nis||!x.name||/contoh|dummy/i.test(x.nis+' '+x.name))?'Dilewati (tidak lengkap / contoh)':(S.students[x.nis]||seen.has(x.nis))?'Dilewati (NIS sudah ada)':'Baru';if(x.st==='Baru')seen.add(x.nis)});
+  const seen=new Set(),seenNames=new Set();
+  const existingNames=new Set(Object.values(S.students||{}).map(student=>String(student.name||'').trim().toLocaleLowerCase('id')).filter(Boolean));
+  list.forEach(x=>{
+   const nameKey=String(x.name||'').trim().toLocaleLowerCase('id');
+   if(!x.nis||!x.name||/contoh|dummy/i.test(x.nis+' '+x.name))x.st='Dilewati (tidak lengkap / contoh)';
+   else if(S.students[x.nis]||seen.has(x.nis))x.st='Dilewati (NIS sumber sudah terdaftar)';
+   else if(existingNames.has(nameKey)||seenNames.has(nameKey))x.st='Dilewati (nama sudah terdaftar; periksa siswa)';
+   else{x.st='Baru';seen.add(x.nis);seenNames.add(nameKey)}
+  });
   const nw=list.filter(x=>x.st==='Baru');
-  const html=`<p class='mu'>${list.length} baris terbaca: <b>${nw.length} baru</b>, ${list.length-nw.length} dilewati.</p><div style='max-height:50vh;overflow:auto'><table><tr><th>NIS</th><th>Nama</th><th>JK</th><th>Kelas</th><th>Batch</th><th>Periode</th><th>Selesai</th><th>Status</th><th>Hasil</th></tr>${list.slice(0,200).map(x=>`<tr><td>${esc(x.nis)}</td><td>${esc(x.name)}</td><td>${x.gender}</td><td>${esc(x.cls)}</td><td>${esc(x.batch||'—')}</td><td>${esc(x.joined||'—')}</td><td>${esc(x.ended||'—')}</td><td>${esc(x.status)}</td><td class='${x.st==='Baru'?'ok':'mu'}'>${x.st}</td></tr>`).join('')}</table></div>${list.length>200?"<p class='mu'>Menampilkan 200 baris pertama.</p>":''}`;
+  const html=`<p class='mu'>${list.length} baris terbaca: <b>${nw.length} baru</b>, ${list.length-nw.length} dilewati.<br>NIS dari file hanya dipakai untuk pencocokan. NIS baru dibuat otomatis saat import.</p><div style='max-height:50vh;overflow:auto'><table><tr><th>NIS</th><th>Nama</th><th>JK</th><th>Kelas</th><th>Batch</th><th>Periode</th><th>Selesai</th><th>Status</th><th>Hasil</th></tr>${list.slice(0,200).map(x=>`<tr><td>${esc(x.nis)}</td><td>${esc(x.name)}</td><td>${x.gender}</td><td>${esc(x.cls)}</td><td>${esc(x.batch||'—')}</td><td>${esc(x.joined||'—')}</td><td>${esc(x.ended||'—')}</td><td>${esc(x.status)}</td><td class='${x.st==='Baru'?'ok':'mu'}'>${x.st}</td></tr>`).join('')}</table></div>${list.length>200?"<p class='mu'>Menampilkan 200 baris pertama.</p>":''}`;
   if(!nw.length){await dlg('Pratinjau import',html,'Tutup',true);return}
   if(!await dlg('Pratinjau import',html,'Import '+nw.length+' siswa',true))return;
   const cm={};classesInAll('').forEach(([i,c])=>cm[String(c.name||'').trim().toLowerCase()]=i);
   const bm={};bList().forEach(([i,b])=>bm[String(b.name||'').trim().toLowerCase()]=i);
   for(const x of nw){let cid=cm[x.cls.toLowerCase()];if(!cid&&x.cls){cid='c'+Date.now()+Math.random().toString(36).slice(2,5);await db.collection('classes').doc(cid).set({name:x.cls,active:true});cm[x.cls.toLowerCase()]=cid}x.cid=cid||'';let bid=bm[x.batch.toLowerCase()];if(!bid&&x.batch){bid='b'+Date.now()+Math.random().toString(36).slice(2,6);const batchDoc={name:x.batch,active:true};await db.collection('batches').doc(bid).set(batchDoc);bm[x.batch.toLowerCase()]=bid;S.batches[bid]=batchDoc}x.bid=bid||''}
-  await Promise.all(nw.map(x=>db.collection('students').doc(x.nis).set({name:x.name,gender:x.gender,joined:x.joined||today(),ended:x.ended,classId:x.cid,...(x.hasBatchColumn?{batchId:x.bid}:{}),status:x.status,note:x.note})));
-  await log('import',nw.length+' siswa diimpor dari '+file.name);dirty=false;toast(nw.length+' siswa berhasil diimpor.')
+  const payloads=nw.map(x=>({name:x.name,gender:x.gender,joined:x.joined||today(),ended:x.ended,classId:x.cid,...(x.hasBatchColumn?{batchId:x.bid}:{}),status:x.status,note:x.note}));
+  const {data:created,error}=await window.ygSupabase.rpc('yg_create_students_with_next_nis',{p_students:payloads});
+  if(error)throw error;
+  if(!Array.isArray(created)||created.length!==nw.length)throw new Error('Jumlah siswa yang dibuat tidak sesuai hasil pratinjau.');
+  const assigned=created.map(item=>item.nis).filter(Boolean);
+  await log('import',nw.length+' siswa diimpor dengan NIS otomatis '+(assigned[0]||'')+' sampai '+(assigned[assigned.length-1]||'')+' dari '+file.name);dirty=false;toast(nw.length+' siswa berhasil diimpor dengan NIS otomatis.')
  }catch(e){toast('Gagal membaca file: '+(e.message||e.code||e))}}
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
