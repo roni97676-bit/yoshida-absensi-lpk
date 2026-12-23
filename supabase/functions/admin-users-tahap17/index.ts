@@ -310,6 +310,10 @@ Deno.serve(async (req) => {
           label: 'pesan chat yang dikirim',
           query: () => admin.from('yg_chat_messages').select('id', { count: 'exact', head: true }).eq('sender_id', profile.id),
         },
+        {
+          label: 'pengaturan pesan chat pribadi',
+          query: () => admin.from('yg_chat_message_hides').select('message_id', { count: 'exact', head: true }).eq('user_id', profile.id),
+        },
       ];
 
       const linked = [];
