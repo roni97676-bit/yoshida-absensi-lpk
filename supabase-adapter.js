@@ -163,6 +163,12 @@
         if (!isUsers && row.collection && row.collection !== this.name) return;
         const normalized = normalize(row);
         if (!normalized) return;
+        // Re-keyed app_docs rows (notably students and attendance) must leave
+        // the old primary-key entry behind in the incremental Realtime cache.
+        const oldId = payload?.old?.id;
+        if (!isUsers && oldId !== undefined && oldId !== null && String(oldId) !== normalized.__id) {
+          cache.delete(String(oldId));
+        }
         cache.set(normalized.__id, normalized);
         publish();
       };
