@@ -126,7 +126,7 @@ begin
       and substring(data->>'batchId' from '([0-9]+)$')::integer = 12
       and nullif(btrim(data->>'sourcePdfRow'), '') is not null
   ) then
-    raise exception 'NIS renumber dibatalkan: Batch 12 harus diurutkan berdasarkan nama.';
+    raise exception 'NIS renumber dibatalkan: Batch 12 tidak boleh memiliki sourcePdfRow; urutannya mengikuti NIS lama.';
   end if;
   if exists (
     select 1 from public.app_docs
@@ -161,7 +161,7 @@ end
 $$;
 
 -- Build one deterministic map. Batch 1–11 follow sourcePdfRow; Batch 12
--- has no PDF row, so its students are ordered alphabetically by name.
+-- has no PDF row, so its students retain the old NIS ascending order.
 create temporary table _yg_student_nis_renumber_map on commit drop as
 with source as (
   select
