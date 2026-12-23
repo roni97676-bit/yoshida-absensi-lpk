@@ -3884,6 +3884,22 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  text-align:center!important;
 }
 </style>
+<style id="yg-grad-row-colors-v17">
+#root #app main#main table.yg-grad-table tr.yg-grad-row-a>td{background:#fff0b8!important;color:#493b16!important;border-bottom:2px solid #e5cc75!important}
+#root #app main#main table.yg-grad-table tr.yg-grad-row-b>td{background:#c6e6ff!important;color:#173b5b!important;border-bottom:2px solid #8fc5ef!important}
+#root #app main#main table.yg-grad-table tr.yg-grad-row-a>td:first-child{border-left:5px solid #d5a51b!important}
+#root #app main#main table.yg-grad-table tr.yg-grad-row-b>td:first-child{border-left:5px solid #2585c7!important}
+#root #app main#main table.yg-grad-table tr.yg-grad-row-a:hover>td,
+#root #app main#main table.yg-grad-table tr.yg-grad-row-b:hover>td{background:#a9d7ff!important;color:#12324d!important}
+:root[data-theme="light"] #root #app main#main table.yg-grad-table tr.yg-grad-row-a>td{background:#fff0b8!important;color:#493b16!important}
+:root[data-theme="light"] #root #app main#main table.yg-grad-table tr.yg-grad-row-b>td{background:#c6e6ff!important;color:#173b5b!important}
+:root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-a>td{background:#51452a!important;color:#fff2d0!important;border-bottom-color:#806b3d!important}
+:root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-b>td{background:#214763!important;color:#edf7ff!important;border-bottom-color:#376b91!important}
+:root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-a>td:first-child{border-left-color:#d8ad4d!important}
+:root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-b>td:first-child{border-left-color:#65b8ec!important}
+:root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-a:hover>td,
+:root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-b:hover>td{background:#315b7d!important;color:#fff!important}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
@@ -3967,7 +3983,7 @@ function ensureYgPageScrollTools(){
  document.body.appendChild(host);
 }
 function toast(t,duration=2800){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",duration)}
-function dlg(title,inner,ok,wide){return new Promise(res=>{const o=document.createElement('div');o.className='ov'+(wide?' wide':'');o.innerHTML='<div class="md"><h3>'+title+'</h3><div>'+inner+'</div><div class="row" style="justify-content:flex-end;margin:16px 0 0"><button class="g" id="dn">Batal</button><button class="b" id="dy">'+ok+'</button></div></div>';document.body.appendChild(o);const i=o.querySelector('input'),c=v=>{o.remove();res(v)};o.querySelector('#dn').onclick=()=>c(null);o.querySelector('#dy').onclick=()=>{const form=o.querySelector('[data-dlg-collect]');if(form){const values={};form.querySelectorAll('select').forEach(x=>values[x.id]=x.value);form.querySelectorAll('input[type=checkbox]').forEach(x=>{if(!values[x.className])values[x.className]=[];if(x.checked)values[x.className].push(x.value)});c(values)}else c(i?i.value:true)};if(i){i.focus();i.select();i.onkeydown=e=>{if(e.key==='Enter')c(i.value)}}})}
+function dlg(title,inner,ok,wide){return new Promise(res=>{const o=document.createElement('div');o.className='ov'+(wide?' wide':'');o.innerHTML='<div class="md"><h3>'+title+'</h3><div>'+inner+'</div><div class="row" style="justify-content:flex-end;margin:16px 0 0"><button class="g" id="dn">Batal</button><button class="b" id="dy">'+ok+'</button></div></div>';document.body.appendChild(o);const i=o.querySelector('input'),c=v=>{o.remove();document.dispatchEvent(new Event('yg:dialog-close'));res(v)};o.querySelector('#dn').onclick=()=>c(null);o.querySelector('#dy').onclick=()=>{const form=o.querySelector('[data-dlg-collect]');if(form){const values={};form.querySelectorAll('select').forEach(x=>values[x.id]=x.value);form.querySelectorAll('input[type=checkbox]').forEach(x=>{if(!values[x.className])values[x.className]=[];if(x.checked)values[x.className].push(x.value)});c(values)}else c(i?i.value:true)};if(i){i.focus();i.select();i.onkeydown=e=>{if(e.key==='Enter')c(i.value)}}})}
 const confirmX=(t,ok)=>dlg('Konfirmasi','<p>'+esc(t).replace(/\n/g,'<br>')+'</p>',ok||'Ya').then(v=>v===true);
 const askX=(t,def)=>dlg(esc(t),'<input style="width:100%" value="'+esc(def)+'">','Simpan').then(v=>v===null?null:String(v).trim());
 async function log(action,detail){
@@ -3990,7 +4006,7 @@ async function log(action,detail){
   return false;
  }
 }
-function sub(name,cb,q){const c=q||db.collection(name);return c.onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());cb(o);ok[name]=1;schedule()},e=>{console.error(name,e);ok[name]=1;schedule()})}
+function sub(name,cb,q){const c=q||db.collection(name);return c.onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());cb(o);ok[name]=1;schedule(name)},e=>{console.error(name,e);ok[name]=1;schedule(name)})}
 function weekStartOf(dateText=today()){
  const d=new Date(String(dateText).slice(0,10)+'T00:00:00Z');
  const day=d.getUTCDay()||7;
@@ -4023,7 +4039,48 @@ async function refreshDisciplineWeeklyCache(){
  S.discipline=Object.fromEntries(latest.map(x=>[x.nis,x]));
  return all;
 }
-let raf;function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(me&&dirty&&!ok._force)return;render()})}
+const viewDataDependencies={
+ dash:['users','classes','students','attendance','grades','batches','presence','discipline','calendar'],
+ abs:['classes','students','attendance','calendar'],
+ nilai:['classes','students','grades','discipline'],
+ nilaiHistory:['classes','students','grades'],
+ mon:['classes','students','attendance','grades','studentNotes','discipline','calendar'],
+ rekap:['classes','students','attendance','grades','discipline','calendar'],
+ lulusan:['classes','students','batches'],
+ siswa:['users','classes','students','batches'],
+ kelas:['users','classes','students','batches'],
+ sensei:['users','classes','presence'],
+ log:['audit','users'],
+ send:['users','classes','students','attendance','grades','batches']
+};
+function isStartupDataReady(){return ['users','classes','students','attendance','batches'].every(k=>!!ok[k])}
+function viewUsesDataSource(source){
+ const deps=viewDataDependencies[view];
+ return !deps||deps.includes(source);
+}
+function hasActiveInteraction(){
+ if(document.querySelector('.ov,.yg-cal-overlay.open,.yg-date-popup:not([hidden]),.yg-chat-overlay,#ygMobileMenu.open,#main details[open]'))return true;
+ const active=document.activeElement;
+ return !!(active&&active.isConnected&&active.matches('input,select,textarea,[contenteditable="true"]'));
+}
+let raf=0,pendingRender=false;
+function schedule(source){
+ if(source&&!viewUsesDataSource(source)&&isStartupDataReady())return;
+ cancelAnimationFrame(raf);
+ raf=requestAnimationFrame(()=>{
+  if(me&&dirty&&!ok._force){pendingRender=true;return}
+  if(hasActiveInteraction()){pendingRender=true;return}
+  pendingRender=false;
+  render();
+ });
+}
+function flushPendingRender(){
+ if(!pendingRender||hasActiveInteraction())return;
+ schedule();
+}
+document.addEventListener('focusout',()=>setTimeout(flushPendingRender,0),true);
+document.addEventListener('toggle',()=>setTimeout(flushPendingRender,0),true);
+document.addEventListener('yg:dialog-close',()=>setTimeout(flushPendingRender,0));
 let dataUnsubs=[],sessionStarted=false,heartbeatTimer=null,startupLoadTimer=null,startupLoadTimedOut=false;
 const startupLabels={users:"akun pengguna",classes:"kelas",students:"data siswa",attendance:"absensi",batches:"batch"};
 function stopDataSubscriptions(){if(startupLoadTimer)clearTimeout(startupLoadTimer);startupLoadTimer=null;startupLoadTimedOut=false;window._ygStartupInitError='';dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;dirty=false;window._cpw=false;view='dash';Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
@@ -4044,7 +4101,7 @@ function startSession(){
      .order('created_at',{ascending:false});
     if(error)throw error;
     S.studentNotes=data||[];
-    if(!dirty&&view==='mon'&&me)render();
+    if(!dirty&&view==='mon'&&me)schedule('studentNotes');
    }catch(e){
     console.error('Catatan profil siswa gagal dimuat:',e.message||e);
    }
@@ -4055,18 +4112,18 @@ function startSession(){
    .subscribe((status,error)=>{if(status==='CHANNEL_ERROR')console.warn('Realtime catatan siswa:',error?.message||status)});
   dataUnsubs.push(()=>window.ygSupabase.removeChannel(studentNotesChannel));
 
-  const loadDiscipline=async()=>{try{await refreshDisciplineWeeklyCache();if(!dirty&&['dash','mon','rekap','nilai'].includes(view))render()}catch(e){console.warn('Nilai kedisiplinan mingguan belum tersedia:',e.message||e);S.disciplineWeeks=[];S.discipline={}}};
+  const loadDiscipline=async()=>{try{await refreshDisciplineWeeklyCache();if(!dirty&&['dash','mon','rekap','nilai'].includes(view))schedule('discipline')}catch(e){console.warn('Nilai kedisiplinan mingguan belum tersedia:',e.message||e);S.disciplineWeeks=[];S.discipline={}}};
   loadDiscipline();
   const disciplineChannel=window.ygSupabase.channel('yg-discipline-weekly-scores').on('postgres_changes',{event:'*',schema:'public',table:'yg_discipline_weekly_scores'},loadDiscipline).subscribe();
   dataUnsubs.push(()=>window.ygSupabase.removeChannel(disciplineChannel));
   // Kalender bersama: realtime dari collection calendar pada app_docs.
   window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalError=null;
-  dataUnsubs.push(db.collection('calendar').onSnapshot(s=>{window._ygCalEvents=s.docs.map(d=>({id:d.id,...d.data()}));window._ygCalLoaded=true;window._ygCalError=null;if(window._ygCalState)window._ygCalState.events=window._ygCalEvents;schedule()},e=>{console.error('calendar',e);window._ygCalLoaded=true;window._ygCalError=e?.message||'Gagal memuat kalender';schedule()}));
-  dataUnsubs.push(db.collection('presence').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.presence=o;if(view==='sensei'&&me&&!dirty)render()},e=>console.error('presence',e)));
+  dataUnsubs.push(db.collection('calendar').onSnapshot(s=>{window._ygCalEvents=s.docs.map(d=>({id:d.id,...d.data()}));window._ygCalLoaded=true;window._ygCalError=null;if(window._ygCalState)window._ygCalState.events=window._ygCalEvents;schedule('calendar')},e=>{console.error('calendar',e);window._ygCalLoaded=true;window._ygCalError=e?.message||'Gagal memuat kalender';schedule()}));
+  dataUnsubs.push(db.collection('presence').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.presence=o;if(view==='sensei'&&me&&!dirty)schedule('presence')},e=>console.error('presence',e)));
   window._ygAuditOlder=[];window._ygAuditOffset=100;window._ygAuditHasMore=true;window._ygAuditBusy=false;
-  dataUnsubs.push(db.collection("audit").orderBy("at","desc").limit(100).onSnapshot(s=>{S.audit=s.docs.map(d=>({id:d.id,...d.data()}));ok.audit=1;schedule()},e=>{console.error('audit',e);ok.audit=1;schedule()}));
+  dataUnsubs.push(db.collection("audit").orderBy("at","desc").limit(100).onSnapshot(s=>{S.audit=s.docs.map(d=>({id:d.id,...d.data()}));ok.audit=1;schedule('audit')},e=>{console.error('audit',e);ok.audit=1;schedule('audit')}));
   // Refresh berkala menjadi fallback bila tabel belum diaktifkan pada Supabase Realtime.
-  if(!heartbeatTimer)heartbeatTimer=setInterval(()=>{if(me){beat();loadDiscipline();if(view==='sensei'&&!dirty)render()}},45000);
+  if(!heartbeatTimer)heartbeatTimer=setInterval(()=>{if(me){beat();loadDiscipline();if(view==='sensei'&&!dirty)schedule('presence')}},45000);
 }
 async function init(){
   if(!db||!window.ygSupabase){const msg=window.ygConfigError||'Supabase belum dapat diinisialisasi.';$("#root").innerHTML=`<div id="login"><div class="card"><h2>Konfigurasi belum siap</h2><p class="mu">${esc(msg)}</p></div></div>`;return}
@@ -6550,9 +6607,9 @@ function monitorLulusanPenempatan(m){
   fields.forEach((_,idx)=>{centered[idx+3]={halign:'center'}});
   d.autoTable({startY:35,head:[head],body,theme:'grid',margin:{left:8,right:8,top:10,bottom:13},
    styles:{font:'helvetica',fontSize:6.2,cellPadding:1.35,overflow:'linebreak',valign:'middle',halign:'center',textColor:[35,45,55],lineColor:[155,170,185],lineWidth:.18},
-   headStyles:{fillColor:[41,75,107],textColor:[255,255,255],fontStyle:'bold',fontSize:6.2,halign:'center'},
+   headStyles:{fillColor:[20,53,94],textColor:[255,255,255],fontStyle:'bold',fontSize:6.2,halign:'center'},
    columnStyles:{...centered,1:{cellWidth:34,halign:'left'}},
-   didParseCell:(ctx)=>{if(ctx.section==='body'){const even=ctx.row.index%2===0;ctx.cell.styles.fillColor=even?[255,224,128]:[126,198,245];ctx.cell.styles.textColor=even?[55,42,12]:[12,43,68];if(ctx.column.index!==1)ctx.cell.styles.halign='center';else ctx.cell.styles.halign='left'}},
+   didParseCell:(ctx)=>{if(ctx.section==='body'){const blue=ctx.row.index%2===0;ctx.cell.styles.fillColor=blue?[42,85,128]:[255,255,255];ctx.cell.styles.textColor=blue?[255,255,255]:[35,45,55];if(ctx.column.index!==1)ctx.cell.styles.halign='center';else ctx.cell.styles.halign='left'}},
    didDrawPage:()=>{d.setFont('helvetica','normal');d.setFontSize(7);d.setTextColor(110,120,130);d.text('Dicetak '+printed,8,H-5);d.text('Halaman '+d.internal.getNumberOfPages(),W-8,H-5,{align:'right'})}
   });
   dl.save({filename:'Monitoring-Lulusan-Penempatan-'+today()+'.pdf',data:d.output('arraybuffer')}).then(()=>log('lulusan','Unduh PDF monitoring ('+filtered.length+' data)')).catch(()=>toast('Gagal mengunduh PDF.'));
@@ -6568,7 +6625,7 @@ function monitorLulusanPenempatan(m){
    '<label>Lembaga / Jalur Penempatan<select id="gAgency" '+(canEdit?'':'disabled')+'>'+[['','Pilih lembaga/jalur'],['YOSHIDA GAKKOU','YOSHIDA GAKKOU'],['LPK LAIN','LPK LAIN'],['JALUR LAIN','JALUR LAIN']].map(([v,l])=>'<option value="'+esc(v)+'" '+((t.placementAgency||'')===v?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label>'+
    '<label>Program Penempatan<select id="gProgram" '+(canEdit?'':'disabled')+'>'+[['','Pilih program'],['TOKUTEI GINOU','TOKUTEI GINOU'],['MAGANG','MAGANG'],['NIHONGO GAKKOU','NIHONGO GAKKOU'],['LAIN-LAIN','LAIN-LAIN']].map(([v,l])=>'<option value="'+esc(v)+'" '+((t.program||'')===v?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label>'+
    '<label>Kondisi Setelah Lulus<select id="gStatus" '+(canEdit?'':'disabled')+'>'+[['','Pilih kondisi'],['Belum berangkat','Belum bekerja / Belum ditempatkan'],['Bekerja di Jepang','Bekerja di Jepang'],['Bekerja di Indonesia','Bekerja di Indonesia'],['Bekerja di negara lain','Bekerja di negara lain'],['Melanjutkan pendidikan','Melanjutkan pendidikan'],['Sedang proses penempatan','Sedang proses penempatan'],['Belum diketahui','Belum diketahui']].map(([v,l])=>'<option value="'+esc(v)+'" '+((t.currentStatus||'')===v?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label></div>';
-  dlg('Detail Lulusan & Penempatan',html,canEdit?'Simpan perubahan':'Tutup').then(async value=>{if(value===null||!canEdit)return;const updated={qualification:String(value.gQual||''),field:(value.gFieldOption||[]).join(', '),departureCompleted:value.gDeparture===''?null:value.gDeparture==='yes',destinationCountry:String(value.gCountry||''),placementAgency:String(value.gAgency||''),program:String(value.gProgram||''),currentStatus:String(value.gStatus||''),updatedAt:new Date().toISOString(),updatedBy:me?.email||me?.name||''};try{const payload={...s,graduateTracking:updated};const {data:written,error}=await window.ygSupabase.from('app_docs').update({data:payload}).eq('collection','students').eq('id',nis).select('id').maybeSingle();if(error)throw error;if(!written)throw new Error('Data siswa tidak ditemukan atau akun tidak memiliki izin menyimpan.');S.students[nis]=payload;await log('lulusan','Perbarui monitoring '+s.name+' ('+nis+')');dirty=false;toast('Kondisi setelah lulus berhasil disimpan.');render()}catch(e){toast('Gagal menyimpan: '+(e.message||e.code||e))}});
+  dlg('Detail Lulusan & Penempatan',html,canEdit?'Simpan perubahan':'Tutup').then(async value=>{if(value===null||!canEdit)return;const updated={qualification:String(value.gQual||''),field:(value.gFieldOption||[]).join(', '),departureCompleted:value.gDeparture===''?null:value.gDeparture==='yes',destinationCountry:String(value.gCountry||''),placementAgency:String(value.gAgency||''),program:String(value.gProgram||''),currentStatus:String(value.gStatus||''),updatedAt:new Date().toISOString(),updatedBy:me?.email||me?.name||''};try{const latest=S.students[nis]||s;const payload={...latest,graduateTracking:updated};const {data:written,error}=await window.ygSupabase.from('app_docs').update({data:payload}).eq('collection','students').eq('id',nis).select('id').maybeSingle();if(error)throw error;if(!written)throw new Error('Data siswa tidak ditemukan atau akun tidak memiliki izin menyimpan.');S.students[nis]=payload;await log('lulusan','Perbarui monitoring '+s.name+' ('+nis+')');dirty=false;toast('Kondisi setelah lulus berhasil disimpan.');render()}catch(e){toast('Gagal menyimpan: '+(e.message||e.code||e))}});
  }
 }
 function loginView(){
@@ -6599,10 +6656,10 @@ function logv(m){
  };
 }
 (function(){
- const root=document.getElementById('root');
- if(!root)return;
- const applyAlignment=()=>{
-  root.querySelectorAll('table').forEach(table=>{
+  const root=document.getElementById('root');
+  if(!root)return;
+  const alignTable=table=>{
+   if(!table||!table.isConnected)return;
    const headerRow=[...table.rows].find(row=>row.querySelector('th'));
    const nameColumns=new Set();
    if(headerRow){
@@ -6627,18 +6684,35 @@ function logv(m){
      logicalColumn+=span;
     });
    });
+  };
+  const collectTables=(node,tables)=>{
+   if(!node||node.nodeType!==1)return;
+   if(node.matches?.('table'))tables.add(node);
+   const parentTable=node.closest?.('table');
+   if(parentTable)tables.add(parentTable);
+   node.querySelectorAll?.('table').forEach(table=>tables.add(table));
+  };
+  root.querySelectorAll('table').forEach(alignTable);
+  let scheduled=false;
+  const changedTables=new Set();
+  const observer=new MutationObserver(records=>{
+   records.forEach(record=>{
+    if(record.type!=='childList')return;
+    const targetTable=record.target?.closest?.('table');
+    if(targetTable)changedTables.add(targetTable);
+    record.addedNodes.forEach(node=>collectTables(node,changedTables));
+   });
+   if(scheduled||!changedTables.size)return;
+   scheduled=true;
+   requestAnimationFrame(()=>{
+    scheduled=false;
+    const tables=[...changedTables];
+    changedTables.clear();
+    tables.forEach(alignTable);
+   });
   });
- };
- let scheduled=false;
- const schedule=()=>{
-  if(scheduled)return;
-  scheduled=true;
-  requestAnimationFrame(()=>{scheduled=false;applyAlignment()});
- };
- applyAlignment();
- const observer=new MutationObserver(schedule);
- observer.observe(root,{childList:true,subtree:true,characterData:true});
-})();
+  observer.observe(root,{childList:true,subtree:true});
+ })();
 init();
 </script>
 </body>
