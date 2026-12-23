@@ -84,6 +84,7 @@
       };
     }
     onSnapshot(callback, onError) {
+      const isUsers = this.name === 'users';
       let dead = false, initialized = false, loading = false;
       const pendingEvents = [];
       const cache = new Map();
