@@ -4185,7 +4185,13 @@ function render(){
   const changeT10Password=()=>{closeT10Menu();window._cpw=true;render()};
   const signOutT10=async()=>{closeT10Menu();if(me)db.collection('presence').doc(me.email).delete().catch(()=>{});await window.ygSupabase.auth.signOut();me=null;render()};
   $("#ygMobileCpw").onclick=changeT10Password;$("#ygMobileOut").onclick=signOutT10;
-  const m=$("#main");m.oninput=()=>{if(view!=="abs"||0)dirty=true};
+  const m=$("#main");m.oninput=e=>{
+    if(view==="abs")return;
+    const target=e?.target;
+    // Search/filter controls are view state, not unsaved database edits.
+    if(target?.matches('input[type="search"],input[placeholder*="Cari" i],input[aria-label*="Cari" i],[data-filter-control]'))return;
+    dirty=true;
+  };
   try{
     ({dash:dash4,abs,nilai:nilaiv3,nilaiHistory:riwayatPenilaian,mon:mon3,rekap:laporan,send:pengirimanLaporan,siswa,lulusan:monitorLulusanPenempatan,kelas:kelas2,sensei,log:logv})[view](m);
   }catch(renderError){
