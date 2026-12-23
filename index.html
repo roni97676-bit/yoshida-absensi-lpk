@@ -4317,10 +4317,7 @@ if($("#fx"))$("#fx").onclick=()=>{editNis=null;dirty=false;render()};
     }catch(x){toast("Gagal: "+(x.message||x.code))}
    };
   if($("#ex"))$("#ex").onclick=()=>csv("siswa.csv",[["NIS","Nama","JK","Kelas","Batch","Periode","Selesai","Status","Keterangan"],...Object.entries(S.students).map(([n,s])=>[n,s.name,s.gender,cls(s.classId),bName(studentBatchId(s)),s.joined,s.ended,s.status,s.note])]);
-  $("#imp").onchange=impFile;const _old=async ev=>{const t=await ev.target.files[0].text();const rows=t.replace(/^\ufeff/,"").split(/\r?\n/).filter(Boolean).slice(1).map(l=>l.split(/[,;]/).map(c=>c.replace(/^"|"$/g,"").trim()));let n=0,sk=0;const cm={};classesIn('').forEach(([i,c])=>cm[c.name.toLowerCase()]=i);
-    for(const r of rows){const nis=(r[0]||"").replace(/[\/\s]/g,"");if(!nis||!r[1]||S.students[nis]){sk++;continue}let cid=cm[(r[3]||"").toLowerCase()];if(!cid&&r[3]){cid="c"+Date.now()+Math.random().toString(36).slice(2,5);await db.collection("classes").doc(cid).set({name:r[3]});cm[r[3].toLowerCase()]=cid}
-      await db.collection("students").doc(nis).set({name:r[1],gender:r[2]||"L",joined:r[4]||today(),ended:r[5]||"",classId:cid||"",status:r[6]||"Aktif",note:r[7]||""});n++}
-    await log("import",n+" siswa diimpor, "+sk+" dilewati");toast(n+" diimpor, "+sk+" dilewati (NIS kosong/duplikat).")};
+  $("#imp").onchange=impFile;
 }
 function beat(){if(me&&db)db.collection('presence').doc(me.email).set({at:new Date().toISOString(),name:me.name,byId:me.id}).catch(()=>{})}
 const isOn=p=>{const a=S.presence[p]?.at;return !!a&&Date.now()-Date.parse(a)<120000};
@@ -6024,11 +6021,11 @@ function nilaiv3(m){
    if(window._gid){
     const id=window._gid,old=S.grades[id];
     if(!old){toast('Catatan yang akan diedit tidak ditemukan. Muat ulang halaman lalu coba lagi.');return}
-    if(es.length!==1||es[0][0]!==old.nis){toast('Mode edit hanya boleh memperbarui siswa pada catatan asli. Batalkan edit jika ingin menilai siswa lain.');return}
+    if(es.length!==1||es[0][0]!==currentNisForRecord(old)){toast('Mode edit hanya boleh memperbarui siswa pada catatan asli. Batalkan edit jika ingin menilai siswa lain.');return}
     const [n,v]=es[0];
-    const updated={...old,date:f.date,nis:old.nis,category:f.cat,type:f.type,title:f.title,score:Number(v),note:f.note,updatedAt:new Date().toISOString()};
+    const updated={...old,date:f.date,nis:currentNisForRecord(old),student_id:old.student_id||studentIdentityForNis(n),category:f.cat,type:f.type,title:f.title,score:Number(v),note:f.note,updatedAt:new Date().toISOString()};
     await db.collection('grades').doc(id).set(updated);
-    await log('nilai','Edit catatan '+(S.students[old.nis]?.name||old.nis)+' - '+f.cat+(f.title?' ('+f.title+')':''));
+    await log('nilai','Edit catatan '+(studentForRecord(old)?.name||currentNisForRecord(old))+' - '+f.cat+(f.title?' ('+f.title+')':''));
     f.sel={};f.note='';window._gid=null;dirty=false;toast('Catatan nilai berhasil diperbarui.');render();
    }else{
     await Promise.all(es.map(([n,v])=>{const id=Date.now()+'_'+Math.random().toString(36).slice(2,8);return db.collection('grades').doc(id).set({date:f.date,nis:n,student_id:studentIdentityForNis(n),category:f.cat,type:f.type,title:f.title,score:Number(v),note:f.note,by:me.name,byPhone:me.phone,byId:me.id,at:new Date().toISOString()})}));
