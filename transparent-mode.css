@@ -1350,3 +1350,93 @@
  outline:0!important;
  box-shadow:none!important;
 }
+
+
+/* Revisi Tahap 20 — performance pass: calendar, video decode, and glass compositing. */
+/* Keep the scenic video on the browser's native video compositor without an extra full-screen CSS filter. */
+:root[data-theme="transparent"] #ygTransparentStage video{
+ filter:none!important;
+}
+
+/* Reduce nested backdrop-filter work while preserving translucent glass surfaces. */
+:root[data-theme="transparent"] #root #app main#main :is(
+ .card,.stat,.sc,.usr,.tw,
+ .yg-ews-stat,.yg-ews-watch-panel,.yg-ews-table-wrap,
+ .yg-attendance-date-pill,.yg-attendance-stat,.yg-attendance-toolbar,
+ .yg-attendance-actionbar,.yg-dashboard-filter-card,.yg-dashboard-filter-row,
+ .yg-recap-summary,.yg-recap-summary-title,.yg-recap-summary-card,
+ .yg-grad-card,.yg-grad-editor,.yg-grad-form,.yg-grad-panel,
+ .yg-report-panel,.yg-report-card
+){
+ -webkit-backdrop-filter:blur(8px) saturate(132%)!important;
+ backdrop-filter:blur(8px) saturate(132%)!important;
+}
+:root[data-theme="transparent"] #root #app main#main :is(
+ table th,table td,.yg-grad-table>tbody>tr>td,.yg-grad-table>tbody>tr>th,
+ .yg-attendance-table>tbody>tr>td,.yg-attendance-table>thead>tr>th
+){
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+:root[data-theme="transparent"] #root #app :is(
+ nav,.yg-mobile-menu,.yg-app-header,.ph,.yg-dashboard-ph,.yg-module-ph
+){
+ -webkit-backdrop-filter:blur(12px) saturate(135%)!important;
+ backdrop-filter:blur(12px) saturate(135%)!important;
+}
+:root[data-theme="transparent"] #root #app :is(button,.yg-theme-switcher,.yg-theme-choice){
+ -webkit-backdrop-filter:blur(7px) saturate(125%)!important;
+ backdrop-filter:blur(7px) saturate(125%)!important;
+}
+
+/* Calendar opens with one short compositor animation and no expensive backdrop blur. */
+:root[data-theme="transparent"] #root #app .yg-cal-overlay{
+ background:rgba(4,13,24,.66)!important;
+ transition:opacity .14s ease,visibility 0s linear .14s!important;
+ will-change:opacity;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay.open{
+ transition-delay:0s!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel{
+ background:rgba(8,24,42,.94)!important;
+ color:#f2f7ff!important;
+ border-color:rgba(220,237,255,.30)!important;
+ box-shadow:0 10px 32px rgba(0,0,0,.24)!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ will-change:opacity,transform;
+ transition:opacity .16s ease,transform .18s cubic-bezier(.2,.75,.25,1)!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel :is(h3,h4,p,label,.mu){
+ color:#edf5ff!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel :is(.yg-cal-item,.yg-cal-form,.yg-cal-demo-note){
+ background:rgba(218,236,255,.09)!important;
+ border-color:rgba(218,236,255,.22)!important;
+ color:#edf5ff!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel :is(.yg-cal-type,.yg-cal-empty){
+ background:rgba(218,236,255,.12)!important;
+ color:#e6f1ff!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel :is(.yg-cal-iconbtn,.yg-cal-day,.yg-cal-add,.yg-cal-actions button){
+ touch-action:manipulation!important;
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-theme="transparent"] #root #app .yg-cal-overlay,
+ :root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel{
+  transition:none!important;
+  will-change:auto!important;
+ }
+}
+@media(max-width:820px){
+ :root[data-theme="transparent"] #root #app .yg-cal-overlay{
+  padding:10px!important;
+ }
+ :root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel{
+  width:min(760px,calc(100vw - 20px))!important;
+  max-height:calc(100dvh - 20px)!important;
+  padding:15px!important;
+ }
+}
