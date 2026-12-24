@@ -1569,3 +1569,49 @@
 :root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile + .card .stat:nth-child(3){
  border-left-color:#cfc1eb!important;
 }
+
+
+/* Enam kartu identitas: paksa warna pastel OPAK mengalahkan aturan global .card
+   pada mode Transparan. Tidak memakai rgba, backdrop blur, atau efek kaca. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(1){
+ background:#e5efff!important;
+ background-color:#e5efff!important;
+ background-image:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(2){
+ background:#e5f5f7!important;
+ background-color:#e5f5f7!important;
+ background-image:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(3){
+ background:#e8f6ed!important;
+ background-color:#e8f6ed!important;
+ background-image:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(4){
+ background:#fff4e2!important;
+ background-color:#fff4e2!important;
+ background-image:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(5){
+ background:#efebfc!important;
+ background-color:#efebfc!important;
+ background-image:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(6){
+ background:#fcece9!important;
+ background-color:#fcece9!important;
+ background-image:none!important;
+}
+
+/* Pastikan teks kartu identitas tetap gelap dan jelas pada permukaan pastel. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div .mu{
+ color:#52677f!important;
+ -webkit-text-fill-color:#52677f!important;
+ opacity:1!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div b{
+ color:#203b59!important;
+ -webkit-text-fill-color:#203b59!important;
+ opacity:1!important;
+}
