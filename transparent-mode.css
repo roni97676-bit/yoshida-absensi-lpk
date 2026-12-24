@@ -1164,3 +1164,26 @@
  border-color:rgba(255,255,255,.7)!important;
  box-shadow:0 2px 9px rgba(0,0,0,.22)!important;
 }
+
+
+/* Revisi Tahap 20 — lepaskan kotak biru pekat Dashboard, pertahankan logo dan judul. */
+:root[data-theme="transparent"] html body #root #app.yg-app-shell main#main .yg-dashboard-ph{
+ background:rgba(7,23,40,.22)!important;
+ background-color:rgba(7,23,40,.22)!important;
+ background-image:none!important;
+ border:1px solid rgba(220,237,255,.20)!important;
+ border-bottom:1px solid rgba(220,237,255,.20)!important;
+ border-radius:18px!important;
+ box-shadow:0 10px 30px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.07)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(150%)!important;
+ backdrop-filter:blur(24px) saturate(150%)!important;
+}
+/* Logo and title retain their existing size, position, typography, and colors. */
+:root[data-theme="transparent"] html body #root #app.yg-app-shell main#main .yg-dashboard-ph .ph-title,
+:root[data-theme="transparent"] html body #root #app.yg-app-shell main#main .yg-dashboard-ph .ph-title h2,
+:root[data-theme="transparent"] html body #root #app.yg-app-shell main#main .yg-dashboard-ph .yg-ph-logo,
+:root[data-theme="transparent"] html body #root #app.yg-app-shell main#main .yg-dashboard-ph .yg-dashboard-home-icon,
+:root[data-theme="transparent"] html body #root #app.yg-app-shell main#main .yg-dashboard-ph .yg-dashboard-title-main,
+:root[data-theme="transparent"] html body #root #app.yg-app-shell main#main .yg-dashboard-ph .yg-dashboard-title-brand{
+ /* Intentional no-op declarations: the existing logo/title styling remains authoritative. */
+}
