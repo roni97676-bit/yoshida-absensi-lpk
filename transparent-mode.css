@@ -25,7 +25,6 @@
  position:absolute;inset:0;
  background:linear-gradient(140deg,rgba(4,14,27,.28),rgba(5,17,32,.48));
 }
-:root[data-theme="transparent"] html,
 :root[data-theme="transparent"] body{background:transparent!important;color:var(--tx)!important}
 :root[data-theme="transparent"] body::before{opacity:.015!important}
 :root[data-theme="transparent"] #root{
@@ -58,6 +57,11 @@
 :root[data-theme="transparent"] #root #app main#main [class*="dashboard-card"],
 :root[data-theme="transparent"] #root #app main#main [class*="widget-card"],
 :root[data-theme="transparent"] #root #app main#main [class*="shortcut"],
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-overview,
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary,
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary-title,
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary-card,
+:root[data-theme="transparent"] #root #app main#main [class^="yg-recap-"],
 :root[data-theme="transparent"] #root #app main#main .yg-attendance-stat{
  background:rgba(9,27,46,.60)!important;color:var(--tx)!important;
  border-color:rgba(217,233,250,.25)!important;
@@ -109,6 +113,17 @@
 :root[data-theme="transparent"] #root #app main#main .mu,
 :root[data-theme="transparent"] #root #app main#main .stat span{color:var(--tx)!important}
 /* Tabel tetap transparan, sedangkan warna status kehadiran dan batch dipertahankan. */
+/* The scenic dashboard banner is replaced by the full-page sakura video in this mode. */
+:root[data-theme="transparent"] #root #app main#main #ygDashboardBanner{display:none!important}
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary,
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary-title,
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary-card,
+:root[data-theme="transparent"] #root #app main#main [class^="yg-recap-"]{
+ background:rgba(9,27,46,.62)!important;color:#f3f7fc!important;
+ border-color:rgba(217,233,250,.25)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary *{color:#f3f7fc!important}
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary-card b{color:#ffffff!important}
 :root[data-theme="transparent"] #root #app main#main .tw{background:rgba(5,18,32,.16)!important;border-radius:12px}
 :root[data-theme="transparent"] #root #app main#main table{background:transparent!important}
 :root[data-theme="transparent"] #root #app main#main table thead th{
@@ -217,3 +232,12 @@
 :root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="light"] .yg-theme-sun,
 :root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="dark"] .yg-theme-moon,
 :root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="transparent"] .yg-theme-transparent{color:#18344e!important}
+
+/* Mobile navigation stays legible without blocking the scene. */
+:root[data-theme="transparent"] #root #app .yg-mobile-nav{
+ background:rgba(8,25,44,.82)!important;border-top:1px solid rgba(220,235,250,.24)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(145%)!important;backdrop-filter:blur(18px) saturate(145%)!important;
+ box-shadow:0 -8px 24px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="transparent"] #root #app .yg-mobile-nav button{background:transparent!important;color:#dce8f6!important;border:0!important;box-shadow:none!important}
+:root[data-theme="transparent"] #root #app .yg-mobile-nav button.on{background:rgba(220,236,252,.16)!important;color:#fff!important}
