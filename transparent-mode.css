@@ -1801,3 +1801,74 @@
  background-color:rgba(7,24,43,.16)!important;
  background-image:none!important;
 }
+
+
+/* Revisi presisi sisi kartu profil — hapus aksen border kiri yang tampak ganda.
+   Pertahankan bentuk kartu; kartu identitas kembali ke warna pastel awal,
+   sedangkan statistik tetap navy. Hanya mode Transparan yang terdampak. */
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile{
+ border-left:1px solid rgba(218,235,252,.26)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div{
+ border:1px solid rgba(218,235,252,.24)!important;
+ border-left:1px solid rgba(218,235,252,.24)!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ color:#203b59!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div:nth-child(1){
+ background:linear-gradient(135deg,#dceaff,#edf4ff)!important;
+ border-color:#b9d0ef!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div:nth-child(2){
+ background:linear-gradient(135deg,#d9f1f5,#effafb)!important;
+ border-color:#b8dfe5!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div:nth-child(3){
+ background:linear-gradient(135deg,#def2e7,#f0faf4)!important;
+ border-color:#b9dfc9!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div:nth-child(4){
+ background:linear-gradient(135deg,#fff0d8,#fff8eb)!important;
+ border-color:#eed7ad!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div:nth-child(5){
+ background:linear-gradient(135deg,#e9e3fb,#f5f2ff)!important;
+ border-color:#d3c9f1!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div:nth-child(6){
+ background:linear-gradient(135deg,#fbe5e2,#fff3f0)!important;
+ border-color:#efc9c4!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div .mu{
+ color:#52677f!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div b{
+ color:#203b59!important;
+}
+
+/* Kartu statistik: hilangkan garis aksen kiri, jangan ubah menjadi pastel/kaca. */
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card{
+ background:rgba(7,24,42,.60)!important;
+ background-color:rgba(7,24,42,.60)!important;
+ background-image:none!important;
+ border:1px solid rgba(218,235,252,.27)!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card .stat{
+ background:rgba(7,24,42,.60)!important;
+ background-color:rgba(7,24,42,.60)!important;
+ background-image:none!important;
+ border:1px solid rgba(218,235,252,.24)!important;
+ border-left:1px solid rgba(218,235,252,.24)!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ color:#f1f6fd!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card .stat :is(span,b,small){
+ color:#f1f6fd!important;
+}
