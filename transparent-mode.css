@@ -241,3 +241,82 @@
 }
 :root[data-theme="transparent"] #root #app .yg-mobile-nav button{background:transparent!important;color:#dce8f6!important;border:0!important;box-shadow:none!important}
 :root[data-theme="transparent"] #root #app .yg-mobile-nav button.on{background:rgba(220,236,252,.16)!important;color:#fff!important}
+
+
+/* Screenshot follow-up: transparent dashboard uses one full-width content column. */
+:root[data-theme="transparent"] #root #app main#main:has(.yg-dashboard-recap){
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ gap:14px!important;
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-auto-flow:row!important;
+ column-gap:0!important;
+ row-gap:14px!important;
+}
+:root[data-theme="transparent"] #root #app main#main:has(.yg-dashboard-recap)>*{
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+ grid-column:1/-1!important;
+ grid-row:auto!important;
+ justify-self:stretch!important;
+ box-sizing:border-box!important;
+}
+:root[data-theme="transparent"] #root #app main#main:has(.yg-dashboard-recap)>.sc5{
+ display:grid!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ gap:12px!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-recap,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-attendance,
+:root[data-theme="transparent"] #root #app main#main .yg-early-warning-card{
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-recap> .row>b,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-attendance>b,
+:root[data-theme="transparent"] #root #app main#main .yg-early-warning-card b,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-recap h2,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-attendance h2{
+ color:#f4f8ff!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-recap .mu,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-attendance .mu,
+:root[data-theme="transparent"] #root #app main#main .yg-early-warning-card .mu{
+ color:#c8d8eb!important;
+}
+/* The dashboard tables are generated with a first header row, not a thead element. */
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-recap table tr:first-child th,
+:root[data-theme="transparent"] #root #app main#main .yg-early-warning-card table tr:first-child th{
+ background:rgba(20,49,76,.90)!important;
+ color:#f1f7ff!important;
+ border-color:rgba(219,234,250,.27)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-recap table tr:not(:first-child) td,
+:root[data-theme="transparent"] #root #app main#main .yg-early-warning-card table tr:not(:first-child) td{
+ color:#eef5fc!important;
+ border-color:rgba(218,233,248,.19)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-recap table tr:last-child td{
+ background:rgba(28,58,86,.74)!important;color:#ffffff!important;
+}
+@media(max-width:1100px){
+ :root[data-theme="transparent"] #root #app main#main:has(.yg-dashboard-recap)>.sc5{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+}
+@media(max-width:720px){
+ :root[data-theme="transparent"] #root #app main#main:has(.yg-dashboard-recap)>.sc5{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+}
+@media(max-width:440px){
+ :root[data-theme="transparent"] #root #app main#main:has(.yg-dashboard-recap)>.sc5{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+}
