@@ -4363,9 +4363,9 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  background:var(--bg);color:var(--tx);font:700 12px system-ui,sans-serif;
 }
 #ygTransparentBackground{
- position:fixed;inset:0;z-index:-1;width:100vw;height:100vh;
+ position:fixed;inset:0;z-index:0;width:100vw;height:100vh;
  object-fit:cover;object-position:center center;pointer-events:none;
- opacity:.76;filter:saturate(.92) brightness(.76);
+ opacity:.88;filter:saturate(1.02) brightness(.88);
 }
 #ygTransparentBackground[hidden]{display:none!important}
 :root[data-theme="transparent"] html,
@@ -4464,11 +4464,91 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  #root #app .yg-theme-mode-label{display:none}
  #root #app .yg-theme-mode-select{min-width:96px}
 }
-@media(prefers-reduced-motion:reduce){
- #ygTransparentBackground{display:none!important}
-}
+/* The video remains visible after the user explicitly selects this mode. */
 @media print{
  #ygTransparentBackground{display:none!important}
+}
+
+
+/* Fixes based on the preview screenshot: visible video layer + glass navigation/header. */
+:root[data-theme="transparent"] body,
+:root[data-theme="transparent"] #root,
+:root[data-theme="transparent"] #root #app,
+:root[data-theme="transparent"] #root #app main#main{
+ background:transparent!important;
+}
+:root[data-theme="transparent"] #ygTransparentBackground{
+ z-index:0!important;opacity:.88!important;filter:saturate(1.02) brightness(.88)!important;
+}
+:root[data-theme="transparent"] #root{
+ position:relative!important;z-index:1!important;background:transparent!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-ph{
+ background:linear-gradient(105deg,rgba(4,23,46,.68),rgba(13,50,86,.52))!important;
+ border-bottom:3px solid rgba(231,195,104,.72)!important;
+ box-shadow:0 8px 24px rgba(0,0,0,.12)!important;
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-ph .usr,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-ph .yg-cal-launch,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-ph .yg-chat-open,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-ph .yg-header-calendar,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-ph .yg-theme-mode-control{
+ background:rgba(6,25,46,.48)!important;
+ border-color:rgba(226,239,251,.30)!important;
+ color:#f5f8fc!important;
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-ph .yg-cal-launch:hover,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-ph .yg-header-calendar:hover{
+ background:rgba(38,75,108,.66)!important;
+}
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav>.yg-desktop-nav-row{
+ background:rgba(8,24,42,.62)!important;
+ border:1px solid rgba(221,237,250,.24)!important;
+ border-radius:16px!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.16)!important;
+ color:#f3f7fb!important;
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-row+.yg-desktop-nav-row{
+ border-top-color:rgba(221,237,250,.18)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-label{
+ color:#f2f7fb!important;border-right-color:rgba(221,237,250,.24)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-item,
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-item:link,
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-item:visited{
+ background:rgba(204,226,247,.12)!important;
+ border:1px solid rgba(220,237,250,.20)!important;
+ color:#f4f8fc!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-item>span{
+ color:#dceeff!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-item:hover{
+ background:rgba(88,145,196,.30)!important;
+ border-color:rgba(223,239,252,.42)!important;color:#fff!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-item.on,
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-item[aria-current="page"]{
+ background:rgba(42,105,190,.74)!important;
+ border-color:rgba(158,202,247,.60)!important;color:#fff!important;
+ box-shadow:0 5px 16px rgba(0,0,0,.14)!important;
+}
+:root[data-theme="transparent"] #root #app main#main>.card,
+:root[data-theme="transparent"] #root #app main#main .sc,
+:root[data-theme="transparent"] #root #app main#main .stat,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-filter-card,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-recap{
+ background:rgba(8,25,43,.64)!important;
+ border-color:rgba(220,237,250,.22)!important;
+ color:#f1f6fb!important;
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-hero.yg-autumn-banner{
+ box-shadow:0 10px 28px rgba(0,0,0,.22)!important;
 }
 </style>
 </head>
@@ -4558,7 +4638,7 @@ function setYgThemeMode(mode){
    video=document.createElement('video');
    video.id='ygTransparentBackground';
    video.className='yg-transparent-background';
-   video.muted=true;video.defaultMuted=true;video.loop=true;video.autoplay=true;video.playsInline=true;video.preload='none';
+   video.muted=true;video.defaultMuted=true;video.loop=true;video.autoplay=true;video.playsInline=true;video.preload='auto';
    video.setAttribute('aria-hidden','true');
    video.src='/assets/yoshida-transparent-background.mp4';
    document.body.insertBefore(video,document.body.firstChild);
@@ -4572,8 +4652,9 @@ function setYgThemeMode(mode){
 (function(){
  let initial='light';
  try{const saved=localStorage.getItem('yg-theme-mode');if(['light','dark','transparent'].includes(saved))initial=saved}catch(err){}
- document.documentElement.setAttribute('data-theme',initial);
- if(initial==='transparent')document.addEventListener('DOMContentLoaded',()=>setYgThemeMode('transparent'),{once:true});
+ const applyInitialMode=()=>setYgThemeMode(initial);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyInitialMode,{once:true});
+ else applyInitialMode();
 })();
 document.addEventListener('change',e=>{
  const control=e.target.closest('#ygThemeToggle');if(!control)return;
