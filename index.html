@@ -4511,6 +4511,31 @@ body #ygPageScrollTools.yg-page-scroll-tools button{touch-action:none!important}
  }
 }
 </style>
+<style id="yg-report-print-actions-mobile-fix-v1">
+/* Rekap Laporan: keep Print All and PDF All fully visible on phone. */
+#root #app main#main .yg-report-filter-grid>.yg-report-actions{
+ display:grid!important;
+ grid-column:1/-1!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ align-items:stretch!important;
+ gap:10px!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ margin:0!important;box-sizing:border-box!important;
+}
+#root #app main#main .yg-report-filter-grid>.yg-report-actions>button{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ min-height:48px!important;height:auto!important;
+ margin:0!important;padding:10px 8px!important;
+ box-sizing:border-box!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;
+ text-align:center!important;line-height:1.25!important;font-size:13px!important;
+}
+@media(max-width:380px){
+ #root #app main#main .yg-report-filter-grid>.yg-report-actions{gap:7px!important}
+ #root #app main#main .yg-report-filter-grid>.yg-report-actions>button{font-size:12px!important;padding:9px 5px!important}
+}
+</style>
 </head>
 <body>
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-active-src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
