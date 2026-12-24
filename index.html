@@ -4749,6 +4749,72 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  }
 }
 
+
+
+/* Visible fallback wallpaper from the selected Japanese night scene.
+   The MP4 currently fails browser demuxing, so this static frame keeps the
+   transparent theme usable while preserving the same visual background. */
+:root[data-theme="transparent"] body,
+:root[data-theme="transparent"] html{
+ background:transparent!important;
+}
+:root[data-theme="transparent"] body::before{
+ content:""!important;
+ display:block!important;
+ position:fixed!important;inset:0!important;z-index:0!important;
+ pointer-events:none!important;opacity:1!important;mix-blend-mode:normal!important;
+ background-image:
+  linear-gradient(115deg,rgba(3,13,28,.30),rgba(4,17,31,.18) 48%,rgba(2,12,25,.38)),
+  url("/assets/yoshida-transparent-wallpaper.jpg")!important;
+ background-size:cover,cover!important;
+ background-position:center center,center center!important;
+ background-repeat:no-repeat,no-repeat!important;
+ animation:ygTransparentWallpaperDrift 75s ease-in-out infinite alternate!important;
+}
+@keyframes ygTransparentWallpaperDrift{
+ from{background-position:48% 48%,48% 48%}
+ to{background-position:53% 54%,53% 54%}
+}
+:root[data-theme="transparent"] #ygTransparentBackground{
+ display:none!important;visibility:hidden!important;
+}
+:root[data-theme="transparent"] #root{
+ position:relative!important;z-index:1!important;background:transparent!important;
+}
+:root[data-theme="transparent"] #root #app,
+:root[data-theme="transparent"] #root #app main#main{
+ background:transparent!important;
+}
+/* Final surface pass: every common panel remains translucent, never opaque white. */
+:root[data-theme="transparent"] #root #app main#main>.card,
+:root[data-theme="transparent"] #root #app main#main .card,
+:root[data-theme="transparent"] #root #app main#main .sc,
+:root[data-theme="transparent"] #root #app main#main .stat,
+:root[data-theme="transparent"] #root #app main#main .tw,
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-row,
+:root[data-theme="transparent"] #root #app main#main [class*="-panel"],
+:root[data-theme="transparent"] #root #app main#main [class*="-card"],
+:root[data-theme="transparent"] #root #app main#main [class*="-summary"],
+:root[data-theme="transparent"] #root #app main#main [class*="-toolbar"],
+:root[data-theme="transparent"] #root #app main#main [class*="-actionbar"]{
+ background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.025)),rgba(7,24,42,.42)!important;
+ border-color:rgba(225,239,251,.25)!important;
+ color:#f3f7fc!important;
+ -webkit-backdrop-filter:blur(18px) saturate(150%)!important;
+ backdrop-filter:blur(18px) saturate(150%)!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+:root[data-theme="transparent"] #root #app main#main button,
+:root[data-theme="transparent"] #root #app main#main input,
+:root[data-theme="transparent"] #root #app main#main select,
+:root[data-theme="transparent"] #root #app main#main textarea{
+ background:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.045)),rgba(8,27,47,.28)!important;
+ color:#f4f8fc!important;
+ border-color:rgba(230,242,252,.30)!important;
+ -webkit-backdrop-filter:blur(14px) saturate(145%)!important;
+ backdrop-filter:blur(14px) saturate(145%)!important;
+}
+
 </style>
 </head>
 <body>
