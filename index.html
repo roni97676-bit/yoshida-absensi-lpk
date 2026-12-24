@@ -4241,6 +4241,14 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  #root #app main#main .yg-attendance-stat{min-height:88px!important;padding:10px 7px!important}
  #root #app main#main .yg-attendance-stat>b{font-size:24px!important}
 }
+
+/* Fix visibility of empty states: hidden must win over display:flex. */
+#root #app main#main .yg-attendance-empty-state[hidden]{
+ display:none!important;
+}
+#root #app main#main .yg-attendance-table tbody tr[hidden]{
+ display:none!important;
+}
 </style>
 </head>
 <body>
@@ -6351,7 +6359,7 @@ function abs(m){
  '</section>';
  const hasDraft=()=>pendingCount()>0;
  const allowContextChange=async()=>{if(!hasDraft())return true;return await confirmX('Ada '+pendingCount()+' perubahan yang belum disimpan. Lanjut tanpa menyimpan perubahan tersebut?')};
- const applyAttendanceFilters=()=>{
+ const applyAttendanceFilters=(resetScroll=false)=>{
   const query=String(A.q||'').trim().toLocaleLowerCase('id');
   let visible=0;
   m.querySelectorAll('[data-att-row]').forEach(row=>{
@@ -6360,8 +6368,10 @@ function abs(m){
    const show=searchMatch&&statusMatch;
    row.hidden=!show;if(show)visible++;
   });
+  const noStudents=$('#attNoStudents');
+  if(noStudents)noStudents.hidden=list.length>0;
   const noResults=$('#attNoResults');
-  if(noResults)noResults.hidden=visible>0||!list.length;
+  if(noResults)noResults.hidden=list.length===0||visible>0;
   const visibleLabel='Menampilkan '+visible+' dari '+list.length+' siswa';
   if($('#attVisibleCount'))$('#attVisibleCount').textContent=visibleLabel;
   if($('#attVisibleFoot'))$('#attVisibleFoot').textContent=visible+' siswa terlihat';
@@ -6371,6 +6381,7 @@ function abs(m){
   });
   const statusSelect=$('#attStatusFilter');
   if(statusSelect)statusSelect.value=A.filter==='__empty'?'__empty':A.filter;
+  if(resetScroll){const wrap=m.querySelector('.yg-attendance-table-wrap');if(wrap)wrap.scrollTop=0;}
  };
  const updateAttendanceSummary=()=>{
   const counts={H:cnt('H'),I:cnt('I'),S:cnt('S'),A:cnt('A'),L:cnt('L')},complete=filled,percent=list.length?Math.round(complete/list.length*100):0,pending=pendingCount();
@@ -6403,9 +6414,9 @@ function abs(m){
  $('#attPrevDate').onclick=()=>changeAttendanceDate(-1);
  $('#attNextDate').onclick=()=>changeAttendanceDate(1);
  $('#attToday').onclick=async()=>{if(date===today())return;if(!await allowContextChange()){render();return}A.d=today();D={};dirty=false;render()};
- $('#attSearch').oninput=e=>{A.q=e.target.value;applyAttendanceFilters()};
- $('#attStatusFilter').onchange=e=>{A.filter=e.target.value;applyAttendanceFilters()};
- m.querySelectorAll('[data-att-filter]').forEach(button=>button.onclick=()=>{A.filter=button.dataset.attFilter;applyAttendanceFilters()});
+ $('#attSearch').oninput=e=>{A.q=e.target.value;applyAttendanceFilters(true)};
+ $('#attStatusFilter').onchange=e=>{A.filter=e.target.value;applyAttendanceFilters(true)};
+ m.querySelectorAll('[data-att-filter]').forEach(button=>button.onclick=()=>{A.filter=button.dataset.attFilter;applyAttendanceFilters(true)});
  m.querySelectorAll('.st').forEach(select=>select.onchange=()=>{
   const n=select.dataset.n;D[n]={...val(n),status:select.value};dirty=true;
   const row=select.closest('[data-att-row]');if(row){row.dataset.status=select.value;row.className=select.value?'s'+select.value:''}
@@ -6447,7 +6458,7 @@ function abs(m){
    D={};dirty=false;toast('Absensi berhasil disimpan.');render();
   }catch(e){toast('Gagal menyimpan: '+(e.message||e.code||''));updateAttendanceSummary()}
  };
- applyAttendanceFilters();updateAttendanceSummary();
+ applyAttendanceFilters(true);updateAttendanceSummary();
 }
 function nilaiv3(m){
  const f=window._nf=window._nf||{date:today(),b:null,cid:'',cat:CATS[0],type:TYPES[0],title:'',note:'',sel:{},tip:false};f.sel=f.sel||{};
