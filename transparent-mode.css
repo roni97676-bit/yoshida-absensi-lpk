@@ -1572,28 +1572,37 @@
 
 
 
-/* Enam kartu informasi siswa — Liquid Glass netral tanpa warna aksen.
-   Tidak mengubah panel luar atau tiga kartu statistik. */
+
+/* Enam kartu informasi siswa — Liquid Glass berwarna, tanpa blur.
+   Teks dipusatkan horizontal dan vertikal. Hanya enam kartu ini yang ditargetkan. */
 :root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div{
- background:rgba(255,255,255,.085)!important;
- background-color:rgba(255,255,255,.085)!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ text-align:center!important;
+ gap:5px!important;
+ background:rgba(25,63,99,.62)!important;
+ background-color:rgba(25,63,99,.62)!important;
  background-image:none!important;
- border:1px solid rgba(235,244,255,.28)!important;
- border-left:1px solid rgba(235,244,255,.28)!important;
- color:#f3f7fc!important;
+ border:1px solid rgba(229,241,255,.34)!important;
+ border-left:1px solid rgba(229,241,255,.34)!important;
+ color:#f4f8ff!important;
  box-shadow:none!important;
  filter:none!important;
  -webkit-filter:none!important;
- -webkit-backdrop-filter:blur(13px) saturate(125%)!important;
- backdrop-filter:blur(13px) saturate(125%)!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
 }
 :root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div :is(.mu,b){
- color:#f3f7fc!important;
- -webkit-text-fill-color:#f3f7fc!important;
+ width:100%!important;
+ text-align:center!important;
+ color:#f4f8ff!important;
+ -webkit-text-fill-color:#f4f8ff!important;
  opacity:1!important;
  text-shadow:none!important;
 }
 :root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div .mu{
- color:rgba(239,246,255,.82)!important;
- -webkit-text-fill-color:rgba(239,246,255,.82)!important;
+ color:rgba(239,246,255,.84)!important;
+ -webkit-text-fill-color:rgba(239,246,255,.84)!important;
 }
