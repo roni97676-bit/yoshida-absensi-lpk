@@ -4465,7 +4465,7 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 }
 </style>
 
-<style id="yg-draggable-page-scroll-tools-v1">
+<style id="yg-draggable-page-scroll-tools">
 /* Floating page scroll controls can be repositioned vertically by touch or mouse. */
 body #ygPageScrollTools.yg-page-scroll-tools{
  position:fixed!important;right:12px;top:50%;bottom:auto!important;left:auto;
@@ -4477,8 +4477,8 @@ body #ygPageScrollTools.yg-page-scroll-tools button{touch-action:none!important}
 @media(max-width:760px){
  body #ygPageScrollTools.yg-page-scroll-tools{right:8px;top:50%;bottom:auto!important}
 }
-</style>
-<style id="yg-draggable-page-scroll-tools-v2">
+
+/* Prevent touch gestures on the floating control from scrolling the page. */
 #ygPageScrollTools.yg-page-scroll-tools,
 #ygPageScrollTools.yg-page-scroll-tools *,
 #ygPageScrollTools.yg-page-scroll-tools button{
@@ -4765,19 +4765,6 @@ function ensureYgPageScrollTools(){
  host.addEventListener('pointermove',e=>move(e.pointerId,e.clientX,e.clientY,e));
  host.addEventListener('pointerup',e=>finish(e.pointerId));
  host.addEventListener('pointercancel',e=>finish(e.pointerId));
- /* iOS Safari fallback: actively cancel native page panning while dragging. */
- host.addEventListener('touchstart',e=>{
-  if(e.touches.length!==1)return;
-  const t=e.touches[0];begin('touch',t.clientX,t.clientY);
-  e.preventDefault();e.stopPropagation();
- },{passive:false});
- document.addEventListener('touchmove',e=>{
-  if(!drag||drag.id!=='touch'||e.touches.length!==1)return;
-  const t=e.touches[0];move('touch',t.clientX,t.clientY,e);
- },{passive:false});
- const endTouch=()=>finish('touch');
- document.addEventListener('touchend',endTouch,{passive:true});
- document.addEventListener('touchcancel',endTouch,{passive:true});
  host.addEventListener('click',e=>{
   if(host.dataset.dragged==='true'){e.preventDefault();e.stopPropagation();host.dataset.dragged='false'}
  },true);
