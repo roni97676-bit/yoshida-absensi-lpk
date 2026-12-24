@@ -1529,3 +1529,43 @@
   backdrop-filter:none!important;
   outline:none!important;
 }
+
+
+/* Garis sisi kiri profil: samakan ketebalan dan warna dengan border sisi lain.
+   Isi kartu, warna pastel, strip bawah statistik, dan panel luar tidak diubah. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div{
+ border-left:1px solid rgba(220,237,255,.24)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(1){
+ border-left-color:#b9d0ef!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(2){
+ border-left-color:#b8dfe5!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(3){
+ border-left-color:#b9dfc9!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(4){
+ border-left-color:#eed7ad!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(5){
+ border-left-color:#d3c9f1!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(6){
+ border-left-color:#efc9c4!important;
+}
+
+/* Tiga kartu statistik: border kiri satu piksel, sama dengan border kartu. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile + .card .stat{
+ border-left-width:1px!important;
+ border-left-style:solid!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile + .card .stat:nth-child(1){
+ border-left-color:#a7d9bd!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile + .card .stat:nth-child(2){
+ border-left-color:#b4cdeb!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile + .card .stat:nth-child(3){
+ border-left-color:#cfc1eb!important;
+}
