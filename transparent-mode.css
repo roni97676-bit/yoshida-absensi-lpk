@@ -66,7 +66,9 @@
  box-shadow:0 9px 28px rgba(0,0,0,.20)!important;
 }
 /* Semua tombol memakai lapisan kaca; tombol utama tetap lebih mudah dikenali. */
-:root[data-theme="transparent"] #root #app button:not(.yg-theme-toggle){
+:root[data-theme="transparent"] #root #app button.b,
+:root[data-theme="transparent"] #root #app button.g,
+:root[data-theme="transparent"] #root #app button:not([class]){
  color:#f2f7fc!important;background:rgba(216,233,250,.10)!important;
  border:1px solid rgba(214,232,250,.32)!important;
  -webkit-backdrop-filter:blur(12px) saturate(140%)!important;
@@ -80,7 +82,9 @@
  border-color:rgba(202,228,255,.42)!important;
 }
 :root[data-theme="transparent"] #root #app button:disabled{opacity:.48!important}
-:root[data-theme="transparent"] #root #app button:not(:disabled):hover{
+:root[data-theme="transparent"] #root #app button.b:not(:disabled):hover,
+:root[data-theme="transparent"] #root #app button.g:not(:disabled):hover,
+:root[data-theme="transparent"] #root #app button:not([class]):not(:disabled):hover{
  filter:brightness(1.12);transform:translateY(-1px);
 }
 /* Input dan pilihan tetap jelas, tetapi latar belakang tidak menutup video. */
@@ -159,7 +163,9 @@
  box-shadow:0 5px 16px rgba(0,0,0,.18)!important;
  -webkit-backdrop-filter:blur(15px)!important;backdrop-filter:blur(15px)!important;
 }
-:root[data-theme="transparent"] #root #app .yg-theme-option{
+:root[data-theme="transparent"] #root #app .yg-theme-sun,
+:root[data-theme="transparent"] #root #app .yg-theme-moon,
+:root[data-theme="transparent"] #root #app .yg-theme-transparent{
  position:relative!important;z-index:2!important;display:grid!important;place-items:center!important;
  width:100%!important;height:40px!important;color:#eef5fd!important;
  font-size:19px!important;line-height:1!important;pointer-events:none!important;
@@ -174,12 +180,14 @@
 :root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="light"] .yg-theme-knob{left:5px!important}
 :root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="dark"] .yg-theme-knob{left:calc(5px + (100% - 10px)/3)!important}
 :root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="transparent"] .yg-theme-knob{left:calc(5px + 2*(100% - 10px)/3)!important}
-:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="light"] .yg-theme-light,
-:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="dark"] .yg-theme-dark,
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="light"] .yg-theme-sun,
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="dark"] .yg-theme-moon,
 :root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="transparent"] .yg-theme-transparent{color:#18344e!important}
 @media(max-width:760px){
  :root[data-theme="transparent"] #root #app .yg-theme-toggle{flex-basis:132px!important;width:132px!important;min-width:132px!important;max-width:132px!important;height:48px!important;min-height:48px!important}
- :root[data-theme="transparent"] #root #app .yg-theme-option{height:36px!important}
+ :root[data-theme="transparent"] #root #app .yg-theme-sun,
+ :root[data-theme="transparent"] #root #app .yg-theme-moon,
+ :root[data-theme="transparent"] #root #app .yg-theme-transparent{height:36px!important}
  :root[data-theme="transparent"] #root #app .yg-theme-knob{height:36px!important}
 }
 @media(prefers-reduced-motion:reduce){
@@ -192,3 +200,16 @@
  :root[data-theme="transparent"] #root #app .sc,
  :root[data-theme="transparent"] #root #app .usr{background:rgba(9,27,46,.88)!important}
 }
+
+/* The new third icon is hidden in the two legacy modes, preserving their original layout. */
+:root:not([data-theme="transparent"]) #root #app .yg-theme-transparent{display:none!important}
+:root[data-theme="transparent"] #root #app .yg-theme-sun,
+:root[data-theme="transparent"] #root #app .yg-theme-moon,
+:root[data-theme="transparent"] #root #app .yg-theme-transparent{
+ position:relative!important;z-index:2!important;display:grid!important;place-items:center!important;
+ width:100%!important;height:40px!important;color:#eef5fd!important;
+ font-size:19px!important;line-height:1!important;pointer-events:none!important;
+}
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="light"] .yg-theme-sun,
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="dark"] .yg-theme-moon,
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="transparent"] .yg-theme-transparent{color:#18344e!important}
