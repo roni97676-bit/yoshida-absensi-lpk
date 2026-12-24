@@ -4020,6 +4020,88 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  .yg-attendance-roster-foot{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.yg-attendance-stat,.yg-attendance-progress span{transition:none!important}.yg-attendance-stat:hover{transform:none}}
+
+/* Tahap 20 — alignment and color-coded attendance states */
+#root #app main#main .yg-attendance-table thead th:nth-child(2),
+#root #app main#main .yg-attendance-table tbody td:nth-child(2){
+ text-align:left!important;
+}
+#root #app main#main .yg-attendance-table tbody td:nth-child(2){
+ padding-left:20px;
+}
+.yg-attendance-student-name{
+ display:block;
+ width:100%;
+ text-align:left!important;
+ font-size:13px;
+ line-height:1.35;
+ font-weight:800;
+ letter-spacing:.005em;
+ color:var(--tx);
+}
+.yg-attendance-student-meta{
+ display:table;
+ margin-top:5px;
+ padding:2px 8px;
+ border-radius:6px;
+ background:color-mix(in srgb,var(--pr2) 78%,var(--card));
+ color:var(--pr);
+ font-size:10px;
+ font-weight:750;
+ letter-spacing:.025em;
+}
+.yg-attendance-table tbody tr[data-status=""] td{
+ background:#fffaf0;
+}
+:root[data-theme="dark"] .yg-attendance-table tbody tr[data-status=""] td{
+ background:#302b20;
+}
+.yg-attendance-table tbody tr[data-status=""] td:first-child{
+ border-left:4px solid #d99a28;
+}
+.yg-attendance-table tbody tr.sH td{
+ background:#eef9f2!important;
+}
+.yg-attendance-table tbody tr.sI td{
+ background:#eef5ff!important;
+}
+.yg-attendance-table tbody tr.sS td{
+ background:#fff6e8!important;
+}
+.yg-attendance-table tbody tr.sA td{
+ background:#fff0f0!important;
+}
+.yg-attendance-table tbody tr.sL td{
+ background:#f1f3f6!important;
+}
+.yg-attendance-table tbody tr.sH td:first-child{border-left:4px solid #16a34a}
+.yg-attendance-table tbody tr.sI td:first-child{border-left:4px solid #2563eb}
+.yg-attendance-table tbody tr.sS td:first-child{border-left:4px solid #d97706}
+.yg-attendance-table tbody tr.sA td:first-child{border-left:4px solid #dc2626}
+.yg-attendance-table tbody tr.sL td:first-child{border-left:4px solid #6b7280}
+.yg-attendance-table tbody tr.sH .st{background:#dcfce7;border-color:#86d6a5;color:#166534}
+.yg-attendance-table tbody tr.sI .st{background:#dbeafe;border-color:#93baf4;color:#1d4ed8}
+.yg-attendance-table tbody tr.sS .st{background:#ffedd5;border-color:#f0bd74;color:#9a520b}
+.yg-attendance-table tbody tr.sA .st{background:#fee2e2;border-color:#f0a5a5;color:#b42323}
+.yg-attendance-table tbody tr.sL .st{background:#e5e7eb;border-color:#c5cad2;color:#4b5563}
+.yg-attendance-table tbody tr:hover td{
+ filter:saturate(1.08);
+}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sH td{background:#173729!important;color:#e2f8e9}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sI td{background:#1b3152!important;color:#e4efff}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sS td{background:#49351d!important;color:#fff0d7}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sA td{background:#482626!important;color:#ffe6e6}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sL td{background:#303746!important;color:#edf0f5}
+:root[data-theme="dark"] .yg-attendance-table tbody tr[data-status=""] td{background:#302b20!important}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sH .st{background:#1f5138;border-color:#327b56;color:#d9fbe5}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sI .st{background:#203c66;border-color:#3767a8;color:#e3efff}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sS .st{background:#60431e;border-color:#966523;color:#fff0d7}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sA .st{background:#602f30;border-color:#9b4a4d;color:#ffe5e5}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sL .st{background:#424958;border-color:#667084;color:#f1f3f6}
+@media(max-width:600px){
+ #root #app main#main .yg-attendance-table tbody td:nth-child(2){padding-left:14px}
+ .yg-attendance-student-name{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -6121,7 +6203,7 @@ function abs(m){
   '</section>'+
   '<section class="yg-attendance-roster card">'+
    '<div class="yg-attendance-roster-head"><div><b>Daftar siswa</b><span id="attVisibleCount">Menampilkan '+list.length+' dari '+list.length+' siswa</span></div><div class="yg-attendance-roster-tools"><label class="yg-attendance-search"><span>⌕</span><input id="attSearch" type="search" value="'+esc(A.q)+'" placeholder="Cari nama atau NIS..." autocomplete="off"></label><select id="attStatusFilter" aria-label="Filter status"><option value="">Semua status</option>'+ST.map(k=>'<option value="'+k+'" '+(A.filter===k?'selected':'')+'>'+SN[k]+'</option>').join('')+'<option value="__empty" '+(A.filter==='__empty'?'selected':'')+'>Belum diisi</option></select></div></div>'+
-   '<div class="yg-attendance-table-wrap"><table class="yg-attendance-table"><thead><tr><th class="yg-att-col-no">NO</th><th>SISWA</th><th class="yg-att-col-status">STATUS KEHADIRAN</th><th>CATATAN</th></tr></thead><tbody>'+tableRows+'</tbody></table>'+
+   '<div class="yg-attendance-table-wrap"><table class="yg-attendance-table"><thead><tr><th class="yg-att-col-no">NO</th><th>NAMA SISWA</th><th class="yg-att-col-status">STATUS KEHADIRAN</th><th>CATATAN</th></tr></thead><tbody>'+tableRows+'</tbody></table>'+
    '<div id="attNoStudents" class="yg-attendance-empty-state" '+(list.length?'hidden':'')+'><span>◎</span><b>Belum ada siswa di kelas ini</b><small>Periksa pilihan Batch dan kelas.</small></div>'+
    '<div id="attNoResults" class="yg-attendance-empty-state" hidden><span>⌕</span><b>Siswa tidak ditemukan</b><small>Coba ubah kata pencarian atau filter status.</small></div></div>'+
    '<div class="yg-attendance-roster-foot"><span>Tip: pilih status terlebih dahulu, lalu tambahkan catatan bila diperlukan.</span><span id="attVisibleFoot">'+list.length+' siswa</span></div>'+
