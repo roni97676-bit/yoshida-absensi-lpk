@@ -4478,6 +4478,18 @@ body #ygPageScrollTools.yg-page-scroll-tools button{touch-action:none!important}
  body #ygPageScrollTools.yg-page-scroll-tools{right:8px;top:50%;bottom:auto!important}
 }
 </style>
+<style id="yg-draggable-page-scroll-tools-v2">
+#ygPageScrollTools.yg-page-scroll-tools,
+#ygPageScrollTools.yg-page-scroll-tools *,
+#ygPageScrollTools.yg-page-scroll-tools button{
+ touch-action:none!important;
+ overscroll-behavior:contain!important;
+ -webkit-user-select:none!important;user-select:none!important;
+ -webkit-touch-callout:none!important;
+}
+#ygPageScrollTools.yg-page-scroll-tools{cursor:grab}
+#ygPageScrollTools.yg-page-scroll-tools.is-dragging{cursor:grabbing!important}
+</style>
 </head>
 <body>
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-active-src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
@@ -4642,36 +4654,52 @@ function ensureYgPageScrollTools(){
   window.scrollTo({top:Math.max(0,scroller.scrollHeight-window.innerHeight),behavior:'smooth'});
  });
  document.body.appendChild(host);
- let drag=null, moved=false;
+ let drag=null,moved=false;
  const clamp=(v,min,max)=>Math.min(Math.max(v,min),Math.max(min,max));
- host.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='mouse'&&e.button!==0)return;
+ const begin=(id,x,y)=>{
   const r=host.getBoundingClientRect();
-  drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:r.left,top:r.top};
-  moved=false;
-  host.classList.add('is-dragging');
-  try{host.setPointerCapture(e.pointerId)}catch(_){}
- });
- host.addEventListener('pointermove',e=>{
-  if(!drag||e.pointerId!==drag.id)return;
-  const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
-  if(!moved&&Math.hypot(dx,dy)<5)return;
+  drag={id,startX:x,startY:y,left:r.left,top:r.top};
+  moved=false;host.classList.add('is-dragging');
+ };
+ const move=(id,x,y,e)=>{
+  if(!drag||id!==drag.id)return;
+  const dx=x-drag.startX,dy=y-drag.startY;
+  if(!moved&&Math.hypot(dx,dy)<4)return;
   moved=true;
   const r=host.getBoundingClientRect();
-  const left=clamp(drag.left+dx,6,window.innerWidth-r.width-6);
-  const top=clamp(drag.top+dy,6,window.innerHeight-r.height-6);
-  host.style.left=left+'px';host.style.top=top+'px';
+  host.style.left=clamp(drag.left+dx,6,window.innerWidth-r.width-6)+'px';
+  host.style.top=clamp(drag.top+dy,6,window.innerHeight-r.height-6)+'px';
   host.style.right='auto';host.style.bottom='auto';
-  e.preventDefault();
- });
- const finishDrag=e=>{
-  if(!drag||e.pointerId!==drag.id)return;
+  if(e){e.preventDefault();e.stopPropagation()}
+ };
+ const finish=id=>{
+  if(!drag||id!==drag.id)return;
   host.classList.remove('is-dragging');
   if(moved)host.dataset.dragged='true';
   drag=null;
  };
- host.addEventListener('pointerup',finishDrag);
- host.addEventListener('pointercancel',finishDrag);
+ host.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();e.stopPropagation();
+  begin(e.pointerId,e.clientX,e.clientY);
+  try{host.setPointerCapture(e.pointerId)}catch(_){}
+ });
+ host.addEventListener('pointermove',e=>move(e.pointerId,e.clientX,e.clientY,e));
+ host.addEventListener('pointerup',e=>finish(e.pointerId));
+ host.addEventListener('pointercancel',e=>finish(e.pointerId));
+ /* iOS Safari fallback: actively cancel native page panning while dragging. */
+ host.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1)return;
+  const t=e.touches[0];begin('touch',t.clientX,t.clientY);
+  e.preventDefault();e.stopPropagation();
+ },{passive:false});
+ document.addEventListener('touchmove',e=>{
+  if(!drag||drag.id!=='touch'||e.touches.length!==1)return;
+  const t=e.touches[0];move('touch',t.clientX,t.clientY,e);
+ },{passive:false});
+ const endTouch=()=>finish('touch');
+ document.addEventListener('touchend',endTouch,{passive:true});
+ document.addEventListener('touchcancel',endTouch,{passive:true});
  host.addEventListener('click',e=>{
   if(host.dataset.dragged==='true'){e.preventDefault();e.stopPropagation();host.dataset.dragged='false'}
  },true);
