@@ -320,3 +320,116 @@
   grid-template-columns:minmax(0,1fr)!important;
  }
 }
+
+
+/* Screenshot follow-up — visible Liquid Glass for grouped navigation and filters. */
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav{
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-row{
+ background:rgba(6,23,41,.62)!important;
+ color:#f4f8ff!important;
+ border:1px solid rgba(218,235,252,.28)!important;
+ border-radius:16px!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.20)!important;
+ -webkit-backdrop-filter:blur(19px) saturate(145%)!important;
+ backdrop-filter:blur(19px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-label{
+ color:#f1f7ff!important;
+ border-color:rgba(218,235,252,.25)!important;
+}
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item,
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav a.yg-desktop-nav-item{
+ background:rgba(227,240,255,.085)!important;
+ color:#eff6ff!important;
+ border:1px solid rgba(214,232,250,.22)!important;
+ border-radius:11px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item>b,
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav a.yg-desktop-nav-item>b{
+ color:#eff6ff!important;
+ opacity:1!important;
+}
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item>span{
+ color:#d9ecff!important;
+}
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item:hover,
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav a.yg-desktop-nav-item:hover{
+ background:rgba(194,222,250,.17)!important;
+ border-color:rgba(210,234,255,.44)!important;
+ color:#fff!important;
+}
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item.on,
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav a.yg-desktop-nav-item.on{
+ background:rgba(89,148,207,.31)!important;
+ border-color:rgba(190,221,250,.47)!important;
+ color:#fff!important;
+ box-shadow:inset 0 0 0 1px rgba(232,244,255,.06)!important;
+}
+/* Filter dropdowns must use a dark translucent surface, including the period picker. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-filter-card,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-filter-row{
+ color:#f2f7fc!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-filter-row .fld>span{
+ color:#e3edf8!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-filter-row select,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-period-control select,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #db,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #dc,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #dpMode{
+ appearance:none!important;
+ -webkit-appearance:none!important;
+ background-color:rgba(5,19,34,.78)!important;
+ color:#f4f8ff!important;
+ border:1px solid rgba(217,234,251,.36)!important;
+ border-radius:10px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 5px 14px rgba(0,0,0,.12)!important;
+ -webkit-backdrop-filter:blur(14px) saturate(140%)!important;
+ backdrop-filter:blur(14px) saturate(140%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-filter-row select option{
+ background:#10263d!important;
+ color:#f4f8ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-filter-row select:focus,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-filter-row input:focus{
+ outline:2px solid rgba(160,205,248,.62)!important;
+ outline-offset:1px!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-calendar-toggle,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-filter-reset{
+ background:rgba(222,239,255,.11)!important;
+ color:#f0f7ff!important;
+ border:1px solid rgba(214,233,252,.30)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-calendar-toggle b{
+ background:rgba(104,159,211,.88)!important;color:#fff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-filter-chip{
+ background:rgba(212,233,252,.15)!important;
+ color:#f2f7fc!important;
+ border:1px solid rgba(220,237,254,.26)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-filter-active>b{
+ color:#e7f1fc!important;
+}
+/* Keep the dashboard's quick links glass-like rather than default white cards. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-t10-shortcut{
+ background:rgba(8,26,45,.62)!important;
+ color:#f2f7fc!important;
+ border:1px solid rgba(217,234,251,.25)!important;
+ -webkit-backdrop-filter:blur(17px) saturate(145%)!important;
+ backdrop-filter:blur(17px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-t10-shortcut b,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-t10-shortcut small{
+ color:#eff6ff!important;opacity:1!important;
+}
