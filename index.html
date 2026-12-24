@@ -4465,6 +4465,19 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 }
 </style>
 
+<style id="yg-draggable-page-scroll-tools-v1">
+/* Floating page scroll controls can be repositioned vertically by touch or mouse. */
+body #ygPageScrollTools.yg-page-scroll-tools{
+ position:fixed!important;right:12px;top:50%;bottom:auto!important;left:auto;
+ z-index:1400!important;touch-action:none!important;cursor:grab;
+ user-select:none;-webkit-user-select:none;
+}
+body #ygPageScrollTools.yg-page-scroll-tools.is-dragging{cursor:grabbing;transition:none!important}
+body #ygPageScrollTools.yg-page-scroll-tools button{touch-action:none!important}
+@media(max-width:760px){
+ body #ygPageScrollTools.yg-page-scroll-tools{right:8px;top:50%;bottom:auto!important}
+}
+</style>
 </head>
 <body>
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-active-src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
@@ -4629,6 +4642,45 @@ function ensureYgPageScrollTools(){
   window.scrollTo({top:Math.max(0,scroller.scrollHeight-window.innerHeight),behavior:'smooth'});
  });
  document.body.appendChild(host);
+ let drag=null, moved=false;
+ const clamp=(v,min,max)=>Math.min(Math.max(v,min),Math.max(min,max));
+ host.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  const r=host.getBoundingClientRect();
+  drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:r.left,top:r.top};
+  moved=false;
+  host.classList.add('is-dragging');
+  try{host.setPointerCapture(e.pointerId)}catch(_){}
+ });
+ host.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+  if(!moved&&Math.hypot(dx,dy)<5)return;
+  moved=true;
+  const r=host.getBoundingClientRect();
+  const left=clamp(drag.left+dx,6,window.innerWidth-r.width-6);
+  const top=clamp(drag.top+dy,6,window.innerHeight-r.height-6);
+  host.style.left=left+'px';host.style.top=top+'px';
+  host.style.right='auto';host.style.bottom='auto';
+  e.preventDefault();
+ });
+ const finishDrag=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  host.classList.remove('is-dragging');
+  if(moved)host.dataset.dragged='true';
+  drag=null;
+ };
+ host.addEventListener('pointerup',finishDrag);
+ host.addEventListener('pointercancel',finishDrag);
+ host.addEventListener('click',e=>{
+  if(host.dataset.dragged==='true'){e.preventDefault();e.stopPropagation();host.dataset.dragged='false'}
+ },true);
+ window.addEventListener('resize',()=>{
+  if(!host.style.left||!host.style.top)return;
+  const r=host.getBoundingClientRect();
+  host.style.left=clamp(r.left,6,window.innerWidth-r.width-6)+'px';
+  host.style.top=clamp(r.top,6,window.innerHeight-r.height-6)+'px';
+ });
 }
 function toast(t,duration=2800){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",duration)}
 function dlg(title,inner,ok,wide){return new Promise(res=>{const o=document.createElement('div');o.className='ov'+(wide?' wide':'');o.innerHTML='<div class="md"><h3>'+title+'</h3><div>'+inner+'</div><div class="row" style="justify-content:flex-end;margin:16px 0 0"><button class="g" id="dn">Batal</button><button class="b" id="dy">'+ok+'</button></div></div>';document.body.appendChild(o);const i=o.querySelector('input'),c=v=>{o.remove();document.dispatchEvent(new Event('yg:dialog-close'));res(v)};o.querySelector('#dn').onclick=()=>c(null);o.querySelector('#dy').onclick=()=>{const form=o.querySelector('[data-dlg-collect]');if(form){const values={};form.querySelectorAll('select').forEach(x=>values[x.id]=x.value);form.querySelectorAll('input[type=checkbox]').forEach(x=>{if(!values[x.className])values[x.className]=[];if(x.checked)values[x.className].push(x.value)});c(values)}else c(i?i.value:true)};if(i){i.focus();i.select();i.onkeydown=e=>{if(e.key==='Enter')c(i.value)}}})}
