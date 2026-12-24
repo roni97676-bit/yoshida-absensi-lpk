@@ -6081,7 +6081,7 @@ function ygCalPanelHTML(){
  const gridEndKey=ygCalDate(gridEnd),eventDays=new Set();
  for(const event of c.events){
   const fromKey=String(event.date||'').slice(0,10),toKey=String(ygCalEventEnd(event)||fromKey).slice(0,10);
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(fromKey)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(toKey)||toKey<gridStartKey||fromKey>gridEndKey)continue;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fromKey)||!/^\d{4}-\d{2}-\d{2}$/.test(toKey)||toKey<gridStartKey||fromKey>gridEndKey)continue;
   const from=ygCalParse(fromKey>gridStartKey?fromKey:gridStartKey),to=ygCalParse(toKey<gridEndKey?toKey:gridEndKey);
   for(let day=new Date(from);day<=to;day.setDate(day.getDate()+1))eventDays.add(ygCalDate(day));
  }
