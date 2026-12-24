@@ -1731,3 +1731,44 @@
  -webkit-filter:none!important;
  text-shadow:none!important;
 }
+
+
+/* Final targeted cleanup — no shadow, no backdrop blur/halo on student profile.
+   Keep translucent fills, borders and six colored side accents. */
+:root[data-theme="transparent"] #root #app main#main:has(#ygUnifiedStudentProfile),
+:root[data-theme="transparent"] #root #app main#main :has(#ygUnifiedStudentProfile),
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile *,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card *,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid *,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid *{
+ box-shadow:none!important;
+ filter:none!important;
+ -webkit-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ text-shadow:none!important;
+ outline:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main:has(#ygUnifiedStudentProfile)::before,
+:root[data-theme="transparent"] #root #app main#main:has(#ygUnifiedStudentProfile)::after,
+:root[data-theme="transparent"] #root #app main#main :has(#ygUnifiedStudentProfile)::before,
+:root[data-theme="transparent"] #root #app main#main :has(#ygUnifiedStudentProfile)::after,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile *::before,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile *::after,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card *::before,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card *::after,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid *::before,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid *::after,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid *::before,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid *::after{
+ box-shadow:none!important;
+ filter:none!important;
+ -webkit-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ text-shadow:none!important;
+}
