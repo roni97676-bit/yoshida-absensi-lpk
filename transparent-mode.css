@@ -1462,3 +1462,267 @@
 :root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-grid{
  contain:layout paint!important;
 }
+
+
+/* Fix profil siswa — Liquid Glass khusus tabel riwayat absensi dan akademik.
+   Menimpa warna solid dari stylesheet profil tanpa mengubah mode terang/gelap,
+   isi data, badge status, atau tabel pada modul lain. */
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll{
+ background:rgba(7,23,40,.24)!important;
+ background-color:rgba(7,23,40,.24)!important;
+ background-image:none!important;
+ border:1px solid rgba(218,235,252,.24)!important;
+ border-radius:11px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045)!important;
+ -webkit-backdrop-filter:blur(8px) saturate(132%)!important;
+ backdrop-filter:blur(8px) saturate(132%)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll table{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border:0!important;
+ box-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll th{
+ background:rgba(20,49,76,.78)!important;
+ background-color:rgba(20,49,76,.78)!important;
+ background-image:none!important;
+ color:#f2f7ff!important;
+ border-color:rgba(219,234,250,.23)!important;
+ box-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll td{
+ background:rgba(7,23,40,.27)!important;
+ background-color:rgba(7,23,40,.27)!important;
+ background-image:none!important;
+ color:#edf5fd!important;
+ border-color:rgba(218,233,248,.17)!important;
+ box-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll tr:nth-child(even) td{
+ background:rgba(13,35,57,.36)!important;
+ background-color:rgba(13,35,57,.36)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll tr:nth-child(odd) td{
+ background:rgba(7,23,40,.24)!important;
+ background-color:rgba(7,23,40,.24)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll tr:hover td{
+ background:rgba(104,157,211,.25)!important;
+ background-color:rgba(104,157,211,.25)!important;
+ color:#fff!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll tr:last-child td{
+ border-bottom-color:rgba(218,233,248,.12)!important;
+}
+
+
+
+/* Profil siswa — pertahankan desain asli kartu pastel; hilangkan hanya bayangan tepi.
+   Background panel luar tetap mengikuti aturan Liquid Glass global. */
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div{
+  box-shadow:none!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  outline:none!important;
+}
+
+
+/* Garis sisi kiri profil: samakan ketebalan dan warna dengan border sisi lain.
+   Isi kartu, warna pastel, strip bawah statistik, dan panel luar tidak diubah. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div{
+ border-left:1px solid rgba(220,237,255,.24)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(1){
+ border-left-color:#b9d0ef!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(2){
+ border-left-color:#b8dfe5!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(3){
+ border-left-color:#b9dfc9!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(4){
+ border-left-color:#eed7ad!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(5){
+ border-left-color:#d3c9f1!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div:nth-child(6){
+ border-left-color:#efc9c4!important;
+}
+
+/* Tiga kartu statistik: border kiri satu piksel, sama dengan border kartu. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile + .card .stat{
+ border-left-width:1px!important;
+ border-left-style:solid!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile + .card .stat:nth-child(1){
+ border-left-color:#a7d9bd!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile + .card .stat:nth-child(2){
+ border-left-color:#b4cdeb!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile + .card .stat:nth-child(3){
+ border-left-color:#cfc1eb!important;
+}
+
+
+
+
+
+/* Wadah profil juga memiliki class .card. Lepas blur global 17px
+   agar foto/background di belakang area profil tidak tampak kabur. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile{
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ filter:none!important;
+ -webkit-filter:none!important;
+}
+/* Enam kartu informasi siswa — Liquid Glass berwarna, tanpa blur.
+   Teks dipusatkan horizontal dan vertikal. Hanya enam kartu ini yang ditargetkan. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ text-align:center!important;
+ gap:5px!important;
+ background:rgba(25,63,99,.62)!important;
+ background-color:rgba(25,63,99,.62)!important;
+ background-image:none!important;
+ border:1px solid rgba(229,241,255,.34)!important;
+ border-left:1px solid rgba(229,241,255,.34)!important;
+ color:#f4f8ff!important;
+ box-shadow:none!important;
+ filter:none!important;
+ -webkit-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div :is(.mu,b){
+ width:100%!important;
+ text-align:center!important;
+ color:#f4f8ff!important;
+ -webkit-text-fill-color:#f4f8ff!important;
+ opacity:1!important;
+ text-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div .mu{
+ color:rgba(239,246,255,.84)!important;
+ -webkit-text-fill-color:rgba(239,246,255,.84)!important;
+}
+
+
+/* Liquid Glass menyeluruh — panel Catatan dan Rekomendasi saja.
+   Tanpa backdrop blur; warna transparan gelap agar latar Sakura tetap terlihat. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid > .yg-profile-history-panel:nth-child(2){
+ background:rgba(8,27,46,.58)!important;
+ background-color:rgba(8,27,46,.58)!important;
+ background-image:none!important;
+ border:1px solid rgba(220,236,252,.27)!important;
+ border-top:1px solid rgba(220,236,252,.27)!important;
+ border-radius:16px!important;
+ box-shadow:none!important;
+ filter:none!important;
+ -webkit-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ color:#f3f7fc!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid > .yg-profile-history-panel:nth-child(2) > summary{
+ background:rgba(43,78,111,.62)!important;
+ background-color:rgba(43,78,111,.62)!important;
+ background-image:none!important;
+ border:1px solid rgba(225,238,251,.30)!important;
+ border-left:1px solid rgba(225,238,251,.30)!important;
+ border-radius:11px!important;
+ color:#f5f8fc!important;
+ box-shadow:none!important;
+ text-shadow:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid > .yg-profile-history-panel:nth-child(2) .yg-profile-content-scroll{
+ background:rgba(7,23,40,.46)!important;
+ background-color:rgba(7,23,40,.46)!important;
+ background-image:none!important;
+ border:1px solid rgba(220,236,252,.24)!important;
+ border-radius:12px!important;
+ color:#f2f6fc!important;
+ box-shadow:none!important;
+ filter:none!important;
+ -webkit-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ scrollbar-color:rgba(188,211,235,.45) rgba(8,25,43,.24)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid > .yg-profile-history-panel:nth-child(2) .yg-profile-notes-heading{
+ background:rgba(39,75,108,.56)!important;
+ background-color:rgba(39,75,108,.56)!important;
+ background-image:none!important;
+ border:1px solid rgba(220,236,252,.24)!important;
+ border-left:1px solid rgba(220,236,252,.24)!important;
+ border-radius:10px!important;
+ color:#f5f8fc!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid > .yg-profile-history-panel:nth-child(2) .yg-profile-note-item{
+ background:rgba(36,69,101,.43)!important;
+ background-color:rgba(36,69,101,.43)!important;
+ background-image:none!important;
+ border:1px solid rgba(220,236,252,.23)!important;
+ border-left:1px solid rgba(220,236,252,.23)!important;
+ border-radius:11px!important;
+ color:#f3f7fc!important;
+ box-shadow:none!important;
+ filter:none!important;
+ -webkit-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid > .yg-profile-history-panel:nth-child(2) .yg-profile-content-scroll > b{
+ background:rgba(43,78,111,.57)!important;
+ background-color:rgba(43,78,111,.57)!important;
+ background-image:none!important;
+ border:1px solid rgba(220,236,252,.24)!important;
+ border-left:1px solid rgba(220,236,252,.24)!important;
+ border-radius:10px!important;
+ color:#f5f8fc!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid > .yg-profile-history-panel:nth-child(2) .yg-profile-content-scroll :is(b,span,li,p){
+ color:#f1f6fc!important;
+ -webkit-text-fill-color:#f1f6fc!important;
+ text-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid > .yg-profile-history-panel:nth-child(2) .yg-profile-content-scroll .mu{
+ color:rgba(217,231,246,.82)!important;
+ -webkit-text-fill-color:rgba(217,231,246,.82)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid > .yg-profile-history-panel:nth-child(2) :is(.yg-profile-note-add,.yg-profile-note-edit){
+ background:rgba(65,108,151,.48)!important;
+ background-color:rgba(65,108,151,.48)!important;
+ background-image:none!important;
+ color:#f7faff!important;
+ -webkit-text-fill-color:#f7faff!important;
+ border:1px solid rgba(224,239,255,.34)!important;
+ border-radius:9px!important;
+ box-shadow:none!important;
+ filter:none!important;
+ -webkit-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ text-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid > .yg-profile-history-panel:nth-child(2) :is(.yg-profile-note-add,.yg-profile-note-edit):hover{
+ background:rgba(82,130,177,.58)!important;
+ background-color:rgba(82,130,177,.58)!important;
+}
