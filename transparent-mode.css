@@ -65,26 +65,30 @@
  backdrop-filter:blur(17px) saturate(145%)!important;
  box-shadow:0 9px 28px rgba(0,0,0,.20)!important;
 }
-/* Semua tombol memakai lapisan kaca; tombol utama tetap lebih mudah dikenali. */
-:root[data-theme="transparent"] #root #app button.b,
-:root[data-theme="transparent"] #root #app button.g,
-:root[data-theme="transparent"] #root #app button:not([class]){
+/* Semua tombol operasional memakai lapisan kaca, termasuk tombol pada modal dan popup. */
+:root[data-theme="transparent"] #root #app main#main button:not(.yg-theme-toggle),
+:root[data-theme="transparent"] #root #app .ov .md button:not(.yg-theme-toggle),
+:root[data-theme="transparent"] #root #app .yg-chat-popup button:not(.yg-theme-toggle),
+:root[data-theme="transparent"] #root #app .yg-cal-popover button:not(.yg-theme-toggle){
  color:#f2f7fc!important;background:rgba(216,233,250,.10)!important;
  border:1px solid rgba(214,232,250,.32)!important;
  -webkit-backdrop-filter:blur(12px) saturate(140%)!important;
  backdrop-filter:blur(12px) saturate(140%)!important;
  box-shadow:0 4px 14px rgba(0,0,0,.12)!important;
 }
-:root[data-theme="transparent"] #root #app button.b,
-:root[data-theme="transparent"] #root #app button[type="submit"],
-:root[data-theme="transparent"] #root #app input[type="submit"]{
- background:rgba(29,85,139,.78)!important;color:#fff!important;
+:root[data-theme="transparent"] #root #app main#main button.b,
+:root[data-theme="transparent"] #root #app main#main button[type="submit"],
+:root[data-theme="transparent"] #root #app main#main input[type="submit"],
+:root[data-theme="transparent"] #root #app .ov .md button.b{
+ background:rgba(29,85,139,.82)!important;color:#fff!important;
  border-color:rgba(202,228,255,.42)!important;
 }
-:root[data-theme="transparent"] #root #app button:disabled{opacity:.48!important}
-:root[data-theme="transparent"] #root #app button.b:not(:disabled):hover,
-:root[data-theme="transparent"] #root #app button.g:not(:disabled):hover,
-:root[data-theme="transparent"] #root #app button:not([class]):not(:disabled):hover{
+:root[data-theme="transparent"] #root #app main#main button:disabled,
+:root[data-theme="transparent"] #root #app .ov .md button:disabled{opacity:.48!important}
+:root[data-theme="transparent"] #root #app main#main button:not(:disabled):not(.yg-theme-toggle):hover,
+:root[data-theme="transparent"] #root #app .ov .md button:not(:disabled):not(.yg-theme-toggle):hover,
+:root[data-theme="transparent"] #root #app .yg-chat-popup button:not(:disabled):not(.yg-theme-toggle):hover,
+:root[data-theme="transparent"] #root #app .yg-cal-popover button:not(:disabled):not(.yg-theme-toggle):hover{
  filter:brightness(1.12);transform:translateY(-1px);
 }
 /* Input dan pilihan tetap jelas, tetapi latar belakang tidak menutup video. */
