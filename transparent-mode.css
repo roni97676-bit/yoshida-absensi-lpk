@@ -1384,9 +1384,9 @@
  -webkit-backdrop-filter:blur(12px) saturate(135%)!important;
  backdrop-filter:blur(12px) saturate(135%)!important;
 }
-:root[data-theme="transparent"] #root #app :is(button,.yg-theme-switcher,.yg-theme-choice){
- -webkit-backdrop-filter:blur(7px) saturate(125%)!important;
- backdrop-filter:blur(7px) saturate(125%)!important;
+:root[data-theme="transparent"] #root #app :is(.yg-theme-switcher,.yg-header-menu,.yg-header-calendar,.yg-chat-open,.yg-mobile-nav){
+ -webkit-backdrop-filter:blur(8px) saturate(128%)!important;
+ backdrop-filter:blur(8px) saturate(128%)!important;
 }
 
 /* Calendar opens with one short compositor animation and no expensive backdrop blur. */
