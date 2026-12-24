@@ -1675,3 +1675,59 @@
  background:rgba(215,234,253,.20)!important;
  background-color:rgba(215,234,253,.20)!important;
 }
+
+
+/* Revisi profil siswa — final shadow cleanup untuk mode Transparan.
+   Hilangkan box-shadow/drop-shadow, filter, outline glow dan shadow pseudo-element.
+   Border serta aksen warna kiri tetap dipertahankan. */
+:root[data-theme="transparent"] #root #app main#main :is(
+ #ygUnifiedStudentProfile,
+ #ygUnifiedStudentProfile>.grid>div,
+ #ygUnifiedStudentProfile+.card,
+ #ygUnifiedStudentProfile+.card .stat,
+ #ygUnifiedStudentProfile~.yg-profile-history-grid,
+ #ygUnifiedStudentProfile~.yg-profile-history-grid>.yg-profile-history-panel,
+ #ygUnifiedStudentProfile~.yg-profile-history-grid>.yg-profile-history-panel>summary,
+ #ygUnifiedStudentProfile~.yg-profile-history-grid .yg-profile-table-scroll,
+ #ygUnifiedStudentProfile~.yg-profile-history-grid .yg-profile-table-scroll table,
+ #ygUnifiedStudentProfile~.yg-profile-history-grid .yg-profile-table-scroll th,
+ #ygUnifiedStudentProfile~.yg-profile-history-grid .yg-profile-table-scroll td,
+ #ygUnifiedStudentProfile~.yg-profile-secondary-grid .yg-profile-content-scroll,
+ #ygUnifiedStudentProfile~.yg-profile-secondary-grid .yg-profile-note-item,
+ #ygUnifiedStudentProfile~.yg-profile-secondary-grid .yg-profile-notes-heading,
+ #ygUnifiedStudentProfile~.yg-profile-secondary-grid .yg-profile-content-scroll>b,
+ #ygUnifiedStudentProfile~.yg-profile-secondary-grid .yg-profile-history-panel button
+){
+ box-shadow:none!important;
+ filter:none!important;
+ -webkit-filter:none!important;
+ outline:none!important;
+ text-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main :is(
+ #ygUnifiedStudentProfile,
+ #ygUnifiedStudentProfile>.grid>div,
+ #ygUnifiedStudentProfile+.card,
+ #ygUnifiedStudentProfile+.card .stat,
+ #ygUnifiedStudentProfile~.yg-profile-history-grid>.yg-profile-history-panel,
+ #ygUnifiedStudentProfile~.yg-profile-history-grid>.yg-profile-history-panel>summary,
+ #ygUnifiedStudentProfile~.yg-profile-history-grid .yg-profile-table-scroll,
+ #ygUnifiedStudentProfile~.yg-profile-secondary-grid .yg-profile-content-scroll,
+ #ygUnifiedStudentProfile~.yg-profile-secondary-grid .yg-profile-note-item
+)::before,
+:root[data-theme="transparent"] #root #app main#main :is(
+ #ygUnifiedStudentProfile,
+ #ygUnifiedStudentProfile>.grid>div,
+ #ygUnifiedStudentProfile+.card,
+ #ygUnifiedStudentProfile+.card .stat,
+ #ygUnifiedStudentProfile~.yg-profile-history-grid>.yg-profile-history-panel,
+ #ygUnifiedStudentProfile~.yg-profile-history-grid>.yg-profile-history-panel>summary,
+ #ygUnifiedStudentProfile~.yg-profile-history-grid .yg-profile-table-scroll,
+ #ygUnifiedStudentProfile~.yg-profile-secondary-grid .yg-profile-content-scroll,
+ #ygUnifiedStudentProfile~.yg-profile-secondary-grid .yg-profile-note-item
+)::after{
+ box-shadow:none!important;
+ filter:none!important;
+ -webkit-filter:none!important;
+ text-shadow:none!important;
+}
