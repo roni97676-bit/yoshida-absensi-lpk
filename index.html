@@ -4346,7 +4346,7 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  min-width:820px;
 }
 </style>
-<link rel="stylesheet" href="/transparent-mode.css?v=20261224-r20-glass-audit1">
+<link rel="stylesheet" href="/transparent-mode.css?v=20261224-r20-theme-buttons1">
 </head>
 <body>
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
@@ -4509,13 +4509,13 @@ function ygSetThemeMode(next){
  if(!modes.includes(next))return;
  document.documentElement.setAttribute('data-theme',next);
  try{localStorage.setItem('yg-theme-mode',next)}catch(err){}
- const button=document.getElementById('ygThemeToggle');
  const labels={light:'terang',dark:'gelap',transparent:'transparan'};
- if(button){
-  button.dataset.mode=next;
-  button.setAttribute('aria-label','Tema '+labels[next]+' aktif. Klik untuk mengganti tema.');
-  button.title='Mode '+labels[next]+' aktif — klik untuk mengganti tema';
- }
+ document.querySelectorAll('[data-theme-choice]').forEach(button=>{
+  const active=button.dataset.themeChoice===next;
+  button.classList.toggle('is-active',active);
+  button.setAttribute('aria-pressed',active?'true':'false');
+  button.title='Mode '+labels[button.dataset.themeChoice];
+ });
  if(next==='transparent')ygStartTransparentBackground();
  else{
   const video=document.getElementById('ygTransparentBackgroundVideo');
@@ -4523,11 +4523,9 @@ function ygSetThemeMode(next){
  }
 }
 document.addEventListener('click',e=>{
- const b=e.target.closest('#ygThemeToggle');if(!b)return;
- const modes=['light','dark','transparent'];
- const current=document.documentElement.getAttribute('data-theme')||'light';
- const next=modes[(modes.indexOf(current)+1)%modes.length];
- ygSetThemeMode(next);
+ const button=e.target.closest('[data-theme-choice]');
+ if(!button)return;
+ ygSetThemeMode(button.dataset.themeChoice);
 });
 document.addEventListener('visibilitychange',()=>{
  const video=document.getElementById('ygTransparentBackgroundVideo');
@@ -6032,7 +6030,17 @@ function ph(t){
    <div class='usr'><span class='av'>${esc((me.name||'?').trim().charAt(0).toUpperCase())}</span><div><b>${esc(me.name)}</b><small>${esc(roleLabel(me))}</small></div></div><button type='button' class='yg-chat-open' id='ygChatToggle' aria-haspopup='dialog' aria-controls='ygChatPopup' aria-expanded='false' aria-label='Buka Pesan' title='Pesan'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M21 11.5a8.4 8.4 0 0 1-9 8.4 8.4 8.4 0 0 1-4-.9L3 21l1.3-4.6A8.4 8.4 0 1 1 21 11.5z'/></svg></button>
 
   </div>
-  <button type='button' class='yg-theme-toggle' id='ygThemeToggle' data-mode='${mode}' aria-label='Tema ${mode} aktif. Klik untuk mengganti tema.' title='Mode ${mode} aktif — klik untuk mengganti tema'><span class='yg-theme-sun' aria-hidden='true'>☀</span><span class='yg-theme-moon' aria-hidden='true'>☾</span><span class='yg-theme-transparent' aria-hidden='true'>◇</span><span class='yg-theme-knob' aria-hidden='true'></span></button>
+  <div class='yg-theme-switcher' role='group' aria-label='Pilih mode tampilan'>
+   <button type='button' class='yg-theme-choice' data-theme-choice='light' aria-label='Mode terang' title='Mode terang' aria-pressed='${mode==='light'?'true':'false'}'>
+    <svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='3.8'/><path d='M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56m11.02 11.02 1.56 1.56M2 12h2.2m15.6 0H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56'/></svg>
+   </button>
+   <button type='button' class='yg-theme-choice' data-theme-choice='dark' aria-label='Mode gelap' title='Mode gelap' aria-pressed='${mode==='dark'?'true':'false'}'>
+    <svg viewBox='0 0 24 24' aria-hidden='true'><path d='M20.2 15.2A8.6 8.6 0 0 1 8.8 3.8 8.8 8.8 0 1 0 20.2 15.2Z'/></svg>
+   </button>
+   <button type='button' class='yg-theme-choice' data-theme-choice='transparent' aria-label='Mode transparan' title='Mode transparan' aria-pressed='${mode==='transparent'?'true':'false'}'>
+    <svg viewBox='0 0 24 24' aria-hidden='true'><path d='m12 3 9 5-9 5-9-5 9-5Z'/><path d='m3 12 9 5 9-5M3 16l9 5 9-5'/></svg>
+   </button>
+  </div>
   <button type='button' id='ygCalOpen' data-yg-cal-open class='yg-header-calendar' aria-haspopup='dialog' aria-controls='ygCalOverlay' aria-expanded='false' aria-label='Buka kalender dan agenda' title='Kalender & Agenda'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='5' width='18' height='16' rx='2'/><path d='M7 3v4M17 3v4M3 10h18M7 14h3M7 17h3M14 14h3'/></svg></button>
   <button type='button' id='ygDesktopMenuBtn' class='yg-header-menu' aria-haspopup='dialog' aria-controls='ygMobileMenu'><span aria-hidden='true'>☰</span> Menu</button>
  </div></div>`;
