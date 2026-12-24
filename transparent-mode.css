@@ -984,7 +984,7 @@
 }
 
 /* The opened menu is a translucent floating glass panel, not an opaque sheet. */
-:root[data-theme="transparent"] html body #root #app.yg-app-shell .yg-mobile-menu{
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu{
  background:rgba(5,20,36,.70)!important;
  background-image:none!important;
  color:#f3f8ff!important;
@@ -994,21 +994,21 @@
  -webkit-backdrop-filter:blur(28px) saturate(155%)!important;
  backdrop-filter:blur(28px) saturate(155%)!important;
 }
-:root[data-theme="transparent"] html body #root #app.yg-app-shell .yg-mobile-menu-head{
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-head{
  border-bottom-color:rgba(222,239,255,.24)!important;
 }
-:root[data-theme="transparent"] html body #root #app.yg-app-shell .yg-mobile-menu-head b{
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-head b{
  color:#f4f8ff!important;
  text-shadow:0 1px 8px rgba(0,0,0,.20)!important;
 }
-:root[data-theme="transparent"] html body #root #app.yg-app-shell .yg-mobile-menu-head button{
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-head button{
  background:rgba(224,240,255,.14)!important;
  color:#f4f8ff!important;
  border:1px solid rgba(224,240,255,.34)!important;
  border-radius:11px!important;
  box-shadow:0 4px 12px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.08)!important;
 }
-:root[data-theme="transparent"] html body #root #app.yg-app-shell .yg-mobile-menu-links button{
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-links button{
  background:rgba(222,239,255,.105)!important;
  background-image:none!important;
  color:#f0f6ff!important;
@@ -1019,36 +1019,36 @@
  backdrop-filter:blur(17px) saturate(150%)!important;
  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease!important;
 }
-:root[data-theme="transparent"] html body #root #app.yg-app-shell .yg-mobile-menu-links button>span{
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-links button>span{
  background:rgba(174,210,246,.19)!important;
  color:#e9f4ff!important;
  border:1px solid rgba(221,239,255,.20)!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.09)!important;
 }
-:root[data-theme="transparent"] html body #root #app.yg-app-shell .yg-mobile-menu-links button>span svg{
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-links button>span svg{
  stroke:currentColor!important;
 }
-:root[data-theme="transparent"] html body #root #app.yg-app-shell .yg-mobile-menu-links button:hover{
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-links button:hover{
  background:rgba(218,238,255,.20)!important;
  border-color:rgba(226,242,255,.48)!important;
  color:#fff!important;
  box-shadow:0 8px 22px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.11)!important;
  transform:translateY(-2px)!important;
 }
-:root[data-theme="transparent"] html body #root #app.yg-app-shell .yg-mobile-menu-links button.on{
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-links button.on{
  background:rgba(94,153,210,.35)!important;
  border-color:rgba(190,222,251,.59)!important;
  color:#fff!important;
  box-shadow:inset 0 0 0 1px rgba(236,246,255,.10),0 6px 18px rgba(0,0,0,.16)!important;
 }
-:root[data-theme="transparent"] html body #root #app.yg-app-shell .yg-mobile-menu-links button.on>span{
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-links button.on>span{
  background:rgba(228,241,255,.23)!important;
  color:#fff!important;
 }
-:root[data-theme="transparent"] html body #root #app.yg-app-shell .yg-mobile-menu-actions{
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-actions{
  border-top-color:rgba(222,239,255,.24)!important;
 }
-:root[data-theme="transparent"] html body #root #app.yg-app-shell .yg-mobile-menu-actions button{
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-actions button{
  background:rgba(222,239,255,.12)!important;
  color:#f2f7ff!important;
  border:1px solid rgba(222,239,255,.32)!important;
@@ -1057,8 +1057,8 @@
  -webkit-backdrop-filter:blur(15px) saturate(145%)!important;
  backdrop-filter:blur(15px) saturate(145%)!important;
 }
-:root[data-theme="transparent"] html body #root #app.yg-app-shell .yg-mobile-menu-actions button:hover,
-:root[data-theme="transparent"] html body #root #app.yg-app-shell .yg-mobile-menu-head button:hover{
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-actions button:hover,
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-head button:hover{
  background:rgba(226,241,255,.22)!important;
  border-color:rgba(231,244,255,.53)!important;
  color:#fff!important;
@@ -1087,7 +1087,7 @@
  color:#fff!important;
 }
 @media(max-width:820px){
- :root[data-theme="transparent"] html body #root #app.yg-app-shell .yg-mobile-menu{
+ :root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu{
   background:rgba(5,20,36,.78)!important;
   border:1px solid rgba(221,238,255,.31)!important;
   box-shadow:0 -14px 48px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.09)!important;
