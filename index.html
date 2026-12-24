@@ -6416,7 +6416,11 @@ function abs(m){
  $('#attToday').onclick=async()=>{if(date===today())return;if(!await allowContextChange()){render();return}A.d=today();D={};dirty=false;render()};
  $('#attSearch').oninput=e=>{A.q=e.target.value;applyAttendanceFilters(true)};
  $('#attStatusFilter').onchange=e=>{A.filter=e.target.value;applyAttendanceFilters(true)};
- m.querySelectorAll('[data-att-filter]').forEach(button=>button.onclick=()=>{A.filter=button.dataset.attFilter;applyAttendanceFilters(true)});
+ m.querySelectorAll('[data-att-filter]').forEach(button=>button.onclick=()=>{
+  A.filter=button.dataset.attFilter;applyAttendanceFilters(true);
+  const roster=m.querySelector('.yg-attendance-roster');
+  if(roster)roster.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ });
  m.querySelectorAll('.st').forEach(select=>select.onchange=()=>{
   const n=select.dataset.n;D[n]={...val(n),status:select.value};dirty=true;
   const row=select.closest('[data-att-row]');if(row){row.dataset.status=select.value;row.className=select.value?'s'+select.value:''}
