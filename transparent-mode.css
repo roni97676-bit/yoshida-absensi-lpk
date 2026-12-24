@@ -1178,12 +1178,3 @@
  -webkit-backdrop-filter:blur(24px) saturate(150%)!important;
  backdrop-filter:blur(24px) saturate(150%)!important;
 }
-/* Logo and title retain their existing size, position, typography, and colors. */
-:root[data-theme="transparent"] html body #root #app.yg-app-shell main#main .yg-dashboard-ph .ph-title,
-:root[data-theme="transparent"] html body #root #app.yg-app-shell main#main .yg-dashboard-ph .ph-title h2,
-:root[data-theme="transparent"] html body #root #app.yg-app-shell main#main .yg-dashboard-ph .yg-ph-logo,
-:root[data-theme="transparent"] html body #root #app.yg-app-shell main#main .yg-dashboard-ph .yg-dashboard-home-icon,
-:root[data-theme="transparent"] html body #root #app.yg-app-shell main#main .yg-dashboard-ph .yg-dashboard-title-main,
-:root[data-theme="transparent"] html body #root #app.yg-app-shell main#main .yg-dashboard-ph .yg-dashboard-title-brand{
- /* Intentional no-op declarations: the existing logo/title styling remains authoritative. */
-}
