@@ -1462,3 +1462,57 @@
 :root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-grid{
  contain:layout paint!important;
 }
+
+
+/* Fix profil siswa — Liquid Glass khusus tabel riwayat absensi dan akademik.
+   Menimpa warna solid dari stylesheet profil tanpa mengubah mode terang/gelap,
+   isi data, badge status, atau tabel pada modul lain. */
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll{
+ background:rgba(7,23,40,.24)!important;
+ background-color:rgba(7,23,40,.24)!important;
+ background-image:none!important;
+ border:1px solid rgba(218,235,252,.24)!important;
+ border-radius:11px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045)!important;
+ -webkit-backdrop-filter:blur(8px) saturate(132%)!important;
+ backdrop-filter:blur(8px) saturate(132%)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll table{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border:0!important;
+ box-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll th{
+ background:rgba(20,49,76,.78)!important;
+ background-color:rgba(20,49,76,.78)!important;
+ background-image:none!important;
+ color:#f2f7ff!important;
+ border-color:rgba(219,234,250,.23)!important;
+ box-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll td{
+ background:rgba(7,23,40,.27)!important;
+ background-color:rgba(7,23,40,.27)!important;
+ background-image:none!important;
+ color:#edf5fd!important;
+ border-color:rgba(218,233,248,.17)!important;
+ box-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll tr:nth-child(even) td{
+ background:rgba(13,35,57,.36)!important;
+ background-color:rgba(13,35,57,.36)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll tr:nth-child(odd) td{
+ background:rgba(7,23,40,.24)!important;
+ background-color:rgba(7,23,40,.24)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll tr:hover td{
+ background:rgba(104,157,211,.25)!important;
+ background-color:rgba(104,157,211,.25)!important;
+ color:#fff!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll tr:last-child td{
+ border-bottom-color:rgba(218,233,248,.12)!important;
+}
