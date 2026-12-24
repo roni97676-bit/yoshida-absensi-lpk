@@ -1,0 +1,1464 @@
+/* Yoshida Gakkou — mode ketiga: Liquid Glass + video background */
+:root[data-theme="transparent"]{
+ color-scheme:dark;
+ --bg:rgba(7,18,31,.24);
+ --card:rgba(11,28,47,.58);
+ --tx:#f4f7fc;
+ --mu:#cad6e4;
+ --bd:rgba(221,235,250,.24);
+ --pr:#d8e9fb;
+ --pr2:rgba(140,177,216,.18);
+ --brand:#f0c4d5;
+ --brand-soft:rgba(160,105,135,.18);
+ --shadow:0 12px 32px rgba(0,0,0,.22);
+}
+#ygTransparentStage{display:none}
+:root[data-theme="transparent"] #ygTransparentStage{
+ display:block;position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+ background:#071829 url("https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg") center/cover no-repeat;
+}
+:root[data-theme="transparent"] #ygTransparentStage video{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ filter:brightness(.96) saturate(1.02);opacity:1;
+}
+:root[data-theme="transparent"] #ygTransparentStage .yg-transparent-shade{
+ position:absolute;inset:0;
+ background:linear-gradient(140deg,rgba(4,14,27,.10),rgba(5,17,32,.22));
+}
+:root[data-theme="transparent"] body{background:transparent!important;color:var(--tx)!important}
+:root[data-theme="transparent"] body::before{opacity:.015!important}
+:root[data-theme="transparent"] #root{
+ position:relative;z-index:1;background:transparent!important;
+}
+:root[data-theme="transparent"] #root #app,
+:root[data-theme="transparent"] #root #app main#main{
+ background:transparent!important;color:var(--tx)!important;
+}
+:root[data-theme="transparent"] #root #app nav{
+ background:rgba(8,25,44,.67)!important;color:#f4f8fd!important;
+ border-color:rgba(220,235,250,.22)!important;
+ -webkit-backdrop-filter:blur(20px) saturate(145%)!important;
+ backdrop-filter:blur(20px) saturate(145%)!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.22)!important;
+}
+:root[data-theme="transparent"] #root #app nav button{color:#edf5fd!important;background:transparent!important}
+:root[data-theme="transparent"] #root #app nav button.on{
+ background:rgba(221,238,255,.18)!important;color:#fff!important;
+ border:1px solid rgba(206,230,255,.36)!important;
+}
+/* Kartu, kolom statistik, panel, dan area dashboard dibuat tembus pandang. */
+:root[data-theme="transparent"] #root #app main#main .card,
+:root[data-theme="transparent"] #root #app main#main .stat,
+:root[data-theme="transparent"] #root #app main#main .sc,
+:root[data-theme="transparent"] #root #app main#main .usr,
+:root[data-theme="transparent"] #root #app main#main [class*="filter-card"],
+:root[data-theme="transparent"] #root #app main#main [class*="actionbar"],
+:root[data-theme="transparent"] #root #app main#main [class*="bulk-panel"],
+:root[data-theme="transparent"] #root #app main#main [class*="dashboard-card"],
+:root[data-theme="transparent"] #root #app main#main [class*="widget-card"],
+:root[data-theme="transparent"] #root #app main#main [class*="shortcut"],
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-overview,
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary,
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary-title,
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary-card,
+:root[data-theme="transparent"] #root #app main#main [class^="yg-recap-"],
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat{
+ background:rgba(9,27,46,.60)!important;color:var(--tx)!important;
+ border-color:rgba(217,233,250,.25)!important;
+ -webkit-backdrop-filter:blur(17px) saturate(145%)!important;
+ backdrop-filter:blur(17px) saturate(145%)!important;
+ box-shadow:0 9px 28px rgba(0,0,0,.20)!important;
+}
+/* Semua tombol operasional memakai lapisan kaca, termasuk tombol pada modal dan popup. */
+:root[data-theme="transparent"] #root #app main#main button:not(.yg-theme-toggle),
+:root[data-theme="transparent"] body > .ov .md button:not(.yg-theme-toggle),
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup button:not(.yg-theme-toggle),
+:root[data-theme="transparent"] #root #app .yg-cal-popover button:not(.yg-theme-toggle){
+ color:#f2f7fc!important;background:rgba(216,233,250,.10)!important;
+ border:1px solid rgba(214,232,250,.32)!important;
+ -webkit-backdrop-filter:blur(12px) saturate(140%)!important;
+ backdrop-filter:blur(12px) saturate(140%)!important;
+ box-shadow:0 4px 14px rgba(0,0,0,.12)!important;
+}
+:root[data-theme="transparent"] #root #app main#main button.b,
+:root[data-theme="transparent"] #root #app main#main button[type="submit"],
+:root[data-theme="transparent"] #root #app main#main input[type="submit"],
+:root[data-theme="transparent"] body > .ov .md button.b{
+ background:rgba(29,85,139,.82)!important;color:#fff!important;
+ border-color:rgba(202,228,255,.42)!important;
+}
+:root[data-theme="transparent"] #root #app main#main button:disabled,
+:root[data-theme="transparent"] body > .ov .md button:disabled{opacity:.48!important}
+:root[data-theme="transparent"] #root #app main#main button:not(:disabled):not(.yg-theme-toggle):hover,
+:root[data-theme="transparent"] body > .ov .md button:not(:disabled):not(.yg-theme-toggle):hover,
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup button:not(:disabled):not(.yg-theme-toggle):hover,
+:root[data-theme="transparent"] #root #app .yg-cal-popover button:not(:disabled):not(.yg-theme-toggle):hover{
+ filter:brightness(1.12);transform:translateY(-1px);
+}
+/* Input dan pilihan tetap jelas, tetapi latar belakang tidak menutup video. */
+:root[data-theme="transparent"] #root #app input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+:root[data-theme="transparent"] #root #app select,
+:root[data-theme="transparent"] #root #app textarea{
+ background:rgba(4,17,31,.60)!important;color:#f5f8fc!important;
+ border:1px solid rgba(213,231,250,.31)!important;
+}
+:root[data-theme="transparent"] #root #app input::placeholder,
+:root[data-theme="transparent"] #root #app textarea::placeholder{color:rgba(230,239,250,.66)!important}
+:root[data-theme="transparent"] #root #app select option{background:#11263c!important;color:#f4f7fc!important}
+:root[data-theme="transparent"] #root #app main#main h1,
+:root[data-theme="transparent"] #root #app main#main h2,
+:root[data-theme="transparent"] #root #app main#main h3,
+:root[data-theme="transparent"] #root #app main#main label,
+:root[data-theme="transparent"] #root #app main#main p,
+:root[data-theme="transparent"] #root #app main#main .mu,
+:root[data-theme="transparent"] #root #app main#main .stat span{color:var(--tx)!important}
+/* Tabel tetap transparan, sedangkan warna status kehadiran dan batch dipertahankan. */
+/* The scenic dashboard banner is replaced by the full-page sakura video in this mode. */
+:root[data-theme="transparent"] #root #app main#main #ygDashboardBanner{display:none!important}
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary,
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary-title,
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary-card,
+:root[data-theme="transparent"] #root #app main#main [class^="yg-recap-"]{
+ background:rgba(9,27,46,.62)!important;color:#f3f7fc!important;
+ border-color:rgba(217,233,250,.25)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary *{color:#f3f7fc!important}
+:root[data-theme="transparent"] #root #app main#main .yg-recap-summary-card b{color:#ffffff!important}
+:root[data-theme="transparent"] #root #app main#main .tw{background:rgba(5,18,32,.16)!important;border-radius:12px}
+:root[data-theme="transparent"] #root #app main#main table{background:transparent!important}
+:root[data-theme="transparent"] #root #app main#main table thead th{
+ background:rgba(20,49,76,.78)!important;color:#eff6ff!important;
+ border-color:rgba(219,234,250,.22)!important;
+}
+:root[data-theme="transparent"] #root #app main#main table tbody tr:not(.sH):not(.sI):not(.sS):not(.sA):not(.sL):not(.yg-grad-row-a):not(.yg-grad-row-b) td{
+ background:rgba(7,23,40,.30)!important;color:#f0f5fb!important;
+ border-color:rgba(218,233,248,.18)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-grad-table tr.yg-grad-row-a td{background:#fff0b8!important;color:#493b16!important}
+:root[data-theme="transparent"] #root #app main#main .yg-grad-table tr.yg-grad-row-b td{background:#c6e6ff!important;color:#173b5b!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-table tbody tr.sH td{background:#173729!important;color:#e2f8e9!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-table tbody tr.sI td{background:#1b3152!important;color:#e4efff!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-table tbody tr.sS td{background:#49351d!important;color:#fff0d7!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-table tbody tr.sA td{background:#482626!important;color:#ffe6e6!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-table tbody tr.sL td{background:#303746!important;color:#edf0f5!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-table tbody tr[data-status=""] td{background:#302b20!important;color:#ffedc9!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat.status-h{background:rgba(22,82,57,.72)!important;border-color:rgba(111,215,157,.42)!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat.status-i{background:rgba(29,65,112,.75)!important;border-color:rgba(123,174,242,.42)!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat.status-s{background:rgba(112,73,28,.76)!important;border-color:rgba(230,177,101,.42)!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat.status-a{background:rgba(105,42,43,.76)!important;border-color:rgba(239,139,139,.42)!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat.status-l{background:rgba(58,67,82,.78)!important;border-color:rgba(177,190,208,.36)!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat.status-empty{background:rgba(106,78,31,.72)!important;border-color:rgba(224,180,93,.42)!important}
+/* Header, popup, modal, dan panel navigasi juga menggunakan kaca buram. */
+:root[data-theme="transparent"] #root #app .ph,
+:root[data-theme="transparent"] #root #app .yg-dashboard-ph,
+:root[data-theme="transparent"] #root #app .yg-module-ph{
+ background:rgba(8,25,44,.44)!important;color:#f3f7fc!important;
+ border-color:rgba(217,233,250,.22)!important;
+ -webkit-backdrop-filter:blur(17px) saturate(145%)!important;
+ backdrop-filter:blur(17px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] body > .ov{background:rgba(2,9,18,.66)!important}
+:root[data-theme="transparent"] body > .ov .md,
+:root[data-theme="transparent"] #root #app .yg-cal-popover,
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup,
+:root[data-theme="transparent"] #root #app .yg-mobile-menu{
+ background:rgba(9,27,46,.93)!important;color:#f3f7fc!important;
+ border:1px solid rgba(220,235,250,.27)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+ backdrop-filter:blur(22px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] body > #toast{
+ background:rgba(8,25,43,.94)!important;color:#f3f7fc!important;
+ border:1px solid rgba(220,235,250,.24)!important;z-index:99999!important;
+}
+/* Kontrol tema 3 posisi: matahari, bulan, transparan. */
+:root[data-theme="transparent"] #root #app .yg-theme-toggle{
+ position:relative!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;
+ align-items:center!important;gap:0!important;flex:0 0 150px!important;
+ width:150px!important;min-width:150px!important;max-width:150px!important;
+ height:52px!important;min-height:52px!important;padding:4px!important;
+ overflow:hidden!important;border:1px solid rgba(218,235,252,.36)!important;
+ border-radius:999px!important;background:rgba(8,25,43,.72)!important;
+ box-shadow:0 5px 16px rgba(0,0,0,.18)!important;
+ -webkit-backdrop-filter:blur(15px)!important;backdrop-filter:blur(15px)!important;
+}
+:root[data-theme="transparent"] #root #app .yg-theme-sun,
+:root[data-theme="transparent"] #root #app .yg-theme-moon,
+:root[data-theme="transparent"] #root #app .yg-theme-transparent{
+ position:relative!important;z-index:2!important;display:grid!important;place-items:center!important;
+ width:100%!important;height:40px!important;color:#eef5fd!important;
+ font-size:19px!important;line-height:1!important;pointer-events:none!important;
+}
+:root[data-theme="transparent"] #root #app .yg-theme-knob{
+ position:absolute!important;z-index:1!important;top:5px!important;left:5px!important;
+ display:block!important;width:calc((100% - 10px)/3)!important;height:40px!important;
+ border-radius:999px!important;background:rgba(239,247,255,.96)!important;
+ box-shadow:0 2px 8px rgba(0,0,0,.22)!important;transition:left .2s ease!important;
+}
+:root[data-theme="transparent"] #root #app .yg-theme-knob:after{display:none!important;content:none!important}
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="light"] .yg-theme-knob{left:5px!important}
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="dark"] .yg-theme-knob{left:calc(5px + (100% - 10px)/3)!important}
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="transparent"] .yg-theme-knob{left:calc(5px + 2*(100% - 10px)/3)!important}
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="light"] .yg-theme-sun,
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="dark"] .yg-theme-moon,
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="transparent"] .yg-theme-transparent{color:#18344e!important}
+@media(max-width:760px){
+ :root[data-theme="transparent"] #root #app .yg-theme-toggle{flex-basis:132px!important;width:132px!important;min-width:132px!important;max-width:132px!important;height:48px!important;min-height:48px!important}
+ :root[data-theme="transparent"] #root #app .yg-theme-sun,
+ :root[data-theme="transparent"] #root #app .yg-theme-moon,
+ :root[data-theme="transparent"] #root #app .yg-theme-transparent{height:36px!important}
+ :root[data-theme="transparent"] #root #app .yg-theme-knob{height:36px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-theme="transparent"] #ygTransparentStage video{display:none!important}
+ :root[data-theme="transparent"] #root #app *{scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+@media(prefers-reduced-transparency:reduce){
+ :root[data-theme="transparent"] #root #app .card,
+ :root[data-theme="transparent"] #root #app .stat,
+ :root[data-theme="transparent"] #root #app .sc,
+ :root[data-theme="transparent"] #root #app .usr{background:rgba(9,27,46,.88)!important}
+}
+
+/* The new third icon is hidden in the two legacy modes, preserving their original layout. */
+:root:not([data-theme="transparent"]) #root #app .yg-theme-transparent{display:none!important}
+:root[data-theme="transparent"] #root #app .yg-theme-sun,
+:root[data-theme="transparent"] #root #app .yg-theme-moon,
+:root[data-theme="transparent"] #root #app .yg-theme-transparent{
+ position:relative!important;z-index:2!important;display:grid!important;place-items:center!important;
+ width:100%!important;height:40px!important;color:#eef5fd!important;
+ font-size:19px!important;line-height:1!important;pointer-events:none!important;
+}
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="light"] .yg-theme-sun,
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="dark"] .yg-theme-moon,
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="transparent"] .yg-theme-transparent{color:#18344e!important}
+
+/* Mobile navigation stays legible without blocking the scene. */
+:root[data-theme="transparent"] #root #app .yg-mobile-nav{
+ background:rgba(8,25,44,.82)!important;border-top:1px solid rgba(220,235,250,.24)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(145%)!important;backdrop-filter:blur(18px) saturate(145%)!important;
+ box-shadow:0 -8px 24px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="transparent"] #root #app .yg-mobile-nav button{background:transparent!important;color:#dce8f6!important;border:0!important;box-shadow:none!important}
+:root[data-theme="transparent"] #root #app .yg-mobile-nav button.on{background:rgba(220,236,252,.16)!important;color:#fff!important}
+
+
+/* Screenshot follow-up: transparent dashboard uses one full-width content column. */
+:root[data-theme="transparent"] #root #app main#main:has(.yg-dashboard-recap){
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ gap:14px!important;
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-auto-flow:row!important;
+ column-gap:0!important;
+ row-gap:14px!important;
+}
+:root[data-theme="transparent"] #root #app main#main:has(.yg-dashboard-recap)>*{
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+ grid-column:1/-1!important;
+ grid-row:auto!important;
+ justify-self:stretch!important;
+ box-sizing:border-box!important;
+}
+:root[data-theme="transparent"] #root #app main#main:has(.yg-dashboard-recap)>.sc5{
+ display:grid!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ gap:12px!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-recap,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-attendance,
+:root[data-theme="transparent"] #root #app main#main .yg-early-warning-card{
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-recap> .row>b,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-attendance>b,
+:root[data-theme="transparent"] #root #app main#main .yg-early-warning-card b,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-recap h2,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-attendance h2{
+ color:#f4f8ff!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-recap .mu,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-attendance .mu,
+:root[data-theme="transparent"] #root #app main#main .yg-early-warning-card .mu{
+ color:#c8d8eb!important;
+}
+/* The dashboard tables are generated with a first header row, not a thead element. */
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-recap table tr:first-child th,
+:root[data-theme="transparent"] #root #app main#main .yg-early-warning-card table tr:first-child th{
+ background:rgba(20,49,76,.90)!important;
+ color:#f1f7ff!important;
+ border-color:rgba(219,234,250,.27)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-recap table tr:not(:first-child) td,
+:root[data-theme="transparent"] #root #app main#main .yg-early-warning-card table tr:not(:first-child) td{
+ color:#eef5fc!important;
+ border-color:rgba(218,233,248,.19)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-recap table tr:last-child td{
+ background:rgba(28,58,86,.74)!important;color:#ffffff!important;
+}
+@media(max-width:1100px){
+ :root[data-theme="transparent"] #root #app main#main:has(.yg-dashboard-recap)>.sc5{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+}
+@media(max-width:720px){
+ :root[data-theme="transparent"] #root #app main#main:has(.yg-dashboard-recap)>.sc5{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+}
+@media(max-width:440px){
+ :root[data-theme="transparent"] #root #app main#main:has(.yg-dashboard-recap)>.sc5{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+}
+
+
+/* Screenshot follow-up — visible Liquid Glass for grouped navigation and filters. */
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav{
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-row{
+ background:rgba(6,23,41,.62)!important;
+ color:#f4f8ff!important;
+ border:1px solid rgba(218,235,252,.28)!important;
+ border-radius:16px!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.20)!important;
+ -webkit-backdrop-filter:blur(19px) saturate(145%)!important;
+ backdrop-filter:blur(19px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-label{
+ color:#f1f7ff!important;
+ border-color:rgba(218,235,252,.25)!important;
+}
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item,
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav a.yg-desktop-nav-item{
+ background:rgba(227,240,255,.085)!important;
+ color:#eff6ff!important;
+ border:1px solid rgba(214,232,250,.22)!important;
+ border-radius:11px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item>b,
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav a.yg-desktop-nav-item>b{
+ color:#eff6ff!important;
+ opacity:1!important;
+}
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item>span{
+ color:#d9ecff!important;
+}
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item:hover,
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav a.yg-desktop-nav-item:hover{
+ background:rgba(194,222,250,.17)!important;
+ border-color:rgba(210,234,255,.44)!important;
+ color:#fff!important;
+}
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav .yg-desktop-nav-item.on,
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav a.yg-desktop-nav-item.on{
+ background:rgba(89,148,207,.31)!important;
+ border-color:rgba(190,221,250,.47)!important;
+ color:#fff!important;
+ box-shadow:inset 0 0 0 1px rgba(232,244,255,.06)!important;
+}
+/* Filter dropdowns must use a dark translucent surface, including the period picker. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-filter-card,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-filter-row{
+ color:#f2f7fc!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-filter-row .fld>span{
+ color:#e3edf8!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-filter-row select,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-period-control select,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #db,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #dc,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #dpMode{
+ appearance:none!important;
+ -webkit-appearance:none!important;
+ background-color:rgba(5,19,34,.78)!important;
+ color:#f4f8ff!important;
+ border:1px solid rgba(217,234,251,.36)!important;
+ border-radius:10px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 5px 14px rgba(0,0,0,.12)!important;
+ -webkit-backdrop-filter:blur(14px) saturate(140%)!important;
+ backdrop-filter:blur(14px) saturate(140%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-filter-row select option{
+ background:#10263d!important;
+ color:#f4f8ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-filter-row select:focus,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-filter-row input:focus{
+ outline:2px solid rgba(160,205,248,.62)!important;
+ outline-offset:1px!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-calendar-toggle,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-filter-reset{
+ background:rgba(222,239,255,.11)!important;
+ color:#f0f7ff!important;
+ border:1px solid rgba(214,233,252,.30)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-dashboard-calendar-toggle b{
+ background:rgba(104,159,211,.88)!important;color:#fff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-filter-chip{
+ background:rgba(212,233,252,.15)!important;
+ color:#f2f7fc!important;
+ border:1px solid rgba(220,237,254,.26)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-filter-active>b{
+ color:#e7f1fc!important;
+}
+/* Keep the dashboard's quick links glass-like rather than default white cards. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-t10-shortcut{
+ background:rgba(8,26,45,.62)!important;
+ color:#f2f7fc!important;
+ border:1px solid rgba(217,234,251,.25)!important;
+ -webkit-backdrop-filter:blur(17px) saturate(145%)!important;
+ backdrop-filter:blur(17px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-t10-shortcut b,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-t10-shortcut small{
+ color:#eff6ff!important;opacity:1!important;
+}
+
+
+/* Portal UI is appended directly to body, outside #root #app. */
+:root[data-theme="transparent"] body > .ov .md,
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup{
+ background:rgba(9,27,46,.93)!important;
+ color:#f3f7fc!important;
+ border:1px solid rgba(220,235,250,.27)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+ backdrop-filter:blur(22px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] body > .ov .md button:not(.yg-theme-toggle),
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup button:not(.yg-theme-toggle){
+ color:#f2f7fc!important;
+ background:rgba(216,233,250,.10)!important;
+ border:1px solid rgba(214,232,250,.32)!important;
+ -webkit-backdrop-filter:blur(12px) saturate(140%)!important;
+ backdrop-filter:blur(12px) saturate(140%)!important;
+ box-shadow:0 4px 14px rgba(0,0,0,.12)!important;
+}
+:root[data-theme="transparent"] body > .ov .md button.b,
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup button.btn.primary{
+ background:rgba(29,85,139,.88)!important;
+ color:#fff!important;
+ border-color:rgba(202,228,255,.46)!important;
+}
+:root[data-theme="transparent"] body > .ov .md button:disabled,
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup button:disabled{
+ opacity:.48!important;
+}
+:root[data-theme="transparent"] body > #toast{
+ background:rgba(8,25,43,.96)!important;
+ color:#f3f7fc!important;
+ border:1px solid rgba(220,235,250,.28)!important;
+ z-index:99999!important;
+}
+
+
+/* Three independent compact theme buttons: Light, Dark, Transparent. */
+#root #app .yg-theme-switcher{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 auto!important;gap:3px!important;width:auto!important;min-width:0!important;
+ height:44px!important;min-height:44px!important;padding:4px!important;
+ border:1px solid var(--bd)!important;border-radius:999px!important;
+ background:var(--card)!important;color:var(--tx)!important;
+ box-shadow:0 3px 12px rgba(25,48,85,.09)!important;
+}
+#root #app .yg-theme-switcher .yg-theme-choice{
+ appearance:none!important;-webkit-appearance:none!important;
+ display:grid!important;place-items:center!important;flex:0 0 34px!important;
+ width:34px!important;min-width:34px!important;max-width:34px!important;
+ height:34px!important;min-height:34px!important;padding:0!important;
+ border:1px solid transparent!important;border-radius:50%!important;
+ background:transparent!important;color:var(--mu)!important;
+ box-shadow:none!important;cursor:pointer!important;
+ transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease!important;
+}
+#root #app .yg-theme-switcher .yg-theme-choice svg{
+ display:block!important;width:17px!important;height:17px!important;
+ fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+ pointer-events:none!important;
+}
+#root #app .yg-theme-switcher .yg-theme-choice:hover{
+ background:rgba(110,145,180,.12)!important;
+ color:var(--pr)!important;transform:translateY(-1px)!important;
+}
+#root #app .yg-theme-switcher .yg-theme-choice.is-active{
+ background:#eaf2fc!important;color:#1c4e80!important;
+ border-color:#c8d9ed!important;
+ box-shadow:0 2px 7px rgba(24,55,91,.14),inset 0 1px 0 rgba(255,255,255,.9)!important;
+}
+#root #app .yg-theme-switcher .yg-theme-choice:focus-visible{
+ outline:3px solid color-mix(in srgb,var(--pr) 38%,transparent)!important;
+ outline-offset:2px!important;
+}
+:root[data-theme="dark"] #root #app .yg-theme-switcher{
+ background:rgba(19,29,45,.94)!important;border-color:rgba(166,190,220,.23)!important;
+ box-shadow:0 4px 14px rgba(0,0,0,.22)!important;
+}
+:root[data-theme="dark"] #root #app .yg-theme-switcher .yg-theme-choice{color:#b6c4d7!important}
+:root[data-theme="dark"] #root #app .yg-theme-switcher .yg-theme-choice:hover{background:rgba(202,220,245,.12)!important;color:#fff!important}
+:root[data-theme="dark"] #root #app .yg-theme-switcher .yg-theme-choice.is-active{
+ background:rgba(208,226,250,.94)!important;color:#172e49!important;
+ border-color:rgba(255,255,255,.4)!important;
+ box-shadow:0 2px 8px rgba(0,0,0,.25)!important;
+}
+:root[data-theme="transparent"] #root #app .yg-theme-switcher{
+ background:rgba(7,23,40,.66)!important;color:#f3f7fc!important;
+ border-color:rgba(220,236,252,.34)!important;
+ box-shadow:0 5px 16px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(145%)!important;
+ backdrop-filter:blur(16px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app .yg-theme-switcher .yg-theme-choice{color:#d7e5f4!important}
+:root[data-theme="transparent"] #root #app .yg-theme-switcher .yg-theme-choice:hover{background:rgba(220,237,255,.14)!important;color:#fff!important}
+:root[data-theme="transparent"] #root #app .yg-theme-switcher .yg-theme-choice.is-active{
+ background:rgba(239,247,255,.96)!important;color:#193b5b!important;
+ border-color:rgba(255,255,255,.75)!important;
+ box-shadow:0 2px 9px rgba(0,0,0,.24)!important;
+}
+@media(max-width:760px){
+ #root #app .yg-theme-switcher{height:42px!important;min-height:42px!important;padding:3px!important;gap:2px!important}
+ #root #app .yg-theme-switcher .yg-theme-choice{
+  flex-basis:32px!important;width:32px!important;min-width:32px!important;max-width:32px!important;
+  height:32px!important;min-height:32px!important;
+ }
+ #root #app .yg-theme-switcher .yg-theme-choice svg{width:16px!important;height:16px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #root #app .yg-theme-switcher .yg-theme-choice{transition:none!important}
+}
+
+
+/* =========================================================
+   REVISI TAHAP 20 — Global Liquid Glass cascade
+   Scoped only to [data-theme="transparent"].
+   This block intentionally comes last to override legacy
+   page-level white surfaces without changing app behavior.
+   ========================================================= */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  select,
+  textarea
+){
+  background-color:rgba(5,19,34,.68)!important;
+  background-image:none!important;
+  color:#f4f8ff!important;
+  border:1px solid rgba(218,235,252,.34)!important;
+  border-radius:11px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 5px 15px rgba(0,0,0,.13)!important;
+  -webkit-backdrop-filter:blur(15px) saturate(145%)!important;
+  backdrop-filter:blur(15px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(input,select,textarea):focus{
+  background-color:rgba(7,25,44,.82)!important;
+  color:#fff!important;
+  border-color:rgba(164,207,247,.72)!important;
+  outline:2px solid rgba(143,195,244,.24)!important;
+  outline-offset:1px!important;
+  box-shadow:0 0 0 3px rgba(111,174,231,.13),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(input,textarea)::placeholder{
+  color:rgba(223,235,249,.66)!important;
+  opacity:1!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main select option{
+  background:#10263d!important;
+  color:#f4f8ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main input[type="file"]{
+  color:#e9f2fc!important;
+  background:rgba(5,19,34,.58)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main input[type="file"]::file-selector-button{
+  color:#f4f8ff!important;
+  background:rgba(220,237,255,.13)!important;
+  border:1px solid rgba(218,235,252,.3)!important;
+  border-radius:8px!important;
+}
+
+/* Buttons, including compact action buttons and form submit controls. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main button:not(.yg-theme-choice),
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main input[type="button"],
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main input[type="submit"],
+:root[data-theme="transparent"] body > .ov .md button,
+:root[data-theme="transparent"] body > .ov .md input[type="button"],
+:root[data-theme="transparent"] body > .ov .md input[type="submit"],
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup button{
+  color:#eff6ff!important;
+  background:rgba(213,232,252,.13)!important;
+  background-image:none!important;
+  border:1px solid rgba(218,235,252,.34)!important;
+  border-radius:10px!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  -webkit-backdrop-filter:blur(13px) saturate(145%)!important;
+  backdrop-filter:blur(13px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main button.b,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main button[type="submit"],
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main input[type="submit"],
+:root[data-theme="transparent"] body > .ov .md button.b,
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup button.btn.primary{
+  color:#fff!important;
+  background:rgba(35,105,166,.72)!important;
+  border-color:rgba(190,224,255,.48)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main button.g{
+  color:#f0f6ff!important;
+  background:rgba(220,237,255,.10)!important;
+  border-color:rgba(218,235,252,.32)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main button:disabled,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main input:disabled,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main select:disabled,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main textarea:disabled{
+  opacity:.5!important;
+  cursor:not-allowed!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main button:not(:disabled):not(.yg-theme-choice):hover,
+:root[data-theme="transparent"] body > .ov .md button:not(:disabled):hover,
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup button:not(:disabled):hover{
+  background:rgba(220,238,255,.22)!important;
+  border-color:rgba(222,239,255,.53)!important;
+  filter:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main button:focus-visible{
+  outline:2px solid rgba(169,211,250,.76)!important;
+  outline-offset:2px!important;
+}
+
+/* Main cards and embedded panels. The video remains visible through every layer. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  .card,.stat,.sc,.usr,.tw,
+  .yg-ews-stat,.yg-ews-table-wrap,
+  .yg-grade-period-stats>div,
+  .yg-attendance-date-pill,.yg-attendance-stat,
+  .yg-attendance-toolbar,.yg-attendance-actionbar,
+  .yg-attendance-page .card,
+  .yg-dashboard-filter-card,.yg-dashboard-filter-row,
+  .yg-recap-summary,.yg-recap-summary-title,.yg-recap-summary-card,
+  .yg-grad-editor,.yg-grad-form,.yg-grad-panel,
+  .yg-report-panel,.yg-report-card
+){
+  background-color:rgba(7,24,42,.56)!important;
+  background-image:none!important;
+  color:#f1f6fd!important;
+  border-color:rgba(218,235,252,.27)!important;
+  box-shadow:0 9px 26px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.045)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+  backdrop-filter:blur(18px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  .yg-ews-table-wrap,.tw
+){
+  overflow:auto!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  .card>.step,.card>.card-head,.card>.section-head,
+  .yg-section-heading,.yg-grade-period-head
+){
+  background:rgba(219,236,255,.10)!important;
+  background-image:none!important;
+  color:#eff6ff!important;
+  border-color:rgba(218,235,252,.22)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  .yg-attendance-date-icon,.sc .ic
+){
+  background:rgba(150,195,238,.20)!important;
+  color:#f3f8ff!important;
+  border:1px solid rgba(218,235,252,.22)!important;
+}
+
+/* Table headers and ordinary cells: glass instead of opaque white/pastel blocks. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table{
+  background:transparent!important;
+  border-color:rgba(218,235,252,.24)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table :is(th){
+  background:rgba(20,49,76,.84)!important;
+  background-image:none!important;
+  color:#f1f7ff!important;
+  border-color:rgba(218,235,252,.25)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table :is(td){
+  background:rgba(7,23,40,.34)!important;
+  background-image:none!important;
+  color:#edf4fc!important;
+  border-color:rgba(218,235,252,.18)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table tr:hover>td{
+  background:rgba(105,157,207,.23)!important;
+  color:#fff!important;
+}
+/* Retain batch distinction, but reduce saturation and opacity. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table tr.yg-grad-row-a>td{
+  background:rgba(190,151,67,.24)!important;
+  color:#fff4d6!important;
+  border-bottom-color:rgba(224,190,111,.35)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table tr.yg-grad-row-b>td{
+  background:rgba(67,139,194,.25)!important;
+  color:#e9f5ff!important;
+  border-bottom-color:rgba(137,195,238,.34)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table tr.yg-grad-row-a>td:first-child{
+  border-left-color:rgba(237,190,71,.84)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table tr.yg-grad-row-b>td:first-child{
+  border-left-color:rgba(93,183,241,.88)!important;
+}
+/* Attendance status colors remain recognizable but no longer opaque. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-attendance-table tbody tr.sH>td{
+  background:rgba(30,113,75,.40)!important;color:#e5ffed!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-attendance-table tbody tr.sI>td{
+  background:rgba(44,97,166,.42)!important;color:#e8f2ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-attendance-table tbody tr.sS>td{
+  background:rgba(157,105,39,.42)!important;color:#fff3dc!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-attendance-table tbody tr.sA>td{
+  background:rgba(151,55,58,.42)!important;color:#ffe9e9!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-attendance-table tbody tr.sL>td{
+  background:rgba(89,101,119,.43)!important;color:#f0f4fa!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-attendance-table tbody tr[data-status=""]>td{
+  background:rgba(143,105,42,.34)!important;color:#fff0d2!important;
+}
+
+/* Legible headings, labels, helper text, and metrics on the dark glass surface. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  h1,h2,h3,h4,h5,h6,label,legend,
+  .card>b,.card>h3,.card>h4,
+  .yg-attendance-heading,.yg-attendance-heading h3,
+  .yg-attendance-field>span,.yg-attendance-date-pill b,
+  .yg-dashboard-filter-row .fld>span,
+  .yg-recap-summary b,.yg-recap-summary-card b,
+  .yg-ews-stat b,.yg-ews-stat strong
+){
+  color:#f3f8ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  p,small,.mu,.muted,.hint,.help,.upd,
+  .yg-attendance-heading p,.yg-attendance-field,
+  .yg-attendance-date-pill small,.yg-recap-summary-card small
+){
+  color:#cbd9e9!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  .stat b,.sc b,.yg-ews-stat b,.yg-recap-summary-card b
+){
+  color:#ffffff!important;
+}
+
+/* Small chips, badges, calendars, and other nested controls. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  .pill,.badge,.yg-filter-chip,.yg-date-head,
+  .yg-cal-popover,.yg-mobile-menu,.yg-mobile-menu-head
+){
+  border-color:rgba(218,235,252,.27)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-cal-popover{
+  background:rgba(8,25,44,.94)!important;
+  color:#f3f7fc!important;
+  -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+  backdrop-filter:blur(22px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-cal-form :is(input,select,textarea){
+  background:rgba(5,19,34,.72)!important;
+  color:#f4f8ff!important;
+  border-color:rgba(218,235,252,.34)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell nav.yg-mobile-nav{
+  background:rgba(7,23,40,.84)!important;
+  border-color:rgba(218,235,252,.26)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+  backdrop-filter:blur(18px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell nav.yg-mobile-nav button{
+  background:transparent!important;
+  color:#edf5fd!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+:root[data-theme="transparent"] body > .ov .md :is(input,select,textarea),
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup :is(input,select,textarea){
+  background:rgba(5,19,34,.76)!important;
+  color:#f4f8ff!important;
+  border:1px solid rgba(218,235,252,.34)!important;
+}
+:root[data-theme="transparent"] body > .ov .md :is(input,textarea)::placeholder,
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup :is(input,textarea)::placeholder{
+  color:rgba(223,235,249,.66)!important;
+}
+:root[data-theme="transparent"] body > .ov .md :is(h1,h2,h3,h4,label,p,small),
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup :is(h1,h2,h3,h4,label,p,small){
+  color:#edf5fd!important;
+}
+
+/* Do not affect the visual design of Light or Dark themes. */
+
+
+/* Revisi Tahap 20 — Liquid Glass khusus daftar Monitoring Lulusan & Penempatan. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-grad-card{
+ background:rgba(6,22,39,.48)!important;
+ border:1px solid rgba(220,237,255,.28)!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.07)!important;
+ -webkit-backdrop-filter:blur(20px) saturate(150%)!important;
+ backdrop-filter:blur(20px) saturate(150%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-grad-card>.tw{
+ background:rgba(5,19,34,.20)!important;
+ border:1px solid rgba(218,235,252,.23)!important;
+ border-radius:13px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 6px 18px rgba(0,0,0,.12)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+ backdrop-filter:blur(18px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table{
+ border-collapse:separate!important;
+ border-spacing:0 5px!important;
+ background:transparent!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr:first-child>th{
+ background:rgba(19,49,77,.82)!important;
+ color:#f3f8ff!important;
+ border-top:1px solid rgba(222,239,255,.25)!important;
+ border-bottom:1px solid rgba(222,239,255,.28)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(145%)!important;
+ backdrop-filter:blur(16px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr:not(:first-child)>td{
+ background:rgba(7,23,40,.36)!important;
+ background-image:none!important;
+ color:#eef5fd!important;
+ border-top:1px solid rgba(222,239,255,.15)!important;
+ border-bottom:1px solid rgba(222,239,255,.17)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045),inset 0 -1px 0 rgba(0,0,0,.08)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(145%)!important;
+ backdrop-filter:blur(16px) saturate(145%)!important;
+ transition:background-color .16s ease,border-color .16s ease!important;
+}
+/* Dua warna baris tetap dibedakan secara halus, bukan lagi blok pastel solid. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr.yg-grad-row-a>td{
+ background:rgba(125,151,183,.19)!important;
+ color:#f1f6fd!important;
+ border-top-color:rgba(190,216,244,.19)!important;
+ border-bottom-color:rgba(190,216,244,.20)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr.yg-grad-row-b>td{
+ background:rgba(61,119,166,.23)!important;
+ color:#f0f7ff!important;
+ border-top-color:rgba(151,204,246,.20)!important;
+ border-bottom-color:rgba(151,204,246,.22)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr>td:first-child{
+ border-left:3px solid rgba(178,207,238,.58)!important;
+ border-radius:9px 0 0 9px!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr.yg-grad-row-a>td:first-child{
+ border-left-color:rgba(186,207,235,.76)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr.yg-grad-row-b>td:first-child{
+ border-left-color:rgba(113,184,232,.82)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr>td:last-child{
+ border-right:1px solid rgba(222,239,255,.16)!important;
+ border-radius:0 9px 9px 0!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr:not(:first-child):hover>td{
+ background:rgba(117,168,216,.31)!important;
+ color:#fff!important;
+ border-top-color:rgba(224,240,255,.30)!important;
+ border-bottom-color:rgba(224,240,255,.30)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr>td:nth-child(2){
+ color:#ffffff!important;
+ font-weight:750!important;
+ letter-spacing:.01em!important;
+ text-shadow:0 1px 8px rgba(0,0,0,.22)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr>td:last-child button[data-grad]{
+ min-height:35px!important;
+ color:#f4f8ff!important;
+ background:rgba(211,232,253,.14)!important;
+ border:1px solid rgba(220,238,255,.35)!important;
+ border-radius:10px!important;
+ box-shadow:0 4px 12px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.08)!important;
+ -webkit-backdrop-filter:blur(12px) saturate(145%)!important;
+ backdrop-filter:blur(12px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr>td:last-child button[data-grad]:hover{
+ background:rgba(220,239,255,.24)!important;
+ border-color:rgba(230,243,255,.56)!important;
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr>td{
+  transition:none!important;
+ }
+}
+
+
+/* Revisi Tahap 20 — Liquid Glass pada header kontrol dan seluruh isi Menu. */
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-app-header{
+ background:rgba(6,23,41,.55)!important;
+ background-image:none!important;
+ color:#f4f8ff!important;
+ border-bottom:1px solid rgba(222,239,255,.20)!important;
+ box-shadow:0 8px 28px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.06)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(150%)!important;
+ backdrop-filter:blur(22px) saturate(150%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-app-header :is(.yg-app-brand,.yg-app-brand b,.yg-app-brand small){
+ color:#f2f7ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-app-header .yg-ph-account-stack .usr,
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-app-header .yg-chat-open,
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-app-header .yg-theme-switcher,
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-app-header .yg-header-calendar,
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-app-header .yg-header-menu{
+ background:rgba(222,239,255,.105)!important;
+ background-image:none!important;
+ color:#f4f8ff!important;
+ border:1px solid rgba(222,239,255,.30)!important;
+ box-shadow:0 5px 17px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.09)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(150%)!important;
+ backdrop-filter:blur(16px) saturate(150%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-app-header .yg-ph-account-stack .usr{
+ border-radius:14px!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-app-header .yg-ph-account-stack .usr :is(b,small){
+ color:#f3f8ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-app-header .yg-ph-account-stack .usr .av{
+ background:rgba(242,220,230,.30)!important;
+ color:#fff!important;
+ border:1px solid rgba(255,255,255,.35)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.20)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-app-header :is(.yg-chat-open,.yg-header-calendar,.yg-header-menu):hover{
+ background:rgba(224,240,255,.20)!important;
+ border-color:rgba(230,243,255,.53)!important;
+ color:#fff!important;
+ transform:translateY(-1px)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-app-header :is(.yg-chat-open,.yg-header-calendar,.yg-header-menu):focus-visible{
+ outline:2px solid rgba(186,220,251,.76)!important;
+ outline-offset:2px!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-app-header .yg-theme-switcher .yg-theme-choice{
+ background:transparent!important;
+ border-color:transparent!important;
+ color:#edf5ff!important;
+ box-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-app-header .yg-theme-switcher .yg-theme-choice.is-active{
+ background:rgba(239,247,255,.96)!important;
+ color:#193b5b!important;
+ border-color:rgba(255,255,255,.7)!important;
+ box-shadow:0 2px 9px rgba(0,0,0,.22)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-app-header .yg-theme-switcher .yg-theme-choice svg{
+ stroke:currentColor!important;
+}
+
+/* The opened menu is a translucent floating glass panel, not an opaque sheet. */
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu{
+ background:rgba(5,20,36,.70)!important;
+ background-image:none!important;
+ color:#f3f8ff!important;
+ border:1px solid rgba(221,238,255,.31)!important;
+ border-radius:22px!important;
+ box-shadow:0 24px 70px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.09)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(155%)!important;
+ backdrop-filter:blur(28px) saturate(155%)!important;
+}
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-head{
+ border-bottom-color:rgba(222,239,255,.24)!important;
+}
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-head b{
+ color:#f4f8ff!important;
+ text-shadow:0 1px 8px rgba(0,0,0,.20)!important;
+}
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-head button{
+ background:rgba(224,240,255,.14)!important;
+ color:#f4f8ff!important;
+ border:1px solid rgba(224,240,255,.34)!important;
+ border-radius:11px!important;
+ box-shadow:0 4px 12px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-links button{
+ background:rgba(222,239,255,.105)!important;
+ background-image:none!important;
+ color:#f0f6ff!important;
+ border:1px solid rgba(222,239,255,.27)!important;
+ border-radius:16px!important;
+ box-shadow:0 5px 16px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.07)!important;
+ -webkit-backdrop-filter:blur(17px) saturate(150%)!important;
+ backdrop-filter:blur(17px) saturate(150%)!important;
+ transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease!important;
+}
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-links button>span{
+ background:rgba(174,210,246,.19)!important;
+ color:#e9f4ff!important;
+ border:1px solid rgba(221,239,255,.20)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.09)!important;
+}
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-links button>span svg{
+ stroke:currentColor!important;
+}
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-links button:hover{
+ background:rgba(218,238,255,.20)!important;
+ border-color:rgba(226,242,255,.48)!important;
+ color:#fff!important;
+ box-shadow:0 8px 22px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.11)!important;
+ transform:translateY(-2px)!important;
+}
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-links button.on{
+ background:rgba(94,153,210,.35)!important;
+ border-color:rgba(190,222,251,.59)!important;
+ color:#fff!important;
+ box-shadow:inset 0 0 0 1px rgba(236,246,255,.10),0 6px 18px rgba(0,0,0,.16)!important;
+}
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-links button.on>span{
+ background:rgba(228,241,255,.23)!important;
+ color:#fff!important;
+}
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-actions{
+ border-top-color:rgba(222,239,255,.24)!important;
+}
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-actions button{
+ background:rgba(222,239,255,.12)!important;
+ color:#f2f7ff!important;
+ border:1px solid rgba(222,239,255,.32)!important;
+ border-radius:12px!important;
+ box-shadow:0 4px 14px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.07)!important;
+ -webkit-backdrop-filter:blur(15px) saturate(145%)!important;
+ backdrop-filter:blur(15px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-actions button:hover,
+:root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu-head button:hover{
+ background:rgba(226,241,255,.22)!important;
+ border-color:rgba(231,244,255,.53)!important;
+ color:#fff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell .yg-mobile-menu-backdrop{
+ background:rgba(2,9,18,.43)!important;
+ -webkit-backdrop-filter:blur(3px)!important;
+ backdrop-filter:blur(3px)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-mobile-nav{
+ background:rgba(5,21,38,.72)!important;
+ border:1px solid rgba(222,239,255,.27)!important;
+ box-shadow:0 9px 28px rgba(0,0,0,.23),inset 0 1px 0 rgba(255,255,255,.07)!important;
+ -webkit-backdrop-filter:blur(20px) saturate(150%)!important;
+ backdrop-filter:blur(20px) saturate(150%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-mobile-nav button{
+ color:#eaf3ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-mobile-nav button.on{
+ background:rgba(91,151,209,.34)!important;
+ color:#fff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell>.yg-mobile-nav button:hover{
+ background:rgba(222,239,255,.14)!important;
+ color:#fff!important;
+}
+@media(max-width:820px){
+ :root[data-theme="transparent"] body #root #app.yg-app-shell .yg-mobile-menu{
+  background:rgba(5,20,36,.78)!important;
+  border:1px solid rgba(221,238,255,.31)!important;
+  box-shadow:0 -14px 48px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.09)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(155%)!important;
+  backdrop-filter:blur(28px) saturate(155%)!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-theme="transparent"] #root #app.yg-app-shell :is(.yg-chat-open,.yg-header-calendar,.yg-header-menu,.yg-mobile-menu-links button){
+  transition:none!important;
+  transform:none!important;
+ }
+}
+
+
+/* Selector correction: the visible header controls are rendered inside .ph, not .yg-app-header. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main>.ph{
+ background:rgba(6,23,41,.56)!important;
+ background-image:none!important;
+ color:#f4f8ff!important;
+ border:1px solid rgba(222,239,255,.23)!important;
+ border-radius:17px!important;
+ box-shadow:0 8px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.06)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(150%)!important;
+ backdrop-filter:blur(22px) saturate(150%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main>.ph :is(.ph-title h2,.yg-ph-account-stack .usr b,.yg-ph-account-stack .usr small){
+ color:#f3f8ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main>.ph .yg-ph-account-stack .usr,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main>.ph .yg-ph-account-stack .yg-chat-open,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main>.ph .yg-theme-switcher,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main>.ph .yg-header-calendar,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main>.ph .yg-header-menu{
+ background:rgba(222,239,255,.105)!important;
+ background-image:none!important;
+ color:#f4f8ff!important;
+ border:1px solid rgba(222,239,255,.30)!important;
+ box-shadow:0 5px 17px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.09)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(150%)!important;
+ backdrop-filter:blur(16px) saturate(150%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main>.ph .yg-ph-account-stack .usr{
+ border-radius:14px!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main>.ph .yg-ph-account-stack .usr .av{
+ background:rgba(242,220,230,.30)!important;
+ color:#fff!important;
+ border:1px solid rgba(255,255,255,.35)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.20)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main>.ph :is(.yg-chat-open,.yg-header-calendar,.yg-header-menu):hover{
+ background:rgba(224,240,255,.20)!important;
+ border-color:rgba(230,243,255,.53)!important;
+ color:#fff!important;
+ transform:translateY(-1px)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main>.ph :is(.yg-chat-open,.yg-header-calendar,.yg-header-menu):focus-visible{
+ outline:2px solid rgba(186,220,251,.76)!important;
+ outline-offset:2px!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main>.ph .yg-theme-switcher{
+ background:rgba(7,23,40,.66)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main>.ph .yg-theme-switcher .yg-theme-choice{
+ background:transparent!important;
+ border-color:transparent!important;
+ color:#edf5ff!important;
+ box-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main>.ph .yg-theme-switcher .yg-theme-choice.is-active{
+ background:rgba(239,247,255,.96)!important;
+ color:#193b5b!important;
+ border-color:rgba(255,255,255,.7)!important;
+ box-shadow:0 2px 9px rgba(0,0,0,.22)!important;
+}
+
+
+/* Revisi Tahap 20 — lepaskan kotak biru pekat Dashboard, pertahankan logo dan judul. */
+:root[data-theme="transparent"] html body #root #app.yg-app-shell main#main .yg-dashboard-ph{
+ background:rgba(7,23,40,.22)!important;
+ background-color:rgba(7,23,40,.22)!important;
+ background-image:none!important;
+ border:1px solid rgba(220,237,255,.20)!important;
+ border-bottom:1px solid rgba(220,237,255,.20)!important;
+ border-radius:18px!important;
+ box-shadow:0 10px 30px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.07)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(150%)!important;
+ backdrop-filter:blur(24px) saturate(150%)!important;
+}
+
+
+/* Revisi Tahap 20 — EWS: hilangkan panel putih dan chip pastel pada Pantauan Awal. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-watch-panel,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-today-panel{
+ background:rgba(7,23,40,.43)!important;
+ background-image:none!important;
+ color:#edf5ff!important;
+ border:1px solid rgba(218,235,252,.25)!important;
+ border-left:4px solid rgba(168,145,230,.78)!important;
+ border-radius:13px!important;
+ box-shadow:0 8px 22px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.055)!important;
+ -webkit-backdrop-filter:blur(19px) saturate(150%)!important;
+ backdrop-filter:blur(19px) saturate(150%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-watch-title,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-watch-title b{
+ color:#f0f6ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-watch-title span{
+ color:#cbd9eb!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap{
+ background:rgba(5,19,34,.23)!important;
+ background-image:none!important;
+ border:1px solid rgba(218,235,252,.24)!important;
+ border-radius:12px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 5px 16px rgba(0,0,0,.12)!important;
+ -webkit-backdrop-filter:blur(17px) saturate(145%)!important;
+ backdrop-filter:blur(17px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap table{
+ background:transparent!important;
+ border-collapse:separate!important;
+ border-spacing:0!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap tr:first-child th{
+ background:rgba(20,52,80,.88)!important;
+ background-image:none!important;
+ color:#f2f7ff!important;
+ border-top:1px solid rgba(222,239,255,.24)!important;
+ border-bottom:1px solid rgba(222,239,255,.25)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap tbody tr:not(:first-child)>td{
+ background:rgba(7,23,40,.40)!important;
+ background-image:none!important;
+ color:#edf5fd!important;
+ border-bottom:1px solid rgba(218,235,252,.16)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap tbody tr:nth-child(even)>td,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap tbody tr:nth-child(odd)>td{
+ background:rgba(7,23,40,.40)!important;
+ color:#edf5fd!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap tbody tr:hover>td{
+ background:rgba(104,157,211,.27)!important;
+ color:#fff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap .yg-ews-flag{
+ background:rgba(174,207,241,.15)!important;
+ background-image:none!important;
+ color:#eaf4ff!important;
+ border:1px solid rgba(201,226,251,.28)!important;
+ border-radius:8px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.055)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap .mu,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-today-panel .mu{
+ color:#cbd9e9!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-list-heading>b{
+ color:#f2f7ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap button{
+ background:rgba(213,232,252,.13)!important;
+ color:#f2f7ff!important;
+ border:1px solid rgba(218,235,252,.32)!important;
+}
+
+
+/* Revisi Tahap 20 — hilangkan bayangan luar pada enam kartu statistik EWS saja. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-ews-summary>.yg-ews-stat{
+ box-shadow:none!important;
+}
+
+
+/* Revisi Tahap 20 — EWS edge cleanup: remove stacked shadows and double borders. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card{
+ box-shadow:none!important;
+ outline:none!important;
+ border:1px solid rgba(218,235,252,.24)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-ews-summary>.yg-ews-stat{
+ box-shadow:none!important;
+ outline:none!important;
+ border-bottom-width:1px!important;
+ border-bottom-style:solid!important;
+ border-bottom-color:rgba(218,235,252,.25)!important;
+ filter:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-watch-panel,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-today-panel{
+ box-shadow:none!important;
+ outline:none!important;
+ border-width:1px!important;
+ border-style:solid!important;
+ border-color:rgba(218,235,252,.24)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap{
+ box-shadow:none!important;
+ outline:none!important;
+ border:1px solid rgba(218,235,252,.22)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap table{
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap tbody tr:last-child>td{
+ border-bottom:0!important;
+ box-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap tr,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap th,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap td{
+ outline:0!important;
+ box-shadow:none!important;
+}
+
+
+/* Revisi Tahap 20 — Dark mode EWS: remove stacked shadows and double borders. */
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-early-warning-card{
+ box-shadow:none!important;
+ outline:none!important;
+ border-width:1px!important;
+ border-style:solid!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-ews-summary>.yg-ews-stat{
+ box-shadow:none!important;
+ outline:none!important;
+ border-bottom-width:1px!important;
+ border-bottom-style:solid!important;
+ filter:none!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-watch-panel,
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-today-panel{
+ box-shadow:none!important;
+ outline:none!important;
+ border-width:1px!important;
+ border-style:solid!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap{
+ box-shadow:none!important;
+ outline:none!important;
+ border-width:1px!important;
+ border-style:solid!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap table{
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap tbody tr:last-child>td{
+ border-bottom:0!important;
+ box-shadow:none!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap tr,
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap th,
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap td{
+ outline:0!important;
+ box-shadow:none!important;
+}
+
+
+/* Revisi Tahap 20 — performance pass: calendar, video decode, and glass compositing. */
+/* Keep the scenic video on the browser's native video compositor without an extra full-screen CSS filter. */
+:root[data-theme="transparent"] #ygTransparentStage video{
+ filter:none!important;
+}
+
+/* Reduce nested backdrop-filter work while preserving translucent glass surfaces. */
+:root[data-theme="transparent"] #root #app main#main :is(
+ .card,.stat,.sc,.usr,.tw,
+ .yg-ews-stat,.yg-ews-watch-panel,.yg-ews-table-wrap,
+ .yg-attendance-date-pill,.yg-attendance-stat,.yg-attendance-toolbar,
+ .yg-attendance-actionbar,.yg-dashboard-filter-card,.yg-dashboard-filter-row,
+ .yg-recap-summary,.yg-recap-summary-title,.yg-recap-summary-card,
+ .yg-grad-card,.yg-grad-editor,.yg-grad-form,.yg-grad-panel,
+ .yg-report-panel,.yg-report-card
+){
+ -webkit-backdrop-filter:blur(8px) saturate(132%)!important;
+ backdrop-filter:blur(8px) saturate(132%)!important;
+}
+:root[data-theme="transparent"] #root #app main#main :is(
+ table th,table td,.yg-grad-table>tbody>tr>td,.yg-grad-table>tbody>tr>th,
+ .yg-attendance-table>tbody>tr>td,.yg-attendance-table>thead>tr>th
+){
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+:root[data-theme="transparent"] #root #app :is(
+ nav,.yg-mobile-menu,.yg-app-header,.ph,.yg-dashboard-ph,.yg-module-ph
+){
+ -webkit-backdrop-filter:blur(12px) saturate(135%)!important;
+ backdrop-filter:blur(12px) saturate(135%)!important;
+}
+:root[data-theme="transparent"] #root #app :is(.yg-theme-switcher,.yg-header-menu,.yg-header-calendar,.yg-chat-open,.yg-mobile-nav){
+ -webkit-backdrop-filter:blur(8px) saturate(128%)!important;
+ backdrop-filter:blur(8px) saturate(128%)!important;
+}
+
+/* Calendar opens with one short compositor animation and no expensive backdrop blur. */
+:root[data-theme="transparent"] #root #app .yg-cal-overlay{
+ background:rgba(4,13,24,.66)!important;
+ transition:opacity .14s ease,visibility 0s linear .14s!important;
+ will-change:opacity;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay.open{
+ transition-delay:0s!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel{
+ background:rgba(8,24,42,.94)!important;
+ color:#f2f7ff!important;
+ border-color:rgba(220,237,255,.30)!important;
+ box-shadow:0 10px 32px rgba(0,0,0,.24)!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ will-change:opacity,transform;
+ transition:opacity .16s ease,transform .18s cubic-bezier(.2,.75,.25,1)!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel :is(h3,h4,p,label,.mu){
+ color:#edf5ff!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel :is(.yg-cal-item,.yg-cal-form,.yg-cal-demo-note){
+ background:rgba(218,236,255,.09)!important;
+ border-color:rgba(218,236,255,.22)!important;
+ color:#edf5ff!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel :is(.yg-cal-type,.yg-cal-empty){
+ background:rgba(218,236,255,.12)!important;
+ color:#e6f1ff!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel :is(.yg-cal-iconbtn,.yg-cal-day,.yg-cal-add,.yg-cal-actions button){
+ touch-action:manipulation!important;
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-theme="transparent"] #root #app .yg-cal-overlay,
+ :root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel{
+  transition:none!important;
+  will-change:auto!important;
+ }
+}
+@media(max-width:820px){
+ :root[data-theme="transparent"] #root #app .yg-cal-overlay{
+  padding:10px!important;
+ }
+ :root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel{
+  width:min(760px,calc(100vw - 20px))!important;
+  max-height:calc(100dvh - 20px)!important;
+  padding:15px!important;
+ }
+}
+
+
+/* Revisi Tahap 20 — isolate the animated background and calendar rendering layers. */
+:root[data-theme="transparent"] #ygTransparentStage{
+ contain:layout paint!important;
+ isolation:isolate!important;
+}
+:root[data-theme="transparent"] #ygTransparentStage video{
+ transform:translate3d(0,0,0)!important;
+ backface-visibility:hidden!important;
+ object-position:center center!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay{
+ contain:layout paint!important;
+ isolation:isolate!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel{
+ contain:layout paint style!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-grid{
+ contain:layout paint!important;
+}
