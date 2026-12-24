@@ -1516,3 +1516,162 @@
 :root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll tr:last-child td{
  border-bottom-color:rgba(218,233,248,.12)!important;
 }
+
+
+/* Revisi profil siswa — samakan seluruh komponen profil dengan Liquid Glass.
+   Semua selector dibatasi ke tema transparent; mode light/dark tetap memakai
+   palet dan aturan profil yang sudah ada. */
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div{
+ background:rgba(8,27,47,.30)!important;
+ background-color:rgba(8,27,47,.30)!important;
+ background-image:none!important;
+ color:#f1f6fd!important;
+ border:1px solid rgba(220,237,255,.25)!important;
+ border-left-width:4px!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:blur(9px) saturate(135%)!important;
+ backdrop-filter:blur(9px) saturate(135%)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div:nth-child(1){border-left-color:rgba(114,174,230,.78)!important}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div:nth-child(2){border-left-color:rgba(92,190,187,.78)!important}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div:nth-child(3){border-left-color:rgba(115,195,151,.78)!important}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div:nth-child(4){border-left-color:rgba(231,177,91,.82)!important}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div:nth-child(5){border-left-color:rgba(173,146,225,.82)!important}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div:nth-child(6){border-left-color:rgba(225,143,137,.82)!important}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div :is(.mu,b){
+ color:#edf5ff!important;
+ text-shadow:0 1px 2px rgba(0,0,0,.18)!important;
+}
+
+/* Ringkasan perkembangan dan kartu statistik. */
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card{
+ background:rgba(7,24,43,.38)!important;
+ background-color:rgba(7,24,43,.38)!important;
+ background-image:none!important;
+ color:#f3f7fd!important;
+ border:1px solid rgba(220,237,255,.24)!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:blur(12px) saturate(140%)!important;
+ backdrop-filter:blur(12px) saturate(140%)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card > b,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card > span,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card .stat :is(span,b,small){
+ color:#f0f6fd!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card .stat{
+ background:rgba(8,27,47,.34)!important;
+ background-color:rgba(8,27,47,.34)!important;
+ background-image:none!important;
+ border:1px solid rgba(220,237,255,.22)!important;
+ border-left-width:3px!important;
+ border-radius:13px!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:blur(8px) saturate(132%)!important;
+ backdrop-filter:blur(8px) saturate(132%)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card .stat:nth-child(1){border-left-color:rgba(90,190,151,.72)!important}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card .stat:nth-child(2){border-left-color:rgba(111,163,224,.75)!important}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card .stat:nth-child(3){border-left-color:rgba(174,146,224,.75)!important}
+
+/* Panel riwayat: hilangkan latar pastel pada kartu dan summary, termasuk bagian sekunder. */
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-history-panel{
+ background:rgba(7,24,43,.34)!important;
+ background-color:rgba(7,24,43,.34)!important;
+ background-image:none!important;
+ color:#eff5fc!important;
+ border:1px solid rgba(220,237,255,.24)!important;
+ border-top:1px solid rgba(220,237,255,.24)!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:blur(10px) saturate(136%)!important;
+ backdrop-filter:blur(10px) saturate(136%)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-history-panel > summary{
+ background:rgba(207,229,250,.105)!important;
+ background-color:rgba(207,229,250,.105)!important;
+ background-image:none!important;
+ color:#f2f7ff!important;
+ border:1px solid rgba(220,237,255,.22)!important;
+ border-left-width:4px!important;
+ border-radius:10px!important;
+ box-shadow:none!important;
+ text-shadow:0 1px 2px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-profile-secondary-grid .yg-profile-history-panel:nth-child(1) > summary{border-left-color:rgba(173,146,225,.78)!important}
+:root[data-theme="transparent"] #root #app main#main .yg-profile-secondary-grid .yg-profile-history-panel:nth-child(2) > summary{border-left-color:rgba(225,181,108,.80)!important}
+
+/* Permukaan tabel dan sel tetap memperlihatkan gambar latar di belakangnya. */
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll{
+ background:rgba(7,23,40,.20)!important;
+ background-color:rgba(7,23,40,.20)!important;
+ background-image:none!important;
+ border:1px solid rgba(218,235,252,.22)!important;
+ box-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll th{
+ background:rgba(20,49,76,.62)!important;
+ background-color:rgba(20,49,76,.62)!important;
+ background-image:none!important;
+ color:#f2f7ff!important;
+ border-color:rgba(219,234,250,.20)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll td{
+ background:rgba(7,23,40,.18)!important;
+ background-color:rgba(7,23,40,.18)!important;
+ background-image:none!important;
+ color:#edf5fd!important;
+ border-color:rgba(218,233,248,.15)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll tr:nth-child(even) td{
+ background:rgba(13,35,57,.27)!important;
+ background-color:rgba(13,35,57,.27)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll tr:nth-child(odd) td{
+ background:rgba(7,23,40,.16)!important;
+ background-color:rgba(7,23,40,.16)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-table-scroll tr:hover td{
+ background:rgba(104,157,211,.24)!important;
+ background-color:rgba(104,157,211,.24)!important;
+ color:#fff!important;
+}
+
+/* Catatan, rekomendasi, dan tombol aksi pada bagian riwayat sekunder. */
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid .yg-profile-content-scroll{
+ background:rgba(7,23,40,.25)!important;
+ background-color:rgba(7,23,40,.25)!important;
+ background-image:none!important;
+ color:#edf5fd!important;
+ border:1px solid rgba(218,235,252,.21)!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:blur(8px) saturate(132%)!important;
+ backdrop-filter:blur(8px) saturate(132%)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid .yg-profile-note-item,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid .yg-profile-notes-heading,
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid .yg-profile-content-scroll > b{
+ background:rgba(205,228,250,.09)!important;
+ background-color:rgba(205,228,250,.09)!important;
+ background-image:none!important;
+ color:#f0f6fd!important;
+ border:1px solid rgba(218,235,252,.18)!important;
+ border-radius:9px!important;
+ box-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid .yg-profile-content-scroll :is(span,b,p,li){
+ color:#edf5fd!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid .yg-profile-history-panel button{
+ background:rgba(215,234,253,.12)!important;
+ background-color:rgba(215,234,253,.12)!important;
+ background-image:none!important;
+ color:#f2f7ff!important;
+ border:1px solid rgba(218,235,252,.29)!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:blur(8px) saturate(130%)!important;
+ backdrop-filter:blur(8px) saturate(130%)!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-secondary-grid .yg-profile-history-panel button:hover{
+ background:rgba(215,234,253,.20)!important;
+ background-color:rgba(215,234,253,.20)!important;
+}
