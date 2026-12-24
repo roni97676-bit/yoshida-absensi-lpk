@@ -4652,7 +4652,7 @@ document.addEventListener('toggle',()=>setTimeout(flushPendingRender,0),true);
 document.addEventListener('yg:dialog-close',()=>setTimeout(flushPendingRender,0));
 let dataUnsubs=[],sessionStarted=false,heartbeatTimer=null,startupLoadTimer=null,startupLoadTimedOut=false;
 const startupLabels={users:"akun pengguna",classes:"kelas",students:"data siswa",attendance:"absensi",batches:"batch"};
-function stopDataSubscriptions(){window._ygInitialRenderDone=false;if(startupLoadTimer)clearTimeout(startupLoadTimer);startupLoadTimer=null;startupLoadTimedOut=false;window._ygStartupInitError='';dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;dirty=false;window._cpw=false;view='dash';Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
+function stopDataSubscriptions(){window._ygInitialRenderDone=false;if(startupLoadTimer)clearTimeout(startupLoadTimer);startupLoadTimer=null;startupLoadTimedOut=false;if(heartbeatTimer){clearInterval(heartbeatTimer);heartbeatTimer=null}window._ygStartupInitError='';dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;dirty=false;window._cpw=false;view='dash';Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
 function startSession(){
   if(sessionStarted)return;
   sessionStarted=true;window._gr=Date.now();beat();
@@ -4681,18 +4681,59 @@ function startSession(){
    .subscribe((status,error)=>{if(status==='CHANNEL_ERROR')console.warn('Realtime catatan siswa:',error?.message||status)});
   dataUnsubs.push(()=>window.ygSupabase.removeChannel(studentNotesChannel));
 
-  const loadDiscipline=async()=>{try{await refreshDisciplineWeeklyCache();if(!dirty&&['dash','mon','rekap','nilai'].includes(view))schedule('discipline')}catch(e){console.warn('Nilai kedisiplinan mingguan belum tersedia:',e.message||e);S.disciplineWeeks=[];S.discipline={}}};
+  let disciplineRealtimeActive=false;
+  let disciplineRefreshInFlight=false;
+  let disciplineRefreshQueued=false;
+  let disciplineRefreshTimer=null;
+  const loadDiscipline=async()=>{
+   if(disciplineRefreshInFlight){disciplineRefreshQueued=true;return}
+   disciplineRefreshInFlight=true;
+   try{
+    await refreshDisciplineWeeklyCache();
+    if(!dirty&&['dash','mon','rekap','nilai'].includes(view))schedule('discipline');
+   }catch(e){
+    console.warn('Nilai kedisiplinan mingguan belum tersedia:',e.message||e);
+    S.disciplineWeeks=[];
+    S.discipline={};
+   }finally{
+    disciplineRefreshInFlight=false;
+    if(disciplineRefreshQueued){
+     disciplineRefreshQueued=false;
+     loadDiscipline();
+    }
+   }
+  };
+  const queueDisciplineRefresh=()=>{
+   if(disciplineRefreshTimer)clearTimeout(disciplineRefreshTimer);
+   disciplineRefreshTimer=setTimeout(()=>{disciplineRefreshTimer=null;loadDiscipline()},180);
+  };
   loadDiscipline();
-  const disciplineChannel=window.ygSupabase.channel('yg-discipline-weekly-scores').on('postgres_changes',{event:'*',schema:'public',table:'yg_discipline_weekly_scores'},loadDiscipline).subscribe();
-  dataUnsubs.push(()=>window.ygSupabase.removeChannel(disciplineChannel));
+  const disciplineChannel=window.ygSupabase.channel('yg-discipline-weekly-scores')
+   .on('postgres_changes',{event:'*',schema:'public',table:'yg_discipline_weekly_scores'},queueDisciplineRefresh)
+   .subscribe((status,error)=>{
+    if(status==='SUBSCRIBED'){
+     if(!disciplineRealtimeActive){
+      disciplineRealtimeActive=true;
+      loadDiscipline();
+     }
+    }else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){
+     disciplineRealtimeActive=false;
+     if(me)console.warn('Realtime nilai kedisiplinan terputus; fallback refresh berkala aktif.',error?.message||status);
+    }
+   });
+  dataUnsubs.push(()=>{
+   disciplineRealtimeActive=false;
+   if(disciplineRefreshTimer){clearTimeout(disciplineRefreshTimer);disciplineRefreshTimer=null}
+   window.ygSupabase.removeChannel(disciplineChannel);
+  });
   // Kalender bersama: realtime dari collection calendar pada app_docs.
   window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalError=null;
   dataUnsubs.push(db.collection('calendar').onSnapshot(s=>{window._ygCalEvents=s.docs.map(d=>({id:d.id,...d.data()}));window._ygCalLoaded=true;window._ygCalError=null;if(window._ygCalState)window._ygCalState.events=window._ygCalEvents;schedule('calendar')},e=>{console.error('calendar',e);window._ygCalLoaded=true;window._ygCalError=e?.message||'Gagal memuat kalender';schedule('calendar')}));
   dataUnsubs.push(db.collection('presence').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.presence=o;if(view==='sensei'&&me&&!dirty)schedule('presence')},e=>console.error('presence',e)));
   window._ygAuditOlder=[];window._ygAuditOffset=100;window._ygAuditHasMore=true;window._ygAuditBusy=false;
   dataUnsubs.push(db.collection("audit").orderBy("at","desc").limit(100).onSnapshot(s=>{S.audit=s.docs.map(d=>({id:d.id,...d.data()}));ok.audit=1;schedule('audit')},e=>{console.error('audit',e);ok.audit=1;schedule('audit')}));
-  // Refresh berkala menjadi fallback bila tabel belum diaktifkan pada Supabase Realtime.
-  if(!heartbeatTimer)heartbeatTimer=setInterval(()=>{if(me){beat();loadDiscipline();if(view==='sensei'&&!dirty)schedule('presence')}},45000);
+  // Realtime menjadi jalur utama; refresh 45 detik hanya menjadi fallback saat channel terputus.
+  if(!heartbeatTimer)heartbeatTimer=setInterval(()=>{if(me){beat();if(!disciplineRealtimeActive)loadDiscipline();if(view==='sensei'&&!dirty)schedule('presence')}},45000);
 }
 async function init(){
   if(!db||!window.ygSupabase){const msg=window.ygConfigError||'Supabase belum dapat diinisialisasi.';$("#root").innerHTML=`<div id="login"><div class="card"><h2>Konfigurasi belum siap</h2><p class="mu">${esc(msg)}</p></div></div>`;return}
