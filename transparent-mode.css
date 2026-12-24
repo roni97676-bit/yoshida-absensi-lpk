@@ -1440,3 +1440,25 @@
   padding:15px!important;
  }
 }
+
+
+/* Revisi Tahap 20 — isolate the animated background and calendar rendering layers. */
+:root[data-theme="transparent"] #ygTransparentStage{
+ contain:layout paint!important;
+ isolation:isolate!important;
+}
+:root[data-theme="transparent"] #ygTransparentStage video{
+ transform:translate3d(0,0,0)!important;
+ backface-visibility:hidden!important;
+ object-position:center center!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay{
+ contain:layout paint!important;
+ isolation:isolate!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-panel{
+ contain:layout paint style!important;
+}
+:root[data-theme="transparent"] #root #app .yg-cal-overlay .yg-cal-grid{
+ contain:layout paint!important;
+}
