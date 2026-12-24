@@ -4336,6 +4336,141 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  min-width:820px;
 }
 </style>
+<style id="yg-transparent-theme-mode">
+/* Third appearance mode: animated scenic background with glass surfaces. */
+:root[data-theme="transparent"]{
+ --bg:rgba(7,20,34,.32);
+ --card:rgba(11,29,47,.70);
+ --tx:#f3f7fb;
+ --mu:#c3d0dc;
+ --bd:rgba(219,233,246,.24);
+ --pr:#e5f0fb;
+ --pr2:rgba(35,59,82,.72);
+ color-scheme:dark;
+}
+#root #app .yg-theme-mode-control{
+ display:flex!important;align-items:center;gap:7px;
+ min-width:172px;min-height:54px;padding:7px 10px;
+ border:1px solid var(--bd);border-radius:13px;
+ background:var(--card);color:var(--tx);
+ box-shadow:0 3px 12px rgba(10,25,45,.12);
+}
+#root #app .yg-theme-mode-icon{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:8px;background:var(--pr2);color:var(--pr);font-size:20px}
+#root #app .yg-theme-mode-label{font-size:11px;color:var(--mu);font-weight:750}
+#root #app .yg-theme-mode-select{
+ min-width:92px;max-width:120px;width:100%;height:36px;
+ padding:0 8px;border:1px solid var(--bd);border-radius:9px;
+ background:var(--bg);color:var(--tx);font:700 12px system-ui,sans-serif;
+}
+#ygTransparentBackground{
+ position:fixed;inset:0;z-index:-1;width:100vw;height:100vh;
+ object-fit:cover;object-position:center center;pointer-events:none;
+ opacity:.76;filter:saturate(.92) brightness(.76);
+}
+#ygTransparentBackground[hidden]{display:none!important}
+:root[data-theme="transparent"] html,
+:root[data-theme="transparent"] body,
+:root[data-theme="transparent"] #root,
+:root[data-theme="transparent"] #app,
+:root[data-theme="transparent"] main{
+ background:transparent!important;
+}
+:root[data-theme="transparent"] body{background:transparent!important}
+:root[data-theme="transparent"] body::before{
+ opacity:.015!important;mix-blend-mode:normal!important;
+}
+:root[data-theme="transparent"] nav{
+ background:rgba(7,23,40,.82)!important;
+ border-right-color:rgba(226,239,250,.17)!important;
+ box-shadow:8px 0 26px rgba(0,0,0,.12)!important;
+ backdrop-filter:blur(17px);-webkit-backdrop-filter:blur(17px);
+}
+:root[data-theme="transparent"] #root #app main#main>.card,
+:root[data-theme="transparent"] #root #app main#main .card:not(.yg-ews-stat),
+:root[data-theme="transparent"] #root #app main#main .stat,
+:root[data-theme="transparent"] #root #app main#main .sc,
+:root[data-theme="transparent"] #root #app main#main .md,
+:root[data-theme="transparent"] #root #app main#main .yg-grade-period-stats>div,
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-date-pill,
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-actionbar,
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-bulk-panel,
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat{
+ background:rgba(9,27,45,.72)!important;
+ color:#f3f7fb!important;
+ border-color:rgba(222,237,249,.22)!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.15)!important;
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-overview{
+ background:rgba(9,27,45,.72)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-heading,
+:root[data-theme="transparent"] #root #app main#main .ph,
+:root[data-theme="transparent"] #root #app main#main .yg-module-ph{
+ color:#f3f7fb!important;
+}
+:root[data-theme="transparent"] #root #app main#main h2,
+:root[data-theme="transparent"] #root #app main#main h3,
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-heading h3,
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-heading p,
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-date-pill b,
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-overview-head b,
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-roster-head b{
+ color:#f3f7fb!important;
+}
+:root[data-theme="transparent"] #root #app main#main input,
+:root[data-theme="transparent"] #root #app main#main select,
+:root[data-theme="transparent"] #root #app main#main textarea{
+ background:rgba(5,18,32,.76)!important;
+ color:#f4f8fc!important;
+ border-color:rgba(220,235,248,.30)!important;
+}
+:root[data-theme="transparent"] #root #app main#main input::placeholder,
+:root[data-theme="transparent"] #root #app main#main textarea::placeholder{
+ color:#b8c7d6!important;opacity:1;
+}
+:root[data-theme="transparent"] #root #app main#main th{
+ background:rgba(32,57,80,.88)!important;color:#f2f7fb!important;
+ border-color:rgba(220,235,248,.2)!important;
+}
+:root[data-theme="transparent"] #root #app main#main td{
+ background:rgba(9,25,42,.62)!important;color:#f0f5f9!important;
+ border-color:rgba(220,235,248,.14)!important;
+}
+:root[data-theme="transparent"] #root #app main#main table tr:hover td{
+ background:rgba(43,74,101,.78)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .mu,
+:root[data-theme="transparent"] #root #app main#main small,
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-student-meta{
+ color:#c5d2de!important;
+}
+:root[data-theme="transparent"] #root #app main#main button.g,
+:root[data-theme="transparent"] #root #app main#main .yg-theme-mode-control{
+ background:rgba(10,29,48,.78)!important;
+ color:#eff6fc!important;
+ border-color:rgba(220,235,248,.28)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-hero{
+ background:rgba(8,27,47,.40)!important;
+ border-color:rgba(219,235,248,.22)!important;
+ backdrop-filter:blur(4px);
+}
+:root[data-theme="transparent"] #root #app .ov{background:rgba(4,12,22,.58)!important}
+:root[data-theme="transparent"] #root #app .md{background:rgba(10,27,45,.94)!important;color:#f3f7fb!important}
+:root[data-theme="transparent"] #toast{background:rgba(5,18,32,.94)!important;color:#fff!important}
+@media(max-width:760px){
+ #root #app .yg-theme-mode-control{min-width:0;width:auto;min-height:46px;padding:6px 8px}
+ #root #app .yg-theme-mode-label{display:none}
+ #root #app .yg-theme-mode-select{min-width:96px}
+}
+@media(prefers-reduced-motion:reduce){
+ #ygTransparentBackground{display:none!important}
+}
+@media print{
+ #ygTransparentBackground{display:none!important}
+}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
@@ -5241,141 +5376,7 @@ tr{break-inside:avoid;page-break-inside:avoid}
 
 
 
-<style id="yg-transparent-theme-mode">
-/* Third appearance mode: animated scenic background with glass surfaces. */
-:root[data-theme="transparent"]{
- --bg:rgba(7,20,34,.32);
- --card:rgba(11,29,47,.70);
- --tx:#f3f7fb;
- --mu:#c3d0dc;
- --bd:rgba(219,233,246,.24);
- --pr:#e5f0fb;
- --pr2:rgba(35,59,82,.72);
- color-scheme:dark;
-}
-#root #app .yg-theme-mode-control{
- display:flex!important;align-items:center;gap:7px;
- min-width:172px;min-height:54px;padding:7px 10px;
- border:1px solid var(--bd);border-radius:13px;
- background:var(--card);color:var(--tx);
- box-shadow:0 3px 12px rgba(10,25,45,.12);
-}
-#root #app .yg-theme-mode-icon{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:8px;background:var(--pr2);color:var(--pr);font-size:20px}
-#root #app .yg-theme-mode-label{font-size:11px;color:var(--mu);font-weight:750}
-#root #app .yg-theme-mode-select{
- min-width:92px;max-width:120px;width:100%;height:36px;
- padding:0 8px;border:1px solid var(--bd);border-radius:9px;
- background:var(--bg);color:var(--tx);font:700 12px system-ui,sans-serif;
-}
-#ygTransparentBackground{
- position:fixed;inset:0;z-index:-1;width:100vw;height:100vh;
- object-fit:cover;object-position:center center;pointer-events:none;
- opacity:.76;filter:saturate(.92) brightness(.76);
-}
-#ygTransparentBackground[hidden]{display:none!important}
-:root[data-theme="transparent"] html,
-:root[data-theme="transparent"] body,
-:root[data-theme="transparent"] #root,
-:root[data-theme="transparent"] #app,
-:root[data-theme="transparent"] main{
- background:transparent!important;
-}
-:root[data-theme="transparent"] body{background:transparent!important}
-:root[data-theme="transparent"] body::before{
- opacity:.015!important;mix-blend-mode:normal!important;
-}
-:root[data-theme="transparent"] nav{
- background:rgba(7,23,40,.82)!important;
- border-right-color:rgba(226,239,250,.17)!important;
- box-shadow:8px 0 26px rgba(0,0,0,.12)!important;
- backdrop-filter:blur(17px);-webkit-backdrop-filter:blur(17px);
-}
-:root[data-theme="transparent"] #root #app main#main>.card,
-:root[data-theme="transparent"] #root #app main#main .card:not(.yg-ews-stat),
-:root[data-theme="transparent"] #root #app main#main .stat,
-:root[data-theme="transparent"] #root #app main#main .sc,
-:root[data-theme="transparent"] #root #app main#main .md,
-:root[data-theme="transparent"] #root #app main#main .yg-grade-period-stats>div,
-:root[data-theme="transparent"] #root #app main#main .yg-attendance-date-pill,
-:root[data-theme="transparent"] #root #app main#main .yg-attendance-actionbar,
-:root[data-theme="transparent"] #root #app main#main .yg-attendance-bulk-panel,
-:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat{
- background:rgba(9,27,45,.72)!important;
- color:#f3f7fb!important;
- border-color:rgba(222,237,249,.22)!important;
- box-shadow:0 10px 28px rgba(0,0,0,.15)!important;
- backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-}
-:root[data-theme="transparent"] #root #app main#main .yg-attendance-overview{
- background:rgba(9,27,45,.72)!important;
-}
-:root[data-theme="transparent"] #root #app main#main .yg-attendance-heading,
-:root[data-theme="transparent"] #root #app main#main .ph,
-:root[data-theme="transparent"] #root #app main#main .yg-module-ph{
- color:#f3f7fb!important;
-}
-:root[data-theme="transparent"] #root #app main#main h2,
-:root[data-theme="transparent"] #root #app main#main h3,
-:root[data-theme="transparent"] #root #app main#main .yg-attendance-heading h3,
-:root[data-theme="transparent"] #root #app main#main .yg-attendance-heading p,
-:root[data-theme="transparent"] #root #app main#main .yg-attendance-date-pill b,
-:root[data-theme="transparent"] #root #app main#main .yg-attendance-overview-head b,
-:root[data-theme="transparent"] #root #app main#main .yg-attendance-roster-head b{
- color:#f3f7fb!important;
-}
-:root[data-theme="transparent"] #root #app main#main input,
-:root[data-theme="transparent"] #root #app main#main select,
-:root[data-theme="transparent"] #root #app main#main textarea{
- background:rgba(5,18,32,.76)!important;
- color:#f4f8fc!important;
- border-color:rgba(220,235,248,.30)!important;
-}
-:root[data-theme="transparent"] #root #app main#main input::placeholder,
-:root[data-theme="transparent"] #root #app main#main textarea::placeholder{
- color:#b8c7d6!important;opacity:1;
-}
-:root[data-theme="transparent"] #root #app main#main th{
- background:rgba(32,57,80,.88)!important;color:#f2f7fb!important;
- border-color:rgba(220,235,248,.2)!important;
-}
-:root[data-theme="transparent"] #root #app main#main td{
- background:rgba(9,25,42,.62)!important;color:#f0f5f9!important;
- border-color:rgba(220,235,248,.14)!important;
-}
-:root[data-theme="transparent"] #root #app main#main table tr:hover td{
- background:rgba(43,74,101,.78)!important;
-}
-:root[data-theme="transparent"] #root #app main#main .mu,
-:root[data-theme="transparent"] #root #app main#main small,
-:root[data-theme="transparent"] #root #app main#main .yg-attendance-student-meta{
- color:#c5d2de!important;
-}
-:root[data-theme="transparent"] #root #app main#main button.g,
-:root[data-theme="transparent"] #root #app main#main .yg-theme-mode-control{
- background:rgba(10,29,48,.78)!important;
- color:#eff6fc!important;
- border-color:rgba(220,235,248,.28)!important;
-}
-:root[data-theme="transparent"] #root #app main#main .yg-dashboard-hero{
- background:rgba(8,27,47,.40)!important;
- border-color:rgba(219,235,248,.22)!important;
- backdrop-filter:blur(4px);
-}
-:root[data-theme="transparent"] #root #app .ov{background:rgba(4,12,22,.58)!important}
-:root[data-theme="transparent"] #root #app .md{background:rgba(10,27,45,.94)!important;color:#f3f7fb!important}
-:root[data-theme="transparent"] #toast{background:rgba(5,18,32,.94)!important;color:#fff!important}
-@media(max-width:760px){
- #root #app .yg-theme-mode-control{min-width:0;width:auto;min-height:46px;padding:6px 8px}
- #root #app .yg-theme-mode-label{display:none}
- #root #app .yg-theme-mode-select{min-width:96px}
-}
-@media(prefers-reduced-motion:reduce){
- #ygTransparentBackground{display:none!important}
-}
-@media print{
- #ygTransparentBackground{display:none!important}
-}
-</style>
+
 </head><body>
 <main class="report">
  <header class="header">
