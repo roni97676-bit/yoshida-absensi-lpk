@@ -3900,6 +3900,127 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 :root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-a:hover>td,
 :root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-b:hover>td{background:#315b7d!important;color:#fff!important}
 </style>
+<style id="yg-attendance-polish-t20">
+#app main#main .yg-attendance-page{display:flex;flex-direction:column;gap:16px;max-width:1500px;margin:0 auto 32px}
+#app main#main .yg-attendance-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:4px 2px 0}
+.yg-attendance-eyebrow{display:block;margin-bottom:7px;color:var(--pr);font-size:10px;font-weight:850;letter-spacing:.15em}
+.yg-attendance-heading h3{margin:0;color:var(--tx);font-size:clamp(22px,2.2vw,29px);line-height:1.15;font-weight:800;letter-spacing:-.035em}
+.yg-attendance-heading p{margin:7px 0 0;color:var(--mu);font-size:13px}
+.yg-attendance-date-pill{display:flex;align-items:center;gap:10px;min-height:54px;padding:9px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);box-shadow:0 5px 16px rgba(28,54,88,.055)}
+.yg-attendance-date-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:10px;background:var(--pr2);color:var(--pr);font-size:19px}
+.yg-attendance-date-pill small{display:block;color:var(--mu);font-size:9px;font-weight:800;letter-spacing:.12em}
+.yg-attendance-date-pill b{display:block;margin-top:2px;color:var(--tx);font-size:12px}
+#app main#main .yg-attendance-page .card{margin:0;padding:18px 20px;border:1px solid var(--bd);border-radius:17px;background:var(--card);box-shadow:0 5px 22px rgba(27,58,99,.055)}
+.yg-attendance-toolbar{position:relative;overflow:hidden}
+.yg-attendance-toolbar:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pr),#5b8bd2 55%,#9cbce8)}
+.yg-attendance-filter-grid{display:grid;grid-template-columns:1fr 1fr minmax(290px,1.15fr);gap:13px;align-items:end}
+.yg-attendance-field{display:flex;flex-direction:column;gap:7px;min-width:0;color:var(--mu);font-size:11px;font-weight:750}
+.yg-attendance-field>span{display:block!important;color:var(--mu);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.yg-attendance-field select,.yg-attendance-date-control input{width:100%;height:44px;min-width:0;border:1px solid var(--bd);border-radius:11px;background:var(--bg);color:var(--tx);padding:0 12px;font:600 13px system-ui,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
+.yg-attendance-field select:focus,.yg-attendance-date-control input:focus,.yg-attendance-search:focus-within,.yg-attendance-roster-tools>select:focus{border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 13%,transparent)}
+.yg-attendance-date-control{display:flex;align-items:center;gap:5px;min-width:0}
+.yg-attendance-date-control input{text-align:center;font-variant-numeric:tabular-nums;background-color:var(--bg)!important}
+.yg-attendance-date-nav{flex:0 0 34px;width:34px;height:42px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--pr);font-size:23px;line-height:1;cursor:pointer}
+.yg-attendance-date-nav:disabled{opacity:.32;cursor:not-allowed}
+.yg-attendance-toolbar-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;padding-top:13px;border-top:1px solid var(--bd)}
+.yg-attendance-context{display:flex;align-items:center;gap:9px;min-width:0;color:var(--tx);font-size:12px;font-weight:750}
+.yg-attendance-context-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#25a66a;box-shadow:0 0 0 4px rgba(37,166,106,.12)}
+.yg-attendance-context i{color:var(--mu);font-size:18px;font-style:normal;font-weight:400}
+.yg-attendance-today{padding:8px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--pr);font-size:11px;font-weight:800;cursor:pointer}
+.yg-attendance-overview{background:linear-gradient(150deg,var(--card),color-mix(in srgb,var(--pr2) 30%,var(--card)))!important}
+.yg-attendance-overview-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.yg-attendance-overview-head>div:first-child>b,.yg-attendance-roster-head>div:first-child>b{display:block;color:var(--tx);font-size:15px;font-weight:800}
+.yg-attendance-overview-head>div:first-child>span,.yg-attendance-roster-head>div:first-child>span{display:block;margin-top:3px;color:var(--mu);font-size:11px}
+.yg-attendance-completion{text-align:right}
+.yg-attendance-completion b{display:block;color:var(--pr);font-size:24px;line-height:1;font-weight:850;font-variant-numeric:tabular-nums}
+.yg-attendance-completion small{display:block;margin-top:4px;color:var(--mu);font-size:9px;font-weight:850;letter-spacing:.12em}
+.yg-attendance-progress{height:7px;overflow:hidden;margin:14px 0 15px;border-radius:99px;background:var(--bd)}
+.yg-attendance-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#20885d,#39bd82);transition:width .2s ease}
+.yg-attendance-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.yg-attendance-stat{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:91px;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);text-align:left;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.yg-attendance-stat:hover{transform:translateY(-2px);box-shadow:0 7px 16px rgba(20,45,80,.08)}
+.yg-attendance-stat.is-active{border-color:var(--pr);box-shadow:0 0 0 2px color-mix(in srgb,var(--pr) 15%,transparent)}
+.yg-attendance-stat-label{color:var(--mu);font-size:10px;font-weight:750}
+.yg-attendance-stat>b{margin-top:4px;color:var(--tx);font-size:24px;line-height:1.05;font-weight:850;font-variant-numeric:tabular-nums}
+.yg-attendance-stat small{margin-top:5px;color:var(--mu);font-size:9px}
+.yg-attendance-stat.status-h>b{color:#15975a}.yg-attendance-stat.status-i>b{color:#3477df}.yg-attendance-stat.status-s>b{color:#cb8211}.yg-attendance-stat.status-a>b{color:#d44747}.yg-attendance-stat.status-l>b{color:#7b8493}.yg-attendance-stat.status-empty>b{color:var(--pr)}
+.yg-attendance-overview-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;color:var(--mu);font-size:10px}
+.yg-attendance-overview-foot b{color:var(--tx);font-variant-numeric:tabular-nums}
+.yg-attendance-pending{color:#bd7410;font-weight:800}
+.yg-attendance-roster{overflow:hidden}
+.yg-attendance-roster-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.yg-attendance-roster-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.yg-attendance-search{display:flex;align-items:center;gap:7px;width:min(250px,55vw);height:39px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--mu)}
+.yg-attendance-search>span{font-size:20px;line-height:1}
+.yg-attendance-search input{width:100%;min-width:0;border:0!important;outline:none!important;box-shadow:none!important;background:transparent!important;color:var(--tx);font-size:11px}
+.yg-attendance-roster-tools>select{height:39px;min-width:145px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:11px;font-weight:650}
+.yg-attendance-table-wrap{overflow:auto;max-height:calc(100vh - 390px);min-height:150px;border:1px solid var(--bd);border-radius:12px;overscroll-behavior:contain}
+.yg-attendance-table{width:100%;min-width:700px;border-collapse:separate;border-spacing:0}
+.yg-attendance-table thead th{position:sticky;top:0;z-index:2;padding:12px 14px;background:var(--pr2);color:var(--pr);font-size:9px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--bd)}
+.yg-attendance-table thead th:first-child{border-top-left-radius:11px}
+.yg-attendance-table thead th:last-child{border-top-right-radius:11px}
+.yg-attendance-table tbody td{height:62px;padding:9px 14px;border-bottom:1px solid color-mix(in srgb,var(--bd) 72%,transparent);background:var(--card);color:var(--tx);font-size:12px;white-space:normal}
+.yg-attendance-table tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--bg) 65%,var(--card))}
+.yg-attendance-table tbody tr:hover td{background:color-mix(in srgb,var(--pr2) 55%,var(--card))}
+.yg-attendance-table tbody tr:last-child td{border-bottom:0}
+.yg-attendance-table .yg-att-col-no,.yg-attendance-table .yg-att-no{width:58px;text-align:center}
+.yg-attendance-table .yg-att-col-status{width:210px}
+.yg-attendance-table .yg-att-no{color:var(--mu);font-size:11px;font-variant-numeric:tabular-nums}
+.yg-attendance-student-name{font-size:12px;font-weight:750;color:var(--tx)}
+.yg-attendance-student-meta{margin-top:3px;color:var(--mu);font-size:10px;font-variant-numeric:tabular-nums}
+.yg-attendance-table .st{width:100%;min-width:150px;min-height:39px;padding:0 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font-size:11px;font-weight:700}
+.yg-attendance-table .nt{width:100%;min-width:180px;min-height:39px;padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font-size:11px}
+.yg-attendance-table .st:focus,.yg-attendance-table .nt:focus{outline:0;border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 12%,transparent)}
+.yg-attendance-empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:170px;padding:18px;text-align:center;color:var(--mu)}
+.yg-attendance-empty-state>span{font-size:26px;color:var(--pr)}
+.yg-attendance-empty-state>b{color:var(--tx);font-size:13px}
+.yg-attendance-empty-state>small{font-size:11px}
+.yg-attendance-roster-foot{display:flex;justify-content:space-between;gap:12px;margin-top:10px;color:var(--mu);font-size:10px}
+.yg-attendance-actionbar{position:sticky;bottom:12px;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 13px;border:1px solid var(--bd);border-radius:15px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(17,39,70,.13)}
+.yg-attendance-action-copy{display:flex;align-items:center;gap:10px;min-width:0}
+.yg-attendance-save-indicator{width:9px;height:9px;flex:none;border-radius:50%;background:#20a36a;box-shadow:0 0 0 4px rgba(32,163,106,.12)}
+.yg-attendance-save-indicator.is-pending{background:#e39a20;box-shadow:0 0 0 4px rgba(227,154,32,.14)}
+.yg-attendance-action-copy b{display:block;color:var(--tx);font-size:11px}
+.yg-attendance-action-copy small{display:block;margin-top:2px;color:var(--mu);font-size:9px}
+.yg-attendance-actions{display:flex;align-items:center;gap:8px}
+.yg-attendance-actions>button{min-height:40px;padding:8px 13px;border-radius:10px;font-size:11px;font-weight:750}
+.yg-attendance-actions>#all{border:1px solid var(--bd);background:var(--card);color:var(--pr)}
+.yg-attendance-save{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 5px 13px color-mix(in srgb,var(--pr) 19%,transparent)}
+.yg-attendance-save:disabled{box-shadow:none}
+.yg-attendance-save-icon{font-size:15px}
+.yg-attendance-save-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:rgba(255,255,255,.2);font-size:10px}
+@media(max-width:980px){.yg-attendance-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.yg-attendance-date-field{grid-column:1/-1}.yg-attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+ #app main#main .yg-attendance-page{gap:11px}
+ #app main#main .yg-attendance-page .card{padding:14px;border-radius:14px}
+ .yg-attendance-heading{align-items:flex-start}
+ .yg-attendance-heading p{max-width:34ch;font-size:11px}
+ .yg-attendance-date-pill{width:100%;min-height:48px}
+ .yg-attendance-filter-grid{grid-template-columns:1fr 1fr;gap:9px}
+ .yg-attendance-date-field{grid-column:1/-1}
+ .yg-attendance-field select,.yg-attendance-date-control input{height:41px;font-size:11px}
+ .yg-attendance-date-nav{flex-basis:32px;width:32px;height:40px}
+ .yg-attendance-toolbar-bottom{margin-top:11px}
+ .yg-attendance-context{flex-wrap:wrap;gap:6px;font-size:10px}
+ .yg-attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .yg-attendance-stat{min-height:78px;padding:9px}
+ .yg-attendance-stat>b{font-size:21px}
+ .yg-attendance-stat-label{font-size:9px}
+ .yg-attendance-stat small{font-size:8px}
+ .yg-attendance-overview-foot{align-items:flex-start;flex-direction:column}
+ .yg-attendance-roster-head{align-items:stretch}
+ .yg-attendance-roster-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.65fr)}
+ .yg-attendance-search{width:100%}
+ .yg-attendance-roster-tools>select{min-width:0;width:100%}
+ .yg-attendance-table-wrap{max-height:58vh}
+ .yg-attendance-table{min-width:620px}
+ .yg-attendance-actionbar{bottom:calc(72px + env(safe-area-inset-bottom,0px));align-items:stretch;flex-direction:column;gap:9px;padding:10px}
+ .yg-attendance-actions{display:grid;grid-template-columns:1fr 1fr}
+ .yg-attendance-actions>button{padding:8px 9px;font-size:10px}
+ .yg-attendance-roster-foot{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.yg-attendance-stat,.yg-attendance-progress span{transition:none!important}.yg-attendance-stat:hover{transform:none}}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
@@ -4778,127 +4899,7 @@ tr{break-inside:avoid;page-break-inside:avoid}
 
 </style>
 
-<style id="yg-attendance-polish-t20">
-#app main#main .yg-attendance-page{display:flex;flex-direction:column;gap:16px;max-width:1500px;margin:0 auto 32px}
-#app main#main .yg-attendance-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:4px 2px 0}
-.yg-attendance-eyebrow{display:block;margin-bottom:7px;color:var(--pr);font-size:10px;font-weight:850;letter-spacing:.15em}
-.yg-attendance-heading h3{margin:0;color:var(--tx);font-size:clamp(22px,2.2vw,29px);line-height:1.15;font-weight:800;letter-spacing:-.035em}
-.yg-attendance-heading p{margin:7px 0 0;color:var(--mu);font-size:13px}
-.yg-attendance-date-pill{display:flex;align-items:center;gap:10px;min-height:54px;padding:9px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);box-shadow:0 5px 16px rgba(28,54,88,.055)}
-.yg-attendance-date-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:10px;background:var(--pr2);color:var(--pr);font-size:19px}
-.yg-attendance-date-pill small{display:block;color:var(--mu);font-size:9px;font-weight:800;letter-spacing:.12em}
-.yg-attendance-date-pill b{display:block;margin-top:2px;color:var(--tx);font-size:12px}
-#app main#main .yg-attendance-page .card{margin:0;padding:18px 20px;border:1px solid var(--bd);border-radius:17px;background:var(--card);box-shadow:0 5px 22px rgba(27,58,99,.055)}
-.yg-attendance-toolbar{position:relative;overflow:hidden}
-.yg-attendance-toolbar:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pr),#5b8bd2 55%,#9cbce8)}
-.yg-attendance-filter-grid{display:grid;grid-template-columns:1fr 1fr minmax(290px,1.15fr);gap:13px;align-items:end}
-.yg-attendance-field{display:flex;flex-direction:column;gap:7px;min-width:0;color:var(--mu);font-size:11px;font-weight:750}
-.yg-attendance-field>span{display:block!important;color:var(--mu);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.yg-attendance-field select,.yg-attendance-date-control input{width:100%;height:44px;min-width:0;border:1px solid var(--bd);border-radius:11px;background:var(--bg);color:var(--tx);padding:0 12px;font:600 13px system-ui,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
-.yg-attendance-field select:focus,.yg-attendance-date-control input:focus,.yg-attendance-search:focus-within,.yg-attendance-roster-tools>select:focus{border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 13%,transparent)}
-.yg-attendance-date-control{display:flex;align-items:center;gap:5px;min-width:0}
-.yg-attendance-date-control input{text-align:center;font-variant-numeric:tabular-nums;background-color:var(--bg)!important}
-.yg-attendance-date-nav{flex:0 0 34px;width:34px;height:42px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--pr);font-size:23px;line-height:1;cursor:pointer}
-.yg-attendance-date-nav:disabled{opacity:.32;cursor:not-allowed}
-.yg-attendance-toolbar-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;padding-top:13px;border-top:1px solid var(--bd)}
-.yg-attendance-context{display:flex;align-items:center;gap:9px;min-width:0;color:var(--tx);font-size:12px;font-weight:750}
-.yg-attendance-context-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#25a66a;box-shadow:0 0 0 4px rgba(37,166,106,.12)}
-.yg-attendance-context i{color:var(--mu);font-size:18px;font-style:normal;font-weight:400}
-.yg-attendance-today{padding:8px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--pr);font-size:11px;font-weight:800;cursor:pointer}
-.yg-attendance-overview{background:linear-gradient(150deg,var(--card),color-mix(in srgb,var(--pr2) 30%,var(--card)))!important}
-.yg-attendance-overview-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.yg-attendance-overview-head>div:first-child>b,.yg-attendance-roster-head>div:first-child>b{display:block;color:var(--tx);font-size:15px;font-weight:800}
-.yg-attendance-overview-head>div:first-child>span,.yg-attendance-roster-head>div:first-child>span{display:block;margin-top:3px;color:var(--mu);font-size:11px}
-.yg-attendance-completion{text-align:right}
-.yg-attendance-completion b{display:block;color:var(--pr);font-size:24px;line-height:1;font-weight:850;font-variant-numeric:tabular-nums}
-.yg-attendance-completion small{display:block;margin-top:4px;color:var(--mu);font-size:9px;font-weight:850;letter-spacing:.12em}
-.yg-attendance-progress{height:7px;overflow:hidden;margin:14px 0 15px;border-radius:99px;background:var(--bd)}
-.yg-attendance-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#20885d,#39bd82);transition:width .2s ease}
-.yg-attendance-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
-.yg-attendance-stat{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:91px;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);text-align:left;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
-.yg-attendance-stat:hover{transform:translateY(-2px);box-shadow:0 7px 16px rgba(20,45,80,.08)}
-.yg-attendance-stat.is-active{border-color:var(--pr);box-shadow:0 0 0 2px color-mix(in srgb,var(--pr) 15%,transparent)}
-.yg-attendance-stat-label{color:var(--mu);font-size:10px;font-weight:750}
-.yg-attendance-stat>b{margin-top:4px;color:var(--tx);font-size:24px;line-height:1.05;font-weight:850;font-variant-numeric:tabular-nums}
-.yg-attendance-stat small{margin-top:5px;color:var(--mu);font-size:9px}
-.yg-attendance-stat.status-h>b{color:#15975a}.yg-attendance-stat.status-i>b{color:#3477df}.yg-attendance-stat.status-s>b{color:#cb8211}.yg-attendance-stat.status-a>b{color:#d44747}.yg-attendance-stat.status-l>b{color:#7b8493}.yg-attendance-stat.status-empty>b{color:var(--pr)}
-.yg-attendance-overview-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;color:var(--mu);font-size:10px}
-.yg-attendance-overview-foot b{color:var(--tx);font-variant-numeric:tabular-nums}
-.yg-attendance-pending{color:#bd7410;font-weight:800}
-.yg-attendance-roster{overflow:hidden}
-.yg-attendance-roster-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.yg-attendance-roster-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.yg-attendance-search{display:flex;align-items:center;gap:7px;width:min(250px,55vw);height:39px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--mu)}
-.yg-attendance-search>span{font-size:20px;line-height:1}
-.yg-attendance-search input{width:100%;min-width:0;border:0!important;outline:none!important;box-shadow:none!important;background:transparent!important;color:var(--tx);font-size:11px}
-.yg-attendance-roster-tools>select{height:39px;min-width:145px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:11px;font-weight:650}
-.yg-attendance-table-wrap{overflow:auto;max-height:calc(100vh - 390px);min-height:150px;border:1px solid var(--bd);border-radius:12px;overscroll-behavior:contain}
-.yg-attendance-table{width:100%;min-width:700px;border-collapse:separate;border-spacing:0}
-.yg-attendance-table thead th{position:sticky;top:0;z-index:2;padding:12px 14px;background:var(--pr2);color:var(--pr);font-size:9px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--bd)}
-.yg-attendance-table thead th:first-child{border-top-left-radius:11px}
-.yg-attendance-table thead th:last-child{border-top-right-radius:11px}
-.yg-attendance-table tbody td{height:62px;padding:9px 14px;border-bottom:1px solid color-mix(in srgb,var(--bd) 72%,transparent);background:var(--card);color:var(--tx);font-size:12px;white-space:normal}
-.yg-attendance-table tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--bg) 65%,var(--card))}
-.yg-attendance-table tbody tr:hover td{background:color-mix(in srgb,var(--pr2) 55%,var(--card))}
-.yg-attendance-table tbody tr:last-child td{border-bottom:0}
-.yg-attendance-table .yg-att-col-no,.yg-attendance-table .yg-att-no{width:58px;text-align:center}
-.yg-attendance-table .yg-att-col-status{width:210px}
-.yg-attendance-table .yg-att-no{color:var(--mu);font-size:11px;font-variant-numeric:tabular-nums}
-.yg-attendance-student-name{font-size:12px;font-weight:750;color:var(--tx)}
-.yg-attendance-student-meta{margin-top:3px;color:var(--mu);font-size:10px;font-variant-numeric:tabular-nums}
-.yg-attendance-table .st{width:100%;min-width:150px;min-height:39px;padding:0 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font-size:11px;font-weight:700}
-.yg-attendance-table .nt{width:100%;min-width:180px;min-height:39px;padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font-size:11px}
-.yg-attendance-table .st:focus,.yg-attendance-table .nt:focus{outline:0;border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 12%,transparent)}
-.yg-attendance-empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:170px;padding:18px;text-align:center;color:var(--mu)}
-.yg-attendance-empty-state>span{font-size:26px;color:var(--pr)}
-.yg-attendance-empty-state>b{color:var(--tx);font-size:13px}
-.yg-attendance-empty-state>small{font-size:11px}
-.yg-attendance-roster-foot{display:flex;justify-content:space-between;gap:12px;margin-top:10px;color:var(--mu);font-size:10px}
-.yg-attendance-actionbar{position:sticky;bottom:12px;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 13px;border:1px solid var(--bd);border-radius:15px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(17,39,70,.13)}
-.yg-attendance-action-copy{display:flex;align-items:center;gap:10px;min-width:0}
-.yg-attendance-save-indicator{width:9px;height:9px;flex:none;border-radius:50%;background:#20a36a;box-shadow:0 0 0 4px rgba(32,163,106,.12)}
-.yg-attendance-save-indicator.is-pending{background:#e39a20;box-shadow:0 0 0 4px rgba(227,154,32,.14)}
-.yg-attendance-action-copy b{display:block;color:var(--tx);font-size:11px}
-.yg-attendance-action-copy small{display:block;margin-top:2px;color:var(--mu);font-size:9px}
-.yg-attendance-actions{display:flex;align-items:center;gap:8px}
-.yg-attendance-actions>button{min-height:40px;padding:8px 13px;border-radius:10px;font-size:11px;font-weight:750}
-.yg-attendance-actions>#all{border:1px solid var(--bd);background:var(--card);color:var(--pr)}
-.yg-attendance-save{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 5px 13px color-mix(in srgb,var(--pr) 19%,transparent)}
-.yg-attendance-save:disabled{box-shadow:none}
-.yg-attendance-save-icon{font-size:15px}
-.yg-attendance-save-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:rgba(255,255,255,.2);font-size:10px}
-@media(max-width:980px){.yg-attendance-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.yg-attendance-date-field{grid-column:1/-1}.yg-attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){
- #app main#main .yg-attendance-page{gap:11px}
- #app main#main .yg-attendance-page .card{padding:14px;border-radius:14px}
- .yg-attendance-heading{align-items:flex-start}
- .yg-attendance-heading p{max-width:34ch;font-size:11px}
- .yg-attendance-date-pill{width:100%;min-height:48px}
- .yg-attendance-filter-grid{grid-template-columns:1fr 1fr;gap:9px}
- .yg-attendance-date-field{grid-column:1/-1}
- .yg-attendance-field select,.yg-attendance-date-control input{height:41px;font-size:11px}
- .yg-attendance-date-nav{flex-basis:32px;width:32px;height:40px}
- .yg-attendance-toolbar-bottom{margin-top:11px}
- .yg-attendance-context{flex-wrap:wrap;gap:6px;font-size:10px}
- .yg-attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
- .yg-attendance-stat{min-height:78px;padding:9px}
- .yg-attendance-stat>b{font-size:21px}
- .yg-attendance-stat-label{font-size:9px}
- .yg-attendance-stat small{font-size:8px}
- .yg-attendance-overview-foot{align-items:flex-start;flex-direction:column}
- .yg-attendance-roster-head{align-items:stretch}
- .yg-attendance-roster-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.65fr)}
- .yg-attendance-search{width:100%}
- .yg-attendance-roster-tools>select{min-width:0;width:100%}
- .yg-attendance-table-wrap{max-height:58vh}
- .yg-attendance-table{min-width:620px}
- .yg-attendance-actionbar{bottom:calc(72px + env(safe-area-inset-bottom,0px));align-items:stretch;flex-direction:column;gap:9px;padding:10px}
- .yg-attendance-actions{display:grid;grid-template-columns:1fr 1fr}
- .yg-attendance-actions>button{padding:8px 9px;font-size:10px}
- .yg-attendance-roster-foot{font-size:9px}
-}
-@media(prefers-reduced-motion:reduce){.yg-attendance-stat,.yg-attendance-progress span{transition:none!important}.yg-attendance-stat:hover{transform:none}}
-</style>
+
 </head><body>
 <main class="report">
  <header class="header">
