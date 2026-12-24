@@ -1256,3 +1256,9 @@
  color:#f2f7ff!important;
  border:1px solid rgba(218,235,252,.32)!important;
 }
+
+
+/* Revisi Tahap 20 — hilangkan bayangan luar pada enam kartu statistik EWS saja. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-ews-summary>.yg-ews-stat{
+ box-shadow:none!important;
+}
