@@ -4613,7 +4613,7 @@ document.addEventListener('toggle',()=>setTimeout(flushPendingRender,0),true);
 document.addEventListener('yg:dialog-close',()=>setTimeout(flushPendingRender,0));
 let dataUnsubs=[],sessionStarted=false,heartbeatTimer=null,startupLoadTimer=null,startupLoadTimedOut=false;
 const startupLabels={users:"akun pengguna",classes:"kelas",students:"data siswa",attendance:"absensi",batches:"batch"};
-function stopDataSubscriptions(){window._ygInitialRenderDone=false;if(startupLoadTimer)clearTimeout(startupLoadTimer);startupLoadTimer=null;startupLoadTimedOut=false;if(heartbeatTimer){clearInterval(heartbeatTimer);heartbeatTimer=null}window._ygStartupInitError='';dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;dirty=false;window._cpw=false;view='dash';Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
+function stopDataSubscriptions(){window._ygRefreshOpenCalendar=null;window._ygInitialRenderDone=false;if(startupLoadTimer)clearTimeout(startupLoadTimer);startupLoadTimer=null;startupLoadTimedOut=false;if(heartbeatTimer){clearInterval(heartbeatTimer);heartbeatTimer=null}window._ygStartupInitError='';dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;dirty=false;window._cpw=false;view='dash';Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
 function startSession(){
   if(sessionStarted)return;
   sessionStarted=true;window._gr=Date.now();beat();
@@ -6096,9 +6096,12 @@ function bindYgCalendarShared(m){
  };
  window._ygRefreshOpenCalendar=()=>{
   if(!c.open||c.form||!m.isConnected)return;
-  const focusedDay=document.activeElement?.closest?.('[data-cal-day]')?.dataset.calDay||'';
+  const active=document.activeElement;
+  const focusedId=active?.id||'';
+  const focusedDay=active?.closest?.('[data-cal-day]')?.dataset.calDay||'';
   draw(false);
-  if(focusedDay){
+  if(focusedId)document.getElementById(focusedId)?.focus({preventScroll:true});
+  else if(focusedDay){
    const overlay=$('#ygCalOverlay');
    const day=[...(overlay?.querySelectorAll('[data-cal-day]')||[])].find(button=>button.dataset.calDay===focusedDay);
    day?.focus({preventScroll:true});
