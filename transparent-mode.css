@@ -1573,6 +1573,15 @@
 
 
 
+
+/* Wadah profil juga memiliki class .card. Lepas blur global 17px
+   agar foto/background di belakang area profil tidak tampak kabur. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile{
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ filter:none!important;
+ -webkit-filter:none!important;
+}
 /* Enam kartu informasi siswa — Liquid Glass berwarna, tanpa blur.
    Teks dipusatkan horizontal dan vertikal. Hanya enam kartu ini yang ditargetkan. */
 :root[data-theme="transparent"] #root #app.yg-app-shell main#main #ygUnifiedStudentProfile > .grid > div{
