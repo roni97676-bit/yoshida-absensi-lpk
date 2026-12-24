@@ -6192,12 +6192,13 @@ function abs(m){
  m.querySelectorAll('.nt').forEach(input=>input.oninput=()=>{
   const n=input.dataset.n;D[n]={...val(n),note:input.value};dirty=true;updateAttendanceSummary();
  });
- $('#all').onclick=()=>{
+ $('#all').onclick=async()=>{
   const missing=list.filter(([n])=>!val(n).status);
   if(!missing.length){toast('Semua siswa sudah memiliki status. Tidak ada yang diubah.');return}
+  if(!await confirmX('Tandai '+missing.length+' siswa yang belum memiliki status sebagai Hadir? Status siswa yang sudah terisi tidak akan diubah.'))return;
   missing.forEach(([n])=>{D[n]={...val(n),status:'H'};const row=m.querySelector('[data-att-row][data-nis="'+n.toLocaleLowerCase('id')+'"]');if(row){const select=row.querySelector('.st');if(select)select.value='H';row.dataset.status='H';row.className='sH'}});
   dirty=true;updateAttendanceSummary();applyAttendanceFilters();
-  toast(missing.length+' siswa ditandai Hadir. Status yang sudah terisi tidak diubah.');
+  toast(missing.length+' siswa ditandai Hadir. Periksa lalu simpan perubahan.');
  };
  $('#sv').onclick=async()=>{
   if(!can('edit')&&date<today()){toast('Izin edit absensi tanggal lalu tidak tersedia.');return}
