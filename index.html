@@ -4493,12 +4493,12 @@ body #ygPageScrollTools.yg-page-scroll-tools button{touch-action:none!important}
 <style id="yg-report-print-actions-mobile-fix-v2">
 /* Target the actual all-report controls by ID; prior rule targeted the wrong row. */
 @media(max-width:760px){
- #root #app main#main .yg-report-filter-grid:has(#pr){
+ #root #app main#main .yg-report-filter-grid{
   display:grid!important;
   grid-template-columns:minmax(0,1fr)!important;
   width:100%!important;min-width:0!important;
  }
- #root #app main#main .yg-report-filter-grid:has(#pr)>.yg-report-actions{
+ #root #app main#main .yg-report-filter-grid>.yg-report-actions{
   display:grid!important;
   position:static!important;inset:auto!important;float:none!important;
   grid-column:1/-1!important;grid-row:auto!important;
