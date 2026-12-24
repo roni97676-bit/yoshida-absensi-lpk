@@ -4553,6 +4553,202 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 :root[data-theme="transparent"] #root #app main#main .yg-dashboard-hero.yg-autumn-banner{
  box-shadow:0 10px 28px rgba(0,0,0,.22)!important;
 }
+
+
+/* LIQUID GLASS GLOBAL OVERRIDE — transparent appearance mode only.
+   Keep all existing page behavior; replace opaque surfaces with translucent glass. */
+:root[data-theme="transparent"]{
+ --bg:rgba(5,17,30,.16)!important;
+ --card:rgba(8,25,43,.40)!important;
+ --tx:#f4f8fc!important;
+ --mu:#d0dbe5!important;
+ --bd:rgba(231,242,251,.27)!important;
+ --pr:#eaf4ff!important;
+ --pr2:rgba(70,112,154,.38)!important;
+ --shadow:0 12px 34px rgba(0,0,0,.18)!important;
+ color-scheme:dark!important;
+}
+:root[data-theme="transparent"] html,
+:root[data-theme="transparent"] body{
+ background:transparent!important;
+}
+:root[data-theme="transparent"] body{
+ isolation:isolate!important;
+}
+:root[data-theme="transparent"] body::before{
+ display:none!important;content:none!important;opacity:0!important;
+}
+:root[data-theme="transparent"] #ygTransparentBackground{
+ position:fixed!important;inset:0!important;z-index:0!important;
+ display:block!important;visibility:visible!important;
+ width:100vw!important;height:100vh!important;object-fit:cover!important;
+ object-position:center!important;opacity:1!important;
+ filter:saturate(1.05) brightness(.92)!important;
+ pointer-events:none!important;
+}
+:root[data-theme="transparent"] #root{
+ position:relative!important;z-index:1!important;
+ min-height:100vh!important;background:transparent!important;
+}
+:root[data-theme="transparent"] #root #app,
+:root[data-theme="transparent"] #root #app main#main,
+:root[data-theme="transparent"] #root #app main#main>.ph,
+:root[data-theme="transparent"] #root #app main#main>.yg-module-ph{
+ background:transparent!important;
+}
+
+/* Global cards, panels, summaries, toolbars, containers and form sections. */
+:root[data-theme="transparent"] #root #app main#main .card,
+:root[data-theme="transparent"] #root #app main#main .sc,
+:root[data-theme="transparent"] #root #app main#main .stat,
+:root[data-theme="transparent"] #root #app main#main .md,
+:root[data-theme="transparent"] #root #app main#main .tw,
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-row,
+:root[data-theme="transparent"] #root #app main#main [class*="-panel"],
+:root[data-theme="transparent"] #root #app main#main [class*="-card"],
+:root[data-theme="transparent"] #root #app main#main [class*="-summary"],
+:root[data-theme="transparent"] #root #app main#main [class*="-overview"],
+:root[data-theme="transparent"] #root #app main#main [class*="-toolbar"],
+:root[data-theme="transparent"] #root #app main#main [class*="-actionbar"],
+:root[data-theme="transparent"] #root #app main#main [class*="-section"]:not(.yg-banner-layer),
+:root[data-theme="transparent"] #root #app .yg-mobile-menu{
+ background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.035)),rgba(7,24,42,.38)!important;
+ color:#f3f7fb!important;
+ border-color:rgba(230,242,252,.25)!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.13)!important;
+ -webkit-backdrop-filter:blur(17px) saturate(145%)!important;
+ backdrop-filter:blur(17px) saturate(145%)!important;
+}
+/* Exempt the scenic banner and its art layers from panel styling. */
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-hero,
+:root[data-theme="transparent"] #root #app main#main .yg-autumn-banner,
+:root[data-theme="transparent"] #root #app main#main .yg-banner-layer,
+:root[data-theme="transparent"] #root #app main#main .yg-banner-base{
+ background-color:transparent!important;
+ box-shadow:0 10px 30px rgba(0,0,0,.18)!important;
+}
+
+/* Navigation panels and every navigation tile. */
+:root[data-theme="transparent"] #root #app main#main nav.yg-desktop-nav>.yg-desktop-nav-row{
+ background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.035)),rgba(7,24,42,.36)!important;
+ border:1px solid rgba(235,245,253,.28)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-label{
+ color:#f1f7fc!important;border-color:rgba(230,242,252,.23)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-item,
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-item:link,
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-item:visited{
+ background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.06)),rgba(28,58,87,.20)!important;
+ border:1px solid rgba(231,243,253,.27)!important;
+ color:#f4f8fc!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;
+ -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-item>span{color:#e6f3ff!important}
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-item:hover{
+ background:rgba(95,153,205,.36)!important;border-color:rgba(240,248,255,.48)!important;color:#fff!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-item.on,
+:root[data-theme="transparent"] #root #app main#main .yg-desktop-nav-item[aria-current="page"]{
+ background:rgba(44,111,192,.56)!important;border-color:rgba(192,221,249,.62)!important;color:#fff!important;
+}
+
+/* Dashboard header, account box, date, theme selector and top actions. */
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-ph,
+:root[data-theme="transparent"] #root #app main#main .yg-module-ph{
+ background:linear-gradient(105deg,rgba(4,23,46,.53),rgba(13,50,86,.35))!important;
+ border-color:rgba(229,241,252,.24)!important;
+ color:#fff!important;
+ -webkit-backdrop-filter:blur(17px)!important;backdrop-filter:blur(17px)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-ph .usr,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-ph .yg-cal-launch,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-ph .yg-chat-open,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-ph .yg-header-calendar,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-ph .yg-theme-mode-control,
+:root[data-theme="transparent"] #root #app main#main .yg-dashboard-ph .yg-theme-toggle{
+ background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.045)),rgba(6,25,46,.34)!important;
+ color:#f5f9fd!important;border-color:rgba(232,243,252,.28)!important;
+ -webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;
+}
+
+/* Tables: translucent heading and rows so the scenery remains visible. */
+:root[data-theme="transparent"] #root #app main#main table,
+:root[data-theme="transparent"] #root #app main#main .tw{
+ background:rgba(6,20,36,.20)!important;
+}
+:root[data-theme="transparent"] #root #app main#main th{
+ background:rgba(29,58,86,.57)!important;color:#f5f9fc!important;
+ border-color:rgba(231,242,251,.22)!important;
+ -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
+}
+:root[data-theme="transparent"] #root #app main#main td{
+ background:rgba(8,26,44,.34)!important;color:#f1f6fb!important;
+ border-color:rgba(231,242,251,.16)!important;
+}
+:root[data-theme="transparent"] #root #app main#main tr:nth-child(even) td{
+ background:rgba(35,62,87,.29)!important;
+}
+:root[data-theme="transparent"] #root #app main#main tr:hover td{
+ background:rgba(76,127,172,.42)!important;
+}
+
+/* All buttons, links that act as buttons, inputs, selects and text areas. */
+:root[data-theme="transparent"] #root #app main#main button,
+:root[data-theme="transparent"] #root #app main#main a[role="button"],
+:root[data-theme="transparent"] #root #app main#main input,
+:root[data-theme="transparent"] #root #app main#main select,
+:root[data-theme="transparent"] #root #app main#main textarea,
+:root[data-theme="transparent"] #root #app .yg-mobile-menu button{
+ background:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.045)),rgba(8,27,47,.35)!important;
+ color:#f4f8fc!important;
+ border-color:rgba(230,242,252,.30)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.10)!important;
+ -webkit-backdrop-filter:blur(13px) saturate(140%)!important;
+ backdrop-filter:blur(13px) saturate(140%)!important;
+}
+:root[data-theme="transparent"] #root #app main#main input::placeholder,
+:root[data-theme="transparent"] #root #app main#main textarea::placeholder{color:#d1deea!important;opacity:.9!important}
+:root[data-theme="transparent"] #root #app main#main button:hover,
+:root[data-theme="transparent"] #root #app main#main a[role="button"]:hover{
+ background:rgba(72,130,181,.48)!important;border-color:rgba(242,249,255,.48)!important;
+}
+:root[data-theme="transparent"] #root #app main#main button:disabled{
+ opacity:.56!important;filter:saturate(.7);
+}
+
+/* Preserve semantic status colours without returning to opaque blocks. */
+:root[data-theme="transparent"] #root #app main#main [class*="status"],
+:root[data-theme="transparent"] #root #app main#main .badge,
+:root[data-theme="transparent"] #root #app main#main .pill{
+ -webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .mu,
+:root[data-theme="transparent"] #root #app main#main small,
+:root[data-theme="transparent"] #root #app main#main label{
+ color:#d2deea!important;
+}
+:root[data-theme="transparent"] #root #app main#main h1,
+:root[data-theme="transparent"] #root #app main#main h2,
+:root[data-theme="transparent"] #root #app main#main h3,
+:root[data-theme="transparent"] #root #app main#main h4,
+:root[data-theme="transparent"] #root #app main#main th,
+:root[data-theme="transparent"] #root #app main#main b,
+:root[data-theme="transparent"] #root #app main#main strong{
+ color:#f6f9fc;
+}
+:root[data-theme="transparent"] #root #app .ov{background:rgba(3,12,22,.48)!important}
+:root[data-theme="transparent"] #root #app .md{background:rgba(7,24,42,.72)!important}
+:root[data-theme="transparent"] #root #toast{background:rgba(5,20,36,.80)!important;backdrop-filter:blur(16px)!important}
+@media(max-width:820px){
+ :root[data-theme="transparent"] #root #app main#main{background:transparent!important}
+ :root[data-theme="transparent"] #root #app>.yg-mobile-nav{
+  background:rgba(7,24,42,.62)!important;border:1px solid rgba(230,242,252,.26)!important;
+  -webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;
+ }
+}
+
 </style>
 </head>
 <body>
