@@ -4102,6 +4102,145 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  #root #app main#main .yg-attendance-table tbody td:nth-child(2){padding-left:14px}
  .yg-attendance-student-name{font-size:12px}
 }
+
+/* Tahap 20 — centered attendance summary with category color cards */
+#root #app main#main .yg-attendance-overview-head{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:8px!important;
+ text-align:center!important;
+}
+#root #app main#main .yg-attendance-overview-head>div:first-child{
+ width:100%;
+ text-align:center!important;
+}
+#root #app main#main .yg-attendance-overview-head>div:first-child>b,
+#root #app main#main .yg-attendance-overview-head>div:first-child>span{
+ width:100%;
+ text-align:center!important;
+}
+#root #app main#main .yg-attendance-completion{
+ width:100%;
+ text-align:center!important;
+}
+#root #app main#main .yg-attendance-completion b,
+#root #app main#main .yg-attendance-completion small{
+ text-align:center!important;
+}
+#root #app main#main .yg-attendance-stats{
+ gap:11px!important;
+}
+#root #app main#main .yg-attendance-stat{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ text-align:center!important;
+ min-height:104px!important;
+ padding:13px 10px!important;
+ border-width:1px!important;
+}
+#root #app main#main .yg-attendance-stat-label,
+#root #app main#main .yg-attendance-stat>b,
+#root #app main#main .yg-attendance-stat small{
+ display:block!important;
+ width:100%;
+ text-align:center!important;
+}
+#root #app main#main .yg-attendance-stat-label{
+ font-size:11px!important;
+ font-weight:800!important;
+}
+#root #app main#main .yg-attendance-stat>b{
+ margin-top:7px!important;
+ font-size:28px!important;
+}
+#root #app main#main .yg-attendance-stat small{
+ margin-top:5px!important;
+ font-size:9px!important;
+ font-weight:700!important;
+ opacity:.82;
+}
+/* Incomplete */
+#root #app main#main .yg-attendance-stat.status-empty{
+ background:#fff6df!important;
+ border-color:#f1d28a!important;
+}
+#root #app main#main .yg-attendance-stat.status-empty .yg-attendance-stat-label,
+#root #app main#main .yg-attendance-stat.status-empty>b,
+#root #app main#main .yg-attendance-stat.status-empty small{color:#93600a!important}
+/* Present */
+#root #app main#main .yg-attendance-stat.status-h{
+ background:#e9f8ef!important;
+ border-color:#a9dfbb!important;
+}
+#root #app main#main .yg-attendance-stat.status-h .yg-attendance-stat-label,
+#root #app main#main .yg-attendance-stat.status-h>b,
+#root #app main#main .yg-attendance-stat.status-h small{color:#167344!important}
+/* Permission */
+#root #app main#main .yg-attendance-stat.status-i{
+ background:#edf4ff!important;
+ border-color:#b4cdf7!important;
+}
+#root #app main#main .yg-attendance-stat.status-i .yg-attendance-stat-label,
+#root #app main#main .yg-attendance-stat.status-i>b,
+#root #app main#main .yg-attendance-stat.status-i small{color:#245bb5!important}
+/* Sick */
+#root #app main#main .yg-attendance-stat.status-s{
+ background:#fff3e3!important;
+ border-color:#f0cb96!important;
+}
+#root #app main#main .yg-attendance-stat.status-s .yg-attendance-stat-label,
+#root #app main#main .yg-attendance-stat.status-s>b,
+#root #app main#main .yg-attendance-stat.status-s small{color:#a45b08!important}
+/* Absent */
+#root #app main#main .yg-attendance-stat.status-a{
+ background:#fff0f0!important;
+ border-color:#efb5b5!important;
+}
+#root #app main#main .yg-attendance-stat.status-a .yg-attendance-stat-label,
+#root #app main#main .yg-attendance-stat.status-a>b,
+#root #app main#main .yg-attendance-stat.status-a small{color:#b52e35!important}
+/* Holiday */
+#root #app main#main .yg-attendance-stat.status-l{
+ background:#f0f2f5!important;
+ border-color:#cbd1da!important;
+}
+#root #app main#main .yg-attendance-stat.status-l .yg-attendance-stat-label,
+#root #app main#main .yg-attendance-stat.status-l>b,
+#root #app main#main .yg-attendance-stat.status-l small{color:#586273!important}
+#root #app main#main .yg-attendance-stat.is-active{
+ outline:2px solid currentColor!important;
+ outline-offset:1px;
+ box-shadow:0 5px 14px rgba(25,55,90,.10)!important;
+}
+#root #app main#main .yg-attendance-overview-foot{
+ justify-content:center!important;
+ flex-wrap:wrap;
+ text-align:center!important;
+}
+#root #app main#main .yg-attendance-overview-foot>span{
+ text-align:center!important;
+}
+/* Dark mode keeps category identity while preserving contrast */
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-empty{background:#493b20!important;border-color:#84662d!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-empty *{color:#ffe6ad!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-h{background:#193c2d!important;border-color:#326d50!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-h *{color:#c7f5d7!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-i{background:#1c3151!important;border-color:#385d92!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-i *{color:#d7e7ff!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-s{background:#49351e!important;border-color:#805b2a!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-s *{color:#ffe3bc!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-a{background:#492626!important;border-color:#804040!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-a *{color:#ffd9d9!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-l{background:#303746!important;border-color:#596477!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-l *{color:#e1e7ef!important}
+@media(max-width:600px){
+ #root #app main#main .yg-attendance-stat{min-height:88px!important;padding:10px 7px!important}
+ #root #app main#main .yg-attendance-stat>b{font-size:24px!important}
+}
 </style>
 </head>
 <body>
