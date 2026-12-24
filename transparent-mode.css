@@ -1262,3 +1262,47 @@
 :root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-ews-summary>.yg-ews-stat{
  box-shadow:none!important;
 }
+
+
+/* Revisi Tahap 20 — EWS edge cleanup: remove stacked shadows and double borders. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card{
+ box-shadow:none!important;
+ outline:none!important;
+ border:1px solid rgba(218,235,252,.24)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-ews-summary>.yg-ews-stat{
+ box-shadow:none!important;
+ outline:none!important;
+ border-bottom-width:1px!important;
+ border-bottom-style:solid!important;
+ border-bottom-color:rgba(218,235,252,.25)!important;
+ filter:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-watch-panel,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-today-panel{
+ box-shadow:none!important;
+ outline:none!important;
+ border-width:1px!important;
+ border-style:solid!important;
+ border-color:rgba(218,235,252,.24)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap{
+ box-shadow:none!important;
+ outline:none!important;
+ border:1px solid rgba(218,235,252,.22)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap table{
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap tbody tr:last-child>td{
+ border-bottom:0!important;
+ box-shadow:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap tr,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap th,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-early-warning-card .yg-ews-table-wrap td{
+ outline:0!important;
+ box-shadow:none!important;
+}
