@@ -816,3 +816,104 @@
 }
 
 /* Do not affect the visual design of Light or Dark themes. */
+
+
+/* Revisi Tahap 20 — Liquid Glass khusus daftar Monitoring Lulusan & Penempatan. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-grad-card{
+ background:rgba(6,22,39,.48)!important;
+ border:1px solid rgba(220,237,255,.28)!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.07)!important;
+ -webkit-backdrop-filter:blur(20px) saturate(150%)!important;
+ backdrop-filter:blur(20px) saturate(150%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-grad-card>.tw{
+ background:rgba(5,19,34,.20)!important;
+ border:1px solid rgba(218,235,252,.23)!important;
+ border-radius:13px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 6px 18px rgba(0,0,0,.12)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+ backdrop-filter:blur(18px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table{
+ border-collapse:separate!important;
+ border-spacing:0 5px!important;
+ background:transparent!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr:first-child>th{
+ background:rgba(19,49,77,.82)!important;
+ color:#f3f8ff!important;
+ border-top:1px solid rgba(222,239,255,.25)!important;
+ border-bottom:1px solid rgba(222,239,255,.28)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(145%)!important;
+ backdrop-filter:blur(16px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr:not(:first-child)>td{
+ background:rgba(7,23,40,.36)!important;
+ background-image:none!important;
+ color:#eef5fd!important;
+ border-top:1px solid rgba(222,239,255,.15)!important;
+ border-bottom:1px solid rgba(222,239,255,.17)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045),inset 0 -1px 0 rgba(0,0,0,.08)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(145%)!important;
+ backdrop-filter:blur(16px) saturate(145%)!important;
+ transition:background-color .16s ease,border-color .16s ease!important;
+}
+/* Dua warna baris tetap dibedakan secara halus, bukan lagi blok pastel solid. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr.yg-grad-row-a>td{
+ background:rgba(125,151,183,.19)!important;
+ color:#f1f6fd!important;
+ border-top-color:rgba(190,216,244,.19)!important;
+ border-bottom-color:rgba(190,216,244,.20)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr.yg-grad-row-b>td{
+ background:rgba(61,119,166,.23)!important;
+ color:#f0f7ff!important;
+ border-top-color:rgba(151,204,246,.20)!important;
+ border-bottom-color:rgba(151,204,246,.22)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr>td:first-child{
+ border-left:3px solid rgba(178,207,238,.58)!important;
+ border-radius:9px 0 0 9px!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr.yg-grad-row-a>td:first-child{
+ border-left-color:rgba(186,207,235,.76)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr.yg-grad-row-b>td:first-child{
+ border-left-color:rgba(113,184,232,.82)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr>td:last-child{
+ border-right:1px solid rgba(222,239,255,.16)!important;
+ border-radius:0 9px 9px 0!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr:not(:first-child):hover>td{
+ background:rgba(117,168,216,.31)!important;
+ color:#fff!important;
+ border-top-color:rgba(224,240,255,.30)!important;
+ border-bottom-color:rgba(224,240,255,.30)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr>td:nth-child(2){
+ color:#ffffff!important;
+ font-weight:750!important;
+ letter-spacing:.01em!important;
+ text-shadow:0 1px 8px rgba(0,0,0,.22)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr>td:last-child button[data-grad]{
+ min-height:35px!important;
+ color:#f4f8ff!important;
+ background:rgba(211,232,253,.14)!important;
+ border:1px solid rgba(220,238,255,.35)!important;
+ border-radius:10px!important;
+ box-shadow:0 4px 12px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.08)!important;
+ -webkit-backdrop-filter:blur(12px) saturate(145%)!important;
+ backdrop-filter:blur(12px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr>td:last-child button[data-grad]:hover{
+ background:rgba(220,239,255,.24)!important;
+ border-color:rgba(230,243,255,.56)!important;
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table>tbody>tr>td{
+  transition:none!important;
+ }
+}
