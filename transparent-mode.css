@@ -545,3 +545,274 @@
 @media(prefers-reduced-motion:reduce){
  #root #app .yg-theme-switcher .yg-theme-choice{transition:none!important}
 }
+
+
+/* =========================================================
+   REVISI TAHAP 20 — Global Liquid Glass cascade
+   Scoped only to [data-theme="transparent"].
+   This block intentionally comes last to override legacy
+   page-level white surfaces without changing app behavior.
+   ========================================================= */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  select,
+  textarea
+){
+  background-color:rgba(5,19,34,.68)!important;
+  background-image:none!important;
+  color:#f4f8ff!important;
+  border:1px solid rgba(218,235,252,.34)!important;
+  border-radius:11px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 5px 15px rgba(0,0,0,.13)!important;
+  -webkit-backdrop-filter:blur(15px) saturate(145%)!important;
+  backdrop-filter:blur(15px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(input,select,textarea):focus{
+  background-color:rgba(7,25,44,.82)!important;
+  color:#fff!important;
+  border-color:rgba(164,207,247,.72)!important;
+  outline:2px solid rgba(143,195,244,.24)!important;
+  outline-offset:1px!important;
+  box-shadow:0 0 0 3px rgba(111,174,231,.13),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(input,textarea)::placeholder{
+  color:rgba(223,235,249,.66)!important;
+  opacity:1!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main select option{
+  background:#10263d!important;
+  color:#f4f8ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main input[type="file"]{
+  color:#e9f2fc!important;
+  background:rgba(5,19,34,.58)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main input[type="file"]::file-selector-button{
+  color:#f4f8ff!important;
+  background:rgba(220,237,255,.13)!important;
+  border:1px solid rgba(218,235,252,.3)!important;
+  border-radius:8px!important;
+}
+
+/* Buttons, including compact action buttons and form submit controls. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main button:not(.yg-theme-choice),
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main input[type="button"],
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main input[type="submit"],
+:root[data-theme="transparent"] body > .ov .md button,
+:root[data-theme="transparent"] body > .ov .md input[type="button"],
+:root[data-theme="transparent"] body > .ov .md input[type="submit"],
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup button{
+  color:#eff6ff!important;
+  background:rgba(213,232,252,.13)!important;
+  background-image:none!important;
+  border:1px solid rgba(218,235,252,.34)!important;
+  border-radius:10px!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  -webkit-backdrop-filter:blur(13px) saturate(145%)!important;
+  backdrop-filter:blur(13px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main button.b,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main button[type="submit"],
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main input[type="submit"],
+:root[data-theme="transparent"] body > .ov .md button.b,
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup button.btn.primary{
+  color:#fff!important;
+  background:rgba(35,105,166,.72)!important;
+  border-color:rgba(190,224,255,.48)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main button.g{
+  color:#f0f6ff!important;
+  background:rgba(220,237,255,.10)!important;
+  border-color:rgba(218,235,252,.32)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main button:disabled,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main input:disabled,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main select:disabled,
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main textarea:disabled{
+  opacity:.5!important;
+  cursor:not-allowed!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main button:not(:disabled):not(.yg-theme-choice):hover,
+:root[data-theme="transparent"] body > .ov .md button:not(:disabled):hover,
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup button:not(:disabled):hover{
+  background:rgba(220,238,255,.22)!important;
+  border-color:rgba(222,239,255,.53)!important;
+  filter:none!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main button:focus-visible{
+  outline:2px solid rgba(169,211,250,.76)!important;
+  outline-offset:2px!important;
+}
+
+/* Main cards and embedded panels. The video remains visible through every layer. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  .card,.stat,.sc,.usr,.tw,
+  .yg-ews-stat,.yg-ews-table-wrap,
+  .yg-grade-period-stats>div,
+  .yg-attendance-date-pill,.yg-attendance-stat,
+  .yg-attendance-toolbar,.yg-attendance-actionbar,
+  .yg-attendance-page .card,
+  .yg-dashboard-filter-card,.yg-dashboard-filter-row,
+  .yg-recap-summary,.yg-recap-summary-title,.yg-recap-summary-card,
+  .yg-grad-editor,.yg-grad-form,.yg-grad-panel,
+  .yg-report-panel,.yg-report-card
+){
+  background-color:rgba(7,24,42,.56)!important;
+  background-image:none!important;
+  color:#f1f6fd!important;
+  border-color:rgba(218,235,252,.27)!important;
+  box-shadow:0 9px 26px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.045)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+  backdrop-filter:blur(18px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  .yg-ews-table-wrap,.tw
+){
+  overflow:auto!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  .card>.step,.card>.card-head,.card>.section-head,
+  .yg-section-heading,.yg-grade-period-head
+){
+  background:rgba(219,236,255,.10)!important;
+  background-image:none!important;
+  color:#eff6ff!important;
+  border-color:rgba(218,235,252,.22)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  .yg-attendance-date-icon,.sc .ic
+){
+  background:rgba(150,195,238,.20)!important;
+  color:#f3f8ff!important;
+  border:1px solid rgba(218,235,252,.22)!important;
+}
+
+/* Table headers and ordinary cells: glass instead of opaque white/pastel blocks. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table{
+  background:transparent!important;
+  border-color:rgba(218,235,252,.24)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table :is(th){
+  background:rgba(20,49,76,.84)!important;
+  background-image:none!important;
+  color:#f1f7ff!important;
+  border-color:rgba(218,235,252,.25)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table :is(td){
+  background:rgba(7,23,40,.34)!important;
+  background-image:none!important;
+  color:#edf4fc!important;
+  border-color:rgba(218,235,252,.18)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table tr:hover>td{
+  background:rgba(105,157,207,.23)!important;
+  color:#fff!important;
+}
+/* Retain batch distinction, but reduce saturation and opacity. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table tr.yg-grad-row-a>td{
+  background:rgba(190,151,67,.24)!important;
+  color:#fff4d6!important;
+  border-bottom-color:rgba(224,190,111,.35)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table tr.yg-grad-row-b>td{
+  background:rgba(67,139,194,.25)!important;
+  color:#e9f5ff!important;
+  border-bottom-color:rgba(137,195,238,.34)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table tr.yg-grad-row-a>td:first-child{
+  border-left-color:rgba(237,190,71,.84)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-grad-table tr.yg-grad-row-b>td:first-child{
+  border-left-color:rgba(93,183,241,.88)!important;
+}
+/* Attendance status colors remain recognizable but no longer opaque. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-attendance-table tbody tr.sH>td{
+  background:rgba(30,113,75,.40)!important;color:#e5ffed!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-attendance-table tbody tr.sI>td{
+  background:rgba(44,97,166,.42)!important;color:#e8f2ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-attendance-table tbody tr.sS>td{
+  background:rgba(157,105,39,.42)!important;color:#fff3dc!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-attendance-table tbody tr.sA>td{
+  background:rgba(151,55,58,.42)!important;color:#ffe9e9!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-attendance-table tbody tr.sL>td{
+  background:rgba(89,101,119,.43)!important;color:#f0f4fa!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table.yg-attendance-table tbody tr[data-status=""]>td{
+  background:rgba(143,105,42,.34)!important;color:#fff0d2!important;
+}
+
+/* Legible headings, labels, helper text, and metrics on the dark glass surface. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  h1,h2,h3,h4,h5,h6,label,legend,
+  .card>b,.card>h3,.card>h4,
+  .yg-attendance-heading,.yg-attendance-heading h3,
+  .yg-attendance-field>span,.yg-attendance-date-pill b,
+  .yg-dashboard-filter-row .fld>span,
+  .yg-recap-summary b,.yg-recap-summary-card b,
+  .yg-ews-stat b,.yg-ews-stat strong
+){
+  color:#f3f8ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  p,small,.mu,.muted,.hint,.help,.upd,
+  .yg-attendance-heading p,.yg-attendance-field,
+  .yg-attendance-date-pill small,.yg-recap-summary-card small
+){
+  color:#cbd9e9!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  .stat b,.sc b,.yg-ews-stat b,.yg-recap-summary-card b
+){
+  color:#ffffff!important;
+}
+
+/* Small chips, badges, calendars, and other nested controls. */
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(
+  .pill,.badge,.yg-filter-chip,.yg-date-head,
+  .yg-cal-popover,.yg-mobile-menu,.yg-mobile-menu-head
+){
+  border-color:rgba(218,235,252,.27)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-cal-popover{
+  background:rgba(8,25,44,.94)!important;
+  color:#f3f7fc!important;
+  -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+  backdrop-filter:blur(22px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-cal-form :is(input,select,textarea){
+  background:rgba(5,19,34,.72)!important;
+  color:#f4f8ff!important;
+  border-color:rgba(218,235,252,.34)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell nav.yg-mobile-nav{
+  background:rgba(7,23,40,.84)!important;
+  border-color:rgba(218,235,252,.26)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+  backdrop-filter:blur(18px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell nav.yg-mobile-nav button{
+  background:transparent!important;
+  color:#edf5fd!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+:root[data-theme="transparent"] body > .ov .md :is(input,select,textarea),
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup :is(input,select,textarea){
+  background:rgba(5,19,34,.76)!important;
+  color:#f4f8ff!important;
+  border:1px solid rgba(218,235,252,.34)!important;
+}
+:root[data-theme="transparent"] body > .ov .md :is(input,textarea)::placeholder,
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup :is(input,textarea)::placeholder{
+  color:rgba(223,235,249,.66)!important;
+}
+:root[data-theme="transparent"] body > .ov .md :is(h1,h2,h3,h4,label,p,small),
+:root[data-theme="transparent"] body > .yg-chat-overlay .yg-chat-popup :is(h1,h2,h3,h4,label,p,small){
+  color:#edf5fd!important;
+}
+
+/* Do not affect the visual design of Light or Dark themes. */
