@@ -2827,13 +2827,18 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 .yg-ews-heading>b,.yg-ews-heading b{font-size:18px;color:#244566}
 .yg-ews-heading p{margin:4px 0 0;font-size:12px}
 .yg-ews-total{padding:7px 12px;border-radius:999px;background:#dce8f5;color:#294b6b;font-size:12px;font-weight:800}
-.yg-ews-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin:12px 0}
+.yg-ews-summary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px;margin:12px 0}
 .yg-ews-stat{display:flex;flex-direction:column;gap:5px;min-height:102px;padding:12px 14px;border:1px solid transparent;border-radius:12px;box-shadow:0 3px 9px rgba(35,60,87,.06)}
 .yg-ews-stat span{font-size:12px;font-weight:750}
 .yg-ews-stat b{font-size:27px;line-height:1.15}
 .yg-ews-stat small{font-size:11px}
 .yg-ews-stat.high{background:linear-gradient(140deg,#f6dddd,#fff0ee);border-color:#e8bdb9;border-bottom:4px solid #b74c48;color:#843b38}
 .yg-ews-stat.watch{background:linear-gradient(140deg,#f8ebd1,#fff8e9);border-color:#e9d4a9;border-bottom:4px solid #b98939;color:#795b25}
+.yg-ews-stat.early{background:linear-gradient(140deg,#e9e5fb,#f7f5ff);border-color:#ccc2f0;border-bottom:4px solid #7a67b2;color:#57458c}
+.yg-ews-watch-panel{margin:12px 0;padding:12px;border:1px solid #d3c9f0;border-left:4px solid #8875c6;border-radius:10px;background:#f8f6ff}
+.yg-ews-watch-title{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;color:#51427b}
+.yg-ews-watch-title b{font-size:13px}
+.yg-ews-watch-title span{font-size:11px;line-height:1.5;color:#675b86}
 .yg-ews-stat.low{background:linear-gradient(140deg,#e3edf7,#f5f9fd);border-color:#c5d8eb;border-bottom:4px solid #668caf;color:#3f5d7a}
 .yg-ews-stat.stable{background:linear-gradient(140deg,#dcefe4,#f0faf4);border-color:#b9ddc7;border-bottom:4px solid #458b65;color:#356c4e}
 .yg-ews-stat.missing{background:linear-gradient(140deg,#e4eaf1,#f4f7fa);border-color:#cbd5e0;border-bottom:4px solid #718397;color:#4d6075}
@@ -2856,6 +2861,10 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 :root[data-theme="dark"] .yg-ews-total{background:#2c425a;color:#e1ebf5}
 :root[data-theme="dark"] .yg-ews-stat.high{background:#4b2e31;border-color:#734447;color:#ffe4e0}
 :root[data-theme="dark"] .yg-ews-stat.watch{background:#4a3b27;border-color:#76603b;color:#ffedc9}
+:root[data-theme="dark"] .yg-ews-stat.early{background:#382f52;border-color:#62528e;color:#ece5ff}
+:root[data-theme="dark"] .yg-ews-watch-panel{background:#28233a;border-color:#564a78;color:#eee7ff}
+:root[data-theme="dark"] .yg-ews-watch-title{color:#eee7ff}
+:root[data-theme="dark"] .yg-ews-watch-title span{color:#c9bfdf}
 :root[data-theme="dark"] .yg-ews-stat.low{background:#2b4057;border-color:#496987;color:#e0ebf7}
 :root[data-theme="dark"] .yg-ews-stat.stable{background:#244337;border-color:#386d55;color:#ddf8e8}
 :root[data-theme="dark"] .yg-ews-stat.missing{background:#303b49;border-color:#4e6075;color:#e0e8f1}
@@ -2871,7 +2880,7 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 :root[data-theme="dark"] .yg-ews-flag{background:#2b4057;color:#deebf8;border-color:#425d7a}
 :root[data-theme="dark"] .yg-ews-note{background:#303b49;color:#dce6f1}
 @media(max-width:900px){.yg-ews-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:520px){.yg-ews-heading{align-items:flex-start;flex-direction:column}.yg-ews-summary{gap:8px}.yg-ews-stat{min-height:88px;padding:10px}.yg-ews-stat b{font-size:23px}}
+@media(max-width:520px){.yg-ews-heading{align-items:flex-start;flex-direction:column}.yg-ews-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.yg-ews-stat{min-height:88px;padding:10px}.yg-ews-stat b{font-size:23px}}
 
 
 /* CSS section: yg-early-warning-layout-fix-4c */
@@ -3900,6 +3909,433 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 :root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-a:hover>td,
 :root[data-theme="dark"] #root #app main#main table.yg-grad-table tr.yg-grad-row-b:hover>td{background:#315b7d!important;color:#fff!important}
 </style>
+<style id="yg-attendance-polish-t20">
+#app main#main .yg-attendance-page{display:flex;flex-direction:column;gap:16px;max-width:1500px;margin:0 auto 32px}
+#app main#main .yg-attendance-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:4px 2px 0}
+.yg-attendance-eyebrow{display:block;margin-bottom:7px;color:var(--pr);font-size:10px;font-weight:850;letter-spacing:.15em}
+.yg-attendance-heading h3{margin:0;color:var(--tx);font-size:clamp(22px,2.2vw,29px);line-height:1.15;font-weight:800;letter-spacing:-.035em}
+.yg-attendance-heading p{margin:7px 0 0;color:var(--mu);font-size:13px}
+.yg-attendance-date-pill{display:flex;align-items:center;gap:10px;min-height:54px;padding:9px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);box-shadow:0 5px 16px rgba(28,54,88,.055)}
+.yg-attendance-date-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:10px;background:var(--pr2);color:var(--pr);font-size:19px}
+.yg-attendance-date-pill small{display:block;color:var(--mu);font-size:9px;font-weight:800;letter-spacing:.12em}
+.yg-attendance-date-pill b{display:block;margin-top:2px;color:var(--tx);font-size:12px}
+#app main#main .yg-attendance-page .card{margin:0;padding:18px 20px;border:1px solid var(--bd);border-radius:17px;background:var(--card);box-shadow:0 5px 22px rgba(27,58,99,.055)}
+.yg-attendance-toolbar{position:relative;overflow:hidden}
+.yg-attendance-toolbar:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pr),#5b8bd2 55%,#9cbce8)}
+.yg-attendance-filter-grid{display:grid;grid-template-columns:1fr 1fr minmax(290px,1.15fr);gap:13px;align-items:end}
+.yg-attendance-field{display:flex;flex-direction:column;gap:7px;min-width:0;color:var(--mu);font-size:11px;font-weight:750}
+.yg-attendance-field>span{display:block!important;color:var(--mu);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.yg-attendance-field select,.yg-attendance-date-control input{width:100%;height:44px;min-width:0;border:1px solid var(--bd);border-radius:11px;background:var(--bg);color:var(--tx);padding:0 12px;font:600 13px system-ui,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
+.yg-attendance-field select:focus,.yg-attendance-date-control input:focus,.yg-attendance-search:focus-within,.yg-attendance-roster-tools>select:focus{border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 13%,transparent)}
+.yg-attendance-date-control{display:flex;align-items:center;gap:5px;min-width:0}
+.yg-attendance-date-control input{text-align:center;font-variant-numeric:tabular-nums;background-color:var(--bg)!important}
+.yg-attendance-date-nav{flex:0 0 34px;width:34px;height:42px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--pr);font-size:23px;line-height:1;cursor:pointer}
+.yg-attendance-date-nav:disabled{opacity:.32;cursor:not-allowed}
+.yg-attendance-toolbar-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;padding-top:13px;border-top:1px solid var(--bd)}
+.yg-attendance-context{display:flex;align-items:center;gap:9px;min-width:0;color:var(--tx);font-size:12px;font-weight:750}
+.yg-attendance-context-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#25a66a;box-shadow:0 0 0 4px rgba(37,166,106,.12)}
+.yg-attendance-context i{color:var(--mu);font-size:18px;font-style:normal;font-weight:400}
+.yg-attendance-today{padding:8px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--pr);font-size:11px;font-weight:800;cursor:pointer}
+.yg-attendance-overview{background:linear-gradient(150deg,var(--card),color-mix(in srgb,var(--pr2) 30%,var(--card)))!important}
+.yg-attendance-overview-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.yg-attendance-overview-head>div:first-child>b,.yg-attendance-roster-head>div:first-child>b{display:block;color:var(--tx);font-size:15px;font-weight:800}
+.yg-attendance-overview-head>div:first-child>span,.yg-attendance-roster-head>div:first-child>span{display:block;margin-top:3px;color:var(--mu);font-size:11px}
+.yg-attendance-completion{text-align:right}
+.yg-attendance-completion b{display:block;color:var(--pr);font-size:24px;line-height:1;font-weight:850;font-variant-numeric:tabular-nums}
+.yg-attendance-completion small{display:block;margin-top:4px;color:var(--mu);font-size:9px;font-weight:850;letter-spacing:.12em}
+.yg-attendance-progress{height:7px;overflow:hidden;margin:14px 0 15px;border-radius:99px;background:var(--bd)}
+.yg-attendance-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#20885d,#39bd82);transition:width .2s ease}
+.yg-attendance-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.yg-attendance-stat{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:91px;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);text-align:left;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.yg-attendance-stat:hover{transform:translateY(-2px);box-shadow:0 7px 16px rgba(20,45,80,.08)}
+.yg-attendance-stat.is-active{border-color:var(--pr);box-shadow:0 0 0 2px color-mix(in srgb,var(--pr) 15%,transparent)}
+.yg-attendance-stat-label{color:var(--mu);font-size:10px;font-weight:750}
+.yg-attendance-stat>b{margin-top:4px;color:var(--tx);font-size:24px;line-height:1.05;font-weight:850;font-variant-numeric:tabular-nums}
+.yg-attendance-stat small{margin-top:5px;color:var(--mu);font-size:9px}
+.yg-attendance-stat.status-h>b{color:#15975a}.yg-attendance-stat.status-i>b{color:#3477df}.yg-attendance-stat.status-s>b{color:#cb8211}.yg-attendance-stat.status-a>b{color:#d44747}.yg-attendance-stat.status-l>b{color:#7b8493}.yg-attendance-stat.status-empty>b{color:var(--pr)}
+.yg-attendance-overview-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;color:var(--mu);font-size:10px}
+.yg-attendance-overview-foot b{color:var(--tx);font-variant-numeric:tabular-nums}
+.yg-attendance-pending{color:#bd7410;font-weight:800}
+.yg-attendance-roster{overflow:hidden}
+.yg-attendance-roster-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.yg-attendance-roster-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.yg-attendance-search{display:flex;align-items:center;gap:7px;width:min(250px,55vw);height:39px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--mu)}
+.yg-attendance-search>span{font-size:20px;line-height:1}
+.yg-attendance-search input{width:100%;min-width:0;border:0!important;outline:none!important;box-shadow:none!important;background:transparent!important;color:var(--tx);font-size:11px}
+.yg-attendance-roster-tools>select{height:39px;min-width:145px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:11px;font-weight:650}
+.yg-attendance-table-wrap{overflow:auto;max-height:calc(100vh - 390px);min-height:150px;border:1px solid var(--bd);border-radius:12px;overscroll-behavior:contain}
+.yg-attendance-table{width:100%;min-width:700px;border-collapse:separate;border-spacing:0}
+.yg-attendance-table thead th{position:sticky;top:0;z-index:2;padding:12px 14px;background:var(--pr2);color:var(--pr);font-size:9px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--bd)}
+.yg-attendance-table thead th:first-child{border-top-left-radius:11px}
+.yg-attendance-table thead th:last-child{border-top-right-radius:11px}
+.yg-attendance-table tbody td{height:62px;padding:9px 14px;border-bottom:1px solid color-mix(in srgb,var(--bd) 72%,transparent);background:var(--card);color:var(--tx);font-size:12px;white-space:normal}
+.yg-attendance-table tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--bg) 65%,var(--card))}
+.yg-attendance-table tbody tr:hover td{background:color-mix(in srgb,var(--pr2) 55%,var(--card))}
+.yg-attendance-table tbody tr:last-child td{border-bottom:0}
+.yg-attendance-table .yg-att-col-no,.yg-attendance-table .yg-att-no{width:58px;text-align:center}
+.yg-attendance-table .yg-att-col-status{width:210px}
+.yg-attendance-table .yg-att-no{color:var(--mu);font-size:11px;font-variant-numeric:tabular-nums}
+.yg-attendance-student-name{font-size:12px;font-weight:750;color:var(--tx)}
+.yg-attendance-student-meta{margin-top:3px;color:var(--mu);font-size:10px;font-variant-numeric:tabular-nums}
+.yg-attendance-table .st{width:100%;min-width:150px;min-height:39px;padding:0 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font-size:11px;font-weight:700}
+.yg-attendance-table .nt{width:100%;min-width:180px;min-height:39px;padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font-size:11px}
+.yg-attendance-table .st:focus,.yg-attendance-table .nt:focus{outline:0;border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 12%,transparent)}
+.yg-attendance-empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:170px;padding:18px;text-align:center;color:var(--mu)}
+.yg-attendance-empty-state>span{font-size:26px;color:var(--pr)}
+.yg-attendance-empty-state>b{color:var(--tx);font-size:13px}
+.yg-attendance-empty-state>small{font-size:11px}
+.yg-attendance-roster-foot{display:flex;justify-content:space-between;gap:12px;margin-top:10px;color:var(--mu);font-size:10px}
+.yg-attendance-actionbar{position:sticky;bottom:12px;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 13px;border:1px solid var(--bd);border-radius:15px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(17,39,70,.13)}
+.yg-attendance-action-copy{display:flex;align-items:center;gap:10px;min-width:0}
+.yg-attendance-save-indicator{width:9px;height:9px;flex:none;border-radius:50%;background:#20a36a;box-shadow:0 0 0 4px rgba(32,163,106,.12)}
+.yg-attendance-save-indicator.is-pending{background:#e39a20;box-shadow:0 0 0 4px rgba(227,154,32,.14)}
+.yg-attendance-action-copy b{display:block;color:var(--tx);font-size:11px}
+.yg-attendance-action-copy small{display:block;margin-top:2px;color:var(--mu);font-size:9px}
+.yg-attendance-actions{display:flex;align-items:center;gap:8px}
+.yg-attendance-actions>button{min-height:40px;padding:8px 13px;border-radius:10px;font-size:11px;font-weight:750}
+.yg-attendance-actions>#all{border:1px solid var(--bd);background:var(--card);color:var(--pr)}
+.yg-attendance-save{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 5px 13px color-mix(in srgb,var(--pr) 19%,transparent)}
+.yg-attendance-save:disabled{box-shadow:none}
+.yg-attendance-save-icon{font-size:15px}
+.yg-attendance-save-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:rgba(255,255,255,.2);font-size:10px}
+@media(max-width:980px){.yg-attendance-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.yg-attendance-date-field{grid-column:1/-1}.yg-attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+ #app main#main .yg-attendance-page{gap:11px}
+ #app main#main .yg-attendance-page .card{padding:14px;border-radius:14px}
+ .yg-attendance-heading{align-items:flex-start}
+ .yg-attendance-heading p{max-width:34ch;font-size:11px}
+ .yg-attendance-date-pill{width:100%;min-height:48px}
+ .yg-attendance-filter-grid{grid-template-columns:1fr 1fr;gap:9px}
+ .yg-attendance-date-field{grid-column:1/-1}
+ .yg-attendance-field select,.yg-attendance-date-control input{height:41px;font-size:11px}
+ .yg-attendance-date-nav{flex-basis:32px;width:32px;height:40px}
+ .yg-attendance-toolbar-bottom{margin-top:11px}
+ .yg-attendance-context{flex-wrap:wrap;gap:6px;font-size:10px}
+ .yg-attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .yg-attendance-stat{min-height:78px;padding:9px}
+ .yg-attendance-stat>b{font-size:21px}
+ .yg-attendance-stat-label{font-size:9px}
+ .yg-attendance-stat small{font-size:8px}
+ .yg-attendance-overview-foot{align-items:flex-start;flex-direction:column}
+ .yg-attendance-roster-head{align-items:stretch}
+ .yg-attendance-roster-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.65fr)}
+ .yg-attendance-search{width:100%}
+ .yg-attendance-roster-tools>select{min-width:0;width:100%}
+ .yg-attendance-table-wrap{max-height:58vh}
+ .yg-attendance-table{min-width:620px}
+ .yg-attendance-actionbar{bottom:calc(72px + env(safe-area-inset-bottom,0px));align-items:stretch;flex-direction:column;gap:9px;padding:10px}
+ .yg-attendance-actions{display:grid;grid-template-columns:1fr 1fr}
+ .yg-attendance-actions>button{padding:8px 9px;font-size:10px}
+ .yg-attendance-roster-foot{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.yg-attendance-stat,.yg-attendance-progress span{transition:none!important}.yg-attendance-stat:hover{transform:none}}
+
+/* Tahap 20 — alignment and color-coded attendance states */
+#root #app main#main .yg-attendance-table thead th:nth-child(2),
+#root #app main#main .yg-attendance-table tbody td:nth-child(2){
+ text-align:left!important;
+}
+#root #app main#main .yg-attendance-table tbody td:nth-child(2){
+ padding-left:20px;
+}
+.yg-attendance-student-name{
+ display:block;
+ width:100%;
+ text-align:left!important;
+ font-size:13px;
+ line-height:1.35;
+ font-weight:800;
+ letter-spacing:.005em;
+ color:var(--tx);
+}
+.yg-attendance-student-meta{
+ display:table;
+ margin-top:5px;
+ padding:2px 8px;
+ border-radius:6px;
+ background:color-mix(in srgb,var(--pr2) 78%,var(--card));
+ color:var(--pr);
+ font-size:10px;
+ font-weight:750;
+ letter-spacing:.025em;
+}
+.yg-attendance-table tbody tr[data-status=""] td{
+ background:#fffaf0;
+}
+:root[data-theme="dark"] .yg-attendance-table tbody tr[data-status=""] td{
+ background:#302b20;
+}
+.yg-attendance-table tbody tr[data-status=""] td:first-child{
+ border-left:4px solid #d99a28;
+}
+.yg-attendance-table tbody tr.sH td{
+ background:#eef9f2!important;
+}
+.yg-attendance-table tbody tr.sI td{
+ background:#eef5ff!important;
+}
+.yg-attendance-table tbody tr.sS td{
+ background:#fff6e8!important;
+}
+.yg-attendance-table tbody tr.sA td{
+ background:#fff0f0!important;
+}
+.yg-attendance-table tbody tr.sL td{
+ background:#f1f3f6!important;
+}
+.yg-attendance-table tbody tr.sH td:first-child{border-left:4px solid #16a34a}
+.yg-attendance-table tbody tr.sI td:first-child{border-left:4px solid #2563eb}
+.yg-attendance-table tbody tr.sS td:first-child{border-left:4px solid #d97706}
+.yg-attendance-table tbody tr.sA td:first-child{border-left:4px solid #dc2626}
+.yg-attendance-table tbody tr.sL td:first-child{border-left:4px solid #6b7280}
+.yg-attendance-table tbody tr.sH .st{background:#dcfce7;border-color:#86d6a5;color:#166534}
+.yg-attendance-table tbody tr.sI .st{background:#dbeafe;border-color:#93baf4;color:#1d4ed8}
+.yg-attendance-table tbody tr.sS .st{background:#ffedd5;border-color:#f0bd74;color:#9a520b}
+.yg-attendance-table tbody tr.sA .st{background:#fee2e2;border-color:#f0a5a5;color:#b42323}
+.yg-attendance-table tbody tr.sL .st{background:#e5e7eb;border-color:#c5cad2;color:#4b5563}
+.yg-attendance-table tbody tr:hover td{
+ filter:saturate(1.08);
+}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sH td{background:#173729!important;color:#e2f8e9}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sI td{background:#1b3152!important;color:#e4efff}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sS td{background:#49351d!important;color:#fff0d7}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sA td{background:#482626!important;color:#ffe6e6}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sL td{background:#303746!important;color:#edf0f5}
+:root[data-theme="dark"] .yg-attendance-table tbody tr[data-status=""] td{background:#302b20!important}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sH .st{background:#1f5138;border-color:#327b56;color:#d9fbe5}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sI .st{background:#203c66;border-color:#3767a8;color:#e3efff}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sS .st{background:#60431e;border-color:#966523;color:#fff0d7}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sA .st{background:#602f30;border-color:#9b4a4d;color:#ffe5e5}
+:root[data-theme="dark"] .yg-attendance-table tbody tr.sL .st{background:#424958;border-color:#667084;color:#f1f3f6}
+@media(max-width:600px){
+ #root #app main#main .yg-attendance-table tbody td:nth-child(2){padding-left:14px}
+ .yg-attendance-student-name{font-size:12px}
+}
+
+/* Tahap 20 — centered attendance summary with category color cards */
+#root #app main#main .yg-attendance-overview-head{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:8px!important;
+ text-align:center!important;
+}
+#root #app main#main .yg-attendance-overview-head>div:first-child{
+ width:100%;
+ text-align:center!important;
+}
+#root #app main#main .yg-attendance-overview-head>div:first-child>b,
+#root #app main#main .yg-attendance-overview-head>div:first-child>span{
+ width:100%;
+ text-align:center!important;
+}
+#root #app main#main .yg-attendance-completion{
+ width:100%;
+ text-align:center!important;
+}
+#root #app main#main .yg-attendance-completion b,
+#root #app main#main .yg-attendance-completion small{
+ text-align:center!important;
+}
+#root #app main#main .yg-attendance-stats{
+ gap:11px!important;
+}
+#root #app main#main .yg-attendance-stat{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ text-align:center!important;
+ min-height:104px!important;
+ padding:13px 10px!important;
+ border-width:1px!important;
+}
+#root #app main#main .yg-attendance-stat-label,
+#root #app main#main .yg-attendance-stat>b,
+#root #app main#main .yg-attendance-stat small{
+ display:block!important;
+ width:100%;
+ text-align:center!important;
+}
+#root #app main#main .yg-attendance-stat-label{
+ font-size:11px!important;
+ font-weight:800!important;
+}
+#root #app main#main .yg-attendance-stat>b{
+ margin-top:7px!important;
+ font-size:28px!important;
+}
+#root #app main#main .yg-attendance-stat small{
+ margin-top:5px!important;
+ font-size:9px!important;
+ font-weight:700!important;
+ opacity:.82;
+}
+/* Incomplete */
+#root #app main#main .yg-attendance-stat.status-empty{
+ background:#fff6df!important;
+ border-color:#f1d28a!important;
+}
+#root #app main#main .yg-attendance-stat.status-empty .yg-attendance-stat-label,
+#root #app main#main .yg-attendance-stat.status-empty>b,
+#root #app main#main .yg-attendance-stat.status-empty small{color:#93600a!important}
+/* Present */
+#root #app main#main .yg-attendance-stat.status-h{
+ background:#e9f8ef!important;
+ border-color:#a9dfbb!important;
+}
+#root #app main#main .yg-attendance-stat.status-h .yg-attendance-stat-label,
+#root #app main#main .yg-attendance-stat.status-h>b,
+#root #app main#main .yg-attendance-stat.status-h small{color:#167344!important}
+/* Permission */
+#root #app main#main .yg-attendance-stat.status-i{
+ background:#edf4ff!important;
+ border-color:#b4cdf7!important;
+}
+#root #app main#main .yg-attendance-stat.status-i .yg-attendance-stat-label,
+#root #app main#main .yg-attendance-stat.status-i>b,
+#root #app main#main .yg-attendance-stat.status-i small{color:#245bb5!important}
+/* Sick */
+#root #app main#main .yg-attendance-stat.status-s{
+ background:#fff3e3!important;
+ border-color:#f0cb96!important;
+}
+#root #app main#main .yg-attendance-stat.status-s .yg-attendance-stat-label,
+#root #app main#main .yg-attendance-stat.status-s>b,
+#root #app main#main .yg-attendance-stat.status-s small{color:#a45b08!important}
+/* Absent */
+#root #app main#main .yg-attendance-stat.status-a{
+ background:#fff0f0!important;
+ border-color:#efb5b5!important;
+}
+#root #app main#main .yg-attendance-stat.status-a .yg-attendance-stat-label,
+#root #app main#main .yg-attendance-stat.status-a>b,
+#root #app main#main .yg-attendance-stat.status-a small{color:#b52e35!important}
+/* Holiday */
+#root #app main#main .yg-attendance-stat.status-l{
+ background:#f0f2f5!important;
+ border-color:#cbd1da!important;
+}
+#root #app main#main .yg-attendance-stat.status-l .yg-attendance-stat-label,
+#root #app main#main .yg-attendance-stat.status-l>b,
+#root #app main#main .yg-attendance-stat.status-l small{color:#586273!important}
+#root #app main#main .yg-attendance-stat.is-active{
+ outline:2px solid currentColor!important;
+ outline-offset:1px;
+ box-shadow:0 5px 14px rgba(25,55,90,.10)!important;
+}
+#root #app main#main .yg-attendance-overview-foot{
+ justify-content:center!important;
+ flex-wrap:wrap;
+ text-align:center!important;
+}
+#root #app main#main .yg-attendance-overview-foot>span{
+ text-align:center!important;
+}
+/* Dark mode keeps category identity while preserving contrast */
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-empty{background:#493b20!important;border-color:#84662d!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-empty *{color:#ffe6ad!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-h{background:#193c2d!important;border-color:#326d50!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-h *{color:#c7f5d7!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-i{background:#1c3151!important;border-color:#385d92!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-i *{color:#d7e7ff!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-s{background:#49351e!important;border-color:#805b2a!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-s *{color:#ffe3bc!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-a{background:#492626!important;border-color:#804040!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-a *{color:#ffd9d9!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-l{background:#303746!important;border-color:#596477!important}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-stat.status-l *{color:#e1e7ef!important}
+@media(max-width:600px){
+ #root #app main#main .yg-attendance-stat{min-height:88px!important;padding:10px 7px!important}
+ #root #app main#main .yg-attendance-stat>b{font-size:24px!important}
+}
+
+/* Fix visibility of empty states: hidden must win over display:flex. */
+#root #app main#main .yg-attendance-empty-state[hidden]{
+ display:none!important;
+}
+#root #app main#main .yg-attendance-table tbody tr[hidden]{
+ display:none!important;
+}
+
+
+/* Mass attendance is grouped with the roster, not with the save action. */
+#root #app main#main .yg-attendance-bulk-panel{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ align-items:center;
+ gap:18px;
+ margin:0 0 14px;
+ padding:14px 16px;
+ border:1px solid #cbdcf0;
+ border-left:4px solid #315f91;
+ border-radius:12px;
+ background:linear-gradient(110deg,#f1f6fc,#f8fbff);
+}
+.yg-attendance-bulk-intro{display:flex;flex-direction:column;gap:5px;min-width:0}
+.yg-attendance-bulk-intro b{color:#24496f;font-size:13px;font-weight:850}
+.yg-attendance-bulk-intro span{color:#64778c;font-size:11px;line-height:1.5}
+.yg-attendance-bulk-controls{display:flex;align-items:center;gap:8px}
+#root #app main#main .yg-attendance-bulk-controls select{
+ min-width:145px;
+ height:40px;
+ padding:0 11px;
+ border:1px solid #c7d3e0;
+ border-radius:9px;
+ background:#fff;
+ color:#27384b;
+ font-size:12px;
+ font-weight:750;
+}
+#root #app main#main .yg-attendance-bulk-apply{
+ min-height:40px;
+ padding:9px 14px;
+ border:1px solid #b9cce1;
+ border-radius:9px;
+ background:#e4eef9;
+ color:#244e79;
+ font-size:11px;
+ font-weight:850;
+ white-space:nowrap;
+}
+#root #app main#main .yg-attendance-bulk-apply:disabled{opacity:.45;cursor:not-allowed}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-bulk-panel{background:#1d3045;border-color:#405977;border-left-color:#77a6d7}
+:root[data-theme="dark"] .yg-attendance-bulk-intro b{color:#dcecff}
+:root[data-theme="dark"] .yg-attendance-bulk-intro span{color:#adbed1}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-bulk-controls select{background:#172638;color:#e7eef7;border-color:#405977}
+:root[data-theme="dark"] #root #app main#main .yg-attendance-bulk-apply{background:#294766;color:#e6f1ff;border-color:#496a8c}
+#root #app main#main .yg-attendance-actionbar{gap:14px}
+#root #app main#main .yg-attendance-actionbar>.yg-attendance-save{flex:0 0 auto;min-width:190px}
+@media(max-width:760px){
+ #root #app main#main .yg-attendance-bulk-panel{grid-template-columns:1fr;gap:10px;padding:12px}
+ #root #app main#main .yg-attendance-bulk-controls{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ #root #app main#main .yg-attendance-bulk-controls select{width:100%;min-width:0}
+ #root #app main#main .yg-attendance-bulk-apply{white-space:normal}
+}
+@media(max-width:600px){
+ #root #app main#main .yg-attendance-actionbar>.yg-attendance-save{width:100%;min-width:0}
+}
+
+/* Combined active classes view */
+#root #app main#main .yg-attendance-table .yg-att-col-no{width:52px}
+#root #app main#main .yg-attendance-table-wrap:has(.yg-att-class-cell) .yg-attendance-table thead th:nth-child(3),
+#root #app main#main .yg-attendance-table-wrap:has(.yg-att-class-cell) .yg-attendance-table tbody td:nth-child(3){text-align:left!important}
+#root #app main#main .yg-attendance-table-wrap:has(.yg-att-class-cell) .yg-attendance-table thead th:nth-child(2){text-align:left!important}
+#root #app main#main .yg-attendance-table-wrap:has(.yg-att-class-cell) .yg-attendance-table tbody td:nth-child(2){width:150px}
+#root #app main#main .yg-attendance-table .yg-att-class-cell{
+ color:var(--pr);
+ font-size:11px;
+ font-weight:800;
+ white-space:nowrap;
+}
+#root #app main#main .yg-attendance-table thead th:nth-child(2){
+ text-align:left;
+}
+#root #app main#main .yg-attendance-table-wrap:has(.yg-att-class-cell) .yg-attendance-table{
+ min-width:820px;
+}
+</style>
 </head>
 <body>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
@@ -4777,6 +5213,8 @@ tr{break-inside:avoid;page-break-inside:avoid}
 }
 
 </style>
+
+
 </head><body>
 <main class="report">
  <header class="header">
@@ -5647,17 +6085,20 @@ function ygEwsEvaluate(input={}){
  const disciplineWeeks=Math.max(0,Number(input.disciplineWeeks)||0);
  const disciplineAverage=input.disciplineAverage===null||input.disciplineAverage===undefined?null:Number(input.disciplineAverage);
  const academicDue=!!input.academicDue,disciplineDue=!!input.disciplineDue;
- const missing=[],signals=[],add=(dimension,points,label)=>signals.push({dimension,points,label});
+ const missing=[],signals=[],observations=[];
+ const add=(dimension,points,label)=>signals.push({dimension,points,label});
+ const observe=(dimension,label)=>observations.push({dimension,label});
  const fmt=v=>(Math.round(v*10)/10).toString().replace('.',',');
  let absenceRate=null;
  const attendanceReady=expectedDays>=rules.minAttendanceDays&&recordedDays>=Math.ceil(expectedDays*rules.minAttendanceCoverage);
  if(expectedDays>=rules.minAttendanceDays){
   if(!attendanceReady)missing.push('Kehadiran (catatan '+recordedDays+'/'+expectedDays+' hari belajar; kelengkapan minimum 80%)');
   else{
-   absenceRate=absent/expectedDays*100;
-   if(absenceRate>=rules.highAbsenceRate)add('Kehadiran',3,'Tidak hadir '+fmt(absenceRate)+'% ('+absent+'/'+expectedDays+' hari belajar)');
-   else if(absenceRate>=rules.mediumAbsenceRate)add('Kehadiran',2,'Tidak hadir '+fmt(absenceRate)+'% ('+absent+'/'+expectedDays+' hari belajar)');
-   else if(absenceRate>=rules.lowAbsenceRate)add('Kehadiran',1,'Mulai meningkat: tidak hadir '+fmt(absenceRate)+'% ('+absent+'/'+expectedDays+' hari belajar)');
+   absenceRate=recordedDays?absent/recordedDays*100:0;
+   const attendanceLabel='Tidak hadir '+fmt(absenceRate)+'% dari catatan terisi ('+absent+'/'+recordedDays+'); kelengkapan '+recordedDays+'/'+expectedDays+' hari belajar';
+   if(absenceRate>=rules.highAbsenceRate)add('Kehadiran',3,'Tingkat ketidakhadiran tinggi: '+attendanceLabel);
+   else if(absenceRate>=rules.mediumAbsenceRate)add('Kehadiran',2,'Tingkat ketidakhadiran perlu perhatian: '+attendanceLabel);
+   else if(absenceRate>=rules.lowAbsenceRate)add('Kehadiran',1,'Mulai meningkat: '+attendanceLabel);
   }
  }
  const academicReady=academicCount>=rules.minAcademicAssessments&&academicAverage!==null&&Number.isFinite(academicAverage);
@@ -5666,13 +6107,14 @@ function ygEwsEvaluate(input={}){
   else if(academicAverage<rules.mediumAcademicBelow)add('Akademik',2,'Rata-rata akademik perlu perbaikan: '+fmt(academicAverage)+' ('+academicCount+' penilaian)');
  }else{
   if(academicCount===1&&academicAverage!==null&&Number.isFinite(academicAverage)&&academicAverage<rules.mediumAcademicBelow)
-   add('Akademik',1,'Nilai awal perlu diperhatikan: '+fmt(academicAverage)+' (baru 1 penilaian)');
+   observe('Akademik','Nilai awal '+fmt(academicAverage)+' dari 100 (baru 1 penilaian; perlu data tambahan sebelum dinilai sebagai risiko)');
   if(academicDue)missing.push(academicCount===0?'Akademik (belum ada nilai dalam periode minimal 1 minggu)':'Akademik (baru 1 penilaian; perlu minimal 2 untuk menilai tren)');
  }
  const disciplineReady=disciplineWeeks>=1&&disciplineAverage!==null&&Number.isFinite(disciplineAverage);
  if(disciplineReady){
   if(disciplineWeeks===1){
-   if(disciplineAverage<rules.mediumDisciplineBelow)add('Kedisiplinan',1,'Nilai kedisiplinan minggu terakhir '+fmt(disciplineAverage)+'/10');
+   if(disciplineAverage<rules.mediumDisciplineBelow)
+    observe('Kedisiplinan','Nilai kedisiplinan minggu terakhir '+fmt(disciplineAverage)+'/10 (baru 1 minggu; pantau tren minggu berikutnya)');
   }else{
    if(disciplineAverage<rules.highDisciplineBelow)add('Kedisiplinan',3,'Rata-rata kedisiplinan rendah: '+fmt(disciplineAverage)+'/10 ('+disciplineWeeks+' minggu)');
    else if(disciplineAverage<rules.mediumDisciplineBelow)add('Kedisiplinan',2,'Rata-rata kedisiplinan perlu perhatian: '+fmt(disciplineAverage)+'/10 ('+disciplineWeeks+' minggu)');
@@ -5682,8 +6124,8 @@ function ygEwsEvaluate(input={}){
  }
  const readyCount=[attendanceReady,academicReady,disciplineReady].filter(Boolean).length;
  const score=signals.reduce((sum,item)=>sum+item.points,0),severe=signals.some(item=>item.points===3);
- const level=severe||score>=rules.highCombinedScore?'Prioritas tinggi':score>=rules.mediumCombinedScore?'Sedang':score>0?'Rendah':missing.length||readyCount<3?'Data belum cukup':'Stabil';
- return {level,score,signals,missing,absenceRate:absenceRate===null?null:Math.round(absenceRate*10)/10,
+ const level=severe||score>=rules.highCombinedScore?'Prioritas tinggi':score>=rules.mediumCombinedScore?'Sedang':score>0?'Rendah':observations.length?'Pantauan awal':missing.length||readyCount<3?'Data belum cukup':'Stabil';
+ return {level,score,signals,observations,missing,absenceRate:absenceRate===null?null:Math.round(absenceRate*10)/10,
   recordedDays,expectedDays,academicCount,disciplineWeeks,readyCount,attendanceReady,academicReady,disciplineReady};
 }
 
@@ -5829,18 +6271,20 @@ function dash4(m){
    disciplineWeeks:disciplineEntries.length,disciplineAverage,
    disciplineDue:disciplineWindow.dueMissing,disciplineMissingLabel
   });
-  return {n:nis,s:student,a,day,flags:assessment.signals.map(item=>item.label),level:assessment.level,score:assessment.score,missing:assessment.missing,assessment,disciplineEditWeek:disciplineEntries.length===1?String(disciplineEntries[0].week_start):'',disciplineEditScore:disciplineEntries.length===1?Number(disciplineEntries[0].score):null,todayAction:!!(day&&day.status==='A')};
+  return {n:nis,s:student,a,day,flags:assessment.signals.map(item=>item.label),observations:assessment.observations.map(item=>item.label),level:assessment.level,score:assessment.score,missing:assessment.missing,assessment,disciplineEditWeek:disciplineEntries.length===1?String(disciplineEntries[0].week_start):'',disciplineEditScore:disciplineEntries.length===1?Number(disciplineEntries[0].score):null,todayAction:!!(day&&day.status==='A')};
  });
  const ewsCounts={
   high:ewsRows.filter(item=>item.level==='Prioritas tinggi').length,
   medium:ewsRows.filter(item=>item.level==='Sedang').length,
   low:ewsRows.filter(item=>item.level==='Rendah').length,
+  watch:ewsRows.filter(item=>item.level==='Pantauan awal').length,
   stable:ewsRows.filter(item=>item.level==='Stabil').length,
   insufficient:ewsRows.filter(item=>item.level==='Data belum cukup').length
  };
  const riskOrder={'Prioritas tinggi':0,'Sedang':1,'Rendah':2};
  const alertRows=ewsRows.filter(item=>Object.prototype.hasOwnProperty.call(riskOrder,item.level)).sort((x,y)=>riskOrder[x.level]-riskOrder[y.level]||y.score-x.score||(x.s.name||'').localeCompare(y.s.name||''));
  const alertShown=F.all?alertRows:alertRows.slice(0,8);
+ const watchRows=ewsRows.filter(item=>item.level==='Pantauan awal').sort((x,y)=>(x.s.name||'').localeCompare(y.s.name||''));
  const todayAlpaRows=ewsRows.filter(item=>item.todayAction).sort((x,y)=>(x.s.name||'').localeCompare(y.s.name||''));
  const incompleteRows=ewsRows.filter(item=>item.missing.length>0).sort((x,y)=>(x.s.name||'').localeCompare(y.s.name||''));
  const incompleteShown=F.missingAll?incompleteRows:incompleteRows.slice(0,8);
@@ -5853,13 +6297,18 @@ function dash4(m){
   incompleteShown.map(item=>'<tr><td><b>'+esc(item.s.name||'-')+'</b><div class="mu">'+esc(item.n)+'</div></td><td>'+esc(cls(item.s.classId))+'</td><td>'+esc(item.level)+'</td><td>'+esc(missingAspects(item))+'</td><td><button type="button" class="g" data-mon="'+esc(item.n)+'">Lihat</button></td></tr>').join('')+
   '</table></div></details>'
  ):'';
+ const watchPanel=watchRows.length?
+  '<section class="yg-ews-watch-panel"><div class="yg-ews-watch-title"><b>Pantauan awal ('+watchRows.length+' siswa)</b><span>Satu indikator awal ditemukan. Ini belum dikategorikan sebagai risiko; periksa kembali saat data berikutnya tersedia.</span></div>'+
+  '<div class="tw yg-ews-table-wrap"><table><tr><th>Nama siswa</th><th>Kelas</th><th>Indikator awal</th><th>Data tambahan</th><th></th></tr>'+
+  watchRows.map(item=>'<tr><td><b>'+esc(item.s.name||'-')+'</b><div class="mu">'+esc(item.n)+'</div></td><td>'+esc(cls(item.s.classId))+'</td><td>'+item.observations.map(flag=>'<span class="yg-ews-flag">'+esc(flag)+'</span>').join(' ')+'</td><td>'+(item.missing.length?'<span class="yg-ews-flag">'+item.missing.length+' aspek belum cukup</span>':'<span class="mu">Data cukup</span>')+'</td><td><button type="button" class="g" data-mon="'+esc(item.n)+'">Lihat</button></td></tr>').join('')+
+  '</table></div></section>':'';
  const todayAlpaPanel=todayAlpaRows.length?
-  '<div class="yg-ews-today-panel"><b>Perlu konfirmasi absensi hari ini ('+todayAlpaRows.length+' siswa)</b>'+
+  '<div class="yg-ews-today-panel"><b>Siswa yang sudah ditandai Alpa hari ini ('+todayAlpaRows.length+' siswa)</b>'+
   '<div class="row" style="gap:8px;flex-wrap:wrap">'+todayAlpaRows.map(item=>'<span class="yg-ews-flag">'+esc(item.s.name||item.n)+' ('+esc(item.n)+')</span><button type="button" class="g" data-mon="'+esc(item.n)+'">Lihat</button>').join('')+'</div></div>':'';
  const ewsTag=level=>level==='Prioritas tinggi'?"<span class='yg-ews-badge high'>Prioritas tinggi</span>":level==='Sedang'?"<span class='yg-ews-badge watch'>Risiko sedang</span>":"<span class='yg-ews-badge low'>Risiko rendah</span>";
  const ewsToday=item=>!includesToday?'<span class="mu">—</span>':item.day?'<span class="tag" style="background:'+(SC[item.day.status]||'var(--L)')+'">'+esc(SN[item.day.status]||item.day.status)+'</span>':'<span class="mu">Belum tercatat</span>';
 
- const ewsFlagsHtml=item=>item.flags.map(flag=>{
+ const ewsFlagsHtml=(item,flags=item.flags)=>flags.map(flag=>{
   const badge='<span class="yg-ews-flag">'+esc(flag)+'</span>';
   if(flag.startsWith('Nilai kedisiplinan minggu terakhir')&&item.disciplineEditWeek&&canEditStudentScores()){
    return badge+' <button type="button" class="g" data-ews-discipline-edit="'+esc(item.n)+'" data-ews-week="'+esc(item.disciplineEditWeek)+'" data-ews-score="'+esc(item.disciplineEditScore)+'">Edit nilai</button>';
@@ -5891,17 +6340,19 @@ function dash4(m){
  <div class='card yg-dashboard-recap'><div class='row' style='justify-content:space-between;margin-bottom:10px'><b style='font-size:17px'>${recapTitle}</b><span class='mu'>${assignedOnly?'Hanya kelas yang ditugaskan':'Mengikuti filter global'}</span></div><div class='tw'><table><tr><th>Kelas</th><th>Batch</th><th>Siswa</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Libur</th><th>Kehadiran</th><th></th></tr>${rows.map(x=>`<tr><td><b>${esc(x.c.name)}</b></td><td class='mu'>${esc(noB(x.c)?'-':bName(x.c.batchId))}</td><td>${x.n}</td><td>${x.k.H}</td><td>${x.k.I}</td><td>${x.k.S}</td><td>${x.k.A}</td><td>${x.k.L}</td><td><div class='row' style='margin:0;gap:8px;flex-wrap:nowrap'><b style='min-width:46px'>${x.p===null?'–':fm(x.p)+'%'}</b><div class='pb'><i style='width:${x.p||0}%'></i></div></div></td><td><button class='g' data-go='${x.i}' title='Lihat kelas ini'>›</button></td></tr>`).join('')||"<tr><td colspan='10' class='mu'>Belum ada kelas.</td></tr>"}${rows.length>1?`<tr style='font-weight:700;background:var(--pr2)'><td>Total</td><td></td><td>${tot.n}</td><td>${tot.H}</td><td>${tot.I}</td><td>${tot.S}</td><td>${tot.A}</td><td>${tot.L}</td><td>${td?fm(Math.round(tot.H/td*1000)/10)+'%':'–'}</td><td></td></tr>`:''}</table></div></div>
  <div class='card yg-dashboard-attendance'><b style='font-size:17px'>📈 Rekap Kehadiran</b> <span class='mu'>${esc(pl_)}</span><div class='row' style='margin:14px 0 0;gap:18px;flex-wrap:wrap'><div class='donut' style='background:${dn?`conic-gradient(${seg})`:'var(--bd)'}'><div><b style='font-size:24px'>${pc===null?'–':fm(pc)+'%'}</b><span class='mu'>Hadir</span></div></div><div style='flex:1'>${['H','I','S','A'].map(k=>`<div class='lg'><span class='dot' style='background:var(--${k})'></span>${SN[k]} (${k})<b>${cnt[k]}</b><span class='mu'>${dn?fm(Math.round(cnt[k]/dn*1000)/10)+'%':'–'}</span></div>`).join('')}<div class='lg mu'><span class='dot' style='background:var(--L)'></span>Libur (L)<b>${cnt.L}</b></div></div></div></div>
  <div class='card yg-early-warning-card'>
-  <div class='yg-ews-heading'><div><b>Early Warning System</b></div><span class='yg-ews-total'>${alertRows.length} siswa terindikasi risiko</span></div>
+  <div class='yg-ews-heading'><div><b>Sistem Peringatan Dini Siswa (EWS)</b><p>Memantau pola dari riwayat kehadiran, nilai akademik, dan kedisiplinan. Absensi yang belum diisi berstatus Belum tercatat, bukan Alpa.</p></div><span class='yg-ews-total'>${alertRows.length} siswa dalam kategori risiko</span></div>
   <div class='yg-ews-summary'>
    <div class='yg-ews-stat high'><span>Prioritas tinggi</span><b>${ewsCounts.high}</b><small>Perlu tindak lanjut intensif</small></div>
    <div class='yg-ews-stat watch'><span>Risiko sedang</span><b>${ewsCounts.medium}</b><small>Perlu pantauan terarah</small></div>
-   <div class='yg-ews-stat low'><span>Risiko rendah</span><b>${ewsCounts.low}</b><small>Perhatian awal</small></div>
+   <div class='yg-ews-stat low'><span>Risiko rendah</span><b>${ewsCounts.low}</b><small>Satu pola risiko terukur</small></div>
+   <div class='yg-ews-stat early'><span>Pantauan awal</span><b>${ewsCounts.watch}</b><small>Sinyal tunggal; belum risiko</small></div>
    <div class='yg-ews-stat stable'><span>Stabil</span><b>${ewsCounts.stable}</b><small>Data cukup, tanpa sinyal</small></div>
-   <div class='yg-ews-stat missing'><span>Data belum cukup</span><b>${ewsCounts.insufficient}</b><small>Belum dapat disimpulkan</small></div>
+   <div class='yg-ews-stat missing'><span>Data belum cukup</span><b>${ewsCounts.insufficient}</b><small>Perlu data tambahan</small></div>
   </div>
+  ${watchPanel}
   ${todayAlpaPanel}
   ${missingPanel}
-  <div class='row yg-ews-list-heading' style='justify-content:space-between;margin:12px 0 8px'><b>Daftar siswa dengan risiko rendah, sedang, atau tinggi</b>${alertRows.length>8?'<button class="g" id="pall">'+(F.all?'Ringkas':'Lihat Semua ('+alertRows.length+')')+'</button>':''}</div>
+  <div class='row yg-ews-list-heading' style='justify-content:space-between;margin:12px 0 8px'><b>Daftar siswa dalam kategori risiko yang perlu tindak lanjut</b>${alertRows.length>8?'<button class="g" id="pall">'+(F.all?'Ringkas':'Lihat Semua ('+alertRows.length+')')+'</button>':''}</div>
   <div class='tw yg-ews-table-wrap'><table><tr><th>Level risiko</th><th>Nama siswa</th><th>Kelas</th><th>Indikator terdeteksi</th><th>Kelengkapan data</th><th>Absensi hari ini</th><th></th></tr>${alertShown.map(item=>'<tr><td>'+ewsTag(item.level)+'</td><td><b>'+esc(item.s.name)+'</b><div class="mu">'+esc(item.n)+'</div></td><td>'+esc(cls(item.s.classId))+'</td><td>'+ewsFlagsHtml(item)+'</td><td>'+(item.missing.length?'<span class="yg-ews-flag">'+item.missing.length+' aspek belum cukup</span>':'<span class="mu">Cukup</span>')+'</td><td>'+ewsToday(item)+'</td><td><button class="g" data-mon="'+esc(item.n)+'" title="Buka profil siswa di Monitoring">Lihat</button></td></tr>').join('')||'<tr><td colspan="7" class="mu">Tidak ada siswa dalam kategori risiko pada periode ini.</td></tr>'}</table></div>
  </div>`;
  const missingDetails=m.querySelector('#ygEwsMissingPanel');
@@ -5945,41 +6396,203 @@ function dash4(m){
  if($('#pall'))$('#pall').onclick=()=>{F.all=!F.all;dirty=false;render()};
  if($('#pMissing'))$('#pMissing').onclick=()=>{F.missingAll=!F.missingAll;dirty=false;render()}}
 function abs(m){
- const A=window._A=window._A||{b:null,c:'',d:today()};
+ const A=window._A=window._A||{b:null,c:'',d:today(),q:'',filter:''};
+ A.q=A.q||'';A.filter=A.filter||'';
  const bl=bListActive(),okB=A.b===null?false:(A.b===''?false:(A.b==='_none'?hasNone():!!S.batches?.[A.b]));
  if(!okB)A.b=bl.length?bl[0][0]:(hasNone()?'_none':'');
- const cl=classesIn(A.b);if(!cl.find(x=>x[0]===A.c))A.c=cl[0]?.[0]||'';
+ const cl=classesIn(A.b);
+ if(!(A.c==='__all__'&&cl.length)&&!cl.find(x=>x[0]===A.c))A.c=cl.length?'__all__':'';
  if(!can('edit')&&A.d<today())A.d=today();
- const cid=A.c,date=A.d||today(),key=date+'|'+cid;
+ const cid=A.c,date=A.d||today(),allClassesMode=cid==='__all__';
+ const classIds=new Set(allClassesMode?cl.map(([id])=>id):cid?[cid]:[]);
+ const classScopeLabel=allClassesMode
+  ?'Semua Kelas · '+(A.b==='_none'?'Tanpa Batch':bName(A.b))+' ('+cl.length+' kelas)'
+  :(S.classes[cid]?.name||'Kelas belum dipilih');
+ const key=date+'|'+A.b+'|'+cid;
  if(dk!==key){dk=key;D={};dirty=false}
- const list=act().filter(([,s])=>s.classId===cid).sort(byName);
+ const list=act().filter(([,student])=>classIds.has(student.classId)).sort((a,b)=>allClassesMode?(NAT(S.classes[a[1].classId]?.name||'',S.classes[b[1].classId]?.name||'')||byName(a,b)):byName(a,b));
  const val=n=>D[n]||(S.att[date+'_'+n]?{status:S.att[date+'_'+n].status,note:S.att[date+'_'+n].note||''}:{status:'',note:''});
- const cnt=k=>list.filter(([n])=>val(n).status===k).length,filled=list.filter(([n])=>val(n).status).length;
- m.innerHTML=`${ph('Absensi Harian')}
- <div class='card'><div class='tb yg-attendance-filter-row' style='margin-bottom:14px'><div class='fld'><span>1. Batch</span><select id='ab'>${bOpts(A.b)||"<option value=''>(belum ada batch)</option>"}</select></div><div class='fld'><span>2. Kelas</span><select id='ac'>${cOpts(A.b,cid)||"<option value=''>(belum ada kelas)</option>"}</select></div><div class='fld'><span>3. Tanggal</span><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' id='ad' value='${date}' ${can('edit')?'':`max='${today()}'`}></div><div class='row' style='margin:0 0 0 auto'><button class='g' id='all'>Semua Hadir</button><button class='b' id='sv' ${list.length?'':'disabled'}>Simpan</button></div></div>
- <div style='margin:0 0 12px;padding:12px 14px;border-radius:10px;background:var(--pr2);color:var(--tx);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center'>
-  <b>Batch: ${esc(A.b==='_none'?'Tanpa Batch':bName(A.b))}</b>
-  <b>Kelas: ${esc(S.classes[cid]?.name||'-')}</b>
-  <b>${esc(new Date(date+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</b>
- </div>
- <div class='row mu'>Terisi: <b>${filled}</b> · Belum: <b>${list.length-filled}</b> ${ST.map(k=>`<span class='tag' style='background:${SC[k]}'>${k} ${cnt(k)}</span>`).join(' ')}</div>
- <div class='tw'><table><tr><th>No</th><th>NIS</th><th>Nama</th><th>Status</th><th>Catatan</th></tr>${list.map(([n,s],i)=>{const v=val(n);return `<tr class='s${v.status}'><td>${i+1}</td><td>${esc(n)}</td><td>${esc(s.name)}</td><td><select data-n='${esc(n)}' class='st'><option value=''>-</option>${ST.map(k=>`<option value='${k}' ${v.status===k?'selected':''}>${k} · ${SN[k]}</option>`).join('')}</select></td><td><input class='nt' data-n='${esc(n)}' value='${esc(v.note)}'></td></tr>`}).join('')||"<tr><td colspan='5' class='mu'>Tidak ada siswa aktif di kelas ini.</td></tr>"}</table></div></div>`;
- $('#ab').onchange=e=>{A.b=e.target.value;A.c='';render()};$('#ac').onchange=e=>{A.c=e.target.value;render()};$('#ad').onchange=e=>{const next=e.target.value||today();if(!can('edit')&&next<today()){toast('Izin edit absensi tanggal lalu tidak tersedia.');A.d=today()}else A.d=next;render()};
- m.querySelectorAll('.st').forEach(s=>s.onchange=()=>{D[s.dataset.n]={...val(s.dataset.n),status:s.value};dirty=true;render()});
- m.querySelectorAll('.nt').forEach(s=>s.oninput=()=>{D[s.dataset.n]={...val(s.dataset.n),note:s.value};dirty=true});
- $('#all').onclick=()=>{
-  const missing=list.filter(([n])=>!val(n).status);
-  if(!missing.length){toast('Semua siswa sudah memiliki status. Tidak ada yang diubah.');return}
-  missing.forEach(([n])=>{D[n]={...val(n),status:'H'}});
-  dirty=true;
-  toast(`${missing.length} siswa ditandai Hadir; ${list.length-missing.length} status yang sudah terisi dipertahankan.`);
-  render()
+ const cnt=k=>list.filter(([n])=>val(n).status===k).length;
+ const filled=list.filter(([n])=>!!val(n).status).length;
+ const pendingCount=()=>list.filter(([n])=>Object.prototype.hasOwnProperty.call(D,n)).length;
+ const pct=list.length?Math.round(filled/list.length*100):0;
+ const statusTiles=[
+  {key:'__empty',label:'Belum diisi',count:list.length-filled},
+  {key:'H',label:'Hadir',count:cnt('H')},
+  {key:'I',label:'Izin',count:cnt('I')},
+  {key:'S',label:'Sakit',count:cnt('S')},
+  {key:'A',label:'Alpa',count:cnt('A')},
+  {key:'L',label:'Libur',count:cnt('L')}
+ ];
+ const statusOptions='<option value="">Pilih status</option>'+ST.map(k=>'<option value="'+k+'">'+k+' · '+SN[k]+'</option>').join('');
+ const tableRows=list.map(([n,student],i)=>{
+  const v=val(n);
+  return '<tr data-att-row data-name="'+esc(String(student.name||'').toLocaleLowerCase('id'))+'" data-nis="'+esc(n.toLocaleLowerCase('id'))+'" data-status="'+esc(v.status||'')+'" data-class="'+esc(student.classId||'')+'" class="'+(v.status?'s'+v.status:'')+'">'+
+   '<td class="yg-att-no">'+(i+1)+'</td>'+
+   (allClassesMode?'<td class="yg-att-class-cell">'+esc(S.classes[student.classId]?.name||'Kelas tidak ditemukan')+'</td>':'')+
+   '<td class="yg-att-student"><div class="yg-attendance-student-name">'+esc(student.name)+'</div><div class="yg-attendance-student-meta">NIS '+esc(n)+'</div></td>'+
+   '<td class="yg-att-status-cell"><select data-n="'+esc(n)+'" class="st" aria-label="Status kehadiran '+esc(student.name)+'">'+statusOptions.replace('value="'+esc(v.status||'')+'"','value="'+esc(v.status||'')+'" selected')+'</select></td>'+
+   '<td class="yg-att-note-cell"><input class="nt" data-n="'+esc(n)+'" maxlength="240" value="'+esc(v.note||'')+'" placeholder="Tambah catatan (opsional)" aria-label="Catatan '+esc(student.name)+'"></td>'+
+  '</tr>';
+ }).join('');
+ const weekdayDate=esc(new Date(date+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+ const dateMax=can('edit')?'':' max="'+today()+'"';
+ m.innerHTML=ph('Absensi Harian')+
+ '<section class="yg-attendance-page">'+
+  '<div class="yg-attendance-heading"><div><span class="yg-attendance-eyebrow">YOSHIDA GAKKOU · OPERASIONAL AKADEMIK</span><h3>Kontrol Kehadiran</h3><p>Kelola absensi kelas, pantau kelengkapan, dan simpan perubahan harian.</p></div><div class="yg-attendance-date-pill"><span class="yg-attendance-date-icon">▦</span><div><small>TANGGAL ABSENSI</small><b>'+weekdayDate+'</b></div></div></div>'+
+  '<section class="yg-attendance-toolbar card">'+
+   '<div class="yg-attendance-filter-grid">'+
+    '<label class="yg-attendance-field"><span>Batch</span><select id="ab">'+(bOpts(A.b)||'<option value="">(belum ada batch)</option>')+'</select></label>'+
+    '<label class="yg-attendance-field"><span>Kelas</span><select id="ac">'+(cl.length?'<option value="__all__" '+(allClassesMode?'selected':'')+'>Semua Kelas ('+cl.length+')</option>'+cl.map(([id,cls])=>'<option value="'+esc(id)+'" '+(id===cid?'selected':'')+'>'+esc(cls.name)+'</option>').join(''):'<option value="">(belum ada kelas aktif)</option>')+'</select></label>'+
+    '<div class="yg-attendance-field yg-attendance-date-field"><span>Tanggal</span><div class="yg-attendance-date-control"><button type="button" class="yg-attendance-date-nav" id="attPrevDate" aria-label="Tanggal sebelumnya" '+(!can('edit')?'disabled':'')+'>‹</button><input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="ad" value="'+date+'"'+dateMax+'><button type="button" class="yg-attendance-date-nav" id="attNextDate" aria-label="Tanggal berikutnya" '+(!can('edit')?'disabled':'')+'>›</button></div></div>'+
+   '</div>'+
+   '<div class="yg-attendance-toolbar-bottom"><div class="yg-attendance-context"><span class="yg-attendance-context-dot"></span><span>'+esc(A.b==='_none'?'Tanpa Batch':bName(A.b))+'</span><i>›</i><span>'+esc(classScopeLabel)+'</span></div><button type="button" class="yg-attendance-today" id="attToday">Hari ini</button></div>'+
+  '</section>'+
+  '<section class="yg-attendance-roster card">'+
+   '<div class="yg-attendance-roster-head"><div><b>Daftar siswa</b><span id="attVisibleCount">Menampilkan '+list.length+' dari '+list.length+' siswa</span></div><div class="yg-attendance-roster-tools"><label class="yg-attendance-search"><span>⌕</span><input id="attSearch" type="search" value="'+esc(A.q)+'" placeholder="Cari nama atau NIS..." autocomplete="off"></label><select id="attStatusFilter" aria-label="Filter status"><option value="">Semua status</option>'+ST.map(k=>'<option value="'+k+'" '+(A.filter===k?'selected':'')+'>'+SN[k]+'</option>').join('')+'<option value="__empty" '+(A.filter==='__empty'?'selected':'')+'>Belum diisi</option></select></div></div>'+
+   '<div class="yg-attendance-bulk-panel">'+
+    '<div class="yg-attendance-bulk-intro"><b>Isi status seluruh siswa sekaligus</b><span>Terapkan status untuk '+esc(classScopeLabel)+'. Status yang sudah terisi akan diganti setelah konfirmasi; catatan tetap aman.</span></div>'+
+    '<div class="yg-attendance-bulk-controls"><select id="attBulkStatus" aria-label="Pilih status untuk seluruh siswa"><option value="">Pilih status massal...</option>'+ST.map(k=>'<option value="'+k+'">'+SN[k]+'</option>').join('')+'</select><button type="button" class="g yg-attendance-bulk-apply" id="attBulkApply" disabled '+(!can('edit')&&date<today()?'title="Tidak memiliki izin mengubah absensi tanggal lalu"':'')+'>Terapkan ke semua siswa</button></div>'+
+   '</div>'+
+   '<div class="yg-attendance-table-wrap"><table class="yg-attendance-table"><thead><tr><th class="yg-att-col-no">NO</th>'+(allClassesMode?'<th>KELAS</th>':'')+'<th>NAMA SISWA</th><th class="yg-att-col-status">STATUS KEHADIRAN</th><th>CATATAN</th></tr></thead><tbody>'+tableRows+'</tbody></table>'+
+   '<div id="attNoStudents" class="yg-attendance-empty-state" '+(list.length?'hidden':'')+'><span>◎</span><b>Belum ada siswa di kelas ini</b><small>Periksa pilihan Batch dan kelas.</small></div>'+
+   '<div id="attNoResults" class="yg-attendance-empty-state" hidden><span>⌕</span><b>Siswa tidak ditemukan</b><small>Coba ubah kata pencarian atau filter status.</small></div></div>'+
+   '<div class="yg-attendance-roster-foot"><span>Tip: pilih status terlebih dahulu, lalu tambahkan catatan bila diperlukan.</span><span id="attVisibleFoot">'+list.length+' siswa</span></div>'+
+  '</section>'+
+  '<section class="yg-attendance-overview card">'+
+   '<div class="yg-attendance-overview-head"><div><b>Ringkasan hasil absensi</b><span>Periksa jumlah Hadir, Izin, Sakit, Alpa, Libur, dan siswa yang belum diisi. Klik kartu untuk memfilter daftar siswa.</span></div><div class="yg-attendance-completion"><b id="attPercent">'+pct+'%</b><small>TERISI</small></div></div>'+
+   '<div class="yg-attendance-progress"><span id="attProgress" style="width:'+pct+'%"></span></div>'+
+   '<div class="yg-attendance-stats">'+statusTiles.map(item=>'<button type="button" class="yg-attendance-stat '+(item.key&&item.key!=='__empty'?'status-'+item.key.toLowerCase():'status-empty')+(A.filter===item.key?' is-active':'')+'" data-att-filter="'+item.key+'" aria-pressed="'+(A.filter===item.key?'true':'false')+'"><span class="yg-attendance-stat-label">'+item.label+'</span><b id="attCount'+(item.key==='__empty'?'Empty':item.key)+'">'+item.count+'</b><small>'+(item.key==='__empty'?'Perlu dilengkapi':item.key?'Status '+item.key:'Perlu dilengkapi')+'</small></button>').join('')+'</div>'+
+   '<div class="yg-attendance-overview-foot"><span><b id="attFilled">'+filled+'</b> dari '+list.length+' siswa sudah memiliki status</span><span id="attPending" class="yg-attendance-pending" '+(pendingCount()?'':'hidden')+'>'+pendingCount()+' perubahan belum disimpan</span></div>'+
+  '</section>'+
+  '<div class="yg-attendance-actionbar"><div class="yg-attendance-action-copy"><span class="yg-attendance-save-indicator" id="attSaveIndicator"></span><div><b id="attSaveTitle">'+(pendingCount()?'Perubahan belum disimpan':'Belum ada perubahan')+'</b><small id="attSaveSubtitle">'+(pendingCount()?pendingCount()+' siswa menunggu disimpan':'Perubahan akan muncul di sini setelah absensi diubah')+'</small></div></div><button type="button" class="b yg-attendance-save" id="sv" '+(pendingCount()?'':'disabled')+'><span class="yg-attendance-save-icon">✓</span>Simpan perubahan <span class="yg-attendance-save-count" id="attSaveCount" '+(pendingCount()?'':'hidden')+'>'+pendingCount()+'</span></button></div>'+
+ '</section>';
+ const hasDraft=()=>pendingCount()>0;
+ const allowContextChange=async()=>{if(!hasDraft())return true;return await confirmX('Ada '+pendingCount()+' perubahan yang belum disimpan. Lanjut tanpa menyimpan perubahan tersebut?')};
+ const applyAttendanceFilters=(resetScroll=false)=>{
+  const query=String(A.q||'').trim().toLocaleLowerCase('id');
+  let visible=0;
+  m.querySelectorAll('[data-att-row]').forEach(row=>{
+   const searchMatch=!query||row.dataset.name.includes(query)||row.dataset.nis.includes(query);
+   const statusMatch=!A.filter||(A.filter==='__empty'?!row.dataset.status:row.dataset.status===A.filter);
+   const show=searchMatch&&statusMatch;
+   row.hidden=!show;if(show)visible++;
+  });
+  const noStudents=$('#attNoStudents');
+  if(noStudents)noStudents.hidden=list.length>0;
+  const noResults=$('#attNoResults');
+  if(noResults)noResults.hidden=list.length===0||visible>0;
+  const visibleLabel='Menampilkan '+visible+' dari '+list.length+' siswa';
+  if($('#attVisibleCount'))$('#attVisibleCount').textContent=visibleLabel;
+  if($('#attVisibleFoot'))$('#attVisibleFoot').textContent=visible+' siswa terlihat';
+  m.querySelectorAll('[data-att-filter]').forEach(button=>{
+   const active=button.dataset.attFilter===A.filter;
+   button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',active?'true':'false');
+  });
+  const statusSelect=$('#attStatusFilter');
+  if(statusSelect)statusSelect.value=A.filter==='__empty'?'__empty':A.filter;
+  if(resetScroll){const wrap=m.querySelector('.yg-attendance-table-wrap');if(wrap)wrap.scrollTop=0;}
  };
- $('#sv').onclick=async()=>{if(!can('edit')&&date<today()){toast('Izin edit absensi tanggal lalu tidak tersedia.');return}const ch=list.filter(([n])=>!!D[n]);if(!ch.length){toast('Belum ada status yang diisi.');return}
-  const over=ch.filter(([n])=>S.att[date+'_'+n]&&S.att[date+'_'+n].status!==D[n].status).length;
-  if(!await confirmX(`Simpan absensi ${clsB(cid)} tanggal ${date}?\n${ch.length} siswa${over?`, ${over} menimpa data lama`:''}.`))return;
-  try{const diff=[];await Promise.all(ch.map(([n])=>{const o=S.att[date+'_'+n],v=D[n];if(!v.status){if(o){diff.push(n+':'+o.status+'→kosong');return db.collection('attendance').doc(date+'_'+n).delete()}return Promise.resolve()}if(!o||o.status!==v.status)diff.push(n+':'+(o?o.status:'-')+'→'+v.status);return db.collection('attendance').doc(date+'_'+n).set({date,nis:n,student_id:studentIdentityForNis(n),classId:cid,status:v.status,note:v.note||'',by:me.name,byPhone:me.phone,byId:me.id,at:new Date().toISOString()})}));
-   await log('absensi',`${clsB(cid)} ${date}: ${ch.length} disimpan`+(diff.length?' | '+diff.slice(0,30).join(', '):''));D={};dirty=false;toast('Absensi berhasil disimpan.');render()}catch(e){toast('Gagal menyimpan: '+(e.message||e.code||''))}};
+ const updateAttendanceSummary=()=>{
+  const counts={H:cnt('H'),I:cnt('I'),S:cnt('S'),A:cnt('A'),L:cnt('L')},complete=filled,percent=list.length?Math.round(complete/list.length*100):0,pending=pendingCount();
+  Object.entries(counts).forEach(([k,v])=>{const node=$('#attCount'+k);if(node)node.textContent=v});
+  const empty=$('#attCountEmpty');if(empty)empty.textContent=list.length-complete;
+  if($('#attFilled'))$('#attFilled').textContent=complete;
+  if($('#attPercent'))$('#attPercent').textContent=percent+'%';
+  if($('#attProgress'))$('#attProgress').style.width=percent+'%';
+  if($('#attPending')){$('#attPending').textContent=pending+' perubahan belum disimpan';$('#attPending').hidden=!pending;}
+  const save=$('#sv');if(save){save.disabled=!pending;save.innerHTML='<span class="yg-attendance-save-icon">✓</span>Simpan perubahan <span class="yg-attendance-save-count" id="attSaveCount" '+(pending?'':'hidden')+'>'+pending+'</span>'}
+  if($('#attSaveTitle'))$('#attSaveTitle').textContent=pending?'Perubahan belum disimpan':'Semua perubahan tersimpan';
+  if($('#attSaveSubtitle'))$('#attSaveSubtitle').textContent=pending?pending+' data menunggu disimpan':'Data siap diperbarui';
+  if($('#attSaveIndicator'))$('#attSaveIndicator').classList.toggle('is-pending',!!pending);
+ };
+ $('#ab').onchange=async e=>{if(!await allowContextChange()){render();return}A.b=e.target.value;A.c='';D={};dirty=false;render()};
+ $('#ac').onchange=async e=>{if(!await allowContextChange()){render();return}A.c=e.target.value;D={};dirty=false;render()};
+ $('#ad').onchange=async e=>{
+  const next=e.target.value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(next)){toast('Tanggal tidak valid. Gunakan format DD/MM/YYYY.');render();return}
+  if(!can('edit')&&next<today()){toast('Izin edit absensi tanggal lalu tidak tersedia.');render();return}
+  if(!await allowContextChange()){render();return}
+  A.d=next;D={};dirty=false;render();
+ };
+ const changeAttendanceDate=async delta=>{
+  if(!can('edit'))return;
+  if(!await allowContextChange()){render();return}
+  const parts=date.split('-').map(Number),nextDate=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]+delta));
+  A.d=nextDate.toISOString().slice(0,10);D={};dirty=false;render();
+ };
+ $('#attPrevDate').onclick=()=>changeAttendanceDate(-1);
+ $('#attNextDate').onclick=()=>changeAttendanceDate(1);
+ $('#attToday').onclick=async()=>{if(date===today())return;if(!await allowContextChange()){render();return}A.d=today();D={};dirty=false;render()};
+ $('#attSearch').oninput=e=>{A.q=e.target.value;applyAttendanceFilters(true)};
+ $('#attStatusFilter').onchange=e=>{A.filter=e.target.value;applyAttendanceFilters(true)};
+ m.querySelectorAll('[data-att-filter]').forEach(button=>button.onclick=()=>{
+  A.filter=button.dataset.attFilter;applyAttendanceFilters(true);
+  const roster=m.querySelector('.yg-attendance-roster');
+  if(roster)roster.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ });
+ m.querySelectorAll('.st').forEach(select=>select.onchange=()=>{
+  const n=select.dataset.n;D[n]={...val(n),status:select.value};dirty=true;
+  const row=select.closest('[data-att-row]');if(row){row.dataset.status=select.value;row.className=select.value?'s'+select.value:''}
+  updateAttendanceSummary();applyAttendanceFilters();
+ });
+ m.querySelectorAll('.nt').forEach(input=>input.oninput=()=>{
+  const n=input.dataset.n;D[n]={...val(n),note:input.value};dirty=true;updateAttendanceSummary();
+ });
+ const bulkSelect=$('#attBulkStatus'),bulkApply=$('#attBulkApply');
+ const updateBulkButton=()=>{if(bulkApply)bulkApply.disabled=!ST.includes(bulkSelect?.value)||(!can('edit')&&date<today())||!list.length};
+ if(bulkSelect)bulkSelect.onchange=updateBulkButton;
+ updateBulkButton();
+ $('#attBulkApply').onclick=async()=>{
+  const bulkStatus=bulkSelect?.value;
+  if(!ST.includes(bulkStatus)){toast('Pilih status yang ingin diterapkan ke semua siswa.');return}
+  if(!can('edit')&&date<today()){toast('Izin edit absensi tanggal lalu tidak tersedia.');return}
+  const affected=list.filter(([n])=>val(n).status!==bulkStatus);
+  if(!affected.length){toast('Semua siswa sudah berstatus '+SN[bulkStatus]+'. Tidak ada perubahan.');return}
+  const overwritten=affected.filter(([n])=>!!val(n).status).length;
+  const filled=affected.length-overwritten;
+  const detail=[];
+  if(filled)detail.push(filled+' siswa yang belum diisi akan diberi status '+SN[bulkStatus]);
+  if(overwritten)detail.push(overwritten+' status lama akan diganti');
+  if(!await confirmX('Konfirmasi absensi massal\\nCakupan: '+classScopeLabel+'\\nTanggal: '+date+'\\nStatus: '+SN[bulkStatus]+'\\n'+detail.join('\\n')+'\\n\\nCatatan siswa tidak berubah. Perubahan belum tersimpan sampai tombol Simpan perubahan ditekan.'))return;
+  affected.forEach(([n])=>{
+   D[n]={...val(n),status:bulkStatus};
+   const row=m.querySelector('[data-att-row][data-nis="'+n.toLocaleLowerCase('id')+'"]');
+   if(row){
+    const select=row.querySelector('.st');if(select)select.value=bulkStatus;
+    row.dataset.status=bulkStatus;row.className='s'+bulkStatus;
+   }
+  });
+  dirty=true;A.filter='';updateAttendanceSummary();applyAttendanceFilters(true);
+  bulkSelect.value='';updateBulkButton();
+  toast('Status '+SN[bulkStatus]+' diterapkan ke '+affected.length+' siswa. Periksa daftar, lalu tekan Simpan perubahan.');
+ };
+ $('#sv').onclick=async()=>{
+  if(!can('edit')&&date<today()){toast('Izin edit absensi tanggal lalu tidak tersedia.');return}
+  const changed=list.filter(([n])=>Object.prototype.hasOwnProperty.call(D,n));
+  if(!changed.length){toast('Belum ada perubahan untuk disimpan.');return}
+  const over=changed.filter(([n])=>S.att[date+'_'+n]&&S.att[date+'_'+n].status!==D[n].status).length;
+  if(!await confirmX('Simpan absensi '+classScopeLabel+' tanggal '+date+'?\\n'+changed.length+' data akan diproses'+(over?', '+over+' mengubah status yang sudah tersimpan':'')+'.'))return;
+  const save=$('#sv');save.disabled=true;save.textContent='Menyimpan...';
+  try{
+   const diff=[];
+   await Promise.all(changed.map(([n,student])=>{
+    const studentClassId=student.classId,old=S.att[date+'_'+n],v=D[n],status=String(v.status||''),note=String(v.note||'');
+    const statusChanged=String(old?.status||'')!==status,noteChanged=String(old?.note||'')!==note;
+    if(statusChanged)diff.push(n+':'+(old?.status||'-')+'→'+(status||'kosong'));
+    if(noteChanged)diff.push(n+':catatan diperbarui');
+    if(!status&&!note.trim()){
+     if(old)return db.collection('attendance').doc(date+'_'+n).delete();
+     return Promise.resolve();
+    }
+    return db.collection('attendance').doc(date+'_'+n).set({date,nis:n,student_id:studentIdentityForNis(n),classId:studentClassId,status,note,by:me.name,byPhone:me.phone,byId:me.id,at:new Date().toISOString()});
+   }));
+   await log('absensi',classScopeLabel+' '+date+': '+changed.length+' data disimpan'+(diff.length?' | '+diff.slice(0,30).join(', '):''));
+   changed.forEach(([n,student])=>{const v=D[n];if(!v.status&&!String(v.note||'').trim())delete S.att[date+'_'+n];else S.att[date+'_'+n]={...(S.att[date+'_'+n]||{}),date,nis:n,student_id:studentIdentityForNis(n),classId:student.classId,status:v.status||'',note:v.note||'',by:me.name,byPhone:me.phone,byId:me.id,at:new Date().toISOString()}});
+   D={};dirty=false;toast('Absensi berhasil disimpan.');render();
+  }catch(e){toast('Gagal menyimpan: '+(e.message||e.code||''));updateAttendanceSummary()}
+ };
+ applyAttendanceFilters(true);updateAttendanceSummary();
 }
 function nilaiv3(m){
  const f=window._nf=window._nf||{date:today(),b:null,cid:'',cat:CATS[0],type:TYPES[0],title:'',note:'',sel:{},tip:false};f.sel=f.sel||{};

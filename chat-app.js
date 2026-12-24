@@ -45,7 +45,7 @@
   const ui = Object.fromEntries([
     'ygChatPopup yg-chat-panel startup-error startup-notice conversation-list directory-list directory-search show-conversations show-directory account-role empty-thread active-thread thread-avatar thread-online thread-title thread-sub group-actions messages compose-form message-input global-unread group-modal group-modal-title close-group-modal new-direct new-group close-popup group-title group-search group-choices group-count save-group rename-group manage-group load-older'
   ][0].split(' ').map(id => [id.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), $(`#${id}`)]));
-  const s = { sb:null, me:null, directory:[], inbox:[], profiles:new Map(), online:new Set(), mode:'conversations', activeId:null, active:null, messages:[], hasOlder:false, olderBusy:false, groupMode:'create', groupTarget:null, groupMembers:[], dataChannel:null, searchTimer:0, refreshTimer:0, sending:false };
+  const s = { sb:null, me:null, directory:[], inbox:[], profiles:new Map(), online:new Set(), mode:'conversations', activeId:null, active:null, messages:[], hasOlder:false, olderBusy:false, groupMode:'create', groupTarget:null, groupMembers:[], groupSelected:new Set(), dataChannel:null, searchTimer:0, refreshTimer:0, sending:false };
   let popupCloseTimer=0,popupOpenRaf=0;
   const hidden = (el, yes) => el?.classList.toggle('hidden', !!yes);
   const el = (tag, cls='', text) => { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text; return n; };
@@ -157,18 +157,19 @@
   function setMode(mode){s.mode=mode;hidden(ui.conversationList,mode!=='conversations');hidden(ui.directoryList,mode!=='directory');ui.showConversations.classList.toggle('primary',mode==='conversations');ui.showDirectory.classList.toggle('primary',mode==='directory');}
   async function showDirectory(query=''){setMode('directory');try{await fetchDirectory(query);}catch(e){showError(e.message||e);}}
   async function openGroup(mode,row=null){
-    s.groupMode=mode;s.groupTarget=row;s.groupMembers=mode==='manage'?[...s.profiles.values()].filter(p=>p.conversation_id===row.conversation_id):[];
+    s.groupMode=mode;s.groupTarget=row;s.groupMembers=mode==='manage'?[...s.profiles.values()].filter(p=>p.conversation_id===row.conversation_id):[];s.groupSelected=new Set(mode==='manage'?s.groupMembers.filter(p=>p.left_at==null&&p.user_id!==s.me.id).map(p=>p.user_id):[]);
     ui.groupModalTitle.textContent=mode==='create'?'Buat grup':'Kelola anggota grup';ui.saveGroup.textContent=mode==='create'?'Buat grup':'Simpan anggota';ui.groupTitle.value=mode==='create'?'':(row?.title||'');hidden(ui.groupTitle,mode!=='create');ui.groupCount.textContent='';
     try{await fetchDirectory('');renderGroupChoices();hidden(ui.groupModal,false);ui.groupTitle.focus();}catch(e){showError(e.message||e);}
   }
+  function updateGroupCount(){ui.groupCount.textContent=`${s.groupSelected.size} anggota dipilih`;}
   function renderGroupChoices(){
-    const filter=ui.groupSearch.value.trim().toLocaleLowerCase('id'),current=new Set(s.groupMembers.filter(x=>x.left_at==null).map(x=>x.user_id));
+    const filter=ui.groupSearch.value.trim().toLocaleLowerCase('id');
     const rows=s.directory.filter(x=>x.user_id!==s.me.id&&`${x.display_name} ${x.user_role}`.toLocaleLowerCase('id').includes(filter));ui.groupChoices.replaceChildren();
-    for(const user of rows){const line=el('label','check-person'),input=document.createElement('input');input.type='checkbox';input.value=user.user_id;input.checked=s.groupMode==='manage'&&current.has(user.user_id);line.appendChild(input);line.appendChild(avatar(user.display_name,online(user.user_id)));line.appendChild(el('span','person-main',`${user.display_name||'Pengguna'} · ${roleName(user.user_role)}`));ui.groupChoices.appendChild(line);}
-    ui.groupCount.textContent=`${ui.groupChoices.querySelectorAll('input:checked').length} anggota dipilih`;
+    for(const user of rows){const line=el('label','check-person'),input=document.createElement('input');input.type='checkbox';input.value=user.user_id;input.checked=s.groupSelected.has(user.user_id);line.appendChild(input);line.appendChild(avatar(user.display_name,online(user.user_id)));line.appendChild(el('span','person-main',`${user.display_name||'Pengguna'} · ${roleName(user.user_role)}`));ui.groupChoices.appendChild(line);}
+    updateGroupCount();
   }
   async function saveGroup(){
-    const checked=[...ui.groupChoices.querySelectorAll('input:checked')].map(x=>x.value);ui.saveGroup.disabled=true;
+    const checked=[...s.groupSelected];ui.saveGroup.disabled=true;
     try{
       if(s.groupMode==='create'){
         const title=ui.groupTitle.value.trim();if(!title||!checked.length){showError('Isi nama grup dan pilih sedikitnya satu anggota lain.');return;}
@@ -254,7 +255,7 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ui.ygChatPopup.classList.contains('hidden'))closePopup();});
   ui.showConversations.onclick=()=>setMode('conversations');ui.showDirectory.onclick=()=>showDirectory(ui.directorySearch.value.trim());
   ui.newDirect.onclick=()=>{ui.directorySearch.value='';showDirectory('');};ui.newGroup.onclick=()=>openGroup('create');ui.closeGroupModal.onclick=()=>hidden(ui.groupModal,true);
-  ui.groupModal.addEventListener('click',e=>{if(e.target===ui.groupModal)hidden(ui.groupModal,true);});ui.groupSearch.oninput=renderGroupChoices;ui.groupChoices.onchange=renderGroupChoices;ui.saveGroup.onclick=saveGroup;
+  ui.groupModal.addEventListener('click',e=>{if(e.target===ui.groupModal)hidden(ui.groupModal,true);});ui.groupSearch.oninput=renderGroupChoices;ui.groupChoices.onchange=e=>{const input=e.target;if(!(input instanceof HTMLInputElement)||input.type!=='checkbox')return;if(input.checked)s.groupSelected.add(input.value);else s.groupSelected.delete(input.value);updateGroupCount();};ui.saveGroup.onclick=saveGroup;
   ui.renameGroup.onclick=renameGroup;ui.manageGroup.onclick=()=>s.active&&openGroup('manage',s.active);ui.composeForm.onsubmit=sendMessage;
   ui.loadOlder.onclick=async()=>{if(s.olderBusy||!s.activeId)return;s.olderBusy=true;ui.loadOlder.disabled=true;try{await loadMessages(s.activeId,true);}catch(e){showError(e.message||e);}finally{s.olderBusy=false;ui.loadOlder.disabled=false;}};
   ui.directorySearch.oninput=()=>{setMode('directory');clearTimeout(s.searchTimer);s.searchTimer=setTimeout(()=>fetchDirectory(ui.directorySearch.value.trim()).catch(e=>showError(e.message||e)),220);};
