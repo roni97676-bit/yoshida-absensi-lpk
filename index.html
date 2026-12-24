@@ -6462,7 +6462,7 @@ function abs(m){
   '<section class="yg-attendance-overview card">'+
    '<div class="yg-attendance-overview-head"><div><b>Ringkasan hasil absensi</b><span>Periksa jumlah Hadir, Izin, Sakit, Alpa, Libur, dan siswa yang belum diisi. Klik kartu untuk memfilter daftar siswa.</span></div><div class="yg-attendance-completion"><b id="attPercent">'+pct+'%</b><small>TERISI</small></div></div>'+
    '<div class="yg-attendance-progress"><span id="attProgress" style="width:'+pct+'%"></span></div>'+
-   '<div class="yg-attendance-stats">'+statusTiles.map(item=>'<button type="button" class="yg-attendance-stat '+(item.key&&item.key!=='__empty'?'status-'+item.key.toLowerCase():'status-empty')+(A.filter===item.key?' is-active':'')+'" data-att-filter="'+item.key+'" aria-pressed="'+(A.filter===item.key?'true':'false')+'"><span class="yg-attendance-stat-label">'+item.label+'</span><b id="attCount'+(item.key==='__empty'?'Empty':item.key)+'">'+item.count+'</b><small>'+(item.key?'Status '+item.key:'Perlu dilengkapi')+'</small></button>').join('')+'</div>'+
+   '<div class="yg-attendance-stats">'+statusTiles.map(item=>'<button type="button" class="yg-attendance-stat '+(item.key&&item.key!=='__empty'?'status-'+item.key.toLowerCase():'status-empty')+(A.filter===item.key?' is-active':'')+'" data-att-filter="'+item.key+'" aria-pressed="'+(A.filter===item.key?'true':'false')+'"><span class="yg-attendance-stat-label">'+item.label+'</span><b id="attCount'+(item.key==='__empty'?'Empty':item.key)+'">'+item.count+'</b><small>'+(item.key==='__empty'?'Perlu dilengkapi':item.key?'Status '+item.key:'Perlu dilengkapi')+'</small></button>').join('')+'</div>'+
    '<div class="yg-attendance-overview-foot"><span><b id="attFilled">'+filled+'</b> dari '+list.length+' siswa sudah memiliki status</span><span id="attPending" class="yg-attendance-pending" '+(pendingCount()?'':'hidden')+'>'+pendingCount()+' perubahan belum disimpan</span></div>'+
   '</section>'+
   '<div class="yg-attendance-actionbar"><div class="yg-attendance-action-copy"><span class="yg-attendance-save-indicator" id="attSaveIndicator"></span><div><b id="attSaveTitle">'+(pendingCount()?'Perubahan belum disimpan':'Belum ada perubahan')+'</b><small id="attSaveSubtitle">'+(pendingCount()?pendingCount()+' siswa menunggu disimpan':'Perubahan akan muncul di sini setelah absensi diubah')+'</small></div></div><button type="button" class="b yg-attendance-save" id="sv" '+(pendingCount()?'':'disabled')+'><span class="yg-attendance-save-icon">✓</span>Simpan perubahan <span class="yg-attendance-save-count" id="attSaveCount" '+(pendingCount()?'':'hidden')+'>'+pendingCount()+'</span></button></div>'+
@@ -6563,7 +6563,7 @@ function abs(m){
     row.dataset.status=bulkStatus;row.className='s'+bulkStatus;
    }
   });
-  dirty=true;updateAttendanceSummary();applyAttendanceFilters();
+  dirty=true;A.filter='';updateAttendanceSummary();applyAttendanceFilters(true);
   bulkSelect.value='';updateBulkButton();
   toast('Status '+SN[bulkStatus]+' diterapkan ke '+affected.length+' siswa. Periksa daftar, lalu tekan Simpan perubahan.');
  };
