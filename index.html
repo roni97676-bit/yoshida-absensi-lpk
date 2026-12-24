@@ -4490,6 +4490,27 @@ body #ygPageScrollTools.yg-page-scroll-tools button{touch-action:none!important}
 #ygPageScrollTools.yg-page-scroll-tools{cursor:grab}
 #ygPageScrollTools.yg-page-scroll-tools.is-dragging{cursor:grabbing!important}
 </style>
+<style id="yg-attendance-mobile-horizontal-scroll-v1">
+/* Keep wide attendance workspace swipeable on narrow mobile screens. */
+@media(max-width:820px){
+ html body #root #app.yg-app-shell main#main .yg-attendance-page{
+  display:flex!important;flex-direction:column!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  overflow-x:auto!important;overflow-y:visible!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-x:contain!important;
+  touch-action:pan-x pan-y!important;
+  scrollbar-width:thin!important;
+ }
+ html body #root #app.yg-app-shell main#main .yg-attendance-page>*{
+  flex:0 0 auto!important;width:100%!important;min-width:680px!important;
+  max-width:none!important;box-sizing:border-box!important;
+ }
+ html body #root #app.yg-app-shell main#main .yg-attendance-page .yg-attendance-stats{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+}
+</style>
 </head>
 <body>
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-active-src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
