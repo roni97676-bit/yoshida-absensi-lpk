@@ -1772,3 +1772,32 @@
  backdrop-filter:none!important;
  text-shadow:none!important;
 }
+
+
+/* Flatten parent card surfaces so their darker fill cannot read as a halo.
+   Translucency is kept, but the Sakura background remains visibly present. */
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile{
+ background:rgba(7,24,43,.14)!important;
+ background-color:rgba(7,24,43,.14)!important;
+ background-image:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile > .grid > div{
+ background:rgba(8,27,47,.20)!important;
+ background-color:rgba(8,27,47,.20)!important;
+ background-image:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card{
+ background:rgba(7,24,43,.14)!important;
+ background-color:rgba(7,24,43,.14)!important;
+ background-image:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile + .card .stat{
+ background:rgba(8,27,47,.20)!important;
+ background-color:rgba(8,27,47,.20)!important;
+ background-image:none!important;
+}
+:root[data-theme="transparent"] #root #app main#main #ygUnifiedStudentProfile ~ .yg-profile-history-grid .yg-profile-history-panel{
+ background:rgba(7,24,43,.16)!important;
+ background-color:rgba(7,24,43,.16)!important;
+ background-image:none!important;
+}
