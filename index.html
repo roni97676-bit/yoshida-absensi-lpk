@@ -4425,35 +4425,19 @@ const recordBelongsToStudent=(record,nis)=>{
 function ygTransparentReducedMotion(){
  return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
-function ygTransparentWants4K(){
- const wide=window.matchMedia?window.matchMedia('(min-width: 1920px)').matches:window.innerWidth>=1920;
- const memory=Number(navigator.deviceMemory||0);
- const cores=Number(navigator.hardwareConcurrency||0);
- const highPerformance=memory>=8&&cores>=8;
- const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
- const dataSaver=!!(connection&&(connection.saveData||connection.effectiveType==='2g'||connection.effectiveType==='slow-2g'));
- return wide&&highPerformance&&!dataSaver;
-}
 function ygConfigureTransparentBackground(){
  const video=document.getElementById('ygTransparentBackgroundVideo');
  if(!video)return;
  const source=video.querySelector('source');
- if(!source)return;
- const use4k=ygTransparentWants4K();
- const nextSrc=use4k?video.dataset.src4k:video.dataset.src1080;
- const nextPoster=use4k?video.dataset.poster4k:video.dataset.poster1080;
- if(!nextSrc||!nextPoster)return;
+ const nextSrc=video.dataset.src1080;
+ const nextPoster=video.dataset.poster1080;
+ if(!source||!nextSrc||!nextPoster)return;
  video.poster=nextPoster;
- if(video.dataset.activeSrc===nextSrc)return;
- const wasPlaying=!video.paused&&!video.ended;
- video.pause();
+ // Sumber tetap 1080p selama sesi agar resize/jaringan tidak memicu reload dan jeda decode.
+ if(video.dataset.activeSrc===nextSrc&&source.getAttribute('src')===nextSrc)return;
  source.src=nextSrc;
  video.dataset.activeSrc=nextSrc;
  video.load();
- if(wasPlaying&&document.documentElement.getAttribute('data-theme')==='transparent'&&!ygTransparentReducedMotion()){
-  video.preload='auto';
-  try{const p=video.play();if(p&&typeof p.catch==='function')p.catch(()=>{});}catch(e){}
- }
 }
 function ygStartTransparentBackground(){
  const video=document.getElementById('ygTransparentBackgroundVideo');
@@ -4461,37 +4445,13 @@ function ygStartTransparentBackground(){
  ygConfigureTransparentBackground();
  if(ygTransparentReducedMotion())return;
  video.preload='auto';
- try{const p=video.play();if(p&&typeof p.catch==='function')p.catch(()=>{});}catch(e){}
+ if(video.paused){
+  try{const p=video.play();if(p&&typeof p.catch==='function')p.catch(()=>{});}catch(e){}
+ }
 }
 (function(){
  const video=document.getElementById('ygTransparentBackgroundVideo');
  if(!video)return;
- video.addEventListener('error',()=>{
-  if(video.dataset.activeSrc!==video.dataset.src4k)return;
-  const source=video.querySelector('source');
-  if(!source)return;
-  video.pause();
-  source.src=video.dataset.src1080;
-  video.dataset.activeSrc=video.dataset.src1080;
-  video.poster=video.dataset.poster1080;
-  video.load();
-  if(document.documentElement.getAttribute('data-theme')==='transparent'&&!ygTransparentReducedMotion()){
-   video.preload='auto';
-   try{const p=video.play();if(p&&typeof p.catch==='function')p.catch(()=>{});}catch(e){}
-  }
- });
- const viewport=window.matchMedia?window.matchMedia('(min-width: 1920px)'):null;
- if(viewport){
-  const change=()=>{if(document.documentElement.getAttribute('data-theme')==='transparent')ygConfigureTransparentBackground();};
-  if(viewport.addEventListener)viewport.addEventListener('change',change);
-  else if(viewport.addListener)viewport.addListener(change);
- }
- const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
- if(connection&&connection.addEventListener){
-  connection.addEventListener('change',()=>{
-   if(document.documentElement.getAttribute('data-theme')==='transparent')ygConfigureTransparentBackground();
-  });
- }
  const motion=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
  if(motion){
   const changeMotion=()=>{
@@ -4729,7 +4689,19 @@ function startSession(){
   });
   // Kalender bersama: realtime dari collection calendar pada app_docs.
   window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalError=null;
-  dataUnsubs.push(db.collection('calendar').onSnapshot(s=>{window._ygCalEvents=s.docs.map(d=>({id:d.id,...d.data()}));window._ygCalLoaded=true;window._ygCalError=null;if(window._ygCalState)window._ygCalState.events=window._ygCalEvents;schedule('calendar')},e=>{console.error('calendar',e);window._ygCalLoaded=true;window._ygCalError=e?.message||'Gagal memuat kalender';schedule('calendar')}));
+  dataUnsubs.push(db.collection('calendar').onSnapshot(s=>{
+   window._ygCalEvents=s.docs.map(d=>({id:d.id,...d.data()}));
+   window._ygCalLoaded=true;window._ygCalError=null;
+   if(window._ygCalState){
+    window._ygCalState.events=window._ygCalEvents;
+    if(window._ygCalState.open&&!window._ygCalState.form&&typeof window._ygRefreshOpenCalendar==='function')window._ygRefreshOpenCalendar();
+   }
+   schedule('calendar');
+  },e=>{
+   console.error('calendar',e);window._ygCalLoaded=true;window._ygCalError=e?.message||'Gagal memuat kalender';
+   if(window._ygCalState?.open&&!window._ygCalState.form&&typeof window._ygRefreshOpenCalendar==='function')window._ygRefreshOpenCalendar();
+   schedule('calendar');
+  }));
   dataUnsubs.push(db.collection('presence').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.presence=o;if(view==='sensei'&&me&&!dirty)schedule('presence')},e=>console.error('presence',e)));
   window._ygAuditOlder=[];window._ygAuditOffset=100;window._ygAuditHasMore=true;window._ygAuditBusy=false;
   dataUnsubs.push(db.collection("audit").orderBy("at","desc").limit(100).onSnapshot(s=>{S.audit=s.docs.map(d=>({id:d.id,...d.data()}));ok.audit=1;schedule('audit')},e=>{console.error('audit',e);ok.audit=1;schedule('audit')}));
@@ -6099,6 +6071,7 @@ function bindYgCalendarShared(m){
  const c=ygCalState();
  const close=()=>{
   c.open=false;c.form=false;dirty=false;
+  window._ygRefreshOpenCalendar=null;
   const overlay=$('#ygCalOverlay');
   m.querySelectorAll('[data-yg-cal-open]').forEach(btn=>btn.setAttribute('aria-expanded','false'));
   if(!overlay)return;
@@ -6119,6 +6092,16 @@ function bindYgCalendarShared(m){
     overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
     $('#ygCalClose')?.focus({preventScroll:true});
    });
+  }
+ };
+ window._ygRefreshOpenCalendar=()=>{
+  if(!c.open||c.form||!m.isConnected)return;
+  const focusedDay=document.activeElement?.closest?.('[data-cal-day]')?.dataset.calDay||'';
+  draw(false);
+  if(focusedDay){
+   const overlay=$('#ygCalOverlay');
+   const day=[...(overlay?.querySelectorAll('[data-cal-day]')||[])].find(button=>button.dataset.calDay===focusedDay);
+   day?.focus({preventScroll:true});
   }
  };
  const bind=()=>{
