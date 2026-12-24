@@ -4480,6 +4480,9 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 :root[data-theme="transparent"] #ygTransparentBackground{
  z-index:0!important;opacity:.88!important;filter:saturate(1.02) brightness(.88)!important;
 }
+:root[data-theme="transparent"] body #ygTransparentBackground:not([hidden]){
+ display:block!important;visibility:visible!important;
+}
 :root[data-theme="transparent"] #root{
  position:relative!important;z-index:1!important;background:transparent!important;
 }
