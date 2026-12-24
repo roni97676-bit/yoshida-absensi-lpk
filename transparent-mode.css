@@ -1,0 +1,194 @@
+/* Yoshida Gakkou — mode ketiga: Liquid Glass + video background */
+:root[data-theme="transparent"]{
+ color-scheme:dark;
+ --bg:rgba(7,18,31,.24);
+ --card:rgba(11,28,47,.58);
+ --tx:#f4f7fc;
+ --mu:#cad6e4;
+ --bd:rgba(221,235,250,.24);
+ --pr:#d8e9fb;
+ --pr2:rgba(140,177,216,.18);
+ --brand:#f0c4d5;
+ --brand-soft:rgba(160,105,135,.18);
+ --shadow:0 12px 32px rgba(0,0,0,.22);
+}
+#ygTransparentStage{display:none}
+:root[data-theme="transparent"] #ygTransparentStage{
+ display:block;position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+ background:#071829 url("/assets/yoshida-sakura-poster.webp") center/cover no-repeat;
+}
+:root[data-theme="transparent"] #ygTransparentStage video{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ filter:brightness(.76) saturate(.92);opacity:.94;
+}
+:root[data-theme="transparent"] #ygTransparentStage .yg-transparent-shade{
+ position:absolute;inset:0;
+ background:linear-gradient(140deg,rgba(4,14,27,.28),rgba(5,17,32,.48));
+}
+:root[data-theme="transparent"] html,
+:root[data-theme="transparent"] body{background:transparent!important;color:var(--tx)!important}
+:root[data-theme="transparent"] body::before{opacity:.015!important}
+:root[data-theme="transparent"] #root{
+ position:relative;z-index:1;background:transparent!important;
+}
+:root[data-theme="transparent"] #root #app,
+:root[data-theme="transparent"] #root #app main#main{
+ background:transparent!important;color:var(--tx)!important;
+}
+:root[data-theme="transparent"] #root #app nav{
+ background:rgba(8,25,44,.67)!important;color:#f4f8fd!important;
+ border-color:rgba(220,235,250,.22)!important;
+ -webkit-backdrop-filter:blur(20px) saturate(145%)!important;
+ backdrop-filter:blur(20px) saturate(145%)!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.22)!important;
+}
+:root[data-theme="transparent"] #root #app nav button{color:#edf5fd!important;background:transparent!important}
+:root[data-theme="transparent"] #root #app nav button.on{
+ background:rgba(221,238,255,.18)!important;color:#fff!important;
+ border:1px solid rgba(206,230,255,.36)!important;
+}
+/* Kartu, kolom statistik, panel, dan area dashboard dibuat tembus pandang. */
+:root[data-theme="transparent"] #root #app main#main .card,
+:root[data-theme="transparent"] #root #app main#main .stat,
+:root[data-theme="transparent"] #root #app main#main .sc,
+:root[data-theme="transparent"] #root #app main#main .usr,
+:root[data-theme="transparent"] #root #app main#main [class*="filter-card"],
+:root[data-theme="transparent"] #root #app main#main [class*="actionbar"],
+:root[data-theme="transparent"] #root #app main#main [class*="bulk-panel"],
+:root[data-theme="transparent"] #root #app main#main [class*="dashboard-card"],
+:root[data-theme="transparent"] #root #app main#main [class*="widget-card"],
+:root[data-theme="transparent"] #root #app main#main [class*="shortcut"],
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat{
+ background:rgba(9,27,46,.60)!important;color:var(--tx)!important;
+ border-color:rgba(217,233,250,.25)!important;
+ -webkit-backdrop-filter:blur(17px) saturate(145%)!important;
+ backdrop-filter:blur(17px) saturate(145%)!important;
+ box-shadow:0 9px 28px rgba(0,0,0,.20)!important;
+}
+/* Semua tombol memakai lapisan kaca; tombol utama tetap lebih mudah dikenali. */
+:root[data-theme="transparent"] #root #app button:not(.yg-theme-toggle){
+ color:#f2f7fc!important;background:rgba(216,233,250,.10)!important;
+ border:1px solid rgba(214,232,250,.32)!important;
+ -webkit-backdrop-filter:blur(12px) saturate(140%)!important;
+ backdrop-filter:blur(12px) saturate(140%)!important;
+ box-shadow:0 4px 14px rgba(0,0,0,.12)!important;
+}
+:root[data-theme="transparent"] #root #app button.b,
+:root[data-theme="transparent"] #root #app button[type="submit"],
+:root[data-theme="transparent"] #root #app input[type="submit"]{
+ background:rgba(29,85,139,.78)!important;color:#fff!important;
+ border-color:rgba(202,228,255,.42)!important;
+}
+:root[data-theme="transparent"] #root #app button:disabled{opacity:.48!important}
+:root[data-theme="transparent"] #root #app button:not(:disabled):hover{
+ filter:brightness(1.12);transform:translateY(-1px);
+}
+/* Input dan pilihan tetap jelas, tetapi latar belakang tidak menutup video. */
+:root[data-theme="transparent"] #root #app input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+:root[data-theme="transparent"] #root #app select,
+:root[data-theme="transparent"] #root #app textarea{
+ background:rgba(4,17,31,.60)!important;color:#f5f8fc!important;
+ border:1px solid rgba(213,231,250,.31)!important;
+}
+:root[data-theme="transparent"] #root #app input::placeholder,
+:root[data-theme="transparent"] #root #app textarea::placeholder{color:rgba(230,239,250,.66)!important}
+:root[data-theme="transparent"] #root #app select option{background:#11263c!important;color:#f4f7fc!important}
+:root[data-theme="transparent"] #root #app main#main h1,
+:root[data-theme="transparent"] #root #app main#main h2,
+:root[data-theme="transparent"] #root #app main#main h3,
+:root[data-theme="transparent"] #root #app main#main label,
+:root[data-theme="transparent"] #root #app main#main p,
+:root[data-theme="transparent"] #root #app main#main .mu,
+:root[data-theme="transparent"] #root #app main#main .stat span{color:var(--tx)!important}
+/* Tabel tetap transparan, sedangkan warna status kehadiran dan batch dipertahankan. */
+:root[data-theme="transparent"] #root #app main#main .tw{background:rgba(5,18,32,.16)!important;border-radius:12px}
+:root[data-theme="transparent"] #root #app main#main table{background:transparent!important}
+:root[data-theme="transparent"] #root #app main#main table thead th{
+ background:rgba(20,49,76,.78)!important;color:#eff6ff!important;
+ border-color:rgba(219,234,250,.22)!important;
+}
+:root[data-theme="transparent"] #root #app main#main table tbody tr:not(.sH):not(.sI):not(.sS):not(.sA):not(.sL):not(.yg-grad-row-a):not(.yg-grad-row-b) td{
+ background:rgba(7,23,40,.30)!important;color:#f0f5fb!important;
+ border-color:rgba(218,233,248,.18)!important;
+}
+:root[data-theme="transparent"] #root #app main#main .yg-grad-table tr.yg-grad-row-a td{background:#fff0b8!important;color:#493b16!important}
+:root[data-theme="transparent"] #root #app main#main .yg-grad-table tr.yg-grad-row-b td{background:#c6e6ff!important;color:#173b5b!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-table tbody tr.sH td{background:#173729!important;color:#e2f8e9!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-table tbody tr.sI td{background:#1b3152!important;color:#e4efff!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-table tbody tr.sS td{background:#49351d!important;color:#fff0d7!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-table tbody tr.sA td{background:#482626!important;color:#ffe6e6!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-table tbody tr.sL td{background:#303746!important;color:#edf0f5!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-table tbody tr[data-status=""] td{background:#302b20!important;color:#ffedc9!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat.status-h{background:rgba(22,82,57,.72)!important;border-color:rgba(111,215,157,.42)!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat.status-i{background:rgba(29,65,112,.75)!important;border-color:rgba(123,174,242,.42)!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat.status-s{background:rgba(112,73,28,.76)!important;border-color:rgba(230,177,101,.42)!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat.status-a{background:rgba(105,42,43,.76)!important;border-color:rgba(239,139,139,.42)!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat.status-l{background:rgba(58,67,82,.78)!important;border-color:rgba(177,190,208,.36)!important}
+:root[data-theme="transparent"] #root #app main#main .yg-attendance-stat.status-empty{background:rgba(106,78,31,.72)!important;border-color:rgba(224,180,93,.42)!important}
+/* Header, popup, modal, dan panel navigasi juga menggunakan kaca buram. */
+:root[data-theme="transparent"] #root #app .ph,
+:root[data-theme="transparent"] #root #app .yg-dashboard-ph,
+:root[data-theme="transparent"] #root #app .yg-module-ph{
+ background:rgba(8,25,44,.44)!important;color:#f3f7fc!important;
+ border-color:rgba(217,233,250,.22)!important;
+ -webkit-backdrop-filter:blur(17px) saturate(145%)!important;
+ backdrop-filter:blur(17px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app .ov{background:rgba(2,9,18,.66)!important}
+:root[data-theme="transparent"] #root #app .ov .md,
+:root[data-theme="transparent"] #root #app .yg-cal-popover,
+:root[data-theme="transparent"] #root #app .yg-chat-popup,
+:root[data-theme="transparent"] #root #app .yg-mobile-menu{
+ background:rgba(9,27,46,.93)!important;color:#f3f7fc!important;
+ border:1px solid rgba(220,235,250,.27)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+ backdrop-filter:blur(22px) saturate(145%)!important;
+}
+:root[data-theme="transparent"] #root #app #toast{
+ background:rgba(8,25,43,.94)!important;color:#f3f7fc!important;
+ border:1px solid rgba(220,235,250,.24)!important;z-index:99999!important;
+}
+/* Kontrol tema 3 posisi: matahari, bulan, transparan. */
+:root[data-theme="transparent"] #root #app .yg-theme-toggle{
+ position:relative!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;
+ align-items:center!important;gap:0!important;flex:0 0 150px!important;
+ width:150px!important;min-width:150px!important;max-width:150px!important;
+ height:52px!important;min-height:52px!important;padding:4px!important;
+ overflow:hidden!important;border:1px solid rgba(218,235,252,.36)!important;
+ border-radius:999px!important;background:rgba(8,25,43,.72)!important;
+ box-shadow:0 5px 16px rgba(0,0,0,.18)!important;
+ -webkit-backdrop-filter:blur(15px)!important;backdrop-filter:blur(15px)!important;
+}
+:root[data-theme="transparent"] #root #app .yg-theme-option{
+ position:relative!important;z-index:2!important;display:grid!important;place-items:center!important;
+ width:100%!important;height:40px!important;color:#eef5fd!important;
+ font-size:19px!important;line-height:1!important;pointer-events:none!important;
+}
+:root[data-theme="transparent"] #root #app .yg-theme-knob{
+ position:absolute!important;z-index:1!important;top:5px!important;left:5px!important;
+ display:block!important;width:calc((100% - 10px)/3)!important;height:40px!important;
+ border-radius:999px!important;background:rgba(239,247,255,.96)!important;
+ box-shadow:0 2px 8px rgba(0,0,0,.22)!important;transition:left .2s ease!important;
+}
+:root[data-theme="transparent"] #root #app .yg-theme-knob:after{display:none!important;content:none!important}
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="light"] .yg-theme-knob{left:5px!important}
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="dark"] .yg-theme-knob{left:calc(5px + (100% - 10px)/3)!important}
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="transparent"] .yg-theme-knob{left:calc(5px + 2*(100% - 10px)/3)!important}
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="light"] .yg-theme-light,
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="dark"] .yg-theme-dark,
+:root[data-theme="transparent"] #root #app .yg-theme-toggle[data-mode="transparent"] .yg-theme-transparent{color:#18344e!important}
+@media(max-width:760px){
+ :root[data-theme="transparent"] #root #app .yg-theme-toggle{flex-basis:132px!important;width:132px!important;min-width:132px!important;max-width:132px!important;height:48px!important;min-height:48px!important}
+ :root[data-theme="transparent"] #root #app .yg-theme-option{height:36px!important}
+ :root[data-theme="transparent"] #root #app .yg-theme-knob{height:36px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-theme="transparent"] #ygTransparentStage video{display:none!important}
+ :root[data-theme="transparent"] #root #app *{scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+@media(prefers-reduced-transparency:reduce){
+ :root[data-theme="transparent"] #root #app .card,
+ :root[data-theme="transparent"] #root #app .stat,
+ :root[data-theme="transparent"] #root #app .sc,
+ :root[data-theme="transparent"] #root #app .usr{background:rgba(9,27,46,.88)!important}
+}
