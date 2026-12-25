@@ -7624,22 +7624,27 @@ function kelas2(m){
   const totalStudents=rows.reduce((sum,[id])=>sum+Object.values(S.students).filter(s=>s.classId===id).length,0);
   const overlay=document.createElement('div');
   overlay.className='ov wide yg-batch-overlay';
-  overlay.innerHTML=`<div class="md yg-batch-modal" role="dialog" aria-modal="true" aria-label="Daftar kelas ${esc(label)}" style="width:min(920px,100%);max-width:920px;max-height:88vh;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+  overlay.innerHTML=`<div class="md yg-batch-modal" role="dialog" aria-modal="true" aria-label="Daftar kelas ${esc(label)}" style="width:min(1040px,100%);max-width:1040px;max-height:88vh;display:flex;flex-direction:column;gap:12px;overflow:hidden">
    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
     <div><h3 style="margin:0;font:700 19px system-ui;color:var(--pr)">Daftar Kelas — ${esc(label)}</h3><p class="mu" style="margin:4px 0 0;font-size:12px">Daftar kelas yang terhubung ke batch ini.</p></div>
     <button type="button" class="g" data-batch-modal-close aria-label="Tutup pop-up" style="font-size:20px;line-height:1;padding:6px 11px">×</button>
    </div>
    <div class="tw" style="overflow:auto;max-height:60vh;border:1px solid var(--bd);border-radius:10px">
-    <table style="min-width:790px;width:100%">
-     <thead><tr><th style="text-align:center">No</th><th style="text-align:left">Kelas</th><th style="text-align:center">Jumlah siswa</th><th style="text-align:center">Status</th><th style="text-align:left">Pindah batch</th><th style="text-align:center">Aksi</th></tr></thead>
+    <table style="min-width:960px;width:100%">
+     <thead><tr><th style="text-align:center">No</th><th style="text-align:left">Kelas</th><th style="text-align:center">Jumlah siswa</th><th style="text-align:left">Sensei penanggung jawab</th><th style="text-align:center">Status</th><th style="text-align:left">Pindah batch</th><th style="text-align:center">Aksi</th></tr></thead>
      <tbody>${rows.map(([id,c],index)=>{
       const count=Object.values(S.students).filter(s=>s.classId===id).length;
       const active=classIsActive(c),expired=classPeriodEnded(c),status=active?'Aktif':expired?'Periode berakhir':'Nonaktif';
       const currentBatch=noB(c)?'':c.batchId||'';
+      const assigned=Array.isArray(c.senseiIds)?c.senseiIds:[];
       return `<tr>
        <td style="text-align:center">${index+1}</td>
        <td><b>${esc(c.name)}</b></td>
        <td style="text-align:center;font-variant-numeric:tabular-nums">${count}</td>
+       <td><select data-modal-sensei="${esc(id)}" ${!adm()?"disabled":""} style="min-width:170px;width:100%">
+        <option value="">Pilih Sensei</option>
+        ${Object.entries(S.users).filter(([uid,u])=>u.role==="sensei"&&u.active!==false).map(([uid,u])=>`<option value="${esc(uid)}" ${assigned[0]===uid?"selected":""}>${esc(u.name||u.email||uid)}</option>`).join("")}
+       </select></td>
        <td style="text-align:center"><span class="tag" style="background:${active?'#dcf5e6':'#fce8e8'};color:${active?'#166534':'#a33'}">${status}</span></td>
        <td><select data-modal-batch-class="${esc(id)}" style="min-width:150px;width:100%">
         <option value="" ${currentBatch===''?'selected':''}>Tanpa batch</option>
@@ -7647,7 +7652,7 @@ function kelas2(m){
        </select></td>
        <td style="text-align:center;white-space:nowrap"><button type="button" class="g" data-batch-class-toggle="${esc(id)}" style="padding:6px 9px;font-size:12px;font-weight:700">${active?'Nonaktifkan':'Aktifkan'}</button></td>
       </tr>`;
-     }).join('')||'<tr><td colspan="6" class="mu" style="text-align:center;padding:22px">Belum ada kelas dalam batch ini.</td></tr>'}</tbody>
+     }).join('')||'<tr><td colspan="7" class="mu" style="text-align:center;padding:22px">Belum ada kelas dalam batch ini.</td></tr>'}</tbody>
     </table>
    </div>
    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
@@ -7666,6 +7671,15 @@ function kelas2(m){
   overlay.querySelectorAll('[data-batch-modal-close]').forEach(btn=>btn.addEventListener('click',close));
   overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
   document.addEventListener('keydown',onKeyDown);
+  overlay.querySelectorAll('[data-modal-sensei]').forEach(select=>select.addEventListener('change',()=>{
+   if(!adm()){toast('Hanya Master Admin yang dapat menetapkan Sensei.');return}
+   const id=select.dataset.modalSensei;
+   const source=[...m.querySelectorAll('[data-sensei]')].find(item=>item.dataset.sensei===id);
+   if(!source){toast('Kontrol penugasan Sensei tidak ditemukan.');return}
+   source.value=select.value;
+   close();
+   source.dispatchEvent(new Event('change',{bubbles:true}));
+  }));
   overlay.querySelectorAll('[data-batch-class-toggle]').forEach(button=>button.addEventListener('click',()=>{
    const id=button.dataset.batchClassToggle;
    close();
