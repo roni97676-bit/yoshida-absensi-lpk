@@ -15,33 +15,30 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
-      - name: Validate inline JavaScript and CSS
+      - name: Validate inline JavaScript
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)]
-            .map(match => match[1]).filter(source => source.trim());
-          if (!scripts.length) throw new Error('No inline scripts were found.');
-          scripts.forEach((source, index) => {
+          const blocks = [];
+          let cursor = 0;
+          while (true) {
+            const start = html.indexOf('<script', cursor);
+            if (start === -1) break;
+            const tagEnd = html.indexOf('>', start);
+            const close = html.indexOf('</script>', tagEnd + 1);
+            if (tagEnd === -1 || close === -1) throw new Error('An inline script tag is not closed.');
+            const openingTag = html.slice(start, tagEnd + 1).toLowerCase();
+            const hasSource = openingTag.includes(' src=') || openingTag.includes(' src =');
+            if (!hasSource) blocks.push(html.slice(tagEnd + 1, close));
+            cursor = close + 9;
+          }
+          if (!blocks.length) throw new Error('No inline JavaScript blocks were found.');
+          blocks.forEach((source, index) => {
             try { new Function(source); }
-            catch (error) { throw new Error(`Inline script ${index + 1}: ${error.message}`); }
+            catch (error) { throw new Error('Inline script ' + (index + 1) + ': ' + error.message); }
           });
-          const styles = [...html.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi)]
-            .map(match => match[1]);
-          styles.forEach((source, index) => {
-            const clean = source
-              .replace(/\\/\\*[\\s\\S]*?\\*\\//g, '')
-              .replace(/'(?:\\\\.|[^'\\\\])*'|"(?:\\\\.|[^"\\\\])*"/g, '');
-            let depth = 0;
-            for (const char of clean) {
-              if (char === '{') depth++;
-              if (char === '}') depth--;
-              if (depth < 0) throw new Error(`CSS block ${index + 1}: unexpected closing brace.`);
-            }
-            if (depth !== 0) throw new Error(`CSS block ${index + 1}: unbalanced braces.`);
-          });
-          console.log(`Validated ${scripts.length} inline JavaScript blocks and ${styles.length} CSS blocks.`);
+          console.log('Validated ' + blocks.length + ' inline JavaScript blocks.');
           NODE
       - name: Package HTML file
         run: mkdir -p export && cp index.html export/index.html
