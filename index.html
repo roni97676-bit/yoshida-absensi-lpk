@@ -5088,6 +5088,37 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
 
 
 
+
+<style id="yg-grade-history-stats-center">
+/* Center the three summary metrics on the Grade History page only. */
+#root #app.yg-app-shell main#main .yg-grade-history-stats > .stat{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
+#root #app.yg-app-shell main#main .yg-grade-history-stats > .stat > :is(span,b,small){
+  display:block!important;
+  width:100%!important;
+  text-align:center!important;
+}
+</style>
+
+<style id="yg-grade-period-stats-center">
+/* Center only the three value cards in the Academic Grade Summary. */
+#root #app.yg-app-shell main#main .yg-grade-period-stats > div{
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
+#root #app.yg-app-shell main#main .yg-grade-period-stats > div > :is(span,b){
+  display:block!important;
+  width:100%!important;
+  text-align:center!important;
+}
+</style>
+
 </head>
 <body>
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-active-src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
@@ -8003,7 +8034,7 @@ function riwayatPenilaian(m){
     '<button type="button" class="g" id="ghReset">Reset Filter</button>'+
    '</div>'+
   '</section>'+
-  '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0">'+
+  '<div class="grid yg-grade-history-stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0">'+
    '<div class="stat"><span>Total Catatan Nilai</span><b>'+total+'</b><small>'+esc(periodLabel)+'</small></div>'+
    '<div class="stat"><span>Siswa Dinilai</span><b>'+studentsCount+'</b><small>Sesuai filter aktif</small></div>'+
    '<div class="stat"><span>Rata-rata Nilai</span><b>'+fm(average)+'</b><small>Skala 0–100</small></div>'+
