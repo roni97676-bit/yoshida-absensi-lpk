@@ -5932,39 +5932,81 @@ body{
 }
 </style>
 
-<style id="yg-dashboard-recap-single-table-edge-v42">
-/* Rekapitulasi per Kelas: satu lapisan border saja, tanpa garis dan bayangan ganda. */
-#root #app.yg-app-shell main#main .yg-dashboard-recap>.tw{
+<style id="yg-table-wrapper-single-edge-v43">
+/* Gunakan satu bingkai pada pembungkus tabel. Isi tabel tetap liquid glass tanpa border luar/bayangan kedua. */
+#root #app.yg-app-shell main#main :is(
+  .tw,
+  .yg-ews-table-wrap,
+  .yg-attendance-table-wrap,
+  .yg-student-data-table-wrap,
+  .yg-batch-table-wrap,
+  .yg-recap-students-scroll,
+  .yg-profile-table-scroll
+){
+  box-sizing:border-box!important;
   padding-bottom:0!important;
   border:1px solid var(--yg-table-glass-border,var(--bd))!important;
   border-radius:13px!important;
   box-shadow:none!important;
   background:transparent!important;
-  overflow-x:auto!important;
-  overflow-y:hidden!important;
+  overscroll-behavior-y:auto!important;
 }
-#root #app.yg-app-shell main#main .yg-dashboard-recap>.tw>table{
+#root #app.yg-app-shell main#main :is(
+  .tw,
+  .yg-ews-table-wrap,
+  .yg-attendance-table-wrap,
+  .yg-student-data-table-wrap,
+  .yg-batch-table-wrap,
+  .yg-recap-students-scroll,
+  .yg-profile-table-scroll
+) table{
   border:0!important;
   border-radius:0!important;
   box-shadow:none!important;
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
+  margin:0!important;
 }
-#root #app.yg-app-shell main#main .yg-dashboard-recap>.tw>table th,
-#root #app.yg-app-shell main#main .yg-dashboard-recap>.tw>table td{
+#root #app.yg-app-shell main#main :is(
+  .tw,
+  .yg-ews-table-wrap,
+  .yg-attendance-table-wrap,
+  .yg-student-data-table-wrap,
+  .yg-batch-table-wrap,
+  .yg-recap-students-scroll,
+  .yg-profile-table-scroll
+) table th,
+#root #app.yg-app-shell main#main :is(
+  .tw,
+  .yg-ews-table-wrap,
+  .yg-attendance-table-wrap,
+  .yg-student-data-table-wrap,
+  .yg-batch-table-wrap,
+  .yg-recap-students-scroll,
+  .yg-profile-table-scroll
+) table td{
   box-shadow:none!important;
 }
-#root #app.yg-app-shell main#main .yg-dashboard-recap>.tw>table tr:first-child th::after{
+#root #app.yg-app-shell main#main :is(
+  .tw,
+  .yg-ews-table-wrap,
+  .yg-attendance-table-wrap,
+  .yg-student-data-table-wrap,
+  .yg-batch-table-wrap,
+  .yg-recap-students-scroll,
+  .yg-profile-table-scroll
+) table tr:first-child th::after{
   content:none!important;
   display:none!important;
 }
-#root #app.yg-app-shell main#main .yg-dashboard-recap>.tw>table tr:last-child td{
+#root #app.yg-app-shell main#main :is(
+  .tw,
+  .yg-ews-table-wrap,
+  .yg-attendance-table-wrap,
+  .yg-student-data-table-wrap,
+  .yg-batch-table-wrap,
+  .yg-recap-students-scroll,
+  .yg-profile-table-scroll
+) table tr:last-child td{
   border-bottom:0!important;
-}
-#root #app.yg-app-shell main#main .yg-dashboard-recap .pb,
-#root #app.yg-app-shell main#main .yg-dashboard-recap .pb i{
-  box-shadow:none!important;
-  outline:0!important;
 }
 </style>
 </head>
