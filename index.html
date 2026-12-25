@@ -5596,6 +5596,66 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
 }
 </style>
 
+
+<style id="yg-global-table-header-sticky-v33">
+/* Tahap 33 — samakan perilaku header pada seluruh tabel yang memiliki area scroll vertikal. */
+#root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) {
+  position:relative!important;
+  isolation:isolate!important;
+  overscroll-behavior:contain;
+}
+#root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table {
+  border-collapse:separate!important;
+  border-spacing:0!important;
+}
+#root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table :is(thead th,tr:first-child th) {
+  position:sticky!important;
+  top:0!important;
+  z-index:30!important;
+  opacity:1!important;
+  background-color:color-mix(in srgb,var(--pr2) 96%,var(--card))!important;
+  background-clip:padding-box!important;
+  isolation:isolate!important;
+}
+#root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table :is(thead th,tr:first-child th)::after {
+  content:""!important;
+  position:absolute!important;
+  left:0!important;right:0!important;bottom:-1px!important;
+  height:1px!important;
+  background:var(--bd)!important;
+  pointer-events:none!important;
+}
+:root[data-theme="light"] #root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table :is(thead th,tr:first-child th) {
+  background:#eaf1f9!important;color:#174879!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table :is(thead th,tr:first-child th) {
+  background:#294a6b!important;color:#f4f7ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table :is(thead th,tr:first-child th) {
+  /* Permukaan tetap solid agar isi yang bergulir tidak menembus teks header. */
+  background:rgba(25,52,78,.96)!important;
+  background-color:rgba(25,52,78,.96)!important;
+  background-image:none!important;
+  color:#f5f9ff!important;
+  border-color:rgba(225,239,255,.34)!important;
+}
+/* Tabel dalam modal/pop-up memakai aturan identik dan berada di atas isi tabel. */
+body :is(.ov,.md) .tw table :is(thead th,tr:first-child th),
+body :is(.ov,.md) div[style*="max-height"][style*="overflow"] table :is(thead th,tr:first-child th) {
+  position:sticky!important;
+  top:0!important;
+  z-index:30!important;
+  opacity:1!important;
+  background-color:var(--pr2)!important;
+  background-clip:padding-box!important;
+}
+:root[data-theme="transparent"] body :is(.ov,.md) .tw table :is(thead th,tr:first-child th),
+:root[data-theme="transparent"] body :is(.ov,.md) div[style*="max-height"][style*="overflow"] table :is(thead th,tr:first-child th) {
+  background:rgba(25,52,78,.96)!important;
+  background-color:rgba(25,52,78,.96)!important;
+  color:#f5f9ff!important;
+}
+</style>
 </head>
 <body>
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-active-src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
