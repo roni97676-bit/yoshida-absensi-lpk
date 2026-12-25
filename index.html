@@ -14,6 +14,24 @@
  document.documentElement.setAttribute('data-theme',mode);
 })();
 </script>
+<style id="yg-table-header-solid-v35">
+/* @layer + !important menang atas semua !important di luar layer, termasuk transparent-mode.css */
+@layer yg-header-solid {
+  :is(table thead th, table tr:first-child > th) {
+    background:#19344e!important; color:#f5f9ff!important; opacity:1!important;
+    backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+    z-index:50!important;
+  }
+  :root[data-theme="light"] :is(table thead th, table tr:first-child > th) { background:#eaf1f9!important; color:#174879!important; }
+  :root[data-theme="dark"] :is(table thead th, table tr:first-child > th) { background:#294a6b!important; color:#f4f7ff!important; }
+  :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap) { padding-top:0!important; }
+  .yg-student-table-actions {
+    display:flex!important; justify-content:flex-end!important; position:static!important;
+    transform:none!important; margin:0 0 8px!important; width:100%!important; height:auto!important;
+  }
+  .yg-student-table-actions #dall { position:static!important; transform:none!important; margin:0!important; width:auto!important; max-width:none!important; flex:0 0 auto!important; }
+}
+</style>
 <style>
 /* Consolidated stylesheet. Rule order is intentionally preserved to keep the current design unchanged. */
 /* CSS section: base */
