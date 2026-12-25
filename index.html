@@ -7622,7 +7622,8 @@ function kelas2(m){
  const batchLabel=batchId=>batchId==='_none'?'Tanpa Batch':bName(batchId);
  const batchRows=bl.map(([id,b])=>{
   const rows=classesInAll(id),students=Object.values(S.students).filter(student=>studentBatchId(student)===id).length,active=b.active!==false;
-  return "<tr>"+
+  const searchTerms=[b.name,...rows.map(([,c])=>c.name)].join(' ').toLowerCase();
+  return "<tr data-batch-row data-batch-search='"+esc(searchTerms)+"'>"+
    "<td><b>"+esc(b.name)+"</b></td>"+
    "<td style='text-align:center'>"+rows.length+"</td>"+
    "<td style='text-align:center;font-variant-numeric:tabular-nums'>"+students+"</td>"+
@@ -7635,24 +7636,36 @@ function kelas2(m){
  }).join('');
  const unassignedRows=classesInAll('_none');
  const noBatchRow=unassignedRows.length?
-  "<tr><td><b>Tanpa Batch</b></td><td style='text-align:center'>"+unassignedRows.length+"</td><td style='text-align:center'>"+Object.values(S.students).filter(student=>studentBatchId(student)==='').length+"</td><td style='text-align:center'><span class='tag' style='background:var(--pr2);color:var(--pr)'>Kelompok</span></td><td style='text-align:right'><button type='button' class='b' data-batch-open='_none'>Kelola Kelas</button></td></tr>":"";
+  "<tr data-batch-row data-batch-search='tanpa batch "+esc(unassignedRows.map(([,c])=>c.name).join(' ').toLowerCase())+"'><td><b>Tanpa Batch</b></td><td style='text-align:center'>"+unassignedRows.length+"</td><td style='text-align:center'>"+Object.values(S.students).filter(student=>studentBatchId(student)==='').length+"</td><td style='text-align:center'><span class='tag' style='background:var(--pr2);color:var(--pr)'>Kelompok</span></td><td style='text-align:right'><button type='button' class='b' data-batch-open='_none'>Kelola Kelas</button></td></tr>":"";
  const totalClasses=classesInAll('').length,totalStudents=Object.keys(S.students).length;
  m.innerHTML=ph('BATCH & KELAS')+
   "<div class='card'>"+
-   "<div style='display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px'>"+
-    "<div><p class='mu' style='margin:3px 0 0'>Kelola batch dan seluruh kelas di dalamnya.</p></div>"+
-    "<button type='button' class='b' id='ygAddBatch'>+ Tambah Batch</button>"+
+   "<div style='display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px'>"+
+    "<div style='min-width:220px'><h2 style='margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:.02em;color:var(--tx)'>BATCH &amp; KELAS</h2><p class='mu' style='margin:0'>Kelola batch dan seluruh kelas di dalamnya.</p></div>"+
+    "<div style='display:flex;align-items:center;gap:8px;flex:1 1 420px;justify-content:flex-end;flex-wrap:wrap'>"+
+     "<input type='search' id='ygBatchSearch' placeholder='Cari batch atau nama kelas...' aria-label='Cari batch atau nama kelas' style='flex:1 1 240px;max-width:360px;min-width:180px'>"+
+     "<button type='button' class='b' id='ygAddBatch'>+ Tambah Batch</button>"+
+    "</div>"+
    "</div>"+
-   "<p class='mu' style='margin:0 0 12px'>Pilih Kelola Kelas untuk melihat daftar kelas, Sensei penanggung jawab, periode, dan pengaturan setiap kelas.</p>"+
+   "<p class='mu' style='margin:0 0 12px'>Klik Kelola Kelas untuk melihat dan mengatur kelas, Sensei, periode, serta statusnya.</p>"+
    "<div class='tw'><table style='min-width:700px;width:100%'>"+
     "<thead><tr><th>Batch</th><th style='text-align:center'>Jumlah Kelas</th><th style='text-align:center'>Total Siswa</th><th style='text-align:center'>Status</th><th style='text-align:right'>Aksi</th></tr></thead>"+
-    "<tbody>"+(batchRows||"")+noBatchRow+((!batchRows&&!noBatchRow)?"<tr><td colspan='5' class='mu' style='text-align:center;padding:22px'>Belum ada Batch atau Kelas.</td></tr>":"")+"</tbody>"+
+    "<tbody>"+(batchRows||"")+noBatchRow+((!batchRows&&!noBatchRow)?"<tr><td colspan='5' class='mu' style='text-align:center;padding:22px'>Belum ada Batch atau Kelas.</td></tr>":"")+"<tr data-batch-no-results hidden><td colspan='5' class='mu' style='text-align:center;padding:22px'>Tidak ada batch atau kelas yang cocok dengan pencarian.</td></tr></tbody>"+
    "</table></div>"+
    "<div style='display:flex;gap:14px;flex-wrap:wrap;border-top:1px solid var(--bd);padding-top:14px;margin-top:10px;font-weight:700'>"+
     "<span>Total: "+bl.length+" Batch</span><span style='opacity:.5'>|</span><span>"+totalClasses+" Kelas</span><span style='opacity:.5'>|</span><span>"+totalStudents+" Siswa</span>"+
    "</div>"+
   "</div>";
 
+ const batchSearch=m.querySelector('#ygBatchSearch');
+ const batchSearchRows=[...m.querySelectorAll('[data-batch-row]')];
+ const batchNoResults=m.querySelector('[data-batch-no-results]');
+ batchSearch?.addEventListener('input',()=>{
+  const query=batchSearch.value.trim().toLowerCase();
+  let visible=0;
+  batchSearchRows.forEach(row=>{const show=!query||String(row.dataset.batchSearch||'').includes(query);row.hidden=!show;if(show)visible++});
+  if(batchNoResults)batchNoResults.hidden=visible>0||!query;
+ });
  const openBatchModal=batchId=>{
   const label=batchLabel(batchId);
   const rows=classesInAll(batchId);
