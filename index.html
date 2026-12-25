@@ -4817,6 +4817,54 @@ html[data-theme] body #root #app.yg-app-shell main#main :is(.yg-batch-search-wra
   border-color:var(--pr)!important;
   box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 16%,transparent)!important;
 }
+
+/* Final search-frame reset. The IDs deliberately outrank legacy theme input rules
+   that were re-applying an inner border after the wrapper had drawn its own frame. */
+html[data-theme] body #root #app main#main input#attSearch[type="search"],
+html[data-theme] body #root #app main#main input#ygBatchSearch[type="search"]{
+  display:block!important;
+  flex:1 1 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0 2px!important;
+  border:0!important;
+  border-width:0!important;
+  border-style:none!important;
+  border-radius:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  color:inherit!important;
+  -webkit-appearance:none!important;
+  appearance:none!important;
+}
+html[data-theme] body #root #app main#main input#attSearch[type="search"]:focus,
+html[data-theme] body #root #app main#main input#ygBatchSearch[type="search"]:focus{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+}
+html[data-theme] body #root #app main#main input#attSearch[type="search"]::-webkit-search-decoration,
+html[data-theme] body #root #app main#main input#attSearch[type="search"]::-webkit-search-cancel-button,
+html[data-theme] body #root #app main#main input#ygBatchSearch[type="search"]::-webkit-search-decoration,
+html[data-theme] body #root #app main#main input#ygBatchSearch[type="search"]::-webkit-search-cancel-button{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  display:none!important;
+}
+html[data-theme] body #root #app main#main label.yg-attendance-search:focus-within,
+html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-within{
+  border-color:var(--pr)!important;
+  outline:0!important;
+}
 </style>
 
 </head>
