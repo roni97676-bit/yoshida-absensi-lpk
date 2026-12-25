@@ -3744,6 +3744,62 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 #root #app .yg-cal-overlay .yg-cal-panel{opacity:0!important;transform:translateY(12px) scale(.97)!important;transition:opacity .22s ease,transform .24s cubic-bezier(.2,.75,.25,1)!important}
 #root #app .yg-cal-overlay.open .yg-cal-panel{opacity:1!important;transform:translateY(0) scale(1)!important}
 @media(prefers-reduced-motion:reduce){#root #app .yg-header-calendar,#root #app .yg-cal-overlay,#root #app .yg-cal-overlay .yg-cal-panel{transition:none!important}#root #app .yg-header-calendar:hover{transform:none!important}}
+
+/* Stage 30: prevent student-table sticky header from visually covering row content. */
+#root #app.yg-app-shell main#main .yg-student-data-table-wrap{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:auto!important;
+  overscroll-behavior:contain!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table{
+  border-collapse:separate!important;
+  border-spacing:0!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table tr:first-child th{
+  position:sticky!important;
+  top:0!important;
+  z-index:8!important;
+  isolation:isolate!important;
+  opacity:1!important;
+  background-color:#eaf2fc!important;
+  background-image:linear-gradient(180deg,#edf4fc 0%,#e4eef9 100%)!important;
+  color:#204f91!important;
+  box-shadow:0 1px 0 rgba(32,79,145,.18)!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child) td{
+  position:relative!important;
+  z-index:0!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tr:first-child th{
+  background-color:#1a2b45!important;
+  background-image:linear-gradient(180deg,#203653 0%,#172940 100%)!important;
+  color:#e8f1ff!important;
+  box-shadow:0 1px 0 rgba(180,207,242,.18)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main .yg-students-table tr:first-child th{
+  background-color:#eaf2fc!important;
+  background-image:linear-gradient(180deg,#edf4fc 0%,#e4eef9 100%)!important;
+  color:#204f91!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(9),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(9){
+  width:150px!important;
+  min-width:150px!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(9) #dall{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  max-width:100%!important;
+  min-width:0!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  text-align:center!important;
+  line-height:1.2!important;
+  padding:6px 9px!important;
+}
+
 </style>
 
 <style id="mobile-navigation-layout-hotfix">
