@@ -2,6 +2,7 @@ name: Export HTML for download
 on:
   push:
     branches:
+      - main
       - REVISI_TAHAP_35_INSTALL_UPLOADED_HEADER_FIX
   workflow_dispatch:
 permissions:
@@ -10,16 +11,44 @@ jobs:
   export:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout latest revision branch
+      - name: Checkout selected branch
         uses: actions/checkout@v4
         with:
-          ref: REVISI_TAHAP_35_INSTALL_UPLOADED_HEADER_FIX
+          ref: ${{ github.ref }}
+      - name: Validate inline JavaScript and CSS
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+            .map(match => match[1]).filter(source => source.trim());
+          if (!scripts.length) throw new Error('No inline scripts were found.');
+          scripts.forEach((source, index) => {
+            try { new Function(source); }
+            catch (error) { throw new Error(`Inline script ${index + 1}: ${error.message}`); }
+          });
+          const styles = [...html.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi)]
+            .map(match => match[1]);
+          styles.forEach((source, index) => {
+            const clean = source
+              .replace(/\\/\\*[\\s\\S]*?\\*\\//g, '')
+              .replace(/'(?:\\\\.|[^'\\\\])*'|"(?:\\\\.|[^"\\\\])*"/g, '');
+            let depth = 0;
+            for (const char of clean) {
+              if (char === '{') depth++;
+              if (char === '}') depth--;
+              if (depth < 0) throw new Error(`CSS block ${index + 1}: unexpected closing brace.`);
+            }
+            if (depth !== 0) throw new Error(`CSS block ${index + 1}: unbalanced braces.`);
+          });
+          console.log(`Validated ${scripts.length} inline JavaScript blocks and ${styles.length} CSS blocks.`);
+          NODE
       - name: Package HTML file
         run: mkdir -p export && cp index.html export/index.html
       - name: Upload downloadable HTML
         uses: actions/upload-artifact@v4
         with:
-          name: yoshida-tahap35-html
+          name: yoshida-absensi-html
           path: export/index.html
           if-no-files-found: error
           retention-days: 7
