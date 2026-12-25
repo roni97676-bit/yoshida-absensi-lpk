@@ -4555,7 +4555,6 @@ body #ygPageScrollTools.yg-page-scroll-tools button{touch-action:none!important}
   width:100%!important;max-width:100%!important;min-width:0!important;
   margin:12px 0 18px!important;
   box-sizing:border-box!important;
-  backdrop-filter:blur(10px);
  }
  html body #root #app.yg-app-shell main#main .yg-attendance-table-wrap{
   display:block!important;width:100%!important;max-width:100%!important;
@@ -4732,7 +4731,7 @@ function ensureYgPageScrollTools(){
   window.scrollTo({top:Math.max(0,scroller.scrollHeight-window.innerHeight),behavior:'smooth'});
  });
  document.body.appendChild(host);
- let drag=null,moved=false;
+ let drag=null,moved=false,suppressClickUntil=0;
  const clamp=(v,min,max)=>Math.min(Math.max(v,min),Math.max(min,max));
  const begin=(id,x,y)=>{
   const r=host.getBoundingClientRect();
@@ -4750,23 +4749,31 @@ function ensureYgPageScrollTools(){
   host.style.right='auto';host.style.bottom='auto';
   if(e){e.preventDefault();e.stopPropagation()}
  };
- const finish=id=>{
+ const finish=(id,cancelled=false)=>{
   if(!drag||id!==drag.id)return;
+  const didMove=moved;
   host.classList.remove('is-dragging');
-  if(moved)host.dataset.dragged='true';
   drag=null;
+  moved=false;
+  // Only suppress the synthetic click that follows a completed drag.
+  // A cancelled pointer gesture must not block the next real click.
+  if(didMove&&!cancelled)suppressClickUntil=Date.now()+500;
  };
  host.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button!==0)return;
+  suppressClickUntil=0;
   e.preventDefault();e.stopPropagation();
   begin(e.pointerId,e.clientX,e.clientY);
   try{host.setPointerCapture(e.pointerId)}catch(_){}
  });
  host.addEventListener('pointermove',e=>move(e.pointerId,e.clientX,e.clientY,e));
  host.addEventListener('pointerup',e=>finish(e.pointerId));
- host.addEventListener('pointercancel',e=>finish(e.pointerId));
+ host.addEventListener('pointercancel',e=>finish(e.pointerId,true));
  host.addEventListener('click',e=>{
-  if(host.dataset.dragged==='true'){e.preventDefault();e.stopPropagation();host.dataset.dragged='false'}
+  if(e.detail>0&&Date.now()<=suppressClickUntil){
+   suppressClickUntil=0;
+   e.preventDefault();e.stopPropagation();
+  }
  },true);
  window.addEventListener('resize',()=>{
   if(!host.style.left||!host.style.top)return;
