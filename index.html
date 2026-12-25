@@ -6081,6 +6081,10 @@ mobileItems.forEach(t=>{
  const caption=document.createElement('small');caption.textContent=t[0]==='dash'?'Beranda':t[1].replace(' Harian','').replace('Rekap Laporan','Laporan').replace('Data ','');
  button.append(icon,caption);mobileNav.appendChild(button);
 });
+const menuButton=document.createElement('button');menuButton.type='button';menuButton.id='ygMobileMenuBtn';menuButton.setAttribute('aria-label','Buka menu');
+const menuIcon=document.createElement('span');menuIcon.textContent='☰';
+const menuCaption=document.createElement('small');menuCaption.textContent='Menu';
+menuButton.append(menuIcon,menuCaption);mobileNav.appendChild(menuButton);
 const menuLinks=document.querySelector('#app .yg-mobile-menu-links');
 menuLinks.replaceChildren();
 menuItems.forEach(t=>{
@@ -6096,7 +6100,7 @@ const closeT10Menu=()=>{$("#ygMobileMenu")?.classList.remove("open");$("#ygMobil
   const changeT10Password=()=>{closeT10Menu();window._cpw=true;render()};
   const signOutT10=async()=>{closeT10Menu();if(me)db.collection('presence').doc(me.email).delete().catch(()=>{});await window.ygSupabase.auth.signOut();me=null;render()};
   $("#ygMobileCpw").onclick=changeT10Password;$("#ygMobileOut").onclick=signOutT10;
-  const m=$("#main");m.oninput=e=>{
+  const m=$("#main");m.replaceChildren();m.oninput=e=>{
     if(view==="abs")return;
     const target=e?.target;
     // Search/filter controls are view state, not unsaved database edits.
