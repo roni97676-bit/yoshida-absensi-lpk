@@ -1,0 +1,25 @@
+name: Export HTML for download
+on:
+  push:
+    branches:
+      - REVISI_TAHAP_34_FIX_TABLE_OVERLAP_AND_ACTION_COLUMN
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout revision branch
+        uses: actions/checkout@v4
+        with:
+          ref: REVISI_TAHAP_34_FIX_TABLE_OVERLAP_AND_ACTION_COLUMN
+      - name: Package HTML file
+        run: mkdir -p export && cp index.html export/index.html
+      - name: Upload downloadable HTML
+        uses: actions/upload-artifact@v4
+        with:
+          name: yoshida-tahap34-html
+          path: export/index.html
+          if-no-files-found: error
+          retention-days: 7
