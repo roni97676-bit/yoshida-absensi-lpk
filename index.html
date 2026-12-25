@@ -8257,7 +8257,7 @@ function kelas2(m){
  }));
 }
 function monitorLulusanPenempatan(m){
- const rows=Object.entries(S.students).sort((a,b)=>String(a[1].name||'').localeCompare(String(b[1].name||''),'id'));
+ const rows=Object.entries(S.students).sort((a,b)=>NAT(a[0],b[0]));
  const data=s=>s.graduateTracking&&typeof s.graduateTracking==='object'?s.graduateTracking:{};
  const q=window._gradQ||'',batch=window._gradBatch||'semua',editable=!!me&&(isMaster()||me.role==='sensei');
  const batchOptions=bList().map(([id,item])=>'<option value="'+esc(id)+'" '+(batch===id?'selected':'')+'>'+esc(item.name||id)+(item.active===false?' (Nonaktif)':'')+'</option>').join('');
