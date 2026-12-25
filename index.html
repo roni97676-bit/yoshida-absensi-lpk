@@ -6555,6 +6555,7 @@ function dash4(m){
  const todayMap={};Object.values(S.att).filter(a=>a.date===today()&&!ygCalIsNonLearningDay(String(a.date||'').slice(0,10))).forEach(a=>{const nis=currentNisForRecord(a),old=todayMap[nis];if(!old||String(a.at||'')>String(old.at||''))todayMap[nis]=a});
  const includesToday=!rng||(Array.isArray(rng.dates)?rng.dates.includes(today()):today()>=rng.from&&today()<=rng.to);
  const ewsStudentIds=new Set(sc.filter(([,student])=>student.status!=='Nonaktif').map(([nis])=>nis));
+ if(ygCalIsNonLearningDay(today()))ewsStudentIds.forEach(nis=>{todayMap[nis]={date:today(),nis,status:'L',automatic:true}});
  const classTeachingDates=new Map(),classNonLearningDates=new Map(),ewsAttendanceStats=new Map();
  Object.values(S.att).forEach(rec=>{
   const nis=currentNisForRecord(rec),student=studentForRecord(rec),dt=String(rec.date||'').slice(0,10);
