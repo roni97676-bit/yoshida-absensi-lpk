@@ -6682,6 +6682,45 @@ tr{break-inside:avoid;page-break-inside:avoid}
 
 
 
+<style id="yg-global-table-header-layer-fix">
+/* Tahap 32 — satu aturan lapisan header untuk seluruh tabel di semua modul.
+   Header tetap mengikuti perilaku sticky yang sudah dimiliki masing-masing tabel,
+   tetapi permukaannya tidak boleh tembus sehingga baris data terlihat di belakangnya. */
+:root #root #app.yg-app-shell main#main table th,
+:root body>.ov table th,
+:root body .ov table th{
+  opacity:1!important;
+  background-color:color-mix(in srgb,var(--pr2) 96%,var(--card))!important;
+  background-clip:padding-box!important;
+  isolation:isolate!important;
+}
+:root[data-theme="light"] #root #app.yg-app-shell main#main table th,
+:root[data-theme="light"] body>.ov table th,
+:root[data-theme="light"] body .ov table th{
+  background:color-mix(in srgb,var(--pr2) 94%,#fff)!important;
+  color:var(--pr)!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main table th,
+:root[data-theme="dark"] body>.ov table th,
+:root[data-theme="dark"] body .ov table th{
+  background:color-mix(in srgb,var(--pr2) 88%,var(--card))!important;
+  color:var(--tx)!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table th,
+:root[data-theme="transparent"] body>.ov table th,
+:root[data-theme="transparent"] body .ov table th{
+  /* Glass tetap terlihat, tetapi cukup pekat untuk menutup isi tabel yang bergulir di bawahnya. */
+  background:rgba(25,52,78,.94)!important;
+  background-color:rgba(25,52,78,.94)!important;
+  background-image:none!important;
+  color:#f5f9ff!important;
+  border-color:rgba(225,239,255,.34)!important;
+}
+:root #root #app.yg-app-shell main#main :is(.yg-students-table,.yg-grad-table) th,
+:root #root #app.yg-app-shell main#main .yg-attendance-table thead th{
+  z-index:40!important;
+}
+</style>
 </head><body>
 <main class="report">
  <header class="header">
