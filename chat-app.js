@@ -29,6 +29,7 @@
     @media(prefers-reduced-motion:reduce){.yg-chat-overlay,.yg-chat-panel{transition:none!important}}
     @media(max-width:760px){.yg-chat-panel{inset:0!important;width:100vw!important;height:100dvh!important;min-height:0!important;border:0;border-radius:0}.yg-chat-popup-header{height:58px;flex-basis:58px;padding:8px 10px}.yg-chat-popup-shell{grid-template-columns:1fr;grid-template-rows:minmax(150px,38%) minmax(0,1fr)}.yg-chat-popup aside{border-right:0;border-bottom:1px solid var(--bd,#dbe6f6)}.yg-chat-popup .side-head{padding:8px}.yg-chat-popup .list{padding:3px}.yg-chat-popup .conversation,.yg-chat-popup .person{padding:6px}.yg-chat-popup .avatar{width:33px;height:33px;flex-basis:33px}.yg-chat-popup .thread-head{padding:8px}.yg-chat-popup .messages{padding:9px}.yg-chat-popup .msg{max-width:90%}.yg-chat-popup .compose{padding:7px}.yg-chat-popup .group-actions .btn{padding:6px}.yg-chat-popup .popup-action-label{display:none}}
   `;
+  popupStyle.textContent += '\n#ygChatToggle .yg-chat-nav-badge{position:absolute;right:5px;top:3px;z-index:3;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#d43f49;color:#fff;display:grid;place-items:center;font:700 10px/1 system-ui,sans-serif;box-shadow:0 0 0 2px #fff}';
   document.head.appendChild(popupStyle);
   const popupHost=document.createElement('div');
   popupHost.innerHTML=`<div class="yg-chat-overlay hidden" aria-hidden="true" id="ygChatPopup">
@@ -63,7 +64,7 @@
   const avatar = (name, isOn) => { const a=el('span','avatar',initials(name)); if(isOn)a.appendChild(el('span','online')); return a; };
   const unreadTotal = () => s.inbox.reduce((n,x)=>n+(Number(x.unread_count)||0),0);
   const paintNavBadge=()=>{
-    const button=document.querySelector('#ygChatToggle');if(!button)return;
+    const button=document.querySelector('#ygChatToggle');if(!button)return;button.style.position='relative';
     let badge=button.querySelector('.yg-chat-nav-badge');
     if(!unreadCount){badge?.remove();return;}
     if(!badge){badge=document.createElement('span');badge.className='yg-chat-nav-badge';button.appendChild(badge);}
