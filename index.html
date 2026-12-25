@@ -9495,33 +9495,30 @@ function logv(m){
   </div>
  </div>`;
 
- const getScrollBox=()=>m.querySelector('.yg-audit-table-scroll');
- const resetTableScroll=()=>{const box=getScrollBox();if(box)box.scrollTop=0;};
  const back=m.querySelector('#ygAuditBack');
  if(back&&pageStart>0)back.onclick=()=>{
   if(window._ygAuditBusy)return;
   window._ygAuditPageStart=0;
-  logv(m);
-  resetTableScroll();
+  // Full app render is required: it rebuilds the desktop navigation and menu handlers.
+  render();
  };
 
  const more=m.querySelector('#ygAuditMore');
  if(more&&hasNext)more.onclick=async()=>{
   if(window._ygAuditBusy)return;
 
-  // Move through cached pages first. Do not query the database again.
+  // Advance within records already in memory without another database request.
   if(hasCachedNext){
    window._ygAuditPageStart=pageStart+pageSize;
-   logv(m);
-   resetTableScroll();
+   render();
    return;
   }
 
-  // The next 100 records are not cached yet; fetch one page.
   window._ygAuditBusy=true;
-  logv(m);
+  render();
   try{
-   const page=await db.collection('audit').page(Number(window._ygAuditOffset)||100,pageSize);
+   const offset=Number(window._ygAuditOffset)||100;
+   const page=await db.collection('audit').page(offset,pageSize);
    const existing=new Set([...(S.audit||[]),...(window._ygAuditOlder||[])].map(a=>String(a.id)));
    let added=0;
    page.docs.forEach(d=>{
@@ -9531,24 +9528,23 @@ function logv(m){
      added++;
     }
    });
-   window._ygAuditOffset=(Number(window._ygAuditOffset)||100)+page.docs.length;
+   window._ygAuditOffset=offset+page.docs.length;
    window._ygAuditHasMore=!!page.hasMore;
    if(added){
     window._ygAuditPageStart=pageStart+pageSize;
    }else if(!page.hasMore){
     toast('Semua riwayat telah dimuat.');
    }else{
-    // A page containing only duplicates must not trap the user on a dead end.
-    window._ygAuditHasMore=false;
-    toast('Tidak ada catatan baru pada halaman berikutnya.');
+    // If the server returns only duplicates, retry using the next offset on the next click.
+    toast('Halaman berikutnya tidak menambahkan catatan baru. Tekan Muat lagi untuk melanjutkan.');
    }
   }catch(e){
    toast('Gagal memuat riwayat: '+hint(e));
   }finally{
    window._ygAuditBusy=false;
+   // Full render restores the navigation, active tab, and menu handlers after loading.
+   render();
   }
-  logv(m);
-  resetTableScroll();
  };
 
 }
