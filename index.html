@@ -6056,7 +6056,7 @@ function render(){
   startupLoadTimer=null;startupLoadTimedOut=false;window._ygStartupInitError='';window._ygInitialRenderDone=true;
   if(me&&S.users[me.email]?.active===false){window.ygSupabase.auth.signOut();me=null}
   if(me&&S.users[me.email])me={...S.users[me.email],email:me.email,phone:S.users[me.email].phone||me.phone};
-  if(!me)return loginView();if(me.mustChange||window._cpw)return pwView();
+  if(!me)return loginView();if(me.mustChange||window._cpw){if(typeof window._ygSyncViewSubscriptions==="function"){const activeView=view;view="";window._ygSyncViewSubscriptions();view=activeView;}return pwView();}
   const allTabs=[["dash","Dashboard"],["abs","Absensi Harian"],["nilai","Penilaian"],["nilaiHistory","Riwayat Penilaian","rekap"],["mon","Monitoring","rekap"],["rekap","Rekap Laporan","rekap"],["send","Pengiriman Laporan","master"],["siswa","Data Siswa","siswa"],["lulusan","Monitoring Lulusan & Penempatan","lulusan-access"],["kelas","Data Kelas & Batch","siswa"],["sensei","Sensei & Akses","admin"],["log","Riwayat Perubahan","admin"]];
   const pengawasViews=["dash","mon","rekap","nilaiHistory","lulusan"];
   const tabs=allTabs.filter(t=>(!t[2]||(t[2]==="admin"||t[2]==="master"?isMaster():t[2]==="lulusan-access"?(!!me&&(isMaster()||me.role==="sensei"||isPengawas())):can(t[2])))&&(!isPengawas()||pengawasViews.includes(t[0])));
