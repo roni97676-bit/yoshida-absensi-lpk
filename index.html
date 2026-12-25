@@ -5084,12 +5084,13 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
 </style>
 
 <style id="yg-dashboard-header-nav-alignment-v1">
-/* Align the Dashboard navigation panel with the right edge of the dashboard masthead.
-   Keep the left edge fixed; only remove the measured desktop overhang. */
+/* Align both horizontal edges of the Dashboard navigation with the masthead.
+   The current widths already match; move the nav left by the measured horizontal offset. */
 @media(min-width:821px){
   #root #app main#main:has(.yg-dashboard-recap)>nav.yg-desktop-nav{
     width:calc(100% - clamp(16px,1.9vw,36px))!important;
     max-width:calc(100% - clamp(16px,1.9vw,36px))!important;
+    transform:translateX(clamp(-34px,-2.4vw,-18px))!important;
     justify-self:start!important;
     align-self:start!important;
     box-sizing:border-box!important;
