@@ -5821,6 +5821,22 @@ body{
   }
 }
 </style>
+
+<style id="yg-audit-actions-v39">
+#root #app.yg-app-shell main#main .yg-audit-actions{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex-wrap:wrap!important;gap:10px!important;
+}
+#root #app.yg-app-shell main#main .yg-audit-actions button{
+ min-height:40px!important;padding:8px 14px!important;
+}
+@media(max-width:560px){
+ #root #app.yg-app-shell main#main .yg-audit-actions{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ }
+ #root #app.yg-app-shell main#main .yg-audit-actions button{width:100%!important}
+}
+</style>
 </head>
 <body>
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-active-src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
@@ -6208,7 +6224,7 @@ function startSession(){
 
  const subscribeAudit=()=>{
   if(viewDataUnsubs.audit)return;
-  window._ygAuditOlder=[];window._ygAuditOffset=100;window._ygAuditHasMore=true;window._ygAuditBusy=false;
+  window._ygAuditOlder=[];window._ygAuditOffset=100;window._ygAuditHasMore=true;window._ygAuditBusy=false;window._ygAuditVisibleLimit=100;
   const unsubscribe=db.collection("audit").orderBy("at","desc").limit(100).onSnapshot(s=>{
    S.audit=s.docs.map(d=>({id:d.id,...d.data()}));ok.audit=1;
    if(!dirty&&me)schedule('audit');
@@ -9421,20 +9437,74 @@ function pwView(){
 }
 function logv(m){
  if(!adm()){m.innerHTML=denied('Riwayat Perubahan');return}
- const seen=new Set(),rows=[...(S.audit||[]),...(window._ygAuditOlder||[])].filter(a=>{const id=String(a.id||a.at+'|'+a.by+'|'+a.action+'|'+a.detail);if(seen.has(id))return false;seen.add(id);return true}).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))||String(b.id||'').localeCompare(String(a.id||'')));
- m.innerHTML=`${ph('Riwayat Perubahan')}<p class="mu">Menampilkan ${rows.length} catatan. Riwayat terbaru dimuat otomatis; riwayat lebih lama dapat dimuat per 100 catatan.</p><div class="card yg-audit-history-card" style="overflow:visible!important;overscroll-behavior:auto!important"><div class="yg-audit-table-scroll"><table><tr><th>Waktu</th><th>Oleh</th><th>Aksi</th><th>Detail</th></tr>${rows.map(a=>`<tr><td>${new Date(a.at).toLocaleString("id-ID")}</td><td>${esc(a.by)}</td><td>${esc(a.action)}</td><td style="white-space:normal">${esc(a.detail)}</td></tr>`).join("")||'<tr><td colspan="4" class="mu">Belum ada riwayat.</td></tr>'}</table></div><div class="row" style="justify-content:center;margin-top:12px"><button class="g" id="ygAuditMore" ${window._ygAuditHasMore?'':'disabled'}>${window._ygAuditBusy?'Memuat…':window._ygAuditHasMore?'Muat 100 catatan berikutnya':'Semua riwayat telah dimuat'}</button></div></div>`;
+ const seen=new Set(),rows=[...(S.audit||[]),...(window._ygAuditOlder||[])].filter(a=>{
+  const id=String(a.id||a.at+'|'+a.by+'|'+a.action+'|'+a.detail);
+  if(seen.has(id))return false;
+  seen.add(id);return true;
+ }).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))||String(b.id||'').localeCompare(String(a.id||'')));
+ const loadedCount=rows.length;
+ const storedLimit=Number(window._ygAuditVisibleLimit);
+ const visibleLimit=Number.isFinite(storedLimit)&&storedLimit>=100?Math.floor(storedLimit):100;
+ window._ygAuditVisibleLimit=visibleLimit;
+ const visibleRows=rows.slice(0,visibleLimit);
+ const canShowCached=loadedCount>visibleRows.length;
+ const canLoadMore=canShowCached||!!window._ygAuditHasMore;
+ const statusText=canShowCached
+  ? `Menampilkan ${visibleRows.length} dari ${loadedCount} catatan yang sudah dimuat.`
+  : `Menampilkan ${visibleRows.length} catatan. Riwayat terbaru dimuat otomatis; riwayat lebih lama dapat dimuat per 100 catatan.`;
+ m.innerHTML=`${ph('Riwayat Perubahan')}<p class="mu">${statusText}</p>
+ <div class="card yg-audit-history-card" style="overflow:visible!important;overscroll-behavior:auto!important">
+  <div class="yg-audit-table-scroll"><table>
+   <thead><tr><th>Waktu</th><th>Oleh</th><th>Aksi</th><th>Detail</th></tr></thead>
+   <tbody>${visibleRows.map(a=>`<tr><td>${new Date(a.at).toLocaleString("id-ID")}</td><td>${esc(a.by)}</td><td>${esc(a.action)}</td><td style="white-space:normal">${esc(a.detail)}</td></tr>`).join("")||'<tr><td colspan="4" class="mu">Belum ada riwayat.</td></tr>'}</tbody>
+  </table></div>
+  <div class="row yg-audit-actions" style="justify-content:center;margin-top:12px">
+   <button class="g" id="ygAuditBack" ${visibleLimit<=100?'disabled':''}>Kembali ke 100 terbaru</button>
+   <button class="g" id="ygAuditMore" ${canLoadMore?'':'disabled'}>${window._ygAuditBusy?'Memuat…':canShowCached?'Tampilkan 100 catatan berikutnya':window._ygAuditHasMore?'Muat 100 catatan berikutnya':'Semua riwayat telah dimuat'}</button>
+  </div>
+ </div>`;
+ const scrollBox=m.querySelector('.yg-audit-table-scroll');
+ const restoreScroll=top=>{const box=m.querySelector('.yg-audit-table-scroll');if(box)box.scrollTop=top;};
+ const back=m.querySelector('#ygAuditBack');
+ if(back&&visibleLimit>100)back.onclick=()=>{
+  window._ygAuditVisibleLimit=100;
+  logv(m);
+  restoreScroll(0);
+ };
  const more=m.querySelector('#ygAuditMore');
- if(more&&window._ygAuditHasMore)more.onclick=async()=>{
+ if(more&&canLoadMore)more.onclick=async()=>{
   if(window._ygAuditBusy)return;
-  window._ygAuditBusy=true;more.disabled=true;more.textContent='Memuat…';
+  const previousScrollTop=scrollBox?.scrollTop||0;
+  if(loadedCount>visibleRows.length){
+   window._ygAuditVisibleLimit=Math.min(visibleLimit+100,loadedCount);
+   logv(m);
+   restoreScroll(previousScrollTop);
+   return;
+  }
+  window._ygAuditBusy=true;
+  logv(m);
+  restoreScroll(previousScrollTop);
   try{
    const page=await db.collection('audit').page(window._ygAuditOffset,100);
    const existing=new Set([...(S.audit||[]),...(window._ygAuditOlder||[])].map(a=>String(a.id)));
-   page.docs.forEach(d=>{if(!existing.has(String(d.id))){window._ygAuditOlder.push({id:d.id,...d.data()});existing.add(String(d.id))}});
-   window._ygAuditOffset+=page.docs.length;window._ygAuditHasMore=page.hasMore;
-  }catch(e){toast('Gagal memuat riwayat: '+hint(e))}
-  window._ygAuditBusy=false;logv(m);
+   page.docs.forEach(d=>{
+    if(!existing.has(String(d.id))){
+     window._ygAuditOlder.push({id:d.id,...d.data()});
+     existing.add(String(d.id));
+    }
+   });
+   window._ygAuditOffset+=page.docs.length;
+   window._ygAuditHasMore=!!page.hasMore;
+   if(page.docs.length)window._ygAuditVisibleLimit=visibleLimit+page.docs.length;
+   else if(!page.hasMore)toast('Semua riwayat telah dimuat.');
+  }catch(e){
+   toast('Gagal memuat riwayat: '+hint(e));
+  }
+  window._ygAuditBusy=false;
+  logv(m);
+  restoreScroll(previousScrollTop);
  };
+
 }
 (function(){
   const root=document.getElementById('root');
