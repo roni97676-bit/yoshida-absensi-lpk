@@ -7621,7 +7621,7 @@ function kelas2(m){
  };
  const batchLabel=batchId=>batchId==='_none'?'Tanpa Batch':bName(batchId);
  const batchRows=bl.map(([id,b])=>{
-  const rows=classesInAll(id),students=countStudentsForClasses(rows),active=b.active!==false;
+  const rows=classesInAll(id),students=Object.values(S.students).filter(student=>studentBatchId(student)===id).length,active=b.active!==false;
   return "<tr>"+
    "<td><b>"+esc(b.name)+"</b></td>"+
    "<td style='text-align:center'>"+rows.length+"</td>"+
@@ -7635,7 +7635,7 @@ function kelas2(m){
  }).join('');
  const unassignedRows=classesInAll('_none');
  const noBatchRow=unassignedRows.length?
-  "<tr><td><b>Tanpa Batch</b></td><td style='text-align:center'>"+unassignedRows.length+"</td><td style='text-align:center'>"+countStudentsForClasses(unassignedRows)+"</td><td style='text-align:center'><span class='tag' style='background:var(--pr2);color:var(--pr)'>Kelompok</span></td><td style='text-align:right'><button type='button' class='b' data-batch-open='_none'>Kelola Kelas</button></td></tr>":"";
+  "<tr><td><b>Tanpa Batch</b></td><td style='text-align:center'>"+unassignedRows.length+"</td><td style='text-align:center'>"+Object.values(S.students).filter(student=>studentBatchId(student)==='').length+"</td><td style='text-align:center'><span class='tag' style='background:var(--pr2);color:var(--pr)'>Kelompok</span></td><td style='text-align:right'><button type='button' class='b' data-batch-open='_none'>Kelola Kelas</button></td></tr>":"";
  const totalClasses=classesInAll('').length,totalStudents=Object.keys(S.students).length;
  m.innerHTML=ph('BATCH & KELAS')+
   "<div class='card'>"+
