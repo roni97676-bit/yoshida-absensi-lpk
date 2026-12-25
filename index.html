@@ -3911,21 +3911,15 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 .yg-attendance-date-pill small{display:block;color:var(--mu);font-size:9px;font-weight:800;letter-spacing:.12em}
 .yg-attendance-date-pill b{display:block;margin-top:2px;color:var(--tx);font-size:12px}
 #app main#main .yg-attendance-page .card{margin:0;padding:18px 20px;border:1px solid var(--bd);border-radius:17px;background:var(--card);box-shadow:0 5px 22px rgba(27,58,99,.055)}
-.yg-attendance-toolbar{position:relative;overflow:hidden}
-.yg-attendance-toolbar:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pr),#5b8bd2 55%,#9cbce8)}
-.yg-attendance-filter-grid{display:grid;grid-template-columns:1fr 1fr minmax(290px,1.15fr);gap:13px;align-items:end}
+.yg-attendance-roster-tools{display:grid;grid-template-columns:minmax(130px,.82fr) minmax(150px,.92fr) minmax(300px,1.55fr) minmax(190px,1.05fr) minmax(145px,.82fr);gap:12px;align-items:end;margin:0 0 14px}
 .yg-attendance-field{display:flex;flex-direction:column;gap:7px;min-width:0;color:var(--mu);font-size:11px;font-weight:750}
 .yg-attendance-field>span{display:block!important;color:var(--mu);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .yg-attendance-field select,.yg-attendance-date-control input{width:100%;height:44px;min-width:0;border:1px solid var(--bd);border-radius:11px;background:var(--bg);color:var(--tx);padding:0 12px;font:600 13px system-ui,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
-.yg-attendance-field select:focus,.yg-attendance-date-control input:focus,.yg-attendance-search:focus-within,.yg-attendance-roster-tools>select:focus{border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 13%,transparent)}
+.yg-attendance-field select:focus,.yg-attendance-date-control input:focus,.yg-attendance-search:focus-within,.yg-attendance-roster-tools select:focus{border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 13%,transparent)}
 .yg-attendance-date-control{display:flex;align-items:center;gap:5px;min-width:0}
-.yg-attendance-date-control input{text-align:center;font-variant-numeric:tabular-nums;background-color:var(--bg)!important}
+.yg-attendance-date-control input{flex:1 1 0;width:0;text-align:center;font-variant-numeric:tabular-nums;background-color:var(--bg)!important}
 .yg-attendance-date-nav{flex:0 0 34px;width:34px;height:42px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--pr);font-size:23px;line-height:1;cursor:pointer}
 .yg-attendance-date-nav:disabled{opacity:.32;cursor:not-allowed}
-.yg-attendance-toolbar-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;padding-top:13px;border-top:1px solid var(--bd)}
-.yg-attendance-context{display:flex;align-items:center;gap:9px;min-width:0;color:var(--tx);font-size:12px;font-weight:750}
-.yg-attendance-context-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#25a66a;box-shadow:0 0 0 4px rgba(37,166,106,.12)}
-.yg-attendance-context i{color:var(--mu);font-size:18px;font-style:normal;font-weight:400}
 .yg-attendance-today{padding:8px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--pr);font-size:11px;font-weight:800;cursor:pointer}
 .yg-attendance-overview{background:linear-gradient(150deg,var(--card),color-mix(in srgb,var(--pr2) 30%,var(--card)))!important}
 .yg-attendance-overview-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -3949,11 +3943,13 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 .yg-attendance-pending{color:#bd7410;font-weight:800}
 .yg-attendance-roster{overflow:hidden}
 .yg-attendance-roster-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.yg-attendance-roster-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.yg-attendance-roster-tools .yg-attendance-search{width:100%;height:44px;min-width:0}
+.yg-attendance-roster-tools .yg-attendance-search-field{min-width:0}
+.yg-attendance-roster-tools .yg-attendance-status-field select{height:44px;min-width:0;width:100%}
+.yg-attendance-roster-tools .yg-attendance-today{height:42px;flex:0 0 auto;padding:0 10px;white-space:nowrap}
 .yg-attendance-search{display:flex;align-items:center;gap:7px;width:min(250px,55vw);height:39px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--mu)}
 .yg-attendance-search>span{font-size:20px;line-height:1}
 .yg-attendance-search input{width:100%;min-width:0;border:0!important;outline:none!important;box-shadow:none!important;background:transparent!important;color:var(--tx);font-size:11px}
-.yg-attendance-roster-tools>select{height:39px;min-width:145px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:11px;font-weight:650}
 .yg-attendance-table-wrap{overflow:auto;max-height:calc(100vh - 390px);min-height:150px;border:1px solid var(--bd);border-radius:12px;overscroll-behavior:contain}
 .yg-attendance-table{width:100%;min-width:700px;border-collapse:separate;border-spacing:0}
 .yg-attendance-table thead th{position:sticky;top:0;z-index:2;padding:12px 14px;background:var(--pr2);color:var(--pr);font-size:9px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--bd)}
@@ -3988,20 +3984,18 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 .yg-attendance-save:disabled{box-shadow:none}
 .yg-attendance-save-icon{font-size:15px}
 .yg-attendance-save-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:rgba(255,255,255,.2);font-size:10px}
-@media(max-width:980px){.yg-attendance-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.yg-attendance-date-field{grid-column:1/-1}.yg-attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:980px){.yg-attendance-roster-tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.yg-attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){
  #app main#main .yg-attendance-page{gap:11px}
  #app main#main .yg-attendance-page .card{padding:14px;border-radius:14px}
  .yg-attendance-heading{align-items:flex-start}
  .yg-attendance-heading p{max-width:34ch;font-size:11px}
  .yg-attendance-date-pill{width:100%;min-height:48px}
- .yg-attendance-filter-grid{grid-template-columns:1fr 1fr;gap:9px}
+ .yg-attendance-roster-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
  .yg-attendance-date-field{grid-column:1/-1}
  .yg-attendance-field select,.yg-attendance-date-control input{height:41px;font-size:11px}
  .yg-attendance-date-nav{flex-basis:32px;width:32px;height:40px}
- .yg-attendance-toolbar-bottom{margin-top:11px}
- .yg-attendance-context{flex-wrap:wrap;gap:6px;font-size:10px}
- .yg-attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .yg-attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
  .yg-attendance-stat{min-height:78px;padding:9px}
  .yg-attendance-stat>b{font-size:21px}
  .yg-attendance-stat-label{font-size:9px}
@@ -6769,14 +6763,6 @@ function abs(m){
  m.innerHTML=ph('Absensi Harian')+
  '<section class="yg-attendance-page">'+
   '<div class="yg-attendance-heading"><div><span class="yg-attendance-eyebrow">YOSHIDA GAKKOU · OPERASIONAL AKADEMIK</span><h3>Kontrol Kehadiran</h3><p>Kelola absensi kelas, pantau kelengkapan, dan simpan perubahan harian.</p></div><div class="yg-attendance-date-pill"><span class="yg-attendance-date-icon">▦</span><div><small>TANGGAL ABSENSI</small><b>'+weekdayDate+'</b></div></div></div>'+
-  '<section class="yg-attendance-toolbar card">'+
-   '<div class="yg-attendance-filter-grid">'+
-    '<label class="yg-attendance-field"><span>Batch</span><select id="ab">'+(bOpts(A.b)||'<option value="">(belum ada batch)</option>')+'</select></label>'+
-    '<label class="yg-attendance-field"><span>Kelas</span><select id="ac">'+(cl.length?'<option value="__all__" '+(allClassesMode?'selected':'')+'>Semua Kelas ('+cl.length+')</option>'+cl.map(([id,cls])=>'<option value="'+esc(id)+'" '+(id===cid?'selected':'')+'>'+esc(cls.name)+'</option>').join(''):'<option value="">(belum ada kelas aktif)</option>')+'</select></label>'+
-    '<div class="yg-attendance-field yg-attendance-date-field"><span>Tanggal</span><div class="yg-attendance-date-control"><button type="button" class="yg-attendance-date-nav" id="attPrevDate" aria-label="Tanggal sebelumnya" '+(!can('edit')?'disabled':'')+'>‹</button><input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="ad" value="'+date+'"'+dateMax+'><button type="button" class="yg-attendance-date-nav" id="attNextDate" aria-label="Tanggal berikutnya" '+(!can('edit')?'disabled':'')+'>›</button></div></div>'+
-   '</div>'+
-   '<div class="yg-attendance-toolbar-bottom"><div class="yg-attendance-context"><span class="yg-attendance-context-dot"></span><span>'+esc(A.b==='_none'?'Tanpa Batch':bName(A.b))+'</span><i>›</i><span>'+esc(classScopeLabel)+'</span></div><button type="button" class="yg-attendance-today" id="attToday">Hari ini</button></div>'+
-  '</section>'+
   '<section class="yg-attendance-overview card">'+
    '<div class="yg-attendance-overview-head"><div><b>Ringkasan hasil absensi</b></div><div class="yg-attendance-completion"><b id="attPercent">'+pct+'%</b><small>TERISI</small></div></div>'+
    '<div class="yg-attendance-progress"><span id="attProgress" style="width:'+pct+'%"></span></div>'+
@@ -6784,7 +6770,14 @@ function abs(m){
    '<div class="yg-attendance-overview-foot"><span><b id="attFilled">'+filled+'</b> dari '+list.length+' siswa sudah memiliki status</span><span id="attPending" class="yg-attendance-pending" '+(pendingCount()?'':'hidden')+'>'+pendingCount()+' perubahan belum disimpan</span></div>'+
   '</section>'+
   '<section class="yg-attendance-roster card">'+
-   '<div class="yg-attendance-roster-head"><div><b>Daftar siswa</b><span id="attVisibleCount">Menampilkan '+list.length+' dari '+list.length+' siswa</span></div><div class="yg-attendance-roster-tools"><label class="yg-attendance-search"><span>⌕</span><input id="attSearch" type="search" value="'+esc(A.q)+'" placeholder="Cari nama atau NIS..." autocomplete="off"></label><select id="attStatusFilter" aria-label="Filter status"><option value="">Semua status</option>'+ST.map(k=>'<option value="'+k+'" '+(A.filter===k?'selected':'')+'>'+SN[k]+'</option>').join('')+'<option value="__empty" '+(A.filter==='__empty'?'selected':'')+'>Belum diisi</option></select></div></div>'+
+   '<div class="yg-attendance-roster-head"><div><b>Daftar siswa</b><span id="attVisibleCount">Menampilkan '+list.length+' dari '+list.length+' siswa</span></div></div>'+
+   '<div class="yg-attendance-roster-tools">'+
+    '<label class="yg-attendance-field"><span>Batch</span><select id="ab">'+(bOpts(A.b)||'<option value="">(belum ada batch)</option>')+'</select></label>'+
+    '<label class="yg-attendance-field"><span>Kelas</span><select id="ac">'+(cl.length?'<option value="__all__" '+(allClassesMode?'selected':'')+'>Semua Kelas ('+cl.length+')</option>'+cl.map(([id,cls])=>'<option value="'+esc(id)+'" '+(id===cid?'selected':'')+'>'+esc(cls.name)+'</option>').join(''):'<option value="">(belum ada kelas aktif)</option>')+'</select></label>'+
+    '<div class="yg-attendance-field yg-attendance-date-field"><span>Tanggal</span><div class="yg-attendance-date-control"><button type="button" class="yg-attendance-date-nav" id="attPrevDate" aria-label="Tanggal sebelumnya" '+(!can('edit')?'disabled':'')+'>‹</button><input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="ad" value="'+date+'"'+dateMax+'><button type="button" class="yg-attendance-date-nav" id="attNextDate" aria-label="Tanggal berikutnya" '+(!can('edit')?'disabled':'')+'>›</button><button type="button" class="yg-attendance-today" id="attToday">Hari ini</button></div></div>'+
+    '<div class="yg-attendance-field yg-attendance-search-field"><span>Cari nama / NIS</span><label class="yg-attendance-search"><span>⌕</span><input id="attSearch" type="search" value="'+esc(A.q)+'" placeholder="Cari nama atau NIS..." autocomplete="off"></label></div>'+
+    '<label class="yg-attendance-field yg-attendance-status-field"><span>Status</span><select id="attStatusFilter" aria-label="Filter status"><option value="">Semua status</option>'+ST.map(k=>'<option value="'+k+'" '+(A.filter===k?'selected':'')+'>'+SN[k]+'</option>').join('')+'<option value="__empty" '+(A.filter==='__empty'?'selected':'')+'>Belum diisi</option></select></label>'+
+   '</div>'+
    '<div class="yg-attendance-bulk-panel">'+
     '<div class="yg-attendance-bulk-intro"><b>Isi status seluruh siswa sekaligus</b></div>'+
     '<div class="yg-attendance-bulk-controls"><select id="attBulkStatus" aria-label="Pilih status untuk seluruh siswa"><option value="">Pilih status massal...</option>'+ST.map(k=>'<option value="'+k+'">'+SN[k]+'</option>').join('')+'</select><button type="button" class="g yg-attendance-bulk-apply" id="attBulkApply" disabled '+(!can('edit')&&date<today()?'title="Tidak memiliki izin mengubah absensi tanggal lalu"':'')+'>Terapkan ke semua siswa</button><div class="yg-attendance-save-cluster"><div class="yg-attendance-action-copy"><span class="yg-attendance-save-indicator" id="attSaveIndicator"></span><div><b id="attSaveTitle">'+(pendingCount()?'Perubahan belum disimpan':'Belum ada perubahan')+'</b><small id="attSaveSubtitle">'+(pendingCount()?pendingCount()+' siswa menunggu disimpan':'Perubahan akan muncul di sini setelah absensi diubah')+'</small></div></div><button type="button" class="b yg-attendance-save" id="sv" '+(pendingCount()?'':'disabled')+'><span class="yg-attendance-save-icon">✓</span>Simpan perubahan <span class="yg-attendance-save-count" id="attSaveCount" '+(pendingCount()?'':'hidden')+'>'+pendingCount()+'</span></button></div></div>'+
