@@ -5601,8 +5601,8 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-active-src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
 <div id="toast"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="supabase-adapter.js"></script><script src="chat-badge.js"></script><script src="chat-app.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="supabase-adapter.js"></script><script src="chat-app.js"></script>
 <script>
 
 function ygParseDateDMY(v){v=String(v??'').trim();let m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m){const d=m[1].padStart(2,'0'),mo=m[2].padStart(2,'0'),y=m[3];const dt=new Date(Number(y),Number(mo)-1,Number(d));return dt.getFullYear()===Number(y)&&dt.getMonth()===Number(mo)-1&&dt.getDate()===Number(d)?y+'-'+mo+'-'+d:''}m=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[0]:''}
@@ -5827,16 +5827,21 @@ function hasActiveInteraction(){
  const active=document.activeElement;
  return !!(active&&active.isConnected&&active.matches('input,select,textarea,[contenteditable="true"]'));
 }
-let raf=0,pendingRender=false;
+let raf=0,pendingRender=false,scheduleTimer=0;
 function schedule(source){
  if(source&&!viewUsesDataSource(source)&&isStartupDataReady()&&window._ygInitialRenderDone)return;
- cancelAnimationFrame(raf);
- raf=requestAnimationFrame(()=>{
-  if(me&&dirty&&!ok._force){pendingRender=true;return}
-  if(hasActiveInteraction()){pendingRender=true;return}
-  pendingRender=false;
-  render();
- });
+ if(scheduleTimer)clearTimeout(scheduleTimer);
+ scheduleTimer=setTimeout(()=>{
+  scheduleTimer=0;
+  if(raf)cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(()=>{
+   raf=0;
+   if(me&&dirty&&!ok._force){pendingRender=true;return}
+   if(hasActiveInteraction()){pendingRender=true;return}
+   pendingRender=false;
+   render();
+  });
+ },45);
 }
 function flushPendingRender(){
  if(!pendingRender||hasActiveInteraction())return;
@@ -5845,85 +5850,113 @@ function flushPendingRender(){
 document.addEventListener('focusout',()=>setTimeout(flushPendingRender,0),true);
 document.addEventListener('toggle',()=>setTimeout(flushPendingRender,0),true);
 document.addEventListener('yg:dialog-close',()=>setTimeout(flushPendingRender,0));
-let dataUnsubs=[],sessionStarted=false,heartbeatTimer=null,startupLoadTimer=null,startupLoadTimedOut=false;
+let dataUnsubs=[],viewDataUnsubs={},sessionStarted=false,heartbeatTimer=null,startupLoadTimer=null,startupLoadTimedOut=false;
 const startupLabels={users:"akun pengguna",classes:"kelas",students:"data siswa",attendance:"absensi",batches:"batch"};
-function stopDataSubscriptions(){window._ygRefreshOpenCalendar=null;window._ygInitialRenderDone=false;if(startupLoadTimer)clearTimeout(startupLoadTimer);startupLoadTimer=null;startupLoadTimedOut=false;if(heartbeatTimer){clearInterval(heartbeatTimer);heartbeatTimer=null}window._ygStartupInitError='';dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});dataUnsubs=[];sessionStarted=false;dirty=false;window._cpw=false;view='dash';Object.keys(ok).forEach(k=>delete ok[k]);S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null}
+function stopDataSubscriptions(){
+ window._ygRefreshOpenCalendar=null;window._ygInitialRenderDone=false;
+ if(startupLoadTimer)clearTimeout(startupLoadTimer);startupLoadTimer=null;startupLoadTimedOut=false;
+ if(scheduleTimer){clearTimeout(scheduleTimer);scheduleTimer=0}
+ if(raf){cancelAnimationFrame(raf);raf=0}
+ if(heartbeatTimer){clearInterval(heartbeatTimer);heartbeatTimer=null}
+ window._ygStartupInitError='';
+ Object.values(viewDataUnsubs).forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});
+ viewDataUnsubs={};window._ygSyncViewSubscriptions=null;
+ dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});
+ dataUnsubs=[];sessionStarted=false;dirty=false;window._cpw=false;view='dash';
+ Object.keys(ok).forEach(k=>delete ok[k]);
+ S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};
+ window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null;
+}
 function startSession(){
-  if(sessionStarted)return;
-  sessionStarted=true;window._gr=Date.now();beat();
-  dataUnsubs.push(sub("users",o=>S.users=o));
-  dataUnsubs.push(sub("classes",o=>{S.classes=o;deactivateExpiredClasses()}));
-  dataUnsubs.push(sub("batches",o=>S.batches=o));
-  dataUnsubs.push(sub("students",o=>S.students=o));
-  dataUnsubs.push(sub("attendance",o=>S.att=o));
-  dataUnsubs.push(sub("grades",o=>S.grades=o));
+ if(sessionStarted)return;
+ sessionStarted=true;window._gr=Date.now();beat();
 
+ // Core collections stay live for modules that depend on them.
+ dataUnsubs.push(sub("users",o=>S.users=o));
+ dataUnsubs.push(sub("classes",o=>{S.classes=o;deactivateExpiredClasses()}));
+ dataUnsubs.push(sub("batches",o=>S.batches=o));
+ dataUnsubs.push(sub("students",o=>S.students=o));
+ dataUnsubs.push(sub("attendance",o=>S.att=o));
+ dataUnsubs.push(sub("grades",o=>S.grades=o));
+
+ let disciplineRealtimeActive=false;
+ let disciplineRefreshInFlight=false;
+ let disciplineRefreshQueued=false;
+ let disciplineRefreshTimer=null;
+
+ const loadDiscipline=async()=>{
+  if(disciplineRefreshInFlight){disciplineRefreshQueued=true;return}
+  disciplineRefreshInFlight=true;
+  try{
+   await refreshDisciplineWeeklyCache();
+   if(!dirty&&['dash','mon','rekap','nilai'].includes(view)&&me)schedule('discipline');
+  }catch(e){
+   console.warn('Nilai kedisiplinan mingguan belum tersedia:',e.message||e);
+   S.disciplineWeeks=[];S.discipline={};
+  }finally{
+   disciplineRefreshInFlight=false;
+   if(disciplineRefreshQueued){disciplineRefreshQueued=false;loadDiscipline();}
+  }
+ };
+ const queueDisciplineRefresh=()=>{
+  if(disciplineRefreshTimer)clearTimeout(disciplineRefreshTimer);
+  disciplineRefreshTimer=setTimeout(()=>{disciplineRefreshTimer=null;loadDiscipline()},180);
+ };
+
+ const subscribeStudentNotes=()=>{
+  if(viewDataUnsubs.studentNotes)return;
+  let live=true;
   const loadStudentNotes=async()=>{
    try{
     const {data,error}=await window.ygSupabase.from('yg_student_notes')
      .select('id,student_id,nis,note,created_at,created_by,created_by_name,updated_at,updated_by,updated_by_name')
      .order('created_at',{ascending:false});
     if(error)throw error;
+    if(!live)return;
     S.studentNotes=data||[];
     if(!dirty&&view==='mon'&&me)schedule('studentNotes');
    }catch(e){
-    console.error('Catatan profil siswa gagal dimuat:',e.message||e);
+    if(live)console.error('Catatan profil siswa gagal dimuat:',e.message||e);
    }
+  };
+  const channel=window.ygSupabase.channel('yg-student-notes')
+   .on('postgres_changes',{event:'*',schema:'public',table:'yg_student_notes'},loadStudentNotes)
+   .subscribe((status,error)=>{
+    if(live&&['CHANNEL_ERROR','TIMED_OUT'].includes(status))console.warn('Realtime catatan siswa:',error?.message||status);
+   });
+  viewDataUnsubs.studentNotes=()=>{
+   live=false;
+   window.ygSupabase.removeChannel(channel);
   };
   loadStudentNotes();
-  const studentNotesChannel=window.ygSupabase.channel('yg-student-notes')
-   .on('postgres_changes',{event:'*',schema:'public',table:'yg_student_notes'},loadStudentNotes)
-   .subscribe((status,error)=>{if(status==='CHANNEL_ERROR')console.warn('Realtime catatan siswa:',error?.message||status)});
-  dataUnsubs.push(()=>window.ygSupabase.removeChannel(studentNotesChannel));
+ };
 
-  let disciplineRealtimeActive=false;
-  let disciplineRefreshInFlight=false;
-  let disciplineRefreshQueued=false;
-  let disciplineRefreshTimer=null;
-  const loadDiscipline=async()=>{
-   if(disciplineRefreshInFlight){disciplineRefreshQueued=true;return}
-   disciplineRefreshInFlight=true;
-   try{
-    await refreshDisciplineWeeklyCache();
-    if(!dirty&&['dash','mon','rekap','nilai'].includes(view))schedule('discipline');
-   }catch(e){
-    console.warn('Nilai kedisiplinan mingguan belum tersedia:',e.message||e);
-    S.disciplineWeeks=[];
-    S.discipline={};
-   }finally{
-    disciplineRefreshInFlight=false;
-    if(disciplineRefreshQueued){
-     disciplineRefreshQueued=false;
-     loadDiscipline();
-    }
-   }
-  };
-  const queueDisciplineRefresh=()=>{
-   if(disciplineRefreshTimer)clearTimeout(disciplineRefreshTimer);
-   disciplineRefreshTimer=setTimeout(()=>{disciplineRefreshTimer=null;loadDiscipline()},180);
-  };
-  loadDiscipline();
-  const disciplineChannel=window.ygSupabase.channel('yg-discipline-weekly-scores')
+ const subscribeDiscipline=()=>{
+  if(viewDataUnsubs.discipline)return;
+  disciplineRealtimeActive=false;
+  const channel=window.ygSupabase.channel('yg-discipline-weekly-scores')
    .on('postgres_changes',{event:'*',schema:'public',table:'yg_discipline_weekly_scores'},queueDisciplineRefresh)
    .subscribe((status,error)=>{
-    if(status==='SUBSCRIBED'){
-     if(!disciplineRealtimeActive){
-      disciplineRealtimeActive=true;
-      loadDiscipline();
-     }
+    if(status==='SUBSCRIBED'&&!disciplineRealtimeActive){
+     disciplineRealtimeActive=true;
+     loadDiscipline();
     }else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){
      disciplineRealtimeActive=false;
-     if(me)console.warn('Realtime nilai kedisiplinan terputus; fallback refresh berkala aktif.',error?.message||status);
+     if(me)console.warn('Realtime nilai kedisiplinan terputus; refresh fallback aktif.',error?.message||status);
+     loadDiscipline();
     }
    });
-  dataUnsubs.push(()=>{
+  viewDataUnsubs.discipline=()=>{
    disciplineRealtimeActive=false;
    if(disciplineRefreshTimer){clearTimeout(disciplineRefreshTimer);disciplineRefreshTimer=null}
-   window.ygSupabase.removeChannel(disciplineChannel);
-  });
-  // Kalender bersama: realtime dari collection calendar pada app_docs.
+   window.ygSupabase.removeChannel(channel);
+  };
+ };
+
+ const subscribeCalendar=()=>{
+  if(viewDataUnsubs.calendar)return;
   window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalError=null;
-  dataUnsubs.push(db.collection('calendar').onSnapshot(s=>{
+  const unsubscribe=db.collection('calendar').onSnapshot(s=>{
    window._ygCalEvents=s.docs.map(d=>({id:d.id,...d.data()}));
    window._ygCalLoaded=true;window._ygCalError=null;
    if(window._ygCalState){
@@ -5935,12 +5968,56 @@ function startSession(){
    console.error('calendar',e);window._ygCalLoaded=true;window._ygCalError=e?.message||'Gagal memuat kalender';
    if(window._ygCalState?.open&&!window._ygCalState.form&&typeof window._ygRefreshOpenCalendar==='function')window._ygRefreshOpenCalendar();
    schedule('calendar');
-  }));
-  dataUnsubs.push(db.collection('presence').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.presence=o;if(view==='sensei'&&me&&!dirty)schedule('presence')},e=>console.error('presence',e)));
+  });
+  viewDataUnsubs.calendar=unsubscribe;
+ };
+
+ const subscribePresence=()=>{
+  if(viewDataUnsubs.presence)return;
+  const unsubscribe=db.collection('presence').onSnapshot(s=>{
+   const o={};s.docs.forEach(d=>o[d.id]=d.data());S.presence=o;
+   if(!dirty&&me)schedule('presence');
+  },e=>console.error('presence',e));
+  viewDataUnsubs.presence=unsubscribe;
+ };
+
+ const subscribeAudit=()=>{
+  if(viewDataUnsubs.audit)return;
   window._ygAuditOlder=[];window._ygAuditOffset=100;window._ygAuditHasMore=true;window._ygAuditBusy=false;
-  dataUnsubs.push(db.collection("audit").orderBy("at","desc").limit(100).onSnapshot(s=>{S.audit=s.docs.map(d=>({id:d.id,...d.data()}));ok.audit=1;schedule('audit')},e=>{console.error('audit',e);ok.audit=1;schedule('audit')}));
-  // Realtime menjadi jalur utama; refresh 45 detik hanya menjadi fallback saat channel terputus.
-  if(!heartbeatTimer)heartbeatTimer=setInterval(()=>{if(me){beat();if(!disciplineRealtimeActive)loadDiscipline();if(view==='sensei'&&!dirty)schedule('presence')}},45000);
+  const unsubscribe=db.collection("audit").orderBy("at","desc").limit(100).onSnapshot(s=>{
+   S.audit=s.docs.map(d=>({id:d.id,...d.data()}));ok.audit=1;
+   if(!dirty&&me)schedule('audit');
+  },e=>{
+   console.error('audit',e);ok.audit=1;
+   if(!dirty&&me)schedule('audit');
+  });
+  viewDataUnsubs.audit=unsubscribe;
+ };
+
+ const optionalSources=['studentNotes','discipline','calendar','presence','audit'];
+ const syncViewSubscriptions=()=>{
+  const deps=viewDataDependencies[view]||[];
+  optionalSources.forEach(source=>{
+   if(!deps.includes(source)&&viewDataUnsubs[source]){
+    const stop=viewDataUnsubs[source];delete viewDataUnsubs[source];
+    try{stop()}catch(e){console.warn('Gagal menutup Realtime '+source+':',e?.message||e)}
+   }
+  });
+  if(deps.includes('studentNotes'))subscribeStudentNotes();
+  if(deps.includes('discipline'))subscribeDiscipline();
+  if(deps.includes('calendar'))subscribeCalendar();
+  if(deps.includes('presence'))subscribePresence();
+  if(deps.includes('audit'))subscribeAudit();
+ };
+ window._ygSyncViewSubscriptions=syncViewSubscriptions;
+
+ // The periodic heartbeat is retained as a fallback without loading unused modules.
+ if(!heartbeatTimer)heartbeatTimer=setInterval(()=>{
+  if(!me)return;
+  beat();
+  if(!disciplineRealtimeActive&&viewDataDependencies[view]?.includes('discipline'))loadDiscipline();
+  if(view==='sensei'&&!dirty)schedule('presence');
+ },45000);
 }
 async function init(){
   if(!db||!window.ygSupabase){const msg=window.ygConfigError||'Supabase belum dapat diinisialisasi.';$("#root").innerHTML=`<div id="login"><div class="card"><h2>Konfigurasi belum siap</h2><p class="mu">${esc(msg)}</p></div></div>`;return}
@@ -5985,6 +6062,7 @@ function render(){
   const tabs=allTabs.filter(t=>(!t[2]||(t[2]==="admin"||t[2]==="master"?isMaster():t[2]==="lulusan-access"?(!!me&&(isMaster()||me.role==="sensei"||isPengawas())):can(t[2])))&&(!isPengawas()||pengawasViews.includes(t[0])));
   if(isPengawas()&&!pengawasViews.includes(view))view="dash";
   if(!tabs.find(t=>t[0]===view))view=isPengawas()?"dash":"abs";
+ if(typeof window._ygSyncViewSubscriptions==="function")window._ygSyncViewSubscriptions();
   const iconPaths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>',chart:'<path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',school:'<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-6h6v6M3 10h18"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
   const svgIcon=name=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name]||iconPaths.file}</svg>`;
   const IC={dash:svgIcon('home'),abs:svgIcon('calendar'),nilai:svgIcon('star'),nilaiHistory:svgIcon('clock'),mon:svgIcon('chart'),rekap:svgIcon('file'),send:svgIcon('file'),siswa:svgIcon('users'),lulusan:svgIcon('file'),kelas:svgIcon('school'),sensei:svgIcon('user'),user:svgIcon('user'),log:svgIcon('clock')};
@@ -5992,8 +6070,25 @@ function render(){
   const preferredMobile=['dash','abs','siswa','rekap'];
   const mobileItems=[...preferredMobile.map(id=>tabs.find(t=>t[0]===id)).filter(Boolean),...tabs.filter(t=>!preferredMobile.includes(t[0]))].filter((t,i,a)=>a.findIndex(x=>x[0]===t[0])===i).slice(0,4);
   const menuItems=tabs;
-  $("#root").innerHTML=`<div id="app" class="yg-app-shell"><main id="main"></main><nav class="yg-mobile-nav" aria-label="Navigasi cepat">${mobileItems.map(t=>`<button type="button" class="${view===t[0]?"on":""}" data-v="${t[0]}" aria-label="${t[1]}"><span>${IC[t[0]]||'•'}</span><small>${t[0]==='dash'?'Beranda':t[1].replace(' Harian','').replace('Rekap Laporan','Laporan').replace('Data ','')}</small></button>`).join("")}<button type="button" id="ygMobileMenuBtn" aria-label="Buka menu"><span>☰</span><small>Menu</small></button></nav><div class="yg-mobile-menu-backdrop" id="ygMobileMenuBackdrop"></div><section class="yg-mobile-menu" id="ygMobileMenu" aria-label="Menu aplikasi" aria-hidden="true"><div class="yg-mobile-menu-head"><b>Menu Yoshida Gakkou</b><button type="button" id="ygMobileMenuClose" aria-label="Tutup menu">×</button></div><div class="yg-mobile-menu-links">${menuItems.map(t=>`<button type="button" class="${view===t[0]?'on':''}" data-v="${t[0]}"><span>${IC[t[0]]||'•'}</span>${t[1]}</button>`).join("")}</div><div class="yg-mobile-menu-actions"><button type="button" id="ygMobileCpw">Ganti Password</button><button type="button" id="ygMobileOut">Keluar</button></div></section></div>`;
-  const closeT10Menu=()=>{$("#ygMobileMenu")?.classList.remove("open");$("#ygMobileMenuBackdrop")?.classList.remove("open");$("#ygMobileMenu")?.setAttribute("aria-hidden","true");document.dispatchEvent(new Event('yg:dialog-close'))};
+  if(!$("#app")||!$("#main")){
+ $("#root").innerHTML='<div id="app" class="yg-app-shell"><main id="main"></main><nav class="yg-mobile-nav" aria-label="Navigasi cepat"></nav><div class="yg-mobile-menu-backdrop" id="ygMobileMenuBackdrop"></div><section class="yg-mobile-menu" id="ygMobileMenu" aria-label="Menu aplikasi" aria-hidden="true"><div class="yg-mobile-menu-head"><b>Menu Yoshida Gakkou</b><button type="button" id="ygMobileMenuClose" aria-label="Tutup menu">×</button></div><div class="yg-mobile-menu-links"></div><div class="yg-mobile-menu-actions"><button type="button" id="ygMobileCpw">Ganti Password</button><button type="button" id="ygMobileOut">Keluar</button></div></section></div>';
+}
+const mobileNav=document.querySelector('#app .yg-mobile-nav');
+mobileNav.replaceChildren();
+mobileItems.forEach(t=>{
+ const button=document.createElement('button');button.type='button';button.className=view===t[0]?'on':'';button.dataset.v=t[0];button.setAttribute('aria-label',t[1]);
+ const icon=document.createElement('span');icon.innerHTML=IC[t[0]]||'•';
+ const caption=document.createElement('small');caption.textContent=t[0]==='dash'?'Beranda':t[1].replace(' Harian','').replace('Rekap Laporan','Laporan').replace('Data ','');
+ button.append(icon,caption);mobileNav.appendChild(button);
+});
+const menuLinks=document.querySelector('#app .yg-mobile-menu-links');
+menuLinks.replaceChildren();
+menuItems.forEach(t=>{
+ const button=document.createElement('button');button.type='button';button.className=view===t[0]?'on':'';button.dataset.v=t[0];
+ const icon=document.createElement('span');icon.innerHTML=IC[t[0]]||'•';
+ button.append(icon,document.createTextNode(t[1]));menuLinks.appendChild(button);
+});
+const closeT10Menu=()=>{$("#ygMobileMenu")?.classList.remove("open");$("#ygMobileMenuBackdrop")?.classList.remove("open");$("#ygMobileMenu")?.setAttribute("aria-hidden","true");document.dispatchEvent(new Event('yg:dialog-close'))};
   const openT10Menu=()=>{$("#ygMobileMenu").classList.add("open");$("#ygMobileMenuBackdrop").classList.add("open");$("#ygMobileMenu").setAttribute("aria-hidden","false")};
   document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;dirty=false;closeT10Menu();render()});
   $("#ygMobileMenuBtn").onclick=openT10Menu;
@@ -6048,6 +6143,7 @@ function render(){
   m.querySelector('#ygDesktopMenuBtn')?.addEventListener('click',openT10Menu);
   m.querySelector('#ygChatToggle')?.addEventListener('click',()=>window.YGChat?.toggle());
   bindYgCalendarShared(m);
+ document.dispatchEvent(new Event('yg:app-rendered'));
 }
 const isActiveStudentRecord=s=>!!s&&s.status!=="Nonaktif";
 const act=()=>Object.entries(S.students).filter(([,s])=>isActiveStudentRecord(s));
