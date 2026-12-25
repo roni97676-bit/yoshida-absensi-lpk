@@ -4526,6 +4526,259 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 :root[data-theme="dark"] .yg-attendance-holiday-reason,:root[data-theme="dark"] .yg-attendance-holiday-note{color:#ffc0c5!important}
 </style>
 
+
+<style id="yg-batch-modern-style">
+#root #app .yg-batch-page{padding:clamp(16px,2vw,24px)!important;border-radius:18px!important;border:1px solid var(--bd)!important;background:linear-gradient(145deg,var(--card),var(--bg))!important;box-shadow:0 12px 32px rgba(22,56,103,.09)!important}
+#root #app .yg-batch-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+#root #app .yg-batch-toolbar-left{display:flex;align-items:center;gap:10px}
+#root #app .yg-batch-toolbar-right{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex:1 1 360px;flex-wrap:wrap}
+#root #app .yg-batch-add-btn{min-height:44px!important;padding:10px 18px!important;border-radius:12px!important;background:linear-gradient(135deg,#16477f,#2468a8)!important;box-shadow:0 6px 16px rgba(24,77,132,.22)!important;font-weight:750!important;letter-spacing:.01em;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+#root #app .yg-batch-add-btn:hover{transform:translateY(-1px);box-shadow:0 9px 20px rgba(24,77,132,.26)!important;filter:brightness(1.06)}
+#root #app .yg-batch-add-btn span{font-size:19px;line-height:1;vertical-align:-1px;margin-right:3px}
+#root #app .yg-batch-search-wrap{display:flex;align-items:center;gap:8px;min-width:210px;flex:1 1 240px;max-width:360px;padding:0 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--mu);box-shadow:inset 0 1px 2px rgba(22,56,103,.03)}
+#root #app .yg-batch-search-wrap>span{font-size:22px;line-height:1;color:var(--pr)}
+#root #app .yg-batch-search-wrap input{width:100%;min-width:0;height:42px;padding:8px 0!important;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:var(--tx)!important}
+#root #app .yg-batch-refresh{min-height:42px;padding:8px 13px!important;border-radius:11px!important;background:var(--card)!important;font-weight:650!important}
+#root #app .yg-batch-refresh span{font-size:18px;margin-right:4px}
+#root #app .yg-batch-table-wrap{border:1px solid var(--bd);border-radius:14px;overflow-x:auto;background:var(--card)}
+#root #app .yg-batch-table{width:100%;min-width:760px;border-collapse:separate!important;border-spacing:0!important;background:transparent}
+#root #app .yg-batch-table thead th{padding:14px 16px!important;background:linear-gradient(180deg,#edf5ff,#e5effb)!important;color:#214c7a!important;font-size:12px!important;font-weight:800!important;letter-spacing:.035em;border-bottom:1px solid #d3e2f3!important}
+#root #app .yg-batch-table thead th:first-child{border-top-left-radius:12px}
+#root #app .yg-batch-table thead th:last-child{border-top-right-radius:12px}
+#root #app .yg-batch-table tbody td{padding:14px 16px!important;vertical-align:middle!important;white-space:normal!important;border-bottom:1px solid var(--bd)!important;background:var(--card);transition:background .15s ease}
+#root #app .yg-batch-table tbody tr:nth-child(even) td{background:rgba(35,91,148,.035)}
+#root #app .yg-batch-table tbody tr:hover td{background:rgba(44,119,190,.075)}
+#root #app .yg-batch-table tbody tr:last-child td{border-bottom:0!important}
+#root #app .yg-batch-name-cell{display:flex;align-items:center;gap:10px;min-width:145px}
+#root #app .yg-batch-name-cell>b{font-size:14px;font-weight:800;color:var(--tx)}
+#root #app .yg-batch-symbol{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:10px;color:#fff;font-size:18px;font-weight:700;background:linear-gradient(145deg,#2786c7,#16477f);box-shadow:0 3px 8px rgba(26,88,145,.2)}
+#root #app .yg-batch-symbol-muted{background:linear-gradient(145deg,#8a9bb1,#64758c)}
+#root #app .yg-batch-metric{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;padding:0 10px;border-radius:999px;background:var(--pr2);color:var(--pr);font-weight:800;font-size:13px}
+#root #app .yg-batch-student-count{font-variant-numeric:tabular-nums;font-weight:700;color:var(--tx)}
+#root #app .yg-batch-status{padding:5px 11px!important;font-size:11px!important;letter-spacing:.01em}
+#root #app .yg-batch-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+#root #app .yg-batch-manage{min-height:40px;padding:9px 15px!important;border-radius:11px!important;background:linear-gradient(135deg,#16477f,#2468a8)!important;box-shadow:0 4px 10px rgba(24,77,132,.15)!important;font-size:12px!important;font-weight:750!important;white-space:nowrap}
+#root #app .yg-batch-secondary{min-height:40px;padding:8px 12px!important;border-radius:11px!important;background:var(--card)!important;border-color:var(--bd)!important;font-size:12px!important;font-weight:650!important;white-space:nowrap;transition:border-color .15s ease,background .15s ease,transform .15s ease}
+#root #app .yg-batch-secondary:hover{border-color:var(--pr)!important;background:var(--pr2)!important;transform:translateY(-1px)}
+#root #app .yg-batch-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;padding-top:15px;border-top:1px solid var(--bd)}
+#root #app .yg-batch-summary-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+#root #app .yg-batch-summary-item span{font-size:12px;color:var(--mu);font-weight:650}
+#root #app .yg-batch-summary-item b{font-size:18px;color:var(--pr);font-weight:850;font-variant-numeric:tabular-nums}
+#root #app .yg-batch-empty{text-align:center!important;padding:26px!important;color:var(--mu)!important}
+:root[data-theme="dark"] #root #app .yg-batch-page{background:linear-gradient(145deg,rgba(21,42,68,.96),rgba(13,29,49,.96))!important;border-color:rgba(117,160,210,.24)!important;box-shadow:0 14px 36px rgba(0,0,0,.22)!important}
+:root[data-theme="dark"] #root #app .yg-batch-table-wrap{background:rgba(9,25,43,.56)}
+:root[data-theme="dark"] #root #app .yg-batch-table thead th{background:linear-gradient(180deg,#1b3c5c,#15324f)!important;color:#dcecff!important;border-bottom-color:#2d5277!important}
+:root[data-theme="dark"] #root #app .yg-batch-table tbody td{background:rgba(10,28,47,.5)!important;border-bottom-color:rgba(122,159,195,.16)!important}
+:root[data-theme="dark"] #root #app .yg-batch-table tbody tr:nth-child(even) td{background:rgba(65,112,158,.11)!important}
+:root[data-theme="dark"] #root #app .yg-batch-table tbody tr:hover td{background:rgba(65,139,205,.17)!important}
+:root[data-theme="dark"] #root #app .yg-batch-search-wrap{background:rgba(7,23,40,.62)}
+:root[data-theme="transparent"] #root #app .yg-batch-page{background:rgba(10,28,48,.22)!important;border-color:rgba(179,216,248,.32)!important;box-shadow:0 12px 34px rgba(0,0,0,.12)!important;backdrop-filter:blur(16px) saturate(145%);-webkit-backdrop-filter:blur(16px) saturate(145%)}
+:root[data-theme="transparent"] #root #app .yg-batch-table-wrap{background:rgba(9,28,48,.18)}
+:root[data-theme="transparent"] #root #app .yg-batch-table thead th{background:rgba(31,83,127,.62)!important;color:#f0f7ff!important}
+:root[data-theme="transparent"] #root #app .yg-batch-table tbody td{background:rgba(7,24,43,.35)!important;color:#f0f6ff!important;border-bottom-color:rgba(207,229,248,.16)!important}
+:root[data-theme="transparent"] #root #app .yg-batch-table tbody tr:nth-child(even) td{background:rgba(31,78,117,.35)!important}
+:root[data-theme="transparent"] #root #app .yg-batch-table tbody tr:hover td{background:rgba(52,115,165,.46)!important}
+:root[data-theme="transparent"] #root #app .yg-batch-name-cell>b,:root[data-theme="transparent"] #root #app .yg-batch-student-count{color:#fff!important}
+:root[data-theme="transparent"] #root #app .yg-batch-search-wrap{background:rgba(4,22,39,.36);border-color:rgba(213,233,250,.28)}
+:root[data-theme="transparent"] #root #app .yg-batch-search-wrap input{color:#fff!important}
+:root[data-theme="transparent"] #root #app .yg-batch-search-wrap input::placeholder{color:rgba(239,247,255,.68)}
+:root[data-theme="transparent"] #root #app .yg-batch-refresh,:root[data-theme="transparent"] #root #app .yg-batch-secondary{background:rgba(7,26,45,.42)!important;color:#f0f7ff!important;border-color:rgba(211,232,251,.3)!important}
+@media(max-width:760px){
+ #root #app .yg-batch-page{padding:13px!important}
+ #root #app .yg-batch-toolbar{align-items:stretch}
+ #root #app .yg-batch-toolbar-left,#root #app .yg-batch-toolbar-right{width:100%;justify-content:flex-start}
+ #root #app .yg-batch-add-btn{width:auto}
+ #root #app .yg-batch-search-wrap{max-width:none}
+ #root #app .yg-batch-summary{gap:7px}
+ #root #app .yg-batch-summary-item{padding:10px 9px;align-items:flex-start;flex-direction:column;gap:4px}
+ #root #app .yg-batch-summary-item b{font-size:16px}
+}
+@media(max-width:430px){
+ #root #app .yg-batch-toolbar-right{display:grid;grid-template-columns:1fr auto}
+ #root #app .yg-batch-summary-item span{font-size:10px}
+}
+</style>
+
+<style id="yg-monitor-kind-dropdown-layer-fix">
+/* Keep the Monitoring filter card above the student list while its kind menu is open. */
+#root #app main#main > .card:has(.yg-monitor-filter-row #mkind[open]){
+  position:relative!important;
+  z-index:80!important;
+  overflow:visible!important;
+}
+#root #app main#main > .card:has(.yg-monitor-filter-row #mkind[open]) .yg-monitor-filter-row{
+  position:relative!important;
+  z-index:81!important;
+  overflow:visible!important;
+}
+#root #app main#main .yg-monitor-filter-row .yg-report-kind-picker:has(#mkind[open]){
+  position:relative!important;
+  z-index:82!important;
+}
+#root #app main#main .yg-monitor-filter-row #mkind[open]{
+  position:relative!important;
+  z-index:83!important;
+}
+#root #app main#main .yg-monitor-filter-row #mkind[open] > .yg-report-kind-options{
+  position:absolute!important;
+  z-index:1500!important;
+}
+#root #app main#main > .card:has(.yg-monitor-filter-row #mkind[open]) + .card{
+  position:relative!important;
+  z-index:1!important;
+}
+</style>
+
+<style id="yg-liquid-glass-all-tables">
+/* Global Liquid Glass system for every data table and column. */
+:root{
+ --yg-table-glass-fill:rgba(255,255,255,.12);
+ --yg-table-glass-head:rgba(215,231,247,.54);
+ --yg-table-glass-cell:rgba(255,255,255,.28);
+ --yg-table-glass-even:rgba(205,224,244,.20);
+ --yg-table-glass-hover:rgba(126,174,218,.28);
+ --yg-table-glass-border:rgba(111,145,181,.28);
+ --yg-table-glass-line:rgba(111,145,181,.20);
+ --yg-table-glass-highlight:rgba(255,255,255,.32);
+}
+:root[data-theme="dark"]{
+ --yg-table-glass-fill:rgba(5,17,32,.22);
+ --yg-table-glass-head:rgba(54,86,121,.56);
+ --yg-table-glass-cell:rgba(9,26,46,.34);
+ --yg-table-glass-even:rgba(51,82,115,.24);
+ --yg-table-glass-hover:rgba(75,129,183,.30);
+ --yg-table-glass-border:rgba(171,204,236,.24);
+ --yg-table-glass-line:rgba(171,204,236,.15);
+ --yg-table-glass-highlight:rgba(225,240,255,.12);
+}
+:root[data-theme="transparent"]{
+ --yg-table-glass-fill:rgba(5,23,41,.13);
+ --yg-table-glass-head:rgba(48,82,116,.48);
+ --yg-table-glass-cell:rgba(5,23,41,.25);
+ --yg-table-glass-even:rgba(38,72,105,.24);
+ --yg-table-glass-hover:rgba(84,143,194,.30);
+ --yg-table-glass-border:rgba(217,237,255,.28);
+ --yg-table-glass-line:rgba(217,237,255,.17);
+ --yg-table-glass-highlight:rgba(230,244,255,.18);
+}
+
+/* Base surface: apply to tables in pages, pop-ups, history panels and reports. */
+html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2){
+ background:var(--yg-table-glass-fill)!important;
+ background-color:var(--yg-table-glass-fill)!important;
+ background-image:none!important;
+ border:1px solid var(--yg-table-glass-border)!important;
+ border-collapse:separate!important;
+ border-spacing:0!important;
+ border-radius:13px!important;
+ box-shadow:inset 0 1px 0 var(--yg-table-glass-highlight),0 7px 20px rgba(10,35,62,.07)!important;
+ -webkit-backdrop-filter:blur(9px) saturate(150%)!important;
+ backdrop-filter:blur(9px) saturate(150%)!important;
+}
+
+/* Header glass and lightly transparent body cells. */
+html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) :is(th){
+ background:var(--yg-table-glass-head)!important;
+ background-color:var(--yg-table-glass-head)!important;
+ background-image:none!important;
+ border-color:var(--yg-table-glass-line)!important;
+ box-shadow:inset 0 1px 0 var(--yg-table-glass-highlight)!important;
+}
+html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) :is(td){
+ background:var(--yg-table-glass-cell)!important;
+ background-color:var(--yg-table-glass-cell)!important;
+ background-image:none!important;
+ border-color:var(--yg-table-glass-line)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr:nth-child(even) > td{
+ background:var(--yg-table-glass-even)!important;
+ background-color:var(--yg-table-glass-even)!important;
+}
+html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr:hover > td{
+ background:var(--yg-table-glass-hover)!important;
+ background-color:var(--yg-table-glass-hover)!important;
+ transition:background-color .16s ease!important;
+}
+html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) :is(th,td){
+ border-bottom:1px solid var(--yg-table-glass-line)!important;
+}
+
+/* Keep attendance status rows distinct, but render them as translucent glass tints. */
+html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.sH > td{
+ background:rgba(34,151,93,.17)!important;background-color:rgba(34,151,93,.17)!important;
+}
+html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.sI > td{
+ background:rgba(54,125,211,.17)!important;background-color:rgba(54,125,211,.17)!important;
+}
+html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.sS > td{
+ background:rgba(218,151,56,.19)!important;background-color:rgba(218,151,56,.19)!important;
+}
+html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.sA > td{
+ background:rgba(213,77,83,.17)!important;background-color:rgba(213,77,83,.17)!important;
+}
+html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.sL > td{
+ background:rgba(128,143,161,.17)!important;background-color:rgba(128,143,161,.17)!important;
+}
+html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.yg-grad-row-a > td{
+ background:rgba(231,188,77,.19)!important;background-color:rgba(231,188,77,.19)!important;
+}
+html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.yg-grad-row-b > td{
+ background:rgba(76,157,215,.18)!important;background-color:rgba(76,157,215,.18)!important;
+}
+
+/* Refined borders and tint levels in Dark mode. */
+:root[data-theme="dark"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.sH > td{background:rgba(31,139,88,.30)!important;background-color:rgba(31,139,88,.30)!important}
+:root[data-theme="dark"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.sI > td{background:rgba(53,116,193,.30)!important;background-color:rgba(53,116,193,.30)!important}
+:root[data-theme="dark"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.sS > td{background:rgba(184,123,47,.31)!important;background-color:rgba(184,123,47,.31)!important}
+:root[data-theme="dark"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.sA > td{background:rgba(176,65,73,.29)!important;background-color:rgba(176,65,73,.29)!important}
+:root[data-theme="dark"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.sL > td{background:rgba(105,121,143,.28)!important;background-color:rgba(105,121,143,.28)!important}
+:root[data-theme="dark"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.yg-grad-row-a > td{background:rgba(170,126,42,.30)!important;background-color:rgba(170,126,42,.30)!important}
+:root[data-theme="dark"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.yg-grad-row-b > td{background:rgba(42,111,164,.31)!important;background-color:rgba(42,111,164,.31)!important}
+
+/* Transparent mode: lower opacity so the background image remains visible through every cell. */
+:root[data-theme="transparent"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2){
+ background:rgba(4,20,36,.10)!important;
+ background-color:rgba(4,20,36,.10)!important;
+ border-color:rgba(224,240,255,.29)!important;
+ box-shadow:inset 0 1px 0 rgba(245,250,255,.18),0 8px 24px rgba(0,0,0,.14)!important;
+}
+:root[data-theme="transparent"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) :is(th){
+ background:rgba(49,83,117,.44)!important;
+ background-color:rgba(49,83,117,.44)!important;
+ color:#f3f8ff!important;
+ border-color:rgba(222,238,255,.23)!important;
+}
+:root[data-theme="transparent"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) :is(td){
+ background:rgba(5,23,41,.20)!important;
+ background-color:rgba(5,23,41,.20)!important;
+ color:#f0f6fd!important;
+ border-color:rgba(220,237,253,.17)!important;
+}
+:root[data-theme="transparent"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr:nth-child(even) > td{
+ background:rgba(27,58,88,.24)!important;
+ background-color:rgba(27,58,88,.24)!important;
+}
+:root[data-theme="transparent"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr:hover > td{
+ background:rgba(93,151,201,.30)!important;
+ background-color:rgba(93,151,201,.30)!important;
+}
+:root[data-theme="transparent"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.sH > td{background:rgba(22,125,79,.34)!important;background-color:rgba(22,125,79,.34)!important;color:#effff5!important}
+:root[data-theme="transparent"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.sI > td{background:rgba(35,94,165,.34)!important;background-color:rgba(35,94,165,.34)!important;color:#f0f6ff!important}
+:root[data-theme="transparent"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.sS > td{background:rgba(158,105,37,.36)!important;background-color:rgba(158,105,37,.36)!important;color:#fff5e7!important}
+:root[data-theme="transparent"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.sA > td{background:rgba(157,50,58,.34)!important;background-color:rgba(157,50,58,.34)!important;color:#fff0f0!important}
+:root[data-theme="transparent"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.sL > td{background:rgba(85,99,119,.35)!important;background-color:rgba(85,99,119,.35)!important;color:#f2f5f9!important}
+:root[data-theme="transparent"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.yg-grad-row-a > td{background:rgba(165,123,36,.37)!important;background-color:rgba(165,123,36,.37)!important;color:#fff6df!important}
+:root[data-theme="transparent"] html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr.yg-grad-row-b > td{background:rgba(38,108,160,.36)!important;background-color:rgba(38,108,160,.36)!important;color:#eff8ff!important}
+
+/* Modal tables are included as well, without changing the modal's layout. */
+html body .ov table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2){
+ border-radius:12px!important;
+}
+@media(prefers-reduced-motion:reduce){
+ html body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) tbody tr > td{transition:none!important}
+}
+</style>
 </head>
 <body>
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-active-src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
@@ -7608,23 +7861,311 @@ function mon3(m){
  if($('#nx'))$('#nx').onclick=()=>{const i=fl.findIndex(x=>x[0]===DD[0].n);if(i>=0&&i<fl.length-1){Object.keys(sel).forEach(k=>delete sel[k]);sel[fl[i+1][0]]=1;render()}};
  if($('#mpf'))$('#mpf').onclick=async()=>{const btn=$('#mpf');btn.disabled=true;try{await refreshDisciplineWeeklyCache();const liveDD=ns.map(n=>({n,s:S.students[n],a:monitorAnalysis(n,rng)})).filter(x=>isActiveStudentRecord(x.s));if(!liveDD.length){toast('Pilih minimal satu siswa.');return}const one=liveDD.length===1,secs=[];if(!one){const h=['NIS','Nama','Kelas','% Hadir',...(monitorHasAcademic?['Rata-rata Akademik ('+monitorAcademicLabel+')','Predikat']:[]),...(monitorIncludeDiscipline?['Rata-rata Disiplin']:[])];secs.push({t:'Perbandingan siswa',head:h,rows:liveDD.map(({n,s,a})=>[n,s.name,cls(s.classId),a.pct===null?'-':a.pct+'%',...(monitorHasAcademic?[a.av??'-',gl(a.av)]:[]),...(monitorIncludeDiscipline?[a.discipline??'-']:[])])});}liveDD.forEach(({n,s,a})=>secs.push(...secsFor(n,s,a,one?'':s.name+' - ')));const signerNames=[...new Set(liveDD.flatMap(({s})=>senseiForClass(s.classId)))],senseiName=signerNames.join(' / ')||'Belum ditugaskan';const printed=reportDateText();pdf('Laporan Monitoring Siswa',(one?'Nama: '+liveDD[0].s.name+'  |  NIS: '+liveDD[0].n+'  |  Kelas: '+clsB(liveDD[0].s.classId):'Jumlah siswa: '+liveDD.length)+'  |  Periode monitoring: '+pl_+'  |  Jenis penilaian: '+monitorKindSummary+'  |  Tanggal laporan: '+printed,secs,'Monitoring-'+(one?liveDD[0].n:'beberapa-siswa')+'.pdf','portrait',{showMonitoringSignatures:true,senseiName})}catch(e){toast('Gagal memperbarui nilai disiplin untuk PDF: '+(e.message||e))}finally{btn.disabled=false}}}
 function kelas2(m){
- const bl=bList(),cr=classesInAll('');
+ const bl=bList();
  const hint=e=>/row-level|policy|permission|denied/i.test(e.message||'')?'Gagal: periksa hak akses Master Admin dan kebijakan RLS di Supabase. Jangan jalankan SQL tanpa pemeriksaan.':'Gagal: '+(e.message||e.code||'');
- m.innerHTML=`${ph('Data Kelas & Batch')}
- <div class='card'><b style='font-size:17px'>Batch</b><div class='row' style='margin:10px 0'><input id='bn' placeholder='Nama batch'><button class='b' id='ba'>+ Tambah batch</button></div><div class='tw'><table><tr><th>Batch</th><th>Jumlah kelas</th><th>Jumlah siswa</th><th>Status</th><th>Aksi</th></tr>${bl.map(([i,b])=>{const cs=classesInAll(i),isActive=b.active!==false;return `<tr><td><b>${esc(b.name)}</b></td><td>${cs.length}</td><td>${Object.values(S.students).filter(s=>studentBatchId(s)===i).length}</td><td><span class='tag' style='background:${isActive?'#dcf5e6':'#fce8e8'};color:${isActive?'#166534':'#a33'}'>${isActive?'Aktif':'Nonaktif'}</span></td><td><button class='g' data-br='${i}'>Ubah nama</button> ${adm()?`<button class='g' data-btoggle='${i}'>${isActive?'Nonaktifkan':'Aktifkan'}</button>`:''}</td></tr>`}).join('')||"<tr><td colspan='5' class='mu'>Belum ada batch.</td></tr>"}</table></div></div>
- <div class='card'><b style='font-size:17px'>Kelas</b><div class='row' style='margin:10px 0;align-items:center'><input id='kn' placeholder='Nama kelas baru'><select id='kb'><option value=''>- Tanpa batch -</option>${bl.map(([k,b])=>`<option value='${k}'>${esc(b.name)}</option>`).join('')}</select><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='Tanggal akhir periode (opsional)' lang='en-GB' id='kend'><button class='b' id='ka'>+ Tambah kelas</button></div><p class='mu' style='margin:0 0 10px'>Kelas yang tanggal akhir periodenya sudah lewat otomatis dinonaktifkan. Kelas nonaktif tetap tersimpan dan dapat diaktifkan kembali setelah periode diperbarui.</p><div class='tw'><table><tr><th>Kelas</th><th>Batch</th><th>Sensei penanggung jawab</th><th>Siswa</th><th>Status</th><th>Akhir periode</th><th>Aksi</th></tr>${cr.map(([i,c])=>{const assigned=Array.isArray(c.senseiIds)?c.senseiIds:[],isActive=classIsActive(c),expired=classPeriodEnded(c),statusLabel=isActive?'Aktif':expired?'Periode berakhir':'Nonaktif';return `<tr><td><b>${esc(c.name)}</b></td><td><select data-cb='${i}'><option value=''>- Tanpa batch -</option>${bl.map(([k,b])=>`<option value='${k}' ${c.batchId===k?'selected':''}>${esc(b.name)}</option>`).join('')}</select></td><td><select data-sensei='${i}' ${!adm()?'disabled':''}><option value=''>Pilih Sensei</option>${Object.entries(S.users).filter(([uid,u])=>u.role==='sensei'&&u.active!==false).map(([uid,u])=>`<option value='${esc(uid)}' ${assigned[0]===uid?'selected':''}>${esc(u.name||u.email||uid)}</option>`).join('')}</select></td><td>${Object.values(S.students).filter(s=>s.classId===i).length}</td><td><span class='tag' style='background:${isActive?'#dcf5e6':'#fce8e8'};color:${isActive?'#166534':'#a33'}'>${statusLabel}</span></td><td><input type='text' data-yg-date data-class-end-date='${i}' inputmode='numeric' maxlength='10' placeholder='Tanpa batas' lang='en-GB' value='${esc(c.endDate||'')}' style='min-width:145px;width:145px'></td><td style='white-space:nowrap'><button class='g' data-class-toggle='${i}'>${isActive?'Nonaktifkan':'Aktifkan'}</button> <button class='g' data-r='${i}'>Ubah nama</button> <button class='g' data-d='${i}'>Hapus</button></td></tr>`}).join('')||"<tr><td colspan='7' class='mu'>Belum ada kelas.</td></tr>"}</table></div></div>`
- $('#ba').onclick=async()=>{const n=$('#bn').value.trim();if(!n)return;if(bl.some(x=>x[1].name.toLowerCase()===n.toLowerCase())){toast('Nama batch sudah ada.');return}try{await db.collection('batches').doc('b'+Date.now()).set({name:n});await log('batch','Tambah '+n);dirty=false;toast('Batch ditambahkan.')}catch(e){toast(hint(e))}};
- $('#ka').onclick=async()=>{const n=$('#kn').value.trim(),endDate=$('#kend').value||'';if(!n)return;if(endDate&&endDate<today()){toast('Tanggal akhir periode kelas harus hari ini atau tanggal mendatang.');return}try{await db.collection('classes').doc('c'+Date.now()).set({name:n,batchId:$('#kb').value||'',senseiIds:[],active:true,endDate,statusReason:'',createdAt:new Date().toISOString()});await log('kelas','Tambah '+n+(endDate?' · akhir periode '+endDate:''));dirty=false;toast('Kelas ditambahkan.');render()}catch(e){toast(hint(e))}};
- m.querySelectorAll('[data-br]').forEach(b=>b.onclick=async()=>{const n=await askX('Ubah nama batch',S.batches[b.dataset.br].name);dirty=false;if(n){try{await db.collection('batches').doc(b.dataset.br).set({...S.batches[b.dataset.br],name:n});await log('batch','Ubah nama → '+n)}catch(e){toast(hint(e))}}});
- m.querySelectorAll('[data-btoggle]').forEach(b=>b.onclick=async()=>{if(!adm()){toast('Hanya Master Admin yang dapat mengubah status Batch.');return}const bid=b.dataset.btoggle,batch=S.batches[bid];if(!batch)return;const activating=batch.active===false,next=activating;const action=activating?'Aktifkan':'Nonaktifkan';dirty=false;if(!await confirmX(action+' Batch '+batch.name+'? Data siswa, kelas, dan riwayat tetap tersimpan.','Ya, '+action.toLowerCase()))return;try{await db.collection('batches').doc(bid).set({...batch,active:next,statusChangedAt:new Date().toISOString()});await log('batch',action+' '+batch.name+' — data tetap disimpan');toast('Batch '+(next?'diaktifkan.':'dinonaktifkan.'));render()}catch(e){toast(hint(e));render()}});
- m.querySelectorAll('[data-cb]').forEach(s=>s.onchange=async()=>{const c=S.classes[s.dataset.cb];dirty=false;try{await db.collection('classes').doc(s.dataset.cb).set({...c,batchId:s.value});await log('kelas',c.name+' → '+(s.value?bName(s.value):'tanpa batch'));toast('Batch kelas diperbarui.')}catch(e){toast(hint(e))}});
- m.querySelectorAll('[data-class-end-date]').forEach(input=>input.onchange=async()=>{const id=input.dataset.classEndDate,c=S.classes[id];if(!c)return;const endDate=input.value||'';const updated={...c,endDate};if(endDate&&endDate<today()){updated.active=false;updated.statusReason='period_ended';updated.statusChangedAt=new Date().toISOString()}try{await db.collection('classes').doc(id).set(updated);await log('kelas','Perbarui akhir periode '+c.name+' → '+(endDate||'tanpa batas'));toast('Periode kelas diperbarui.');render()}catch(e){toast(hint(e));render()}});
- m.querySelectorAll('[data-class-toggle]').forEach(button=>button.onclick=async()=>{const id=button.dataset.classToggle,c=S.classes[id];if(!c)return;if(!adm()){toast('Hanya Master Admin yang dapat mengubah status kelas.');return}if(classIsActive(c)){if(!await confirmX('Nonaktifkan kelas '+c.name+'? Kelas tidak akan muncul pada Dashboard, Absensi, Penilaian, Monitoring, dan Rekap Laporan.','Nonaktifkan'))return;try{await db.collection('classes').doc(id).set({...c,active:false,statusReason:'manual',statusChangedAt:new Date().toISOString()});await log('kelas','Nonaktifkan '+c.name);toast('Kelas dinonaktifkan.');render()}catch(e){toast(hint(e));render()}return}let endDate=c.endDate||'';if(classPeriodEnded(c)){const value=await dlg('Perpanjang periode kelas','<p>Periode kelas '+esc(c.name)+' sudah berakhir. Tentukan tanggal akhir periode baru untuk mengaktifkannya kembali.</p><label>Tanggal akhir periode baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB"></label>','Aktifkan');if(value===null)return;endDate=value;if(!endDate||endDate<today()){toast('Masukkan tanggal akhir periode hari ini atau setelahnya.');return}}else if(!await confirmX('Aktifkan kembali kelas '+c.name+'?','Aktifkan'))return;try{await db.collection('classes').doc(id).set({...c,active:true,endDate,statusReason:'manual',statusChangedAt:new Date().toISOString()});await log('kelas','Aktifkan '+c.name+(endDate?' · akhir periode '+endDate:''));toast('Kelas diaktifkan.');render()}catch(e){toast(hint(e));render()}});
- m.querySelectorAll('[data-sensei]').forEach(s=>s.onchange=async()=>{const id=s.dataset.sensei,c=S.classes[id];if(!adm()){toast('Hanya Master Admin yang dapat menetapkan Sensei.');render();return}const old=Array.isArray(c.senseiIds)?c.senseiIds:[];const next=s.value?[s.value]:[];const alreadyAssigned=next[0]&&Object.entries(S.classes).some(([otherId,other])=>otherId!==id&&classIsActive(other)&&Array.isArray(other.senseiIds)&&other.senseiIds.includes(next[0]));if(alreadyAssigned){toast('Sensei tersebut sudah ditugaskan pada kelas lain.');render();return}try{const updated={...c,senseiIds:next};delete updated.senseiAssignmentLocked;delete updated.programStatus;await db.collection('classes').doc(id).set(updated);await log('kelas','Penugasan Sensei '+c.name+': '+(old.map(x=>S.users[x]?.name||x).join(', ')||'belum ada')+' → '+(next.map(x=>S.users[x]?.name||x).join(', ')||'belum ada'));toast('Penanggung jawab kelas berhasil diperbarui.');render()}catch(e){toast('Gagal menetapkan Sensei: '+hint(e));render()}});
- m.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{const c=S.classes[b.dataset.r],n=await askX('Ubah nama kelas',c.name);dirty=false;if(n){try{await db.collection('classes').doc(b.dataset.r).set({...c,name:n});await log('kelas','Ubah nama → '+n)}catch(e){toast(hint(e))}}});
- m.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(Object.values(S.students).some(s=>s.classId===b.dataset.d)){toast('Masih ada siswa di kelas ini. Pindahkan dulu.');return}dirty=false;if(await confirmX('Hapus kelas '+S.classes[b.dataset.d].name+'?','Hapus')){try{await db.collection('classes').doc(b.dataset.d).delete();await log('kelas','Hapus '+S.classes[b.dataset.d].name)}catch(e){toast(hint(e))}}});
-}
+ const countStudentsForClasses=rows=>{
+  const ids=new Set(rows.map(([id])=>id));
+  return Object.values(S.students).filter(student=>ids.has(student.classId)).length;
+ };
+ const refreshAndOpen=batchId=>{
+  render();
+  const button=[...document.querySelectorAll('[data-batch-open]')].find(item=>item.dataset.batchOpen===batchId);
+  if(button)button.click();
+ };
+ const batchLabel=batchId=>batchId==='_none'?'Tanpa Batch':bName(batchId);
+ const batchRows=bl.map(([id,b])=>{
+  const rows=classesInAll(id),students=Object.values(S.students).filter(student=>studentBatchId(student)===id).length,active=b.active!==false;
+  const searchTerms=[b.name,...rows.map(([,c])=>c.name)].join(' ').toLowerCase();
+  return "<tr data-batch-row data-batch-search='"+esc(searchTerms)+"'>"+
+   "<td><div class='yg-batch-name-cell'><span class='yg-batch-symbol' aria-hidden='true'>▦</span><b>"+esc(b.name)+"</b></div></td>"+
+   "<td style='text-align:center'><span class='yg-batch-metric'>"+rows.length+"</span></td>"+
+   "<td style='text-align:center'><span class='yg-batch-student-count'>"+students+"</span></td>"+
+   "<td style='text-align:center'><span class='tag yg-batch-status' style='background:"+(active?'#dcf5e6':'#fce8e8')+";color:"+(active?'#166534':'#a33')+"'>"+(active?'Aktif':'Nonaktif')+"</span></td>"+
+   "<td><div class='yg-batch-row-actions'>"+
+    "<button type='button' class='b yg-batch-manage' data-batch-open='"+esc(id)+"'>Kelola Kelas</button>"+
+    "<button type='button' class='g yg-batch-secondary' data-br='"+esc(id)+"'>Ubah Batch</button>"+
+    (adm()?"<button type='button' class='g yg-batch-secondary' data-btoggle='"+esc(id)+"'>"+(active?'Nonaktifkan':'Aktifkan')+"</button>":"")+
+   "</div></td></tr>";
+ }).join('');
+ const unassignedRows=classesInAll('_none');
+ const noBatchRow=unassignedRows.length?
+  "<tr data-batch-row data-batch-search='tanpa batch "+esc(unassignedRows.map(([,c])=>c.name).join(' ').toLowerCase())+"'><td><div class='yg-batch-name-cell'><span class='yg-batch-symbol yg-batch-symbol-muted' aria-hidden='true'>▦</span><b>Tanpa Batch</b></div></td><td style='text-align:center'><span class='yg-batch-metric'>"+unassignedRows.length+"</span></td><td style='text-align:center'><span class='yg-batch-student-count'>"+Object.values(S.students).filter(student=>studentBatchId(student)==='').length+"</span></td><td style='text-align:center'><span class='tag yg-batch-status' style='background:var(--pr2);color:var(--pr)'>Kelompok</span></td><td><div class='yg-batch-row-actions'><button type='button' class='b yg-batch-manage' data-batch-open='_none'>Kelola Kelas</button></div></td></tr>":"";
+ const totalClasses=classesInAll('').length,totalStudents=Object.keys(S.students).length;
+ m.innerHTML=ph('BATCH & KELAS')+
+  "<section class='card yg-batch-page'>"+
+   "<div class='yg-batch-toolbar'>"+
+    "<div class='yg-batch-toolbar-left'>"+
+     "<button type='button' class='b yg-batch-add-btn' id='ygAddBatch'><span aria-hidden='true'>＋</span> Tambah Batch</button>"+
+    "</div>"+
+    "<div class='yg-batch-toolbar-right'>"+
+     "<label class='yg-batch-search-wrap'><span aria-hidden='true'>⌕</span><input type='search' id='ygBatchSearch' placeholder='Cari batch atau kelas...' aria-label='Cari batch atau kelas'></label>"+
+     "<button type='button' class='g yg-batch-refresh' id='ygBatchRefresh'><span aria-hidden='true'>↻</span> Refresh</button>"+
+    "</div>"+
+   "</div>"+
+   "<div class='tw yg-batch-table-wrap'><table class='yg-batch-table'>"+
+    "<thead><tr><th>Batch</th><th style='text-align:center'>Jumlah Kelas</th><th style='text-align:center'>Total Siswa</th><th style='text-align:center'>Status</th><th style='text-align:right'>Aksi</th></tr></thead>"+
+    "<tbody>"+(batchRows||"")+noBatchRow+((!batchRows&&!noBatchRow)?"<tr><td colspan='5' class='mu yg-batch-empty'>Belum ada Batch atau Kelas.</td></tr>":"")+"<tr data-batch-no-results hidden><td colspan='5' class='mu yg-batch-empty'>Tidak ada hasil pencarian.</td></tr></tbody>"+
+   "</table></div>"+
+   "<div class='yg-batch-summary'>"+
+    "<div class='yg-batch-summary-item'><span>Total Batch</span><b>"+bl.length+"</b></div>"+
+    "<div class='yg-batch-summary-item'><span>Total Kelas</span><b>"+totalClasses+"</b></div>"+
+    "<div class='yg-batch-summary-item'><span>Total Siswa</span><b>"+totalStudents+"</b></div>"+
+   "</div>"+
+  "</section>";
 
+ m.querySelector('#ygBatchRefresh')?.addEventListener('click',()=>render());
+ const batchSearch=m.querySelector('#ygBatchSearch');
+ const batchSearchRows=[...m.querySelectorAll('[data-batch-row]')];
+ const batchNoResults=m.querySelector('[data-batch-no-results]');
+ batchSearch?.addEventListener('input',()=>{
+  const query=batchSearch.value.trim().toLowerCase();
+  let visible=0;
+  batchSearchRows.forEach(row=>{const show=!query||String(row.dataset.batchSearch||'').includes(query);row.hidden=!show;if(show)visible++});
+  if(batchNoResults)batchNoResults.hidden=visible>0||!query;
+ });
+ const openBatchModal=batchId=>{
+  const label=batchLabel(batchId);
+  const rows=classesInAll(batchId);
+  const total=countStudentsForClasses(rows);
+  const overlay=document.createElement('div');
+  overlay.className='ov wide yg-batch-overlay';
+  overlay.innerHTML=
+   "<div class='md yg-batch-modal' role='dialog' aria-modal='true' aria-label='Daftar kelas "+esc(label)+"' style='width:min(1180px,100%);max-width:1180px;max-height:90vh;display:flex;flex-direction:column;gap:12px;overflow:hidden'>"+
+    "<div style='display:flex;align-items:center;justify-content:space-between;gap:12px'>"+
+     "<div><h3 style='margin:0;font:700 19px system-ui;color:var(--pr)'>Daftar Kelas — "+esc(label)+"</h3></div>"+
+     "<div style='display:flex;align-items:center;gap:8px'>"+
+      "<button type='button' class='b' data-batch-add-show>+ Tambah Kelas</button>"+
+      "<button type='button' class='g' data-batch-modal-close aria-label='Tutup pop-up' style='font-size:20px;line-height:1;padding:6px 11px'>×</button>"+
+     "</div>"+
+    "</div>"+
+    "<div data-batch-add-panel hidden style='display:none;border:1px solid var(--bd);border-radius:10px;padding:12px;background:var(--pr2)'>"+
+     "<b style='display:block;margin-bottom:8px'>Tambah kelas ke "+esc(label)+"</b>"+
+     "<div style='display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap'>"+
+      "<label style='flex:1 1 220px'>Nama kelas<input type='text' data-batch-new-name placeholder='Contoh: Kelas Osaka' style='width:100%'></label>"+
+      "<label style='flex:1 1 190px'>Akhir periode (opsional)<input type='text' data-yg-date data-batch-new-end inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' style='width:100%'></label>"+
+      "<button type='button' class='b' data-batch-new-save>Simpan Kelas</button>"+
+      "<button type='button' class='g' data-batch-new-cancel>Batal</button>"+
+     "</div>"+
+    "</div>"+
+    "<div class='tw' style='overflow:auto;max-height:60vh;border:1px solid var(--bd);border-radius:10px'>"+
+     "<table style='min-width:1120px;width:100%'>"+
+      "<thead><tr><th style='text-align:center'>No</th><th style='text-align:left'>Kelas</th><th style='text-align:left'>Sensei penanggung jawab</th><th style='text-align:center'>Jumlah siswa</th><th style='text-align:center'>Status</th><th style='text-align:left'>Pindah batch</th><th style='text-align:left'>Akhir periode</th><th style='text-align:center'>Aksi</th></tr></thead>"+
+      "<tbody>"+(rows.map(([id,c],index)=>{
+       const count=Object.values(S.students).filter(student=>student.classId===id).length;
+       const active=classIsActive(c),expired=classPeriodEnded(c),status=active?'Aktif':expired?'Periode berakhir':'Nonaktif';
+       const currentBatch=noB(c)?'':c.batchId||'';
+       const assigned=Array.isArray(c.senseiIds)?c.senseiIds:[];
+       const senseiOptions=Object.entries(S.users).filter(([uid,user])=>user.role==='sensei'&&user.active!==false).map(([uid,user])=>"<option value='"+esc(uid)+"' "+(assigned[0]===uid?'selected':'')+">"+esc(user.name||user.email||uid)+"</option>").join('');
+       return "<tr>"+
+        "<td style='text-align:center'>"+(index+1)+"</td>"+
+        "<td><b>"+esc(c.name)+"</b></td>"+
+        "<td><select data-modal-sensei='"+esc(id)+"' "+(!adm()?'disabled':'')+" style='min-width:170px;width:100%'><option value=''>Pilih Sensei</option>"+senseiOptions+"</select></td>"+
+        "<td style='text-align:center;font-variant-numeric:tabular-nums'>"+count+"</td>"+
+        "<td style='text-align:center'><span class='tag' style='background:"+(active?'#dcf5e6':'#fce8e8')+";color:"+(active?'#166534':'#a33')+"'>"+status+"</span></td>"+
+        "<td><select data-modal-batch-class='"+esc(id)+"' style='min-width:145px;width:100%'><option value='' "+(currentBatch===''?'selected':'')+">Tanpa batch</option>"+bl.map(([key,b])=>"<option value='"+esc(key)+"' "+(currentBatch===key?'selected':'')+">"+esc(b.name)+"</option>").join('')+"</select></td>"+
+        "<td><input type='text' data-yg-date data-modal-end-date='"+esc(id)+"' inputmode='numeric' maxlength='10' placeholder='Tanpa batas' lang='en-GB' value='"+esc(c.endDate||'')+"' style='min-width:140px;width:140px'></td>"+
+        "<td style='text-align:center;white-space:nowrap'>"+
+         "<button type='button' class='g' data-modal-class-rename='"+esc(id)+"' style='padding:6px 8px;font-size:12px'>Ubah nama</button> "+
+         "<button type='button' class='g' data-batch-class-toggle='"+esc(id)+"' style='padding:6px 8px;font-size:12px;font-weight:700'>"+(active?'Nonaktifkan':'Aktifkan')+"</button> "+
+         "<button type='button' class='g' data-modal-class-delete='"+esc(id)+"' style='padding:6px 8px;font-size:12px'>Hapus</button>"+
+        "</td>"+
+       "</tr>";
+      }).join('')||"<tr><td colspan='8' class='mu' style='text-align:center;padding:22px'>Belum ada kelas.</td></tr>")+"</tbody>"+
+     "</table>"+
+    "</div>"+
+    "<div style='display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap'>"+
+     "<b style='font-size:14px'>Total: "+rows.length+" Kelas <span style='opacity:.55;margin:0 8px'>|</span> "+total+" Siswa</b>"+
+     "<button type='button' class='b' data-batch-modal-close>Tutup</button>"+
+    "</div>"+
+   "</div>";
+  document.body.appendChild(overlay);
+  const close=()=>{
+   if(!overlay.isConnected)return;
+   overlay.remove();
+   document.removeEventListener('keydown',onKeyDown);
+   document.dispatchEvent(new Event('yg:dialog-close'));
+  };
+  const onKeyDown=e=>{if(e.key==='Escape'){e.preventDefault();close()}};
+  const refresh=targetBatch=>{close();refreshAndOpen(targetBatch??batchId)};
+  const updateClass=async(id,updated,action,detail)=>{
+   try{
+    await db.collection('classes').doc(id).set(updated);
+    S.classes[id]=updated;
+    await log(action,detail);
+    toast('Data kelas berhasil diperbarui.');
+    refresh(batchId);
+   }catch(e){toast(hint(e))}
+  };
+  overlay.querySelectorAll('[data-batch-modal-close]').forEach(button=>button.addEventListener('click',close));
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+  document.addEventListener('keydown',onKeyDown);
+
+  const addPanel=overlay.querySelector('[data-batch-add-panel]');
+  overlay.querySelector('[data-batch-add-show]').addEventListener('click',()=>{
+   addPanel.hidden=false;addPanel.style.display='block';
+   overlay.querySelector('[data-batch-new-name]')?.focus();
+  });
+  overlay.querySelector('[data-batch-new-cancel]').addEventListener('click',()=>{
+   addPanel.hidden=true;addPanel.style.display='none';
+  });
+  overlay.querySelector('[data-batch-new-save]').addEventListener('click',async()=>{
+   const name=overlay.querySelector('[data-batch-new-name]')?.value.trim()||'';
+   const endDate=overlay.querySelector('[data-batch-new-end]')?.value||'';
+   if(!name){toast('Nama kelas wajib diisi.');return}
+   if(endDate&&endDate<today()){toast('Tanggal akhir periode kelas harus hari ini atau tanggal mendatang.');return}
+   const id='c'+Date.now();
+   const nextBatch=batchId==='_none'?'':batchId;
+   const created={name,batchId:nextBatch,senseiIds:[],active:true,endDate,statusReason:'',createdAt:new Date().toISOString()};
+   const save=overlay.querySelector('[data-batch-new-save]');
+   save.disabled=true;
+   try{
+    await db.collection('classes').doc(id).set(created);
+    S.classes[id]=created;
+    await log('kelas','Tambah '+name+(nextBatch?' · '+bName(nextBatch):' · tanpa batch')+(endDate?' · akhir periode '+endDate:''));
+    toast('Kelas berhasil ditambahkan.');
+    refresh(batchId);
+   }catch(e){toast(hint(e));save.disabled=false}
+  });
+
+  overlay.querySelectorAll('[data-modal-sensei]').forEach(select=>select.addEventListener('change',async()=>{
+   if(!adm()){toast('Hanya Master Admin yang dapat menetapkan Sensei.');return}
+   const id=select.dataset.modalSensei,c=S.classes[id],old=Array.isArray(c?.senseiIds)?c.senseiIds:[],next=select.value?[select.value]:[];
+   if(!c||old[0]===next[0])return;
+   const alreadyAssigned=next[0]&&Object.entries(S.classes).some(([otherId,other])=>otherId!==id&&classIsActive(other)&&Array.isArray(other.senseiIds)&&other.senseiIds.includes(next[0]));
+   if(alreadyAssigned){toast('Sensei tersebut sudah ditugaskan pada kelas lain.');select.value=old[0]||'';return}
+   select.disabled=true;
+   try{
+    const updated={...c,senseiIds:next};delete updated.senseiAssignmentLocked;delete updated.programStatus;
+    await db.collection('classes').doc(id).set(updated);
+    S.classes[id]=updated;
+    await log('kelas','Penugasan Sensei '+c.name+': '+(old.map(x=>S.users[x]?.name||x).join(', ')||'belum ada')+' → '+(next.map(x=>S.users[x]?.name||x).join(', ')||'belum ada'));
+    toast('Penanggung jawab kelas berhasil diperbarui.');
+    refresh(batchId);
+   }catch(e){toast('Gagal menetapkan Sensei: '+hint(e));select.disabled=false;select.value=old[0]||''}
+  }));
+
+  overlay.querySelectorAll('[data-modal-batch-class]').forEach(select=>select.addEventListener('change',async()=>{
+   const id=select.dataset.modalBatchClass,c=S.classes[id],next=select.value||'';
+   if(!c||String(c.batchId||'')===next)return;
+   select.disabled=true;
+   try{
+    const updated={...c,batchId:next};
+    await db.collection('classes').doc(id).set(updated);
+    S.classes[id]=updated;
+    await log('kelas',c.name+' → '+(next?bName(next):'tanpa batch'));
+    toast('Batch kelas diperbarui.');
+    refresh(batchId);
+   }catch(e){toast(hint(e));select.disabled=false;select.value=noB(c)?'':c.batchId||''}
+  }));
+
+  overlay.querySelectorAll('[data-modal-end-date]').forEach(input=>input.addEventListener('change',async()=>{
+   const id=input.dataset.modalEndDate,c=S.classes[id];
+   if(!c)return;
+   const endDate=input.value||'';
+   const updated={...c,endDate};
+   if(endDate&&endDate<today()){updated.active=false;updated.statusReason='period_ended';updated.statusChangedAt=new Date().toISOString()}
+   try{
+    await db.collection('classes').doc(id).set(updated);
+    S.classes[id]=updated;
+    await log('kelas','Perbarui akhir periode '+c.name+' → '+(endDate||'tanpa batas'));
+    toast('Periode kelas diperbarui.');
+    refresh(batchId);
+   }catch(e){toast(hint(e))}
+  }));
+
+  overlay.querySelectorAll('[data-modal-class-rename]').forEach(button=>button.addEventListener('click',async()=>{
+   const id=button.dataset.modalClassRename,c=S.classes[id];
+   if(!c)return;
+   const name=await askX('Ubah nama kelas',c.name);
+   if(name===null||!name||name===c.name)return;
+   await updateClass(id,{...c,name},'kelas','Ubah nama kelas '+c.name+' → '+name);
+  }));
+
+  overlay.querySelectorAll('[data-modal-class-delete]').forEach(button=>button.addEventListener('click',async()=>{
+   const id=button.dataset.modalClassDelete,c=S.classes[id];
+   if(!c)return;
+   if(Object.values(S.students).some(student=>student.classId===id)){toast('Masih ada siswa di kelas ini. Pindahkan dulu.');return}
+   if(!await confirmX('Hapus kelas '+c.name+'?','Hapus'))return;
+   try{
+    await db.collection('classes').doc(id).delete();
+    delete S.classes[id];
+    await log('kelas','Hapus '+c.name);
+    toast('Kelas berhasil dihapus.');
+    refresh(batchId);
+   }catch(e){toast(hint(e))}
+  }));
+
+  overlay.querySelectorAll('[data-batch-class-toggle]').forEach(button=>button.addEventListener('click',async()=>{
+   const id=button.dataset.batchClassToggle,c=S.classes[id];
+   if(!c)return;
+   if(!adm()){toast('Hanya Master Admin yang dapat mengubah status kelas.');return}
+   let updated;
+   if(classIsActive(c)){
+    if(!await confirmX('Nonaktifkan kelas '+c.name+'? Kelas tidak akan muncul pada Dashboard, Absensi, Penilaian, Monitoring, dan Rekap Laporan.','Nonaktifkan'))return;
+    updated={...c,active:false,statusReason:'manual',statusChangedAt:new Date().toISOString()};
+   }else{
+    let endDate=c.endDate||'';
+    if(classPeriodEnded(c)){
+     const value=await dlg('Perpanjang periode kelas','<p>Periode kelas '+esc(c.name)+' sudah berakhir. Tentukan tanggal akhir periode baru untuk mengaktifkannya kembali.</p><label>Tanggal akhir periode baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB"></label>','Aktifkan');
+     if(value===null)return;
+     endDate=value;
+     if(!endDate||endDate<today()){toast('Masukkan tanggal akhir periode hari ini atau setelahnya.');return}
+    }else if(!await confirmX('Aktifkan kembali kelas '+c.name+'?','Aktifkan'))return;
+    updated={...c,active:true,endDate,statusReason:'manual',statusChangedAt:new Date().toISOString()};
+   }
+   await updateClass(id,updated,'kelas',(updated.active?'Aktifkan ':'Nonaktifkan ')+c.name);
+  }));
+  overlay.querySelector('[data-batch-modal-close]')?.focus({preventScroll:true});
+ };
+
+ m.querySelectorAll('[data-batch-open]').forEach(button=>button.addEventListener('click',()=>openBatchModal(button.dataset.batchOpen)));
+
+ $('#ygAddBatch').onclick=async()=>{
+  const name=await askX('Tambah batch','');
+  if(name===null||!name)return;
+  if(bl.some(([,batch])=>String(batch.name||'').toLowerCase()===name.toLowerCase())){toast('Nama batch sudah ada.');return}
+  const id='b'+Date.now(),created={name,active:true};
+  try{
+   await db.collection('batches').doc(id).set(created);
+   S.batches[id]=created;
+   await log('batch','Tambah '+name);
+   toast('Batch berhasil dibuat. Tambahkan kelas di dalam batch ini.');
+   refreshAndOpen(id);
+  }catch(e){toast(hint(e))}
+ };
+
+ m.querySelectorAll('[data-br]').forEach(button=>button.addEventListener('click',async()=>{
+  const id=button.dataset.br,batch=S.batches[id];
+  if(!batch)return;
+  const name=await askX('Ubah nama batch',batch.name);
+  if(name===null||!name||name===batch.name)return;
+  if(bl.some(([otherId,item])=>otherId!==id&&String(item.name||'').toLowerCase()===name.toLowerCase())){toast('Nama batch sudah digunakan.');return}
+  const updated={...batch,name};
+  try{
+   await db.collection('batches').doc(id).set(updated);
+   S.batches[id]=updated;
+   await log('batch','Ubah nama '+batch.name+' → '+name);
+   toast('Nama batch diperbarui.');
+   render();
+  }catch(e){toast(hint(e))}
+ }));
+
+ m.querySelectorAll('[data-btoggle]').forEach(button=>button.addEventListener('click',async()=>{
+  if(!adm()){toast('Hanya Master Admin yang dapat mengubah status Batch.');return}
+  const id=button.dataset.btoggle,batch=S.batches[id];
+  if(!batch)return;
+  const activating=batch.active===false,action=activating?'Aktifkan':'Nonaktifkan';
+  if(!await confirmX(action+' Batch '+batch.name+'? Data kelas, siswa, dan riwayat tetap tersimpan.',action))return;
+  const updated={...batch,active:activating,statusChangedAt:new Date().toISOString()};
+  try{
+   await db.collection('batches').doc(id).set(updated);
+   S.batches[id]=updated;
+   await log('batch',action+' '+batch.name+' — data tetap disimpan');
+   toast('Batch '+(activating?'diaktifkan.':'dinonaktifkan.'));
+   render();
+  }catch(e){toast(hint(e))}
+ }));
+}
 function monitorLulusanPenempatan(m){
  const rows=Object.entries(S.students).sort((a,b)=>String(a[1].name||'').localeCompare(String(b[1].name||''),'id'));
  const data=s=>s.graduateTracking&&typeof s.graduateTracking==='object'?s.graduateTracking:{};
