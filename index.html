@@ -5853,6 +5853,84 @@ body{
  #root #app.yg-app-shell main#main .yg-audit-actions button{width:100%!important}
 }
 </style>
+
+<style id="yg-recap-students-scroll-v41">
+/* Rekap Laporan: 10 baris siswa terlihat, selebihnya digulir di dalam tabel. */
+#root #app.yg-app-shell main#main .yg-recap-students-scroll{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:min(730px,calc(100vh - 190px))!important;
+  min-height:0!important;
+  overflow-x:auto!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  scrollbar-width:thin!important;
+  scrollbar-color:rgba(139,160,184,.78) rgba(139,160,184,.10)!important;
+  border:1px solid var(--bd)!important;
+  border-radius:11px!important;
+  padding:0!important;
+}
+#root #app.yg-app-shell main#main .yg-recap-students-scroll table{
+  width:100%!important;
+  min-width:1180px;
+  border-collapse:separate!important;
+  border-spacing:0!important;
+}
+#root #app.yg-app-shell main#main .yg-recap-students-scroll tr:first-child th{
+  position:sticky!important;
+  top:0!important;
+  z-index:35!important;
+  height:46px!important;
+  min-height:46px!important;
+  padding:10px 8px!important;
+  white-space:nowrap!important;
+}
+#root #app.yg-app-shell main#main .yg-recap-students-scroll tr:not(:first-child) td{
+  height:68px!important;
+  min-height:68px!important;
+  padding:10px 8px!important;
+  vertical-align:middle!important;
+}
+#root #app.yg-app-shell main#main .yg-recap-students-scroll::-webkit-scrollbar{
+  width:10px!important;
+  height:10px!important;
+}
+#root #app.yg-app-shell main#main .yg-recap-students-scroll::-webkit-scrollbar-thumb{
+  background:rgba(139,160,184,.78)!important;
+  border:2px solid transparent!important;
+  background-clip:padding-box!important;
+  border-radius:99px!important;
+}
+#root #app.yg-app-shell main#main .yg-recap-students-scroll::-webkit-scrollbar-track{
+  background:rgba(139,160,184,.10)!important;
+  border-radius:99px!important;
+}
+@media(max-height:820px){
+  #root #app.yg-app-shell main#main .yg-recap-students-scroll{
+    height:min(560px,calc(100vh - 160px))!important;
+  }
+  #root #app.yg-app-shell main#main .yg-recap-students-scroll tr:not(:first-child) td{
+    height:50px!important;
+    min-height:50px!important;
+    padding:7px 7px!important;
+  }
+  #root #app.yg-app-shell main#main .yg-recap-students-scroll tr:first-child th{
+    height:42px!important;
+    min-height:42px!important;
+    padding:8px 7px!important;
+  }
+}
+@media(max-width:760px){
+  #root #app.yg-app-shell main#main .yg-recap-students-scroll{
+    height:min(560px,calc(100dvh - 180px))!important;
+  }
+  #root #app.yg-app-shell main#main .yg-recap-students-scroll table{
+    min-width:1180px!important;
+  }
+}
+</style>
 </head>
 <body>
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-active-src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
@@ -6862,7 +6940,7 @@ function laporan(m){
   <button class='g' id='rprintselected' ${selected.length?'':'disabled'}>Cetak Siswa Terpilih</button>
   <button class='b' id='rpdfselected' ${selected.length&&can('export')?'':'disabled'}>PDF Siswa Terpilih</button>
  </div>
- <div class='tw'><table><tr><th style='width:42px'>Pilih</th>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${A.map((x,i)=>`<tr><td><input type='checkbox' class='rstudentcheck' data-rnis='${esc(x.n)}' ${r.selected[x.n]?'checked':''} aria-label='Pilih ${esc(x.s.name)}'></td>${rows[i].map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan='${head.length+1}' class='mu'>Tidak ada siswa yang cocok dengan filter.</td></tr>`}</table></div></div>`;
+ <div class='tw yg-recap-students-scroll'><table><tr><th style='width:42px'>Pilih</th>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${A.map((x,i)=>`<tr><td><input type='checkbox' class='rstudentcheck' data-rnis='${esc(x.n)}' ${r.selected[x.n]?'checked':''} aria-label='Pilih ${esc(x.s.name)}'></td>${rows[i].map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan='${head.length+1}' class='mu'>Tidak ada siswa yang cocok dengan filter.</td></tr>`}</table></div></div>`;
  const updateSelectionUI=()=>{const n=A.filter(x=>!!r.selected[x.n]).length;const count=$('#rselectedcount'),all=$('#rselectall'),pr=$('#rprintselected'),pd=$('#rpdfselected');if(count)count.textContent=n+' siswa dipilih';if(all)all.checked=A.length>0&&n===A.length;if(pr)pr.disabled=!n;if(pd)pd.disabled=!n||!can('export')};
  $('#rselectall').onchange=e=>{A.forEach(x=>{if(e.target.checked)r.selected[x.n]=true;else delete r.selected[x.n]});m.querySelectorAll('.rstudentcheck').forEach(x=>x.checked=e.target.checked);updateSelectionUI()};
  m.querySelectorAll('.rstudentcheck').forEach(x=>x.onchange=e=>{if(e.target.checked)r.selected[e.target.dataset.rnis]=true;else delete r.selected[e.target.dataset.rnis];updateSelectionUI()});
