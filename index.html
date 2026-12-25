@@ -14,6 +14,24 @@
  document.documentElement.setAttribute('data-theme',mode);
 })();
 </script>
+<style id="yg-table-header-solid-v35">
+/* @layer + !important menang atas semua !important di luar layer, termasuk transparent-mode.css */
+@layer yg-header-solid {
+  :is(table thead th, table tr:first-child > th) {
+    background:#19344e!important; color:#f5f9ff!important; opacity:1!important;
+    backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+    z-index:50!important;
+  }
+  :root[data-theme="light"] :is(table thead th, table tr:first-child > th) { background:#eaf1f9!important; color:#174879!important; }
+  :root[data-theme="dark"] :is(table thead th, table tr:first-child > th) { background:#294a6b!important; color:#f4f7ff!important; }
+  :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap) { padding-top:0!important; }
+  .yg-student-table-actions {
+    display:flex!important; justify-content:flex-end!important; position:static!important;
+    transform:none!important; margin:0 0 8px!important; width:100%!important; height:auto!important;
+  }
+  .yg-student-table-actions #dall { position:static!important; transform:none!important; margin:0!important; width:auto!important; max-width:none!important; flex:0 0 auto!important; }
+}
+</style>
 <style>
 /* Consolidated stylesheet. Rule order is intentionally preserved to keep the current design unchanged. */
 /* CSS section: base */
@@ -5020,7 +5038,7 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
 #root #app.yg-app-shell main#main .yg-students-table tbody tr:hover td{
   transition:background-color .14s ease,border-color .14s ease!important;
 }
-#root #app.yg-app-shell main#main .yg-students-table #dall{
+#root #app.yg-app-shell main#main .yg-student-table-actions #dall{
   min-height:36px!important;height:36px!important;padding:0 12px!important;
   border-radius:9px!important;font-size:11px!important;font-weight:750!important;
   white-space:nowrap!important;
@@ -5034,29 +5052,29 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
   outline-offset:2px!important;
 }
 :root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table thead th,
-:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:first-child th{
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table thead th{
   background:color-mix(in srgb,var(--pr2) 88%,white)!important;color:var(--pr)!important;
 }
-:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child) td{
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody td{
   background:color-mix(in srgb,var(--card) 92%,var(--bg))!important;
 }
-:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):nth-child(even) td{
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:nth-child(even) td{
   background:color-mix(in srgb,var(--pr2) 43%,var(--card))!important;
 }
-:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):hover td{
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:hover td{
   background:color-mix(in srgb,var(--pr2) 68%,var(--card))!important;
 }
 :root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table thead th,
-:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:first-child th{
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table thead th{
   background:color-mix(in srgb,var(--pr2) 76%,var(--card))!important;color:var(--tx)!important;
 }
-:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child) td{
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody td{
   background:color-mix(in srgb,var(--card) 88%,var(--bg))!important;
 }
-:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):nth-child(even) td{
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:nth-child(even) td{
   background:color-mix(in srgb,var(--pr2) 52%,var(--card))!important;
 }
-:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):hover td{
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:hover td{
   background:color-mix(in srgb,var(--pr2) 80%,var(--card))!important;
 }
 @media(max-width:980px){
@@ -5080,6 +5098,17 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
 }
 @media(prefers-reduced-motion:reduce){
   #root #app.yg-app-shell main#main .yg-student-data-card *{transition:none!important}
+}
+
+#root #app.yg-app-shell main#main .yg-student-table-actions{
+ display:flex!important;justify-content:flex-end!important;align-items:center!important;
+ width:100%!important;min-width:0!important;margin:0 0 8px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-table-actions #dall{
+ min-height:36px!important;height:36px!important;padding:0 14px!important;
+ border:1px solid color-mix(in srgb,#d65b67 55%,var(--bd))!important;
+ border-radius:9px!important;font-size:12px!important;font-weight:750!important;
+ white-space:nowrap!important;color:var(--A)!important;
 }
 </style>
 
@@ -5596,6 +5625,390 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
 }
 </style>
 
+
+<style id="yg-global-table-header-sticky-v33">
+/* Tahap 33 — samakan perilaku header pada seluruh tabel yang memiliki area scroll vertikal. */
+#root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) {
+  position:relative!important;
+  isolation:isolate!important;
+  overscroll-behavior:contain;
+}
+#root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table {
+  border-collapse:separate!important;
+  border-spacing:0!important;
+}
+#root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table :is(thead th,tr:first-child th) {
+  position:sticky!important;
+  top:0!important;
+  z-index:30!important;
+  opacity:1!important;
+  background-color:color-mix(in srgb,var(--pr2) 96%,var(--card))!important;
+  background-clip:padding-box!important;
+  isolation:isolate!important;
+}
+#root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table :is(thead th,tr:first-child th)::after {
+  content:""!important;
+  position:absolute!important;
+  left:0!important;right:0!important;bottom:-1px!important;
+  height:1px!important;
+  background:var(--bd)!important;
+  pointer-events:none!important;
+}
+:root[data-theme="light"] #root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table :is(thead th,tr:first-child th) {
+  background:#eaf1f9!important;color:#174879!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table :is(thead th,tr:first-child th) {
+  background:#294a6b!important;color:#f4f7ff!important;
+}
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table :is(thead th,tr:first-child th) {
+  /* Permukaan tetap solid agar isi yang bergulir tidak menembus teks header. */
+  background:rgba(25,52,78,.96)!important;
+  background-color:rgba(25,52,78,.96)!important;
+  background-image:none!important;
+  color:#f5f9ff!important;
+  border-color:rgba(225,239,255,.34)!important;
+}
+/* Tabel dalam modal/pop-up memakai aturan identik dan berada di atas isi tabel. */
+body :is(.ov,.md) .tw table :is(thead th,tr:first-child th),
+body :is(.ov,.md) div[style*="max-height"][style*="overflow"] table :is(thead th,tr:first-child th) {
+  position:sticky!important;
+  top:0!important;
+  z-index:30!important;
+  opacity:1!important;
+  background-color:var(--pr2)!important;
+  background-clip:padding-box!important;
+}
+:root[data-theme="transparent"] body :is(.ov,.md) .tw table :is(thead th,tr:first-child th),
+:root[data-theme="transparent"] body :is(.ov,.md) div[style*="max-height"][style*="overflow"] table :is(thead th,tr:first-child th) {
+  background:rgba(25,52,78,.96)!important;
+  background-color:rgba(25,52,78,.96)!important;
+  color:#f5f9ff!important;
+}
+</style>
+<style id="yg-table-structure-v34">
+#root #app.yg-app-shell main#main .yg-students-table thead th,
+#root #app.yg-app-shell main#main .yg-assessment-grade-card .tw thead th,
+#root #app.yg-app-shell main#main .yg-assessment-discipline-card .tw thead th{
+ position:sticky!important;top:0!important;z-index:30!important;
+ background-clip:padding-box!important;opacity:1!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table tbody tr:nth-child(odd) td{
+ background:color-mix(in srgb,var(--card) 92%,var(--bg))!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table tbody tr:nth-child(even) td{
+ background:color-mix(in srgb,var(--pr2) 42%,var(--card))!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table tbody tr:hover td{
+ background:color-mix(in srgb,var(--pr2) 68%,var(--card))!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(1),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(1){width:7%!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(2),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(2){width:17%!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(3),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(3){width:6%!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(4),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(4){width:14%!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(5),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(5){width:10%!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(6),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(6),
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(7),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(7){width:11%!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(8),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(8){width:8%!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(9),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(9){width:16%!important}
+</style>
+
+<style id="yg-audit-page-scroll-fix-v36">
+/* Riwayat Perubahan mengikuti scroll halaman utama, bukan scroll bersarang pada kartu tabel. */
+#root #app.yg-app-shell main#main .yg-audit-history-card{overflow:visible!important;overscroll-behavior:auto!important;}
+#root #app.yg-app-shell main#main .yg-audit-history-card table{width:100%;}
+#root #app.yg-app-shell main#main .yg-audit-history-card tr:first-child th{position:sticky!important;top:0!important;z-index:30!important;}
+</style>
+
+<style id="yg-global-page-scroll-fix-v37">
+/*
+ * Global page-scroll correction:
+ * - Keep the document viewport as the vertical scroll owner.
+ * - Avoid turning main into a nested vertical scrollport just to clip horizontal overflow.
+ * - Allow bounded tables/lists to hand wheel scrolling back to the page at their boundaries.
+ * Intentional modal/mobile-menu scroll containment remains unchanged.
+ */
+html{
+  overflow-x:clip!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:auto!important;
+}
+body{
+  min-height:100%!important;
+  overflow-x:clip!important;
+  overflow-y:visible!important;
+  overscroll-behavior-y:auto!important;
+}
+#root,
+#root #app.yg-app-shell{
+  overflow-x:clip!important;
+  overflow-y:visible!important;
+}
+#root #app.yg-app-shell main#main{
+  width:auto;
+  height:auto!important;
+  max-height:none!important;
+  overflow-x:clip!important;
+  overflow-y:visible!important;
+  overscroll-behavior-y:auto!important;
+}
+/* Table wrappers and scrollable lists can still scroll internally.
+   At their top/bottom edge, the wheel gesture continues to the page. */
+#root #app.yg-app-shell main#main :is(
+  .tw,
+  .yg-ews-table-wrap,
+  .yg-attendance-table-wrap,
+  .yg-student-data-table-wrap,
+  .yg-batch-table-wrap,
+  .yg-profile-table-scroll,
+  .yg-profile-content-scroll,
+  .yg-scroll-five
+){
+  overscroll-behavior-y:auto!important;
+}
+/* Sidebar navigation is independently scrollable without trapping the wheel. */
+#root #app.yg-app-shell>nav.np .sidebar-menu{
+  overscroll-behavior-y:auto!important;
+}
+/* Preserve natural vertical chaining for the audit history card too. */
+#root #app.yg-app-shell main#main .yg-audit-history-card{
+  overflow:visible!important;
+  overscroll-behavior-y:auto!important;
+}
+</style>
+
+<style id="yg-audit-table-scroll-v38">
+/* Riwayat Perubahan: tampilkan sekitar 10 baris dan gulir sisanya di area tabel. */
+#root #app.yg-app-shell main#main .yg-audit-table-scroll{
+  width:100%!important;
+  max-width:100%!important;
+  height:min(550px,calc(100vh - 330px))!important;
+  min-height:260px!important;
+  overflow-y:auto!important;
+  overflow-x:auto!important;
+  overscroll-behavior-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  scrollbar-gutter:stable!important;
+  border:1px solid var(--bd)!important;
+  border-radius:10px!important;
+}
+#root #app.yg-app-shell main#main .yg-audit-table-scroll table{
+  width:100%!important;
+  min-width:760px!important;
+  border-collapse:separate!important;
+  border-spacing:0!important;
+}
+#root #app.yg-app-shell main#main .yg-audit-table-scroll tr:first-child th{
+  position:sticky!important;
+  top:0!important;
+  z-index:35!important;
+}
+#root #app.yg-app-shell main#main .yg-audit-table-scroll td{
+  vertical-align:middle!important;
+}
+@media(max-width:760px){
+  #root #app.yg-app-shell main#main .yg-audit-table-scroll{
+    height:min(550px,calc(100dvh - 260px))!important;
+    min-height:220px!important;
+  }
+}
+</style>
+
+<style id="yg-audit-actions-v39">
+#root #app.yg-app-shell main#main .yg-audit-actions{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex-wrap:wrap!important;gap:10px!important;
+}
+#root #app.yg-app-shell main#main .yg-audit-actions button{
+ min-height:40px!important;padding:8px 14px!important;
+}
+@media(max-width:560px){
+ #root #app.yg-app-shell main#main .yg-audit-actions{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ }
+ #root #app.yg-app-shell main#main .yg-audit-actions button{width:100%!important}
+}
+</style>
+
+<style id="yg-audit-pagination-v40">
+#root #app.yg-app-shell main#main .yg-audit-actions{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex-wrap:wrap!important;gap:10px!important;
+}
+#root #app.yg-app-shell main#main .yg-audit-actions button{
+ min-height:40px!important;padding:8px 14px!important;
+}
+@media(max-width:560px){
+ #root #app.yg-app-shell main#main .yg-audit-actions{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ }
+ #root #app.yg-app-shell main#main .yg-audit-actions button{width:100%!important}
+}
+</style>
+
+<style id="yg-recap-students-scroll-v41">
+/* Rekap Laporan: 10 baris siswa terlihat, selebihnya digulir di dalam tabel. */
+#root #app.yg-app-shell main#main .yg-recap-students-scroll{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:min(730px,calc(100vh - 190px))!important;
+  min-height:0!important;
+  overflow-x:auto!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  scrollbar-width:thin!important;
+  scrollbar-color:rgba(139,160,184,.78) rgba(139,160,184,.10)!important;
+  border:1px solid var(--bd)!important;
+  border-radius:11px!important;
+  padding:0!important;
+}
+#root #app.yg-app-shell main#main .yg-recap-students-scroll table{
+  width:100%!important;
+  min-width:1180px;
+  border-collapse:separate!important;
+  border-spacing:0!important;
+}
+#root #app.yg-app-shell main#main .yg-recap-students-scroll tr:first-child th{
+  position:sticky!important;
+  top:0!important;
+  z-index:35!important;
+  height:46px!important;
+  min-height:46px!important;
+  padding:10px 8px!important;
+  white-space:nowrap!important;
+}
+#root #app.yg-app-shell main#main .yg-recap-students-scroll tr:not(:first-child) td{
+  height:68px!important;
+  min-height:68px!important;
+  padding:10px 8px!important;
+  vertical-align:middle!important;
+}
+#root #app.yg-app-shell main#main .yg-recap-students-scroll::-webkit-scrollbar{
+  width:10px!important;
+  height:10px!important;
+}
+#root #app.yg-app-shell main#main .yg-recap-students-scroll::-webkit-scrollbar-thumb{
+  background:rgba(139,160,184,.78)!important;
+  border:2px solid transparent!important;
+  background-clip:padding-box!important;
+  border-radius:99px!important;
+}
+#root #app.yg-app-shell main#main .yg-recap-students-scroll::-webkit-scrollbar-track{
+  background:rgba(139,160,184,.10)!important;
+  border-radius:99px!important;
+}
+@media(max-height:820px){
+  #root #app.yg-app-shell main#main .yg-recap-students-scroll{
+    height:min(560px,calc(100vh - 160px))!important;
+  }
+  #root #app.yg-app-shell main#main .yg-recap-students-scroll tr:not(:first-child) td{
+    height:50px!important;
+    min-height:50px!important;
+    padding:7px 7px!important;
+  }
+  #root #app.yg-app-shell main#main .yg-recap-students-scroll tr:first-child th{
+    height:42px!important;
+    min-height:42px!important;
+    padding:8px 7px!important;
+  }
+}
+@media(max-width:760px){
+  #root #app.yg-app-shell main#main .yg-recap-students-scroll{
+    height:min(560px,calc(100dvh - 180px))!important;
+  }
+  #root #app.yg-app-shell main#main .yg-recap-students-scroll table{
+    min-width:1180px!important;
+  }
+}
+</style>
+
+<style id="yg-table-wrapper-single-edge-v43">
+/* Gunakan satu bingkai pada pembungkus tabel. Isi tabel tetap liquid glass tanpa border luar/bayangan kedua. */
+#root #app.yg-app-shell main#main :is(
+  .tw,
+  .yg-ews-table-wrap,
+  .yg-attendance-table-wrap,
+  .yg-student-data-table-wrap,
+  .yg-batch-table-wrap,
+  .yg-recap-students-scroll,
+  .yg-profile-table-scroll
+){
+  box-sizing:border-box!important;
+  padding-bottom:0!important;
+  border:1px solid var(--yg-table-glass-border,var(--bd))!important;
+  border-radius:13px!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  overscroll-behavior-y:auto!important;
+}
+#root #app.yg-app-shell main#main :is(
+  .tw,
+  .yg-ews-table-wrap,
+  .yg-attendance-table-wrap,
+  .yg-student-data-table-wrap,
+  .yg-batch-table-wrap,
+  .yg-recap-students-scroll,
+  .yg-profile-table-scroll
+) table{
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  margin:0!important;
+}
+#root #app.yg-app-shell main#main :is(
+  .tw,
+  .yg-ews-table-wrap,
+  .yg-attendance-table-wrap,
+  .yg-student-data-table-wrap,
+  .yg-batch-table-wrap,
+  .yg-recap-students-scroll,
+  .yg-profile-table-scroll
+) table th,
+#root #app.yg-app-shell main#main :is(
+  .tw,
+  .yg-ews-table-wrap,
+  .yg-attendance-table-wrap,
+  .yg-student-data-table-wrap,
+  .yg-batch-table-wrap,
+  .yg-recap-students-scroll,
+  .yg-profile-table-scroll
+) table td{
+  box-shadow:none!important;
+}
+#root #app.yg-app-shell main#main :is(
+  .tw,
+  .yg-ews-table-wrap,
+  .yg-attendance-table-wrap,
+  .yg-student-data-table-wrap,
+  .yg-batch-table-wrap,
+  .yg-recap-students-scroll,
+  .yg-profile-table-scroll
+) table tr:first-child th::after{
+  content:none!important;
+  display:none!important;
+}
+#root #app.yg-app-shell main#main :is(
+  .tw,
+  .yg-ews-table-wrap,
+  .yg-attendance-table-wrap,
+  .yg-student-data-table-wrap,
+  .yg-batch-table-wrap,
+  .yg-recap-students-scroll,
+  .yg-profile-table-scroll
+) table tr:last-child td{
+  border-bottom:0!important;
+}
+</style>
 </head>
 <body>
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-active-src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
@@ -5863,6 +6276,7 @@ function stopDataSubscriptions(){
  viewDataUnsubs={};window._ygSyncViewSubscriptions=null;
  dataUnsubs.forEach(fn=>{try{if(typeof fn==='function')fn()}catch(e){}});
  dataUnsubs=[];sessionStarted=false;dirty=false;window._cpw=false;view='dash';
+ window._ygAuditOlder=[];window._ygAuditOffset=100;window._ygAuditHasMore=true;window._ygAuditBusy=false;window._ygAuditPageStart=0;
  Object.keys(ok).forEach(k=>delete ok[k]);
  S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]};
  window._ygCalEvents=[];window._ygCalLoaded=false;window._ygCalState=null;
@@ -5983,7 +6397,11 @@ function startSession(){
 
  const subscribeAudit=()=>{
   if(viewDataUnsubs.audit)return;
-  window._ygAuditOlder=[];window._ygAuditOffset=100;window._ygAuditHasMore=true;window._ygAuditBusy=false;
+  if(!Array.isArray(window._ygAuditOlder))window._ygAuditOlder=[];
+  if(!Number.isFinite(Number(window._ygAuditOffset)))window._ygAuditOffset=100;
+  if(typeof window._ygAuditHasMore!=='boolean')window._ygAuditHasMore=true;
+  if(typeof window._ygAuditBusy!=='boolean')window._ygAuditBusy=false;
+  if(!Number.isFinite(Number(window._ygAuditPageStart)))window._ygAuditPageStart=0;
   const unsubscribe=db.collection("audit").orderBy("at","desc").limit(100).onSnapshot(s=>{
    S.audit=s.docs.map(d=>({id:d.id,...d.data()}));ok.audit=1;
    if(!dirty&&me)schedule('audit');
@@ -6162,7 +6580,7 @@ function siswa(m){
   m.innerHTML=`${ph('Database Siswa')}<div class="card yg-student-data-card"><div class="row yg-student-toolbar"><input id="sf" placeholder="Cari NIS / nama" value="${esc(f)}"><select id="sfb"><option value="">Semua Batch</option>${bList().map(([id,b])=>`<option value="${esc(id)}" ${fb===id?'selected':''}>${esc(b.name||b.label||id)}</option>`).join('')}</select><select id="sfc"><option value="">Semua Kelas</option>${classesForBatch.map(([id,c])=>`<option value="${esc(id)}" ${fc===id?'selected':''}>${esc(studentClassOptionLabel(c))}</option>`).join('')}</select><button class="b" id="add">+ Tambah siswa</button><label class="g yg-student-import-btn">Import Excel / PDF / CSV<input type="file" id="imp" accept=".xlsx,.xls,.csv,.pdf" hidden></label>${can("export")?'<button class="g" id="ex">Export CSV</button>':""}</div>
   ${!e?`<div class="card yg-student-bulk-card"><b class="yg-student-bulk-title">Ubah tanggal massal</b><div class="row yg-bulk-date-row"><label>Periode mulai baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="bulkJoined"></label><label>Tanggal selesai baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="bulkEnded"></label><button class="b" id="bulkDates" ${(!fb&&!fc)?'disabled':''}>Terapkan ke ${list.length} siswa</button></div></div>`:''}
   ${e?`<div class="card yg-student-edit-card"><div class="row fm"><label>NIS<input id="fn" value="${esc(editNis==="_new"?"":editNis)}" ${editNis==="_new"?"readonly placeholder='Dibuat otomatis saat disimpan'":"disabled"}></label><label>Nama lengkap<input id="fm" value="${esc(e.name)}"></label><label>Jenis kelamin<select id="fj"><option>L</option><option ${e.gender==="P"?"selected":""}>P</option></select></label><label>Periode (mulai)<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="fi" value="${e.joined||today()}"></label><label>Selesai<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="fo" value="${e.ended||""}"></label><label>Batch<select id="fbatch"><option value="">Tanpa batch</option>${bList().map(([i,b])=>`<option value="${i}" ${studentBatchId(e)===i?'selected':''}>${esc(b.name||i)}</option>`).join('')}</select></label><label>Kelas<select id="fc"><option value="" ${!e.classId?'selected':''}>Tanpa kelas</option>${studentClassesSorted('').map(([i,c])=>`<option value="${i}" ${e.classId===i?"selected":""}>${esc(studentClassOptionLabel(c))}</option>`).join('')}</select></label><label>Status<select id="fs"><option>Aktif</option><option ${e.status==="Nonaktif"?"selected":""}>Nonaktif</option></select></label><label>Keterangan<input id="fk" value="${esc(e.note)}"></label><button class="b" id="fv">Simpan</button><button class="g" id="fx">Batal</button></div></div>`:""}
-  <div class="tw yg-student-data-table-wrap"><table class="yg-students-table"><tr><th>NIS</th><th>Nama</th><th>JK</th><th>Kelas</th><th>Batch</th><th>Periode</th><th>Selesai</th><th>Status</th><th>${isMaster()&&list.length?`<button class='g' id='dall' style='color:var(--A)'>Hapus semua (${list.length})</button>`:''}</th></tr>${list.map(([n,s])=>`<tr><td>${esc(n)}</td><td><input class='ie' data-n='${esc(n)}' data-k='name' value='${esc(s.name)}' style='min-width:200px'></td><td><select class='ie' data-n='${esc(n)}' data-k='gender'><option ${s.gender==='L'?'selected':''}>L</option><option ${s.gender==='P'?'selected':''}>P</option></select></td><td><select class='ie' data-n='${esc(n)}' data-k='classId'><option value=''>-</option>${studentClassesSorted('').map(([i,c])=>`<option value='${i}' ${s.classId===i?'selected':''}>${esc(studentClassOptionLabel(c))}</option>`).join('')}</select></td><td><select class='ie' data-n='${esc(n)}' data-k='batchId'><option value=''>Tanpa batch</option>${bList().map(([i,b])=>`<option value='${i}' ${studentBatchId(s)===i?'selected':''}>${esc(b.name||i)}</option>`).join('')}</select></td><td><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' class='ie' data-n='${esc(n)}' data-k='joined' value='${esc(s.joined)}'></td><td><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' class='ie' data-n='${esc(n)}' data-k='ended' value='${esc(s.ended)}'></td><td><select class='ie' data-n='${esc(n)}' data-k='status'><option ${s.status!=='Nonaktif'?'selected':''}>Aktif</option><option ${s.status==='Nonaktif'?'selected':''}>Nonaktif</option></select></td><td><button class='g' data-x='${esc(n)}'>Hapus</button></td></tr>`).join("")}</table></div></div>`;
+  ${isMaster()&&list.length?`<div class='row yg-student-table-actions'><button class='g' id='dall'>Hapus semua (${list.length})</button></div>`:''}<div class="tw yg-student-data-table-wrap"><table class="yg-students-table"><thead><tr><th>NIS</th><th>Nama</th><th>JK</th><th>Kelas</th><th>Batch</th><th>Periode</th><th>Selesai</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${list.map(([n,s])=>`<tr><td>${esc(n)}</td><td><input class='ie' data-n='${esc(n)}' data-k='name' value='${esc(s.name)}' style='min-width:200px'></td><td><select class='ie' data-n='${esc(n)}' data-k='gender'><option ${s.gender==='L'?'selected':''}>L</option><option ${s.gender==='P'?'selected':''}>P</option></select></td><td><select class='ie' data-n='${esc(n)}' data-k='classId'><option value=''>-</option>${studentClassesSorted('').map(([i,c])=>`<option value='${i}' ${s.classId===i?'selected':''}>${esc(studentClassOptionLabel(c))}</option>`).join('')}</select></td><td><select class='ie' data-n='${esc(n)}' data-k='batchId'><option value=''>Tanpa batch</option>${bList().map(([i,b])=>`<option value='${i}' ${studentBatchId(s)===i?'selected':''}>${esc(b.name||i)}</option>`).join('')}</select></td><td><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' class='ie' data-n='${esc(n)}' data-k='joined' value='${esc(s.joined)}'></td><td><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' class='ie' data-n='${esc(n)}' data-k='ended' value='${esc(s.ended)}'></td><td><select class='ie' data-n='${esc(n)}' data-k='status'><option ${s.status!=='Nonaktif'?'selected':''}>Aktif</option><option ${s.status==='Nonaktif'?'selected':''}>Nonaktif</option></select></td><td><button class='g' data-x='${esc(n)}'>Hapus</button></td></tr>`).join("")}</tbody></table></div></div>`;
   $("#sf").oninput=ev=>{window._sf=ev.target.value;dirty=false;const p=ev.target.selectionStart;render();const x=$("#sf");x.focus();x.setSelectionRange(p,p)};
   $("#sfb").onchange=ev=>{window._sfBatch=ev.target.value;window._sfClass='';dirty=false;render()};
   $("#sfc").onchange=ev=>{window._sfClass=ev.target.value;dirty=false;render()};
@@ -6600,7 +7018,7 @@ function laporan(m){
   <button class='g' id='rprintselected' ${selected.length?'':'disabled'}>Cetak Siswa Terpilih</button>
   <button class='b' id='rpdfselected' ${selected.length&&can('export')?'':'disabled'}>PDF Siswa Terpilih</button>
  </div>
- <div class='tw'><table><tr><th style='width:42px'>Pilih</th>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${A.map((x,i)=>`<tr><td><input type='checkbox' class='rstudentcheck' data-rnis='${esc(x.n)}' ${r.selected[x.n]?'checked':''} aria-label='Pilih ${esc(x.s.name)}'></td>${rows[i].map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan='${head.length+1}' class='mu'>Tidak ada siswa yang cocok dengan filter.</td></tr>`}</table></div></div>`;
+ <div class='tw yg-recap-students-scroll'><table><tr><th style='width:42px'>Pilih</th>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${A.map((x,i)=>`<tr><td><input type='checkbox' class='rstudentcheck' data-rnis='${esc(x.n)}' ${r.selected[x.n]?'checked':''} aria-label='Pilih ${esc(x.s.name)}'></td>${rows[i].map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan='${head.length+1}' class='mu'>Tidak ada siswa yang cocok dengan filter.</td></tr>`}</table></div></div>`;
  const updateSelectionUI=()=>{const n=A.filter(x=>!!r.selected[x.n]).length;const count=$('#rselectedcount'),all=$('#rselectall'),pr=$('#rprintselected'),pd=$('#rpdfselected');if(count)count.textContent=n+' siswa dipilih';if(all)all.checked=A.length>0&&n===A.length;if(pr)pr.disabled=!n;if(pd)pd.disabled=!n||!can('export')};
  $('#rselectall').onchange=e=>{A.forEach(x=>{if(e.target.checked)r.selected[x.n]=true;else delete r.selected[x.n]});m.querySelectorAll('.rstudentcheck').forEach(x=>x.checked=e.target.checked);updateSelectionUI()};
  m.querySelectorAll('.rstudentcheck').forEach(x=>x.onchange=e=>{if(e.target.checked)r.selected[e.target.dataset.rnis]=true;else delete r.selected[e.target.dataset.rnis];updateSelectionUI()});
@@ -6682,6 +7100,46 @@ tr{break-inside:avoid;page-break-inside:avoid}
 
 
 
+<style id="yg-global-table-header-layer-fix">
+/* Tahap 32 — satu aturan lapisan header untuk seluruh tabel di semua modul.
+   Header tetap mengikuti perilaku sticky yang sudah dimiliki masing-masing tabel,
+   tetapi permukaannya tidak boleh tembus sehingga baris data terlihat di belakangnya. */
+:root #root #app.yg-app-shell main#main table th,
+:root body>.ov table th,
+:root body .ov table th{
+  opacity:1!important;
+  background-color:color-mix(in srgb,var(--pr2) 96%,var(--card))!important;
+  background-clip:padding-box!important;
+  isolation:isolate!important;
+}
+:root[data-theme="light"] #root #app.yg-app-shell main#main table th,
+:root[data-theme="light"] body>.ov table th,
+:root[data-theme="light"] body .ov table th{
+  background:color-mix(in srgb,var(--pr2) 94%,#fff)!important;
+  color:var(--pr)!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main table th,
+:root[data-theme="dark"] body>.ov table th,
+:root[data-theme="dark"] body .ov table th{
+  background:color-mix(in srgb,var(--pr2) 88%,var(--card))!important;
+  color:var(--tx)!important;
+}
+:root[data-theme="transparent"] body :is(#root #app main#main,.ov) table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) :is(th),
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main table th,
+:root[data-theme="transparent"] body>.ov table th,
+:root[data-theme="transparent"] body .ov table th{
+  /* Glass tetap terlihat, tetapi cukup pekat untuk menutup isi tabel yang bergulir di bawahnya. */
+  background:rgba(25,52,78,.94)!important;
+  background-color:rgba(25,52,78,.94)!important;
+  background-image:none!important;
+  color:#f5f9ff!important;
+  border-color:rgba(225,239,255,.34)!important;
+}
+:root #root #app.yg-app-shell main#main :is(.yg-students-table,.yg-grad-table) th,
+:root #root #app.yg-app-shell main#main .yg-attendance-table thead th{
+  z-index:40!important;
+}
+</style>
 </head><body>
 <main class="report">
  <header class="header">
@@ -8155,7 +8613,7 @@ function nilaiv3(m){
  <div class='card yg-grade-period-card'><div class='yg-grade-period-head'><div><b>Ringkasan Nilai Akademik</b><p class='mu'>${esc(gradePeriodLabel)}</p></div><div class='yg-period-picker'><span>Periode Penilaian</span>${perHTML(np,'nvp')}</div></div><div class='yg-grade-period-stats'><div><span>Rata-rata nilai</span><b>${fm(periodAverage)}</b></div><div><span>Total penilaian</span><b>${periodGrades.length}</b></div><div><span>Siswa dinilai</span><b>${periodStudentCount}</b></div></div></div>
  <div class='yg-assessment-columns'><div class='card yg-assessment-grade-card'><div class='step'><i>2</i>Nilai Siswa <span class='mu' style='font-weight:400' id='cn'>Dipilih: ${cn()} siswa</span></div>
  <details class='tip' id='tip' ${f.tip?'open':''}><summary>Isi nilai yang sama untuk beberapa siswa (opsional)</summary><div class='row' style='margin:0'><input type='number' id='sv' min='${minScore}' max='${maxScore}' placeholder='Nilai ${scoreRange}' style='width:100px'><button class='g' id='sp'>Isi ke yang dicentang</button></div></details>
- <div class='tw yg-scroll-five'><table><tr><th><input type='checkbox' id='sa' title='Pilih semua' ${ss.length&&ss.every(([n])=>n in f.sel)?'checked':''}></th><th>No</th><th>NIS</th><th>Nama</th><th>Nilai (${scoreRange})</th></tr>${ss.map(([n,s],i)=>`<tr><td><input type='checkbox' data-c='${esc(n)}' ${n in f.sel?'checked':''}></td><td>${i+1}</td><td>${esc(n)}</td><td>${esc(s.name)}</td><td><input type='number' min='${minScore}' max='${maxScore}' data-s='${esc(n)}' value='${esc(f.sel[n]??'')}' style='width:90px'></td></tr>`).join('')||"<tr><td colspan='5' class='mu'>Tidak ada siswa aktif di kelas ini.</td></tr>"}</table></div>
+ <div class='tw yg-scroll-five'><table><thead><tr><th><input type='checkbox' id='sa' title='Pilih semua' ${ss.length&&ss.every(([n])=>n in f.sel)?'checked':''}></th><th>No</th><th>NIS</th><th>Nama</th><th>Nilai (${scoreRange})</th></tr></thead><tbody>${ss.map(([n,s],i)=>`<tr><td><input type='checkbox' data-c='${esc(n)}' ${n in f.sel?'checked':''}></td><td>${i+1}</td><td>${esc(n)}</td><td>${esc(s.name)}</td><td><input type='number' min='${minScore}' max='${maxScore}' data-s='${esc(n)}' value='${esc(f.sel[n]??'')}' style='width:90px'></td></tr>`).join('')||"<tr><td colspan='5' class='mu'>Tidak ada siswa aktif di kelas ini.</td></tr>"}</tbody></table></div>
  <div class='row' style='margin:14px 0 0'><button class='b' id='gs'>${window._gid?'Simpan perubahan':'Simpan nilai'}</button>${window._gid?"<button class='g' id='gc'>Batal</button>":''}</div></div>
 <div id='yg-discipline-panel' class='card yg-assessment-discipline-card'><b>Nilai Kedisiplinan</b><div id='yg-discipline-content' class='mu'>Memuat data kedisiplinan…</div></div></div>`;
  m.querySelectorAll('[data-f]').forEach(e=>{e.oninput=()=>{f[e.dataset.f]=e.value};e.onchange=()=>{f[e.dataset.f]=e.value;if(e.dataset.f==='cat'){f.sel={};render()}}});
@@ -8268,11 +8726,12 @@ async function loadDisciplinePanel(){
    if(!list)return;
 
    list.innerHTML=`<table>
-    <tr>
+    <thead><tr>
      <th>NIS</th><th>Nama</th>
      <th>Nilai minggu ${selectedWeek?esc(weekLabel(selectedWeek)):'-'}</th>
      <th>Nilai baru (1–10)</th><th></th>
-    </tr>
+    </tr></thead>
+    <tbody>
     ${students.map(([nis,st])=>{
      const canEdit=!!selectedWeek&&canEditScores;
      const hasScore=scores[nis]?.score!==null&&scores[nis]?.score!==undefined;
@@ -8295,7 +8754,7 @@ async function loadDisciplinePanel(){
        :'-'}</td>
      </tr>`;
     }).join('')||`<tr><td colspan='5'>Tidak ada siswa yang cocok.</td></tr>`}
-   </table>`;
+   </tbody></table>`;
 
    host.querySelectorAll('[data-discipline-edit]').forEach(btn=>{
     btn.onclick=()=>editDisciplineScoreValue(btn.dataset.disciplineEdit,selectedWeek,scores[btn.dataset.disciplineEdit]?.score,allStudents.find(([nis])=>nis===btn.dataset.disciplineEdit)?.[1]?.name||btn.dataset.disciplineEdit);
@@ -8752,11 +9211,11 @@ function mon3(m){
  const monitorTableColspan=monitorTableHead.length;
  let body=``;
  if(DD.length===1){const n=DD[0].n,i=fl.findIndex(x=>x[0]===n);body=`<div class='card'><div class='row' style='margin:0;justify-content:space-between'><b style='font-size:17px'>${esc(DD[0].s.name)} <span class='mu' style='font-weight:400'>${esc(clsB(DD[0].s.classId))}</span></b><div class='row np' style='margin:0'><button class='g' id='pv' ${i>0?'':'disabled'}>‹ Sebelumnya</button><span class='mu'>${i>=0?(i+1)+' / '+fl.length:''}</span><button class='g' id='nx' ${i>=0&&i<fl.length-1?'':'disabled'}>Berikutnya ›</button></div></div></div>`+monDetail(n,rng,pl_,DD[0].a)}
- else if(DD.length>1)body=`<div class='card'><b style='font-size:17px'>Perbandingan ${DD.length} siswa</b> <span class='mu'>(${esc(pl_)})</span><div class='tw'><table><tr>${monitorCompareHead.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${DD.map(({n,s,a})=>{const v=[n,s.name,cls(s.classId),a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,a.pct===null?'-':fm(a.pct)+'%',...(monitorHasAcademic?[fm(a.av),gl(a.av)]:[]),...(monitorIncludeDiscipline?[a.discipline??'-']:[])];return `<tr>${v.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`}).join('')}</table></div></div>`+DD.map(({n,s,a})=>`<details style='margin-bottom:14px'><summary class='card' style='cursor:pointer;margin-bottom:8px'><b>${esc(s.name)}</b> <span class='mu'>${esc(n)} - ${esc(cls(s.classId))}</span> ${monitorHasAcademic?(a.av===null?"Belum ada nilai akademik":"Rata-rata ("+esc(monitorAcademicLabel)+") "+fm(a.av)):monitorIncludeDiscipline?"Disiplin "+(a.discipline??'-')+"/10":"Filter nilai kosong"}</summary>${monDetail(n,rng,pl_,a)}</details>`).join('');
+ else if(DD.length>1)body=`<div class='card'><b style='font-size:17px'>Perbandingan ${DD.length} siswa</b> <span class='mu'>(${esc(pl_)})</span><div class='tw'><table><thead><tr>${monitorCompareHead.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${DD.map(({n,s,a})=>{const v=[n,s.name,cls(s.classId),a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,a.pct===null?'-':fm(a.pct)+'%',...(monitorHasAcademic?[fm(a.av),gl(a.av)]:[]),...(monitorIncludeDiscipline?[a.discipline??'-']:[])];return `<tr>${v.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div></div>`+DD.map(({n,s,a})=>`<details style='margin-bottom:14px'><summary class='card' style='cursor:pointer;margin-bottom:8px'><b>${esc(s.name)}</b> <span class='mu'>${esc(n)} - ${esc(cls(s.classId))}</span> ${monitorHasAcademic?(a.av===null?"Belum ada nilai akademik":"Rata-rata ("+esc(monitorAcademicLabel)+") "+fm(a.av)):monitorIncludeDiscipline?"Disiplin "+(a.discipline??'-')+"/10":"Filter nilai kosong"}</summary>${monDetail(n,rng,pl_,a)}</details>`).join('');
  m.innerHTML=`${ph('Monitoring Siswa')}
  <div class='card'><div class='tb yg-monitor-filter-row'><div class='fld'><span>Batch</span><select id='mb'>${monitorBOpts(M.b,'Semua batch')}</select></div><div class='fld'><span>Kelas</span><select id='mc'>${monitorCOpts(M.b,M.c,'Semua kelas')}</select></div><div class='fld'><span>Periode</span>${perHTML(M.p,'mp')}</div><div class='fld yg-report-kind-picker'><span>Jenis penilaian</span><details id='mkind'><summary>${esc(monitorKindSummary)}</summary><div class='yg-report-kind-options'><label><input type='checkbox' data-monitor-kind='all' ${monitorAllKinds?'checked':''}> Semua jenis</label><div class='yg-report-kind-separator'></div>${TYPES.map(kind=>`<label><input type='checkbox' data-monitor-kind='${esc(kind)}' ${monitorAllKinds||M.kinds.includes(kind)?'checked':''}> ${esc(kind)}</label>`).join('')}<div class='yg-report-kind-separator'></div><label><input type='checkbox' data-monitor-kind='discipline' ${monitorAllKinds||M.kinds.includes('discipline')?'checked':''}> Nilai Disiplin</label></div></details></div><div class='fld'><span>Cari siswa</span><input id='mq' placeholder='Nama atau NIS' value='${esc(M.q)}' style='width:190px'></div></div></div>
  <div class='card'><div class='row' style='justify-content:space-between;margin-bottom:8px'><b style='font-size:17px'>Daftar Siswa <span class='mu' style='font-weight:400'>${pageTotal} siswa · ${ns.length} dipilih</span></b><div class='row np' style='margin:0'><button class='g' id='ma'>Pilih semua hasil filter</button><button class='g' id='mx'>Kosongkan pilihan</button>${ns.length&&can('export')?`<button class='b' id='mpf'>Unduh PDF (${ns.length})</button>`:''}</div></div>
- <div class='tw' style='max-height:380px;overflow:auto'><table><tr>${monitorTableHead.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${shown.map(([n,s])=>{const a=inf[n],v=['<input type=\"checkbox\" '+(sel[n]?'checked':'')+' style=\"pointer-events:none\">',esc(n),'<b>'+esc(s.name)+'</b>',esc(cls(s.classId)),a.pct===null?'–':fm(a.pct)+'%',...(monitorHasAcademic?[fm(a.av),gl(a.av)]:[]),...(monitorIncludeDiscipline?[a.discipline??'-']:[])];return `<tr class='clk ${sel[n]?'sel':''}' data-ms='${esc(n)}'>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`}).join('')||(M.serverLoadingKey===serverKey&&!serverReady?`<tr><td colspan=\"${monitorTableColspan}\" class=\"mu\">Memuat halaman siswa dari server...</td></tr>`:M.serverError?`<tr><td colspan=\"${monitorTableColspan}\" class=\"mu\">Gagal memuat daftar siswa: ${esc(M.serverError)} <button class=\"g\" id=\"mReload\">Coba lagi</button></td></tr>`:`<tr><td colspan=\"${monitorTableColspan}\" class=\"mu\">Tidak ada siswa yang cocok.</td></tr>`)}</table></div><div class='row np' style='justify-content:space-between;align-items:center;margin-top:10px'><span class='mu'>${!serverReady&&M.serverLoadingKey===serverKey?'Memuat halaman...':`Menampilkan ${shown.length?pageStart+1:0}–${pageStart+shown.length} dari ${pageTotal} siswa · Halaman ${M.page+1}/${pageCount}`}</span><div class='row np' style='margin:0'><button class='g' id='mPrev' ${M.page===0?'disabled':''}>‹ Sebelumnya</button><button class='g' id='mNext' ${M.page>=pageCount-1?'disabled':''}>Berikutnya ›</button></div></div></div>${body}`;
+ <div class='tw' style='max-height:380px;overflow:auto'><table><thead><tr>${monitorTableHead.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${shown.map(([n,s])=>{const a=inf[n],v=['<input type=\"checkbox\" '+(sel[n]?'checked':'')+' style=\"pointer-events:none\">',esc(n),'<b>'+esc(s.name)+'</b>',esc(cls(s.classId)),a.pct===null?'–':fm(a.pct)+'%',...(monitorHasAcademic?[fm(a.av),gl(a.av)]:[]),...(monitorIncludeDiscipline?[a.discipline??'-']:[])];return `<tr class='clk ${sel[n]?'sel':''}' data-ms='${esc(n)}'>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`}).join('')||(M.serverLoadingKey===serverKey&&!serverReady?`<tr><td colspan=\"${monitorTableColspan}\" class=\"mu\">Memuat halaman siswa dari server...</td></tr>`:M.serverError?`<tr><td colspan=\"${monitorTableColspan}\" class=\"mu\">Gagal memuat daftar siswa: ${esc(M.serverError)} <button class=\"g\" id=\"mReload\">Coba lagi</button></td></tr>`:`<tr><td colspan=\"${monitorTableColspan}\" class=\"mu\">Tidak ada siswa yang cocok.</td></tr>`)}</tbody></table></div><div class='row np' style='justify-content:space-between;align-items:center;margin-top:10px'><span class='mu'>${!serverReady&&M.serverLoadingKey===serverKey?'Memuat halaman...':`Menampilkan ${shown.length?pageStart+1:0}–${pageStart+shown.length} dari ${pageTotal} siswa · Halaman ${M.page+1}/${pageCount}`}</span><div class='row np' style='margin:0'><button class='g' id='mPrev' ${M.page===0?'disabled':''}>‹ Sebelumnya</button><button class='g' id='mNext' ${M.page>=pageCount-1?'disabled':''}>Berikutnya ›</button></div></div></div>${body}`;
 
  m.querySelectorAll('[data-profile-note-edit]').forEach(btn=>btn.onclick=()=>{
   editUnifiedProfileNote(btn.dataset.profileNoteEdit,btn.dataset.noteId,btn.dataset.noteNis);
@@ -9155,20 +9614,95 @@ function pwView(){
 }
 function logv(m){
  if(!adm()){m.innerHTML=denied('Riwayat Perubahan');return}
- const seen=new Set(),rows=[...(S.audit||[]),...(window._ygAuditOlder||[])].filter(a=>{const id=String(a.id||a.at+'|'+a.by+'|'+a.action+'|'+a.detail);if(seen.has(id))return false;seen.add(id);return true}).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))||String(b.id||'').localeCompare(String(a.id||'')));
- m.innerHTML=`${ph('Riwayat Perubahan')}<p class="mu">Menampilkan ${rows.length} catatan. Riwayat terbaru dimuat otomatis; riwayat lebih lama dapat dimuat per 100 catatan.</p><div class="card tw"><table><tr><th>Waktu</th><th>Oleh</th><th>Aksi</th><th>Detail</th></tr>${rows.map(a=>`<tr><td>${new Date(a.at).toLocaleString("id-ID")}</td><td>${esc(a.by)}</td><td>${esc(a.action)}</td><td style="white-space:normal">${esc(a.detail)}</td></tr>`).join("")||'<tr><td colspan="4" class="mu">Belum ada riwayat.</td></tr>'}</table><div class="row" style="justify-content:center;margin-top:12px"><button class="g" id="ygAuditMore" ${window._ygAuditHasMore?'':'disabled'}>${window._ygAuditBusy?'Memuat…':window._ygAuditHasMore?'Muat 100 catatan berikutnya':'Semua riwayat telah dimuat'}</button></div></div>`;
- const more=m.querySelector('#ygAuditMore');
- if(more&&window._ygAuditHasMore)more.onclick=async()=>{
+ const seen=new Set();
+ const rows=[...(S.audit||[]),...(window._ygAuditOlder||[])].filter(a=>{
+  const id=String(a.id||a.at+'|'+a.by+'|'+a.action+'|'+a.detail);
+  if(seen.has(id))return false;
+  seen.add(id);return true;
+ }).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))||String(b.id||'').localeCompare(String(a.id||'')));
+
+ const loadedCount=rows.length;
+ const pageSize=100;
+ let pageStart=Number(window._ygAuditPageStart);
+ if(!Number.isFinite(pageStart)||pageStart<0)pageStart=0;
+ pageStart=Math.floor(pageStart/pageSize)*pageSize;
+ if(loadedCount>0&&pageStart>=loadedCount)pageStart=Math.floor((loadedCount-1)/pageSize)*pageSize;
+ if(!loadedCount)pageStart=0;
+ window._ygAuditPageStart=pageStart;
+
+ const visibleRows=rows.slice(pageStart,pageStart+pageSize);
+ const pageEnd=pageStart+visibleRows.length;
+ const hasCachedNext=pageEnd<loadedCount;
+ const hasServerNext=!!window._ygAuditHasMore;
+ const hasNext=hasCachedNext||hasServerNext;
+ const statusText=loadedCount
+  ? `Menampilkan catatan ${pageStart+1}–${pageEnd} dari ${loadedCount} catatan yang sudah dimuat.`
+  : 'Belum ada riwayat perubahan.';
+
+ m.innerHTML=`${ph('Riwayat Perubahan')}<p class="mu">${statusText}</p>
+ <div class="card yg-audit-history-card" style="overflow:visible!important;overscroll-behavior:auto!important">
+  <div class="yg-audit-table-scroll"><table>
+   <thead><tr><th>Waktu</th><th>Oleh</th><th>Aksi</th><th>Detail</th></tr></thead>
+   <tbody>${visibleRows.map(a=>`<tr><td>${new Date(a.at).toLocaleString("id-ID")}</td><td>${esc(a.by)}</td><td>${esc(a.action)}</td><td style="white-space:normal">${esc(a.detail)}</td></tr>`).join("")||'<tr><td colspan="4" class="mu">Belum ada riwayat.</td></tr>'}</tbody>
+  </table></div>
+  <div class="row yg-audit-actions" style="justify-content:center;margin-top:12px">
+   <button class="g" id="ygAuditBack" ${pageStart===0||window._ygAuditBusy?'disabled':''}>Kembali ke 100 terbaru</button>
+   <button class="g" id="ygAuditMore" ${hasNext&&!window._ygAuditBusy?'':'disabled'}>${window._ygAuditBusy?'Memuat…':hasCachedNext?'Tampilkan 100 catatan berikutnya':hasServerNext?'Muat 100 catatan berikutnya':'Semua riwayat telah dimuat'}</button>
+  </div>
+ </div>`;
+
+ const back=m.querySelector('#ygAuditBack');
+ if(back&&pageStart>0)back.onclick=()=>{
   if(window._ygAuditBusy)return;
-  window._ygAuditBusy=true;more.disabled=true;more.textContent='Memuat…';
-  try{
-   const page=await db.collection('audit').page(window._ygAuditOffset,100);
-   const existing=new Set([...(S.audit||[]),...(window._ygAuditOlder||[])].map(a=>String(a.id)));
-   page.docs.forEach(d=>{if(!existing.has(String(d.id))){window._ygAuditOlder.push({id:d.id,...d.data()});existing.add(String(d.id))}});
-   window._ygAuditOffset+=page.docs.length;window._ygAuditHasMore=page.hasMore;
-  }catch(e){toast('Gagal memuat riwayat: '+hint(e))}
-  window._ygAuditBusy=false;logv(m);
+  window._ygAuditPageStart=0;
+  // Full app render is required: it rebuilds the desktop navigation and menu handlers.
+  render();
  };
+
+ const more=m.querySelector('#ygAuditMore');
+ if(more&&hasNext)more.onclick=async()=>{
+  if(window._ygAuditBusy)return;
+
+  // Advance within records already in memory without another database request.
+  if(hasCachedNext){
+   window._ygAuditPageStart=pageStart+pageSize;
+   render();
+   return;
+  }
+
+  window._ygAuditBusy=true;
+  render();
+  try{
+   const offset=Number(window._ygAuditOffset)||100;
+   const page=await db.collection('audit').page(offset,pageSize);
+   const existing=new Set([...(S.audit||[]),...(window._ygAuditOlder||[])].map(a=>String(a.id)));
+   let added=0;
+   page.docs.forEach(d=>{
+    if(!existing.has(String(d.id))){
+     window._ygAuditOlder.push({id:d.id,...d.data()});
+     existing.add(String(d.id));
+     added++;
+    }
+   });
+   window._ygAuditOffset=offset+page.docs.length;
+   window._ygAuditHasMore=!!page.hasMore;
+   if(added){
+    window._ygAuditPageStart=pageStart+pageSize;
+   }else if(!page.hasMore){
+    toast('Semua riwayat telah dimuat.');
+   }else{
+    // If the server returns only duplicates, retry using the next offset on the next click.
+    toast('Halaman berikutnya tidak menambahkan catatan baru. Tekan Muat lagi untuk melanjutkan.');
+   }
+  }catch(e){
+   toast('Gagal memuat riwayat: '+hint(e));
+  }finally{
+   window._ygAuditBusy=false;
+   // Full render restores the navigation, active tab, and menu handlers after loading.
+   render();
+  }
+ };
+
 }
 (function(){
   const root=document.getElementById('root');
