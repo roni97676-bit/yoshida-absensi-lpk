@@ -8308,5 +8308,60 @@ function logv(m){
  })();
 init();
 </script>
+
+<style id="yg-transparent-batch-table-visibility-fix">
+/* Transparent mode: let the wallpaper show through the Batch table.
+   This block is deliberately last so earlier page and global table rules cannot darken it. */
+html[data-theme="transparent"] body :is(#root #app main#main) .yg-batch-page{
+  background:rgba(10,28,48,.08)!important;
+  border-color:rgba(219,239,255,.28)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.08)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html[data-theme="transparent"] body :is(#root #app main#main) .yg-batch-page .yg-batch-table-wrap{
+  background:rgba(255,255,255,.035)!important;
+  border-color:rgba(224,241,255,.25)!important;
+  box-shadow:none!important;
+}
+html[data-theme="transparent"] body :is(#root #app main#main) .yg-batch-page table.yg-batch-table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2){
+  background:rgba(8,28,48,.035)!important;
+  background-color:rgba(8,28,48,.035)!important;
+  background-image:none!important;
+  box-shadow:inset 0 1px 0 rgba(245,250,255,.13)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html[data-theme="transparent"] body :is(#root #app main#main) .yg-batch-page table.yg-batch-table:not(#yg-liquid-glass-specificity):not(#yg-liquid-glass-specificity-2) thead th{
+  background:rgba(62,113,156,.28)!important;
+  background-color:rgba(62,113,156,.28)!important;
+  background-image:none!important;
+  color:#f4f9ff!important;
+  border-color:rgba(229,243,255,.22)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.17)!important;
+}
+html[data-theme="transparent"] body :is(#root #app main#main) .yg-batch-page table.yg-batch-table:not(#yg-liquid-glass-specific):not(#yg-liquid-glass-specific-2) tbody td{
+  background:rgba(17,45,70,.12)!important;
+  background-color:rgba(17,45,70,.12)!important;
+  background-image:none!important;
+  color:#f3f8ff!important;
+  border-color:rgba(220,238,255,.16)!important;
+  box-shadow:none!important;
+}
+html[data-theme="transparent"] body :is(#root #app main#main) .yg-batch-page table.yg-batch-table:not(#yg-liquid-glass-specific):not(#yg-liquid-glass-specific-2) tbody tr:nth-child(even) > td{
+  background:rgba(75,130,175,.16)!important;
+  background-color:rgba(75,130,175,.16)!important;
+}
+html[data-theme="transparent"] body :is(#root #app main#main) .yg-batch-page table.yg-batch-table:not(#yg-liquid-glass-specific):not(#yg-liquid-glass-specific-2) tbody tr:hover > td{
+  background:rgba(96,164,210,.23)!important;
+  background-color:rgba(96,164,210,.23)!important;
+}
+html[data-theme="transparent"] body :is(#root #app main#main) .yg-batch-page .yg-batch-name-cell>b,
+html[data-theme="transparent"] body :is(#root #app main#main) .yg-batch-page .yg-batch-student-count{
+  color:#f7fbff!important;
+  text-shadow:0 1px 2px rgba(7,24,42,.28);
+}
+</style>
+
 </body>
 </html>
