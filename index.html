@@ -3976,7 +3976,6 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 .yg-attendance-empty-state>b{color:var(--tx);font-size:13px}
 .yg-attendance-empty-state>small{font-size:11px}
 .yg-attendance-roster-foot{display:flex;justify-content:space-between;gap:12px;margin-top:10px;color:var(--mu);font-size:10px}
-.yg-attendance-actionbar{position:sticky;bottom:12px;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 13px;border:1px solid var(--bd);border-radius:15px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(17,39,70,.13)}
 .yg-attendance-action-copy{display:flex;align-items:center;gap:10px;min-width:0}
 .yg-attendance-save-indicator{width:9px;height:9px;flex:none;border-radius:50%;background:#20a36a;box-shadow:0 0 0 4px rgba(32,163,106,.12)}
 .yg-attendance-save-indicator.is-pending{background:#e39a20;box-shadow:0 0 0 4px rgba(227,154,32,.14)}
@@ -4014,7 +4013,6 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  .yg-attendance-roster-tools>select{min-width:0;width:100%}
  .yg-attendance-table-wrap{max-height:58vh}
  .yg-attendance-table{min-width:620px}
- .yg-attendance-actionbar{bottom:calc(72px + env(safe-area-inset-bottom,0px));align-items:stretch;flex-direction:column;gap:9px;padding:10px}
  .yg-attendance-actions{display:grid;grid-template-columns:1fr 1fr}
  .yg-attendance-actions>button{padding:8px 9px;font-size:10px}
  .yg-attendance-roster-foot{font-size:9px}
@@ -4254,7 +4252,7 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 /* Mass attendance is grouped with the roster, not with the save action. */
 #root #app main#main .yg-attendance-bulk-panel{
  display:grid;
- grid-template-columns:minmax(0,1fr) auto;
+ grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);
  align-items:center;
  gap:18px;
  margin:0 0 14px;
@@ -4266,7 +4264,11 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 }
 .yg-attendance-bulk-intro{display:flex;flex-direction:column;gap:5px;min-width:0}
 .yg-attendance-bulk-intro b{color:#24496f;font-size:13px;font-weight:850}
-.yg-attendance-bulk-controls{display:flex;align-items:center;gap:8px}
+.yg-attendance-bulk-controls{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.yg-attendance-save-cluster{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;flex:1 1 390px;padding-left:13px;border-left:1px solid #cbdcf0}
+.yg-attendance-save-cluster .yg-attendance-action-copy{flex:1 1 auto;min-width:0}
+.yg-attendance-save-cluster>.yg-attendance-save{flex:0 0 auto;min-width:190px;white-space:nowrap}
+:root[data-theme="dark"] .yg-attendance-save-cluster{border-left-color:#405977}
 #root #app main#main .yg-attendance-bulk-controls select{
  min-width:145px;
  height:40px;
@@ -4294,16 +4296,18 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 :root[data-theme="dark"] .yg-attendance-bulk-intro b{color:#dcecff}
 :root[data-theme="dark"] #root #app main#main .yg-attendance-bulk-controls select{background:#172638;color:#e7eef7;border-color:#405977}
 :root[data-theme="dark"] #root #app main#main .yg-attendance-bulk-apply{background:#294766;color:#e6f1ff;border-color:#496a8c}
-#root #app main#main .yg-attendance-actionbar{gap:14px}
-#root #app main#main .yg-attendance-actionbar>.yg-attendance-save{flex:0 0 auto;min-width:190px}
 @media(max-width:760px){
  #root #app main#main .yg-attendance-bulk-panel{grid-template-columns:1fr;gap:10px;padding:12px}
  #root #app main#main .yg-attendance-bulk-controls{display:grid;grid-template-columns:minmax(0,1fr) auto}
  #root #app main#main .yg-attendance-bulk-controls select{width:100%;min-width:0}
  #root #app main#main .yg-attendance-bulk-apply{white-space:normal}
+ #root #app main#main .yg-attendance-save-cluster{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:3px;padding:10px 0 0;border-left:0;border-top:1px solid var(--bd);box-sizing:border-box}
+ #root #app main#main .yg-attendance-save-cluster .yg-attendance-action-copy{flex:1 1 auto;min-width:0}
+ #root #app main#main .yg-attendance-save-cluster>.yg-attendance-save{flex:0 0 auto;min-width:0;padding:8px 11px}
 }
-@media(max-width:600px){
- #root #app main#main .yg-attendance-actionbar>.yg-attendance-save{width:100%;min-width:0}
+@media(max-width:390px){
+ #root #app main#main .yg-attendance-save-cluster{gap:7px}
+ #root #app main#main .yg-attendance-save-cluster>.yg-attendance-save{gap:5px;padding:8px 9px;font-size:10px}
 }
 
 /* Combined active classes view */
@@ -4499,12 +4503,6 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  }
  html body #root #app.yg-app-shell main#main .yg-attendance-overview-head>div:first-child>span{
   overflow-wrap:anywhere!important;
- }
- html body #root #app.yg-app-shell main#main .yg-attendance-actionbar{
-  position:static!important;inset:auto!important;
-  width:100%!important;max-width:100%!important;min-width:0!important;
-  margin:12px 0 18px!important;
-  box-sizing:border-box!important;
  }
  html body #root #app.yg-app-shell main#main .yg-attendance-table-wrap{
   display:block!important;width:100%!important;max-width:100%!important;
@@ -6783,7 +6781,7 @@ function abs(m){
    '<div class="yg-attendance-roster-head"><div><b>Daftar siswa</b><span id="attVisibleCount">Menampilkan '+list.length+' dari '+list.length+' siswa</span></div><div class="yg-attendance-roster-tools"><label class="yg-attendance-search"><span>⌕</span><input id="attSearch" type="search" value="'+esc(A.q)+'" placeholder="Cari nama atau NIS..." autocomplete="off"></label><select id="attStatusFilter" aria-label="Filter status"><option value="">Semua status</option>'+ST.map(k=>'<option value="'+k+'" '+(A.filter===k?'selected':'')+'>'+SN[k]+'</option>').join('')+'<option value="__empty" '+(A.filter==='__empty'?'selected':'')+'>Belum diisi</option></select></div></div>'+
    '<div class="yg-attendance-bulk-panel">'+
     '<div class="yg-attendance-bulk-intro"><b>Isi status seluruh siswa sekaligus</b></div>'+
-    '<div class="yg-attendance-bulk-controls"><select id="attBulkStatus" aria-label="Pilih status untuk seluruh siswa"><option value="">Pilih status massal...</option>'+ST.map(k=>'<option value="'+k+'">'+SN[k]+'</option>').join('')+'</select><button type="button" class="g yg-attendance-bulk-apply" id="attBulkApply" disabled '+(!can('edit')&&date<today()?'title="Tidak memiliki izin mengubah absensi tanggal lalu"':'')+'>Terapkan ke semua siswa</button></div>'+
+    '<div class="yg-attendance-bulk-controls"><select id="attBulkStatus" aria-label="Pilih status untuk seluruh siswa"><option value="">Pilih status massal...</option>'+ST.map(k=>'<option value="'+k+'">'+SN[k]+'</option>').join('')+'</select><button type="button" class="g yg-attendance-bulk-apply" id="attBulkApply" disabled '+(!can('edit')&&date<today()?'title="Tidak memiliki izin mengubah absensi tanggal lalu"':'')+'>Terapkan ke semua siswa</button><div class="yg-attendance-save-cluster"><div class="yg-attendance-action-copy"><span class="yg-attendance-save-indicator" id="attSaveIndicator"></span><div><b id="attSaveTitle">'+(pendingCount()?'Perubahan belum disimpan':'Belum ada perubahan')+'</b><small id="attSaveSubtitle">'+(pendingCount()?pendingCount()+' siswa menunggu disimpan':'Perubahan akan muncul di sini setelah absensi diubah')+'</small></div></div><button type="button" class="b yg-attendance-save" id="sv" '+(pendingCount()?'':'disabled')+'><span class="yg-attendance-save-icon">✓</span>Simpan perubahan <span class="yg-attendance-save-count" id="attSaveCount" '+(pendingCount()?'':'hidden')+'>'+pendingCount()+'</span></button></div></div>'+
    '</div>'+
    '<div class="yg-attendance-table-wrap"><table class="yg-attendance-table"><thead><tr><th class="yg-att-col-no">NO</th>'+(allClassesMode?'<th>KELAS</th>':'')+'<th>NAMA SISWA</th><th class="yg-att-col-status">STATUS KEHADIRAN</th><th>CATATAN</th></tr></thead><tbody>'+tableRows+'</tbody></table>'+
    '<div id="attNoStudents" class="yg-attendance-empty-state" '+(list.length?'hidden':'')+'><span>◎</span><b>Belum ada siswa di kelas ini</b></div>'+
@@ -6796,7 +6794,7 @@ function abs(m){
    '<div class="yg-attendance-stats">'+statusTiles.map(item=>'<button type="button" class="yg-attendance-stat '+(item.key&&item.key!=='__empty'?'status-'+item.key.toLowerCase():'status-empty')+(A.filter===item.key?' is-active':'')+'" data-att-filter="'+item.key+'" aria-pressed="'+(A.filter===item.key?'true':'false')+'"><span class="yg-attendance-stat-label">'+item.label+'</span><b id="attCount'+(item.key==='__empty'?'Empty':item.key)+'">'+item.count+'</b><small>'+(item.key==='__empty'?'Perlu dilengkapi':item.key?'Status '+item.key:'Perlu dilengkapi')+'</small></button>').join('')+'</div>'+
    '<div class="yg-attendance-overview-foot"><span><b id="attFilled">'+filled+'</b> dari '+list.length+' siswa sudah memiliki status</span><span id="attPending" class="yg-attendance-pending" '+(pendingCount()?'':'hidden')+'>'+pendingCount()+' perubahan belum disimpan</span></div>'+
   '</section>'+
-  '<div class="yg-attendance-actionbar"><div class="yg-attendance-action-copy"><span class="yg-attendance-save-indicator" id="attSaveIndicator"></span><div><b id="attSaveTitle">'+(pendingCount()?'Perubahan belum disimpan':'Belum ada perubahan')+'</b><small id="attSaveSubtitle">'+(pendingCount()?pendingCount()+' siswa menunggu disimpan':'Perubahan akan muncul di sini setelah absensi diubah')+'</small></div></div><button type="button" class="b yg-attendance-save" id="sv" '+(pendingCount()?'':'disabled')+'><span class="yg-attendance-save-icon">✓</span>Simpan perubahan <span class="yg-attendance-save-count" id="attSaveCount" '+(pendingCount()?'':'hidden')+'>'+pendingCount()+'</span></button></div>'+
+  
  '</section>';
  const hasDraft=()=>pendingCount()>0;
  const allowContextChange=async()=>{if(!hasDraft())return true;return await confirmX('Ada '+pendingCount()+' perubahan yang belum disimpan. Lanjut tanpa menyimpan perubahan tersebut?')};
