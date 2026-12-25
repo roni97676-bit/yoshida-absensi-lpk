@@ -771,7 +771,7 @@ nav .navuser{margin:18px 3px 7px;padding:13px 10px 5px;border-top:1px solid #fff
 /* CSS section: yg-discipline-calendar-picker-style */
 
 .yg-disc-week-select{min-width:220px;max-width:100%;font-weight:500}
-.yg-disc-calendar-note{font-size:11px;color:var(--mu);margin:7px 0 0}
+
 .yg-disc-week-actions{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
 @media(max-width:600px){.yg-disc-week-select{min-width:190px;width:100%}.yg-disc-week-actions{width:100%}}
 
@@ -6745,7 +6745,7 @@ function dash4(m){
   '</table></div></details>'
  ):'';
  const watchPanel=watchRows.length?
-  '<section class="yg-ews-watch-panel"><div class="yg-ews-watch-title"><b>Pantauan awal ('+watchRows.length+' siswa)</b><span>Satu indikator awal ditemukan. Ini belum dikategorikan sebagai risiko; periksa kembali saat data berikutnya tersedia.</span></div>'+
+  '<section class="yg-ews-watch-panel"><div class="yg-ews-watch-title"><b>Pantauan awal ('+watchRows.length+' siswa)</b></div>'+
   '<div class="tw yg-ews-table-wrap"><table><tr><th>Nama siswa</th><th>Kelas</th><th>Indikator awal</th><th>Data tambahan</th><th></th></tr>'+
   watchRows.map(item=>'<tr><td><b>'+esc(item.s.name||'-')+'</b><div class="mu">'+esc(item.n)+'</div></td><td>'+esc(cls(item.s.classId))+'</td><td>'+item.observations.map(flag=>'<span class="yg-ews-flag">'+esc(flag)+'</span>').join(' ')+'</td><td>'+(item.missing.length?'<span class="yg-ews-flag">'+item.missing.length+' aspek belum cukup</span>':'<span class="mu">Data cukup</span>')+'</td><td><button type="button" class="g" data-mon="'+esc(item.n)+'">Lihat</button></td></tr>').join('')+
   '</table></div></section>':'';
@@ -6787,7 +6787,7 @@ function dash4(m){
  <div class='card yg-dashboard-recap'><div class='row' style='justify-content:space-between;margin-bottom:10px'><b style='font-size:17px'>${recapTitle}</b><span class='mu'>${assignedOnly?'Hanya kelas yang ditugaskan':'Mengikuti filter global'}</span></div><div class='tw'><table><tr><th>Kelas</th><th>Batch</th><th>Siswa</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Libur</th><th>Kehadiran</th><th></th></tr>${rows.map(x=>`<tr><td><b>${esc(x.c.name)}</b></td><td class='mu'>${esc(noB(x.c)?'-':bName(x.c.batchId))}</td><td>${x.n}</td><td>${x.k.H}</td><td>${x.k.I}</td><td>${x.k.S}</td><td>${x.k.A}</td><td>${x.k.L}</td><td><div class='row' style='margin:0;gap:8px;flex-wrap:nowrap'><b style='min-width:46px'>${x.p===null?'–':fm(x.p)+'%'}</b><div class='pb'><i style='width:${x.p||0}%'></i></div></div></td><td><button class='g' data-go='${x.i}' title='Lihat kelas ini'>›</button></td></tr>`).join('')||"<tr><td colspan='10' class='mu'>Belum ada kelas.</td></tr>"}${rows.length>1?`<tr style='font-weight:700;background:var(--pr2)'><td>Total</td><td></td><td>${tot.n}</td><td>${tot.H}</td><td>${tot.I}</td><td>${tot.S}</td><td>${tot.A}</td><td>${tot.L}</td><td>${td?fm(Math.round(tot.H/td*1000)/10)+'%':'–'}</td><td></td></tr>`:''}</table></div></div>
  <div class='card yg-dashboard-attendance'><b style='font-size:17px'>📈 Rekap Kehadiran</b> <span class='mu'>${esc(pl_)}</span><div class='row' style='margin:14px 0 0;gap:18px;flex-wrap:wrap'><div class='donut' style='background:${dn?`conic-gradient(${seg})`:'var(--bd)'}'><div><b style='font-size:24px'>${pc===null?'–':fm(pc)+'%'}</b><span class='mu'>Hadir</span></div></div><div style='flex:1'>${['H','I','S','A'].map(k=>`<div class='lg'><span class='dot' style='background:var(--${k})'></span>${SN[k]} (${k})<b>${cnt[k]}</b><span class='mu'>${dn?fm(Math.round(cnt[k]/dn*1000)/10)+'%':'–'}</span></div>`).join('')}<div class='lg mu'><span class='dot' style='background:var(--L)'></span>Libur (L)<b>${cnt.L}</b></div></div></div></div>
  <div class='card yg-early-warning-card'>
-  <div class='yg-ews-heading'><div><b>Sistem Peringatan Dini Siswa (EWS)</b><p>Memantau pola dari riwayat kehadiran, nilai akademik, dan kedisiplinan. Absensi yang belum diisi berstatus Belum tercatat, bukan Alpa.</p></div><span class='yg-ews-total'>${alertRows.length} siswa dalam kategori risiko</span></div>
+  <div class='yg-ews-heading'><div><b>Sistem Peringatan Dini Siswa (EWS)</b></div><span class='yg-ews-total'>${alertRows.length} siswa dalam kategori risiko</span></div>
   <div class='yg-ews-summary'>
    <div class='yg-ews-stat high'><span>Prioritas tinggi</span><b>${ewsCounts.high}</b><small>Perlu tindak lanjut intensif</small></div>
    <div class='yg-ews-stat watch'><span>Risiko sedang</span><b>${ewsCounts.medium}</b><small>Perlu pantauan terarah</small></div>
@@ -6898,7 +6898,7 @@ function abs(m){
   '<section class="yg-attendance-roster card">'+
    '<div class="yg-attendance-roster-head"><div><b>Daftar siswa</b><span id="attVisibleCount">Menampilkan '+list.length+' dari '+list.length+' siswa</span></div><div class="yg-attendance-roster-tools"><label class="yg-attendance-search"><span>⌕</span><input id="attSearch" type="search" value="'+esc(A.q)+'" placeholder="Cari nama atau NIS..." autocomplete="off"></label><select id="attStatusFilter" aria-label="Filter status"><option value="">Semua status</option>'+ST.map(k=>'<option value="'+k+'" '+(A.filter===k?'selected':'')+'>'+SN[k]+'</option>').join('')+'<option value="__empty" '+(A.filter==='__empty'?'selected':'')+'>Belum diisi</option></select></div></div>'+
    '<div class="yg-attendance-bulk-panel">'+
-    '<div class="yg-attendance-bulk-intro"><b>Isi status seluruh siswa sekaligus</b><span>Terapkan status untuk '+esc(classScopeLabel)+'. Status yang sudah terisi akan diganti setelah konfirmasi; catatan tetap aman.</span></div>'+
+    '<div class="yg-attendance-bulk-intro"><b>Isi status seluruh siswa sekaligus</b></div>'+
     '<div class="yg-attendance-bulk-controls"><select id="attBulkStatus" aria-label="Pilih status untuk seluruh siswa"><option value="">Pilih status massal...</option>'+ST.map(k=>'<option value="'+k+'">'+SN[k]+'</option>').join('')+'</select><button type="button" class="g yg-attendance-bulk-apply" id="attBulkApply" disabled '+(!can('edit')&&date<today()?'title="Tidak memiliki izin mengubah absensi tanggal lalu"':'')+'>Terapkan ke semua siswa</button></div>'+
    '</div>'+
    '<div class="yg-attendance-table-wrap"><table class="yg-attendance-table"><thead><tr><th class="yg-att-col-no">NO</th>'+(allClassesMode?'<th>KELAS</th>':'')+'<th>NAMA SISWA</th><th class="yg-att-col-status">STATUS KEHADIRAN</th><th>CATATAN</th></tr></thead><tbody>'+tableRows+'</tbody></table>'+
@@ -7267,9 +7267,6 @@ async function loadDisciplinePanel(){
     <button type='button' class='g' id='ygDisciplineCalendarOpen' data-yg-cal-open>Kelola Kalender &amp; Libur</button>
    </div>
   </div>
-  <p class='yg-disc-calendar-note'>
-   Tanggal dapat dipilih bebas melalui kalender. Agar kompatibel dengan data lama, nilai kedisiplinan tetap disimpan per minggu belajar (Senin–Jumat).
-  </p>
   <div class='tw yg-scroll-five' id='yg-discipline-list'></div>
   `;
 
@@ -7513,7 +7510,7 @@ function riwayatPenilaian(m){
   ph('Riwayat Penilaian'),
   '<section class="card">'+
    '<div style="font-size:16px;font-weight:750;margin-bottom:4px">Riwayat Penilaian Akademik</div>'+
-   '<p class="mu" style="font-size:12px;margin:0 0 12px">Seluruh catatan nilai tersimpan, diurutkan dari tanggal terbaru. Riwayat ini tersedia pada menu tersendiri, bukan di Dashboard.</p>'+
+   ''+
    '<div class="tb yg-report-filter-grid" style="align-items:flex-end">'+
     '<label class="fld"><span>Batch</span><select id="ghBatch"><option value="" '+(!H.b?'selected':'')+'>Semua Batch</option>'+noBatchOption+batchOptions+'</select></label>'+
     '<label class="fld"><span>Kelas</span><select id="ghClass"><option value="" '+(!H.cid?'selected':'')+'>Semua Kelas</option>'+classOptions+'</select></label>'+
