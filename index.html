@@ -5446,20 +5446,20 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
     min-height:82px!important;
     padding:10px!important;
   }
-  #root #app.yg-app-shell main#main .yg-date-popup{
+  body>.yg-date-popup{
     width:min(292px,calc(100vw - 20px))!important;
     max-width:calc(100vw - 20px)!important;
     max-height:calc(100dvh - 24px)!important;
     overflow-y:auto!important;
     overscroll-behavior:contain!important;
   }
-  #root #app.yg-app-shell main#main .ov{
+  body>.ov{
     align-items:flex-start!important;
     overflow-y:auto!important;
     padding:12px 10px calc(16px + env(safe-area-inset-bottom,0px))!important;
   }
-  #root #app.yg-app-shell main#main .md,
-  #root #app.yg-app-shell main#main .wide .md{
+  body>.ov .md,
+  body>.ov.wide .md{
     width:100%!important;
     max-width:100%!important;
     max-height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px))!important;
@@ -5467,7 +5467,7 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
     overscroll-behavior:contain!important;
     padding:16px!important;
   }
-  #root #app.yg-app-shell #toast{
+  body>#toast{
     width:max-content!important;
     max-width:calc(100vw - 28px)!important;
     left:50%!important;
@@ -5495,7 +5495,7 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
   #root #app.yg-app-shell main#main .yg-module-ph{
     padding:12px 10px!important;
   }
-  #root #app.yg-app-shell main#main .yg-mobile-menu-links{
+  #root #app.yg-app-shell .yg-mobile-menu-links{
     grid-template-columns:minmax(0,1fr)!important;
   }
   #root #app.yg-app-shell main#main .yg-mobile-menu-links button{
