@@ -5330,9 +5330,9 @@ function siswa(m){
   const e=editNis?S.students[editNis]||{}:null,f=window._sf||"",fb=window._sfBatch||"",fc=window._sfClass||"";
   const classesForBatch=studentClassesSorted(fb);
   const list=Object.entries(S.students).filter(([n,s])=>(!f||(n+" "+s.name).toLowerCase().includes(f.toLowerCase()))&&(!fb||(studentBatchId(s)===fb))&&(!fc||s.classId===fc)).sort((a,b)=>a[0].localeCompare(b[0]));
-  m.innerHTML=`${ph('Database Siswa')}<div class="card yg-student-data-card"><div class="row"><input id="sf" placeholder="Cari NIS / nama" value="${esc(f)}"><select id="sfb"><option value="">Semua Batch</option>${bList().map(([id,b])=>`<option value="${esc(id)}" ${fb===id?'selected':''}>${esc(b.name||b.label||id)}</option>`).join('')}</select><select id="sfc"><option value="">Semua Kelas</option>${classesForBatch.map(([id,c])=>`<option value="${esc(id)}" ${fc===id?'selected':''}>${esc(studentClassOptionLabel(c))}</option>`).join('')}</select><button class="b" id="add">+ Tambah siswa</button><label class="g" style="padding:7px 12px;border-radius:8px;border:1px solid var(--bd);cursor:pointer">Import Excel / PDF / CSV<input type="file" id="imp" accept=".xlsx,.xls,.csv,.pdf" hidden></label>${can("export")?'<button class="g" id="ex">Export CSV</button>':""}</div>
-  ${!e?`<div class="card" style="margin-top:12px"><b>Ubah tanggal massal</b><div class="row yg-bulk-date-row"><label>Periode mulai baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="bulkJoined"></label><label>Tanggal selesai baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="bulkEnded"></label><button class="b" id="bulkDates" ${(!fb&&!fc)?'disabled':''}>Terapkan ke ${list.length} siswa</button></div></div>`:''}
-  ${e?`<div class="card"><div class="row fm"><label>NIS<input id="fn" value="${esc(editNis==="_new"?"":editNis)}" ${editNis==="_new"?"readonly placeholder='Dibuat otomatis saat disimpan'":"disabled"}></label><label>Nama lengkap<input id="fm" value="${esc(e.name)}"></label><label>Jenis kelamin<select id="fj"><option>L</option><option ${e.gender==="P"?"selected":""}>P</option></select></label><label>Periode (mulai)<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="fi" value="${e.joined||today()}"></label><label>Selesai<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="fo" value="${e.ended||""}"></label><label>Batch<select id="fbatch"><option value="">Tanpa batch</option>${bList().map(([i,b])=>`<option value="${i}" ${studentBatchId(e)===i?'selected':''}>${esc(b.name||i)}</option>`).join('')}</select></label><label>Kelas<select id="fc"><option value="" ${!e.classId?'selected':''}>Tanpa kelas</option>${studentClassesSorted('').map(([i,c])=>`<option value="${i}" ${e.classId===i?"selected":""}>${esc(studentClassOptionLabel(c))}</option>`).join('')}</select></label><label>Status<select id="fs"><option>Aktif</option><option ${e.status==="Nonaktif"?"selected":""}>Nonaktif</option></select></label><label>Keterangan<input id="fk" value="${esc(e.note)}"></label><button class="b" id="fv">Simpan</button><button class="g" id="fx">Batal</button></div></div>`:""}
+  m.innerHTML=`${ph('Database Siswa')}<div class="card yg-student-data-card"><div class="row yg-student-toolbar"><input id="sf" placeholder="Cari NIS / nama" value="${esc(f)}"><select id="sfb"><option value="">Semua Batch</option>${bList().map(([id,b])=>`<option value="${esc(id)}" ${fb===id?'selected':''}>${esc(b.name||b.label||id)}</option>`).join('')}</select><select id="sfc"><option value="">Semua Kelas</option>${classesForBatch.map(([id,c])=>`<option value="${esc(id)}" ${fc===id?'selected':''}>${esc(studentClassOptionLabel(c))}</option>`).join('')}</select><button class="b" id="add">+ Tambah siswa</button><label class="g yg-student-import-btn">Import Excel / PDF / CSV<input type="file" id="imp" accept=".xlsx,.xls,.csv,.pdf" hidden></label>${can("export")?'<button class="g" id="ex">Export CSV</button>':""}</div>
+  ${!e?`<div class="card yg-student-bulk-card"><b class="yg-student-bulk-title">Ubah tanggal massal</b><div class="row yg-bulk-date-row"><label>Periode mulai baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="bulkJoined"></label><label>Tanggal selesai baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="bulkEnded"></label><button class="b" id="bulkDates" ${(!fb&&!fc)?'disabled':''}>Terapkan ke ${list.length} siswa</button></div></div>`:''}
+  ${e?`<div class="card yg-student-edit-card"><div class="row fm"><label>NIS<input id="fn" value="${esc(editNis==="_new"?"":editNis)}" ${editNis==="_new"?"readonly placeholder='Dibuat otomatis saat disimpan'":"disabled"}></label><label>Nama lengkap<input id="fm" value="${esc(e.name)}"></label><label>Jenis kelamin<select id="fj"><option>L</option><option ${e.gender==="P"?"selected":""}>P</option></select></label><label>Periode (mulai)<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="fi" value="${e.joined||today()}"></label><label>Selesai<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="fo" value="${e.ended||""}"></label><label>Batch<select id="fbatch"><option value="">Tanpa batch</option>${bList().map(([i,b])=>`<option value="${i}" ${studentBatchId(e)===i?'selected':''}>${esc(b.name||i)}</option>`).join('')}</select></label><label>Kelas<select id="fc"><option value="" ${!e.classId?'selected':''}>Tanpa kelas</option>${studentClassesSorted('').map(([i,c])=>`<option value="${i}" ${e.classId===i?"selected":""}>${esc(studentClassOptionLabel(c))}</option>`).join('')}</select></label><label>Status<select id="fs"><option>Aktif</option><option ${e.status==="Nonaktif"?"selected":""}>Nonaktif</option></select></label><label>Keterangan<input id="fk" value="${esc(e.note)}"></label><button class="b" id="fv">Simpan</button><button class="g" id="fx">Batal</button></div></div>`:""}
   <div class="tw yg-student-data-table-wrap"><table class="yg-students-table"><tr><th>NIS</th><th>Nama</th><th>JK</th><th>Kelas</th><th>Batch</th><th>Periode</th><th>Selesai</th><th>Status</th><th>${isMaster()&&list.length?`<button class='g' id='dall' style='color:var(--A)'>Hapus semua (${list.length})</button>`:''}</th></tr>${list.map(([n,s])=>`<tr><td>${esc(n)}</td><td><input class='ie' data-n='${esc(n)}' data-k='name' value='${esc(s.name)}' style='min-width:200px'></td><td><select class='ie' data-n='${esc(n)}' data-k='gender'><option ${s.gender==='L'?'selected':''}>L</option><option ${s.gender==='P'?'selected':''}>P</option></select></td><td><select class='ie' data-n='${esc(n)}' data-k='classId'><option value=''>-</option>${studentClassesSorted('').map(([i,c])=>`<option value='${i}' ${s.classId===i?'selected':''}>${esc(studentClassOptionLabel(c))}</option>`).join('')}</select></td><td><select class='ie' data-n='${esc(n)}' data-k='batchId'><option value=''>Tanpa batch</option>${bList().map(([i,b])=>`<option value='${i}' ${studentBatchId(s)===i?'selected':''}>${esc(b.name||i)}</option>`).join('')}</select></td><td><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' class='ie' data-n='${esc(n)}' data-k='joined' value='${esc(s.joined)}'></td><td><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' class='ie' data-n='${esc(n)}' data-k='ended' value='${esc(s.ended)}'></td><td><select class='ie' data-n='${esc(n)}' data-k='status'><option ${s.status!=='Nonaktif'?'selected':''}>Aktif</option><option ${s.status==='Nonaktif'?'selected':''}>Nonaktif</option></select></td><td><button class='g' data-x='${esc(n)}'>Hapus</button></td></tr>`).join("")}</table></div></div>`;
   $("#sf").oninput=ev=>{window._sf=ev.target.value;dirty=false;const p=ev.target.selectionStart;render();const x=$("#sf");x.focus();x.setSelectionRange(p,p)};
   $("#sfb").onchange=ev=>{window._sfBatch=ev.target.value;window._sfClass='';dirty=false;render()};
@@ -5849,6 +5849,223 @@ tr{break-inside:avoid;page-break-inside:avoid}
 
 </style>
 
+
+
+<style id="yg-student-page-polish-v1">
+/* Data Siswa page polish: consistent spacing, control sizing and table hierarchy.
+   Scoped to this page only; theme-specific surfaces remain owned by theme styles. */
+#root #app.yg-app-shell main#main .yg-student-data-card{
+  width:100%!important;min-width:0!important;
+  padding:18px!important;margin:0 0 16px!important;
+  border-radius:16px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-toolbar{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  gap:10px!important;margin:0!important;width:100%!important;
+}
+#root #app.yg-app-shell main#main .yg-student-toolbar > #sf{
+  flex:1 1 230px!important;width:auto!important;min-width:210px!important;
+  max-width:340px!important;height:44px!important;padding:0 14px!important;
+  border-radius:11px!important;font-size:14px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-toolbar > #sfb{
+  flex:0 1 158px!important;width:158px!important;min-width:145px!important;
+  height:44px!important;border-radius:11px!important;padding:0 12px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-toolbar > #sfc{
+  flex:1 1 220px!important;width:auto!important;min-width:190px!important;
+  max-width:280px!important;height:44px!important;border-radius:11px!important;
+  padding:0 12px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-toolbar > #add,
+#root #app.yg-app-shell main#main .yg-student-toolbar > #ex,
+#root #app.yg-app-shell main#main .yg-student-toolbar > .yg-student-import-btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:44px!important;height:44px!important;padding:0 16px!important;
+  border-radius:11px!important;font-size:13px!important;font-weight:650!important;
+  line-height:1.2!important;white-space:nowrap!important;flex:0 0 auto!important;
+  text-decoration:none!important;
+}
+#root #app.yg-app-shell main#main .yg-student-toolbar > #add{
+  box-shadow:0 4px 12px rgba(20,65,110,.13)!important;
+}
+#root #app.yg-app-shell main#main .yg-student-import-btn{
+  gap:8px!important;cursor:pointer!important;border:1px solid var(--bd)!important;
+  background:var(--card)!important;color:var(--tx)!important;margin:0!important;
+}
+#root #app.yg-app-shell main#main .yg-student-import-btn:hover,
+#root #app.yg-app-shell main#main .yg-student-toolbar > #ex:hover,
+#root #app.yg-app-shell main#main .yg-student-toolbar > #add:hover{
+  filter:brightness(1.045)!important;transform:translateY(-1px);
+}
+#root #app.yg-app-shell main#main .yg-student-toolbar :is(input,select,button,label){
+  box-sizing:border-box!important;
+}
+#root #app.yg-app-shell main#main .yg-student-bulk-card{
+  display:block!important;margin:14px 0 16px!important;padding:16px 18px!important;
+  border-radius:14px!important;box-shadow:none!important;
+}
+#root #app.yg-app-shell main#main .yg-student-bulk-title{
+  display:block!important;margin:0 0 12px!important;
+  color:var(--tx)!important;font-size:14px!important;font-weight:750!important;
+  letter-spacing:.01em!important;
+}
+#root #app.yg-app-shell main#main .yg-bulk-date-row{
+  display:grid!important;grid-template-columns:repeat(2,minmax(190px,260px)) minmax(180px,auto)!important;
+  align-items:end!important;justify-content:start!important;gap:12px!important;
+  margin:0!important;width:100%!important;
+}
+#root #app.yg-app-shell main#main .yg-bulk-date-row label{
+  display:flex!important;flex-direction:column!important;gap:6px!important;
+  min-width:0!important;color:var(--mu)!important;font-size:12px!important;
+  font-weight:700!important;line-height:1.35!important;
+}
+#root #app.yg-app-shell main#main .yg-bulk-date-row label input{
+  display:block!important;width:100%!important;min-width:0!important;
+  height:44px!important;min-height:44px!important;padding:0 13px!important;
+  border-radius:10px!important;font-size:14px!important;font-weight:500!important;
+}
+#root #app.yg-app-shell main#main .yg-bulk-date-row > #bulkDates{
+  align-self:end!important;min-height:44px!important;height:44px!important;
+  padding:0 18px!important;border-radius:10px!important;font-size:13px!important;
+  font-weight:700!important;white-space:nowrap!important;
+}
+#root #app.yg-app-shell main#main .yg-student-edit-card{
+  margin:0 0 16px!important;padding:16px!important;border-radius:14px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-edit-card .fm{
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important;
+  align-items:end!important;gap:12px!important;margin:0!important;
+}
+#root #app.yg-app-shell main#main .yg-student-edit-card .fm label{
+  display:flex!important;flex-direction:column!important;gap:6px!important;
+  min-width:0!important;font-size:12px!important;font-weight:700!important;
+}
+#root #app.yg-app-shell main#main .yg-student-edit-card .fm :is(input,select){
+  width:100%!important;min-width:0!important;height:42px!important;
+  padding:0 11px!important;border-radius:10px!important;font-size:13px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-edit-card .fm button{
+  min-height:42px!important;padding:0 16px!important;border-radius:10px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-data-table-wrap{
+  width:100%!important;max-width:100%!important;max-height:72vh!important;
+  overflow:auto!important;padding:0!important;border:1px solid var(--bd)!important;
+  border-radius:13px!important;overscroll-behavior:contain!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table{
+  width:100%!important;min-width:1180px!important;table-layout:fixed!important;
+  border-collapse:separate!important;border-spacing:0!important;margin:0!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table th{
+  position:sticky!important;top:0!important;z-index:2!important;
+  height:48px!important;padding:11px 12px!important;
+  font-size:11px!important;font-weight:800!important;letter-spacing:.045em!important;
+  text-transform:uppercase!important;vertical-align:middle!important;
+  border-bottom:1px solid var(--bd)!important;white-space:nowrap!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table td{
+  height:58px!important;padding:8px 10px!important;
+  font-size:13px!important;line-height:1.35!important;
+  vertical-align:middle!important;border-bottom:1px solid var(--bd)!important;
+  white-space:nowrap!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table tbody tr:last-child td{border-bottom:0!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(1),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(1){width:8%;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(2),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(2){width:18%;text-align:left!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(3),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(3){width:7%;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(4),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(4){width:16%;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(5),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(5){width:12%;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(6),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(6),
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(7),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(7){width:12%;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(8),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(8){width:9%;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(9),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(9){width:8%;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table td :is(input,select){
+  display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:39px!important;min-height:39px!important;padding:0 10px!important;
+  border-radius:9px!important;font-size:12.5px!important;line-height:1.2!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(2) input{min-width:0!important;text-align:left!important}
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(3) select{max-width:76px!important;margin:0 auto!important;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(9) button{
+  min-width:74px!important;min-height:36px!important;height:36px!important;
+  padding:0 12px!important;border-radius:9px!important;font-size:12px!important;
+  font-weight:650!important;white-space:nowrap!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table tbody tr:hover td{
+  transition:background-color .14s ease,border-color .14s ease!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table #dall{
+  min-height:36px!important;height:36px!important;padding:0 12px!important;
+  border-radius:9px!important;font-size:11px!important;font-weight:750!important;
+  white-space:nowrap!important;
+}
+#root #app.yg-app-shell main#main :is(.yg-student-toolbar,.yg-student-bulk-card,.yg-student-edit-card) :is(input,select,button,label){
+  box-sizing:border-box!important;
+}
+#root #app.yg-app-shell main#main .yg-student-data-card :is(input,select,button,label):focus-visible,
+#root #app.yg-app-shell main#main .yg-students-table :is(input,select,button):focus-visible{
+  outline:2px solid color-mix(in srgb,var(--pr) 65%,transparent)!important;
+  outline-offset:2px!important;
+}
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table thead th,
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:first-child th{
+  background:color-mix(in srgb,var(--pr2) 88%,white)!important;color:var(--pr)!important;
+}
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child) td{
+  background:color-mix(in srgb,var(--card) 92%,var(--bg))!important;
+}
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):nth-child(even) td{
+  background:color-mix(in srgb,var(--pr2) 43%,var(--card))!important;
+}
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):hover td{
+  background:color-mix(in srgb,var(--pr2) 68%,var(--card))!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table thead th,
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:first-child th{
+  background:color-mix(in srgb,var(--pr2) 76%,var(--card))!important;color:var(--tx)!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child) td{
+  background:color-mix(in srgb,var(--card) 88%,var(--bg))!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):nth-child(even) td{
+  background:color-mix(in srgb,var(--pr2) 52%,var(--card))!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):hover td{
+  background:color-mix(in srgb,var(--pr2) 80%,var(--card))!important;
+}
+@media(max-width:980px){
+  #root #app.yg-app-shell main#main .yg-student-toolbar{gap:8px!important}
+  #root #app.yg-app-shell main#main .yg-student-toolbar > #sf{max-width:none!important;flex:1 1 220px!important}
+  #root #app.yg-app-shell main#main .yg-student-toolbar > #sfc{max-width:none!important;flex:1 1 200px!important}
+  #root #app.yg-app-shell main#main .yg-student-bulk-card{padding:14px!important}
+}
+@media(max-width:700px){
+  #root #app.yg-app-shell main#main .yg-student-data-card{padding:12px!important}
+  #root #app.yg-app-shell main#main .yg-student-toolbar>*{flex:1 1 calc(50% - 8px)!important;max-width:none!important;min-width:0!important}
+  #root #app.yg-app-shell main#main .yg-student-toolbar > #sf,
+  #root #app.yg-app-shell main#main .yg-student-toolbar > #sfc{flex:1 1 100%!important}
+  #root #app.yg-app-shell main#main .yg-student-toolbar > #add,
+  #root #app.yg-app-shell main#main .yg-student-toolbar > #ex,
+  #root #app.yg-app-shell main#main .yg-student-toolbar > .yg-student-import-btn{width:100%!important}
+  #root #app.yg-app-shell main#main .yg-bulk-date-row{grid-template-columns:1fr!important}
+  #root #app.yg-app-shell main#main .yg-student-bulk-card{padding:14px!important}
+  #root #app.yg-app-shell main#main .yg-student-edit-card .fm{grid-template-columns:1fr!important}
+  #root #app.yg-app-shell main#main .yg-students-table{min-width:1180px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #root #app.yg-app-shell main#main .yg-student-data-card *{transition:none!important}
+}
+</style>
 
 </head><body>
 <main class="report">
