@@ -9459,8 +9459,8 @@ function logv(m){
    <tbody>${visibleRows.map(a=>`<tr><td>${new Date(a.at).toLocaleString("id-ID")}</td><td>${esc(a.by)}</td><td>${esc(a.action)}</td><td style="white-space:normal">${esc(a.detail)}</td></tr>`).join("")||'<tr><td colspan="4" class="mu">Belum ada riwayat.</td></tr>'}</tbody>
   </table></div>
   <div class="row yg-audit-actions" style="justify-content:center;margin-top:12px">
-   <button class="g" id="ygAuditBack" ${visibleLimit<=100?'disabled':''}>Kembali ke 100 terbaru</button>
-   <button class="g" id="ygAuditMore" ${canLoadMore?'':'disabled'}>${window._ygAuditBusy?'Memuat…':canShowCached?'Tampilkan 100 catatan berikutnya':window._ygAuditHasMore?'Muat 100 catatan berikutnya':'Semua riwayat telah dimuat'}</button>
+   <button class="g" id="ygAuditBack" ${visibleLimit<=100||window._ygAuditBusy?'disabled':''}>Kembali ke 100 terbaru</button>
+   <button class="g" id="ygAuditMore" ${canLoadMore&&!window._ygAuditBusy?'':'disabled'}>${window._ygAuditBusy?'Memuat…':canShowCached?'Tampilkan 100 catatan berikutnya':window._ygAuditHasMore?'Muat 100 catatan berikutnya':'Semua riwayat telah dimuat'}</button>
   </div>
  </div>`;
  const scrollBox=m.querySelector('.yg-audit-table-scroll');
