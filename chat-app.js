@@ -62,7 +62,23 @@
   const showNotice = message => { ui.startupNotice.textContent=String(message||''); hidden(ui.startupNotice,!message); };
   const avatar = (name, isOn) => { const a=el('span','avatar',initials(name)); if(isOn)a.appendChild(el('span','online')); return a; };
   const unreadTotal = () => s.inbox.reduce((n,x)=>n+(Number(x.unread_count)||0),0);
-  const setTotal = n => { n=Math.max(0,Number(n)||0); ui.globalUnread.textContent=n>99?'99+':String(n); hidden(ui.globalUnread,n===0); };
+  const paintNavBadge=()=>{
+    const button=document.querySelector('#ygChatToggle');if(!button)return;
+    let badge=button.querySelector('.yg-chat-nav-badge');
+    if(!unreadCount){badge?.remove();return;}
+    if(!badge){badge=document.createElement('span');badge.className='yg-chat-nav-badge';button.appendChild(badge);}
+    const value=unreadCount>99?'99+':String(unreadCount);
+    if(badge.textContent!==value)badge.textContent=value;
+    badge.setAttribute('aria-label',unreadCount+' pesan belum dibaca');
+  };
+  let unreadCount=0;
+  const setTotal = n => {
+    unreadCount=Math.max(0,Number(n)||0);
+    ui.globalUnread.textContent=unreadCount>99?'99+':String(unreadCount);
+    hidden(ui.globalUnread,unreadCount===0);
+    paintNavBadge();
+  };
+  document.addEventListener('yg:app-rendered',paintNavBadge);
   const peerFor = row => [...s.profiles.values()].find(p=>p.conversation_id===row.conversation_id&&p.user_id!==s.me.id&&p.left_at==null);
   const titleFor = row => row.kind==='group'?(row.title||'Grup'):(peerFor(row)?.display_name||'Chat pribadi');
 
@@ -195,7 +211,7 @@
     // The per-account topic is authorized by realtime.messages; source rows also use table RLS.
     s.dataChannel=s.sb.channel(`yg-chat-data-${s.me.id}`,{config:{private:true}})
       .on('postgres_changes',{event:'*',schema:'public',table:'yg_chat_messages'},payload=>{
-        clearTimeout(s.refreshTimer);s.refreshTimer=setTimeout(async()=>{try{await fetchInbox();if(s.activeId&&payload.new?.conversation_id===s.activeId){await loadMessages(s.activeId);await markRead(s.activeId);}}catch(e){showNotice(`Percakapan belum dapat diperbarui: ${e.message||e}`);}},120);
+        clearTimeout(s.refreshTimer);s.refreshTimer=setTimeout(async()=>{try{if(s.activeId&&payload.new?.conversation_id===s.activeId){await loadMessages(s.activeId);await markRead(s.activeId);}else await fetchInbox();}catch(e){showNotice(`Percakapan belum dapat diperbarui: ${e.message||e}`);}},120);
       })
       .on('postgres_changes',{event:'*',schema:'public',table:'yg_chat_members'},()=>{clearTimeout(s.refreshTimer);s.refreshTimer=setTimeout(()=>fetchInbox().catch(e=>showNotice(e.message||e)),250);})
       .on('postgres_changes',{event:'*',schema:'public',table:'yg_chat_conversations'},()=>{clearTimeout(s.refreshTimer);s.refreshTimer=setTimeout(()=>fetchInbox().catch(e=>showNotice(e.message||e)),250);})
@@ -247,7 +263,7 @@
     if(rect&&window.innerWidth>760){const top=Math.min(rect.bottom+10,Math.max(10,window.innerHeight-440));ui.ygChatPanel.style.top=`${top}px`;ui.ygChatPanel.style.right=`${Math.max(12,window.innerWidth-rect.right)}px`;}
     if(!s.me){showError('Silakan masuk ke akun aktif untuk membuka pesan.');return;}
     setMode('conversations');
-    try{await fetchInbox();await updatePresence();if(!s.dataChannel)startRealtime();}catch(e){showError(`Chat belum siap: ${e.message||e}`);}
+    try{await fetchInbox();if(!s.dataChannel)startRealtime();}catch(e){showError(`Chat belum siap: ${e.message||e}`);}
   }
   window.YGChat={open:openPopup,close:closePopup,toggle:()=>ui.ygChatPopup.classList.contains('hidden')?openPopup():closePopup()};
   ui.closePopup.onclick=closePopup;
