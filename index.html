@@ -7680,7 +7680,7 @@ function kelas2(m){
     "<div class='tw' style='overflow:auto;max-height:60vh;border:1px solid var(--bd);border-radius:10px'>"+
      "<table style='min-width:1120px;width:100%'>"+
       "<thead><tr><th style='text-align:center'>No</th><th style='text-align:left'>Kelas</th><th style='text-align:left'>Sensei penanggung jawab</th><th style='text-align:center'>Jumlah siswa</th><th style='text-align:center'>Status</th><th style='text-align:left'>Pindah batch</th><th style='text-align:left'>Akhir periode</th><th style='text-align:center'>Aksi</th></tr></thead>"+
-      "<tbody>"+rows.map(([id,c],index)=>{
+      "<tbody>"+(rows.map(([id,c],index)=>{
        const count=Object.values(S.students).filter(student=>student.classId===id).length;
        const active=classIsActive(c),expired=classPeriodEnded(c),status=active?'Aktif':expired?'Periode berakhir':'Nonaktif';
        const currentBatch=noB(c)?'':c.batchId||'';
@@ -7700,7 +7700,7 @@ function kelas2(m){
          "<button type='button' class='g' data-modal-class-delete='"+esc(id)+"' style='padding:6px 8px;font-size:12px'>Hapus</button>"+
         "</td>"+
        "</tr>";
-      }).join('')||"<tr><td colspan='8' class='mu' style='text-align:center;padding:22px'>Belum ada kelas dalam batch ini. Gunakan tombol Tambah Kelas untuk mulai menambahkan kelas.</td></tr>"+"</tbody>"+
+      }).join('')||"<tr><td colspan='8' class='mu' style='text-align:center;padding:22px'>Belum ada kelas dalam batch ini. Gunakan tombol Tambah Kelas untuk mulai menambahkan kelas.</td></tr>")+"</tbody>"+
      "</table>"+
     "</div>"+
     "<div style='display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap'>"+
