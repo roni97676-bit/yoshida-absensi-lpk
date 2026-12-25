@@ -5020,7 +5020,7 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
 #root #app.yg-app-shell main#main .yg-students-table tbody tr:hover td{
   transition:background-color .14s ease,border-color .14s ease!important;
 }
-#root #app.yg-app-shell main#main .yg-students-table #dall{
+#root #app.yg-app-shell main#main .yg-student-table-actions #dall{
   min-height:36px!important;height:36px!important;padding:0 12px!important;
   border-radius:9px!important;font-size:11px!important;font-weight:750!important;
   white-space:nowrap!important;
@@ -5034,29 +5034,29 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
   outline-offset:2px!important;
 }
 :root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table thead th,
-:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:first-child th{
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table thead th{
   background:color-mix(in srgb,var(--pr2) 88%,white)!important;color:var(--pr)!important;
 }
-:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child) td{
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody td{
   background:color-mix(in srgb,var(--card) 92%,var(--bg))!important;
 }
-:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):nth-child(even) td{
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:nth-child(even) td{
   background:color-mix(in srgb,var(--pr2) 43%,var(--card))!important;
 }
-:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):hover td{
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:hover td{
   background:color-mix(in srgb,var(--pr2) 68%,var(--card))!important;
 }
 :root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table thead th,
-:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:first-child th{
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table thead th{
   background:color-mix(in srgb,var(--pr2) 76%,var(--card))!important;color:var(--tx)!important;
 }
-:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child) td{
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody td{
   background:color-mix(in srgb,var(--card) 88%,var(--bg))!important;
 }
-:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):nth-child(even) td{
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:nth-child(even) td{
   background:color-mix(in srgb,var(--pr2) 52%,var(--card))!important;
 }
-:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):hover td{
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:hover td{
   background:color-mix(in srgb,var(--pr2) 80%,var(--card))!important;
 }
 @media(max-width:980px){
@@ -5080,6 +5080,17 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
 }
 @media(prefers-reduced-motion:reduce){
   #root #app.yg-app-shell main#main .yg-student-data-card *{transition:none!important}
+}
+
+#root #app.yg-app-shell main#main .yg-student-table-actions{
+ display:flex!important;justify-content:flex-end!important;align-items:center!important;
+ width:100%!important;min-width:0!important;margin:0 0 8px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-table-actions #dall{
+ min-height:36px!important;height:36px!important;padding:0 14px!important;
+ border:1px solid color-mix(in srgb,#d65b67 55%,var(--bd))!important;
+ border-radius:9px!important;font-size:12px!important;font-weight:750!important;
+ white-space:nowrap!important;color:var(--A)!important;
 }
 </style>
 
@@ -5608,7 +5619,7 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
   border-collapse:separate!important;
   border-spacing:0!important;
 }
-#root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table :is(thead th,tr:first-child th) {
+#root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table thead th {
   position:sticky!important;
   top:0!important;
   z-index:30!important;
@@ -5617,7 +5628,7 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
   background-clip:padding-box!important;
   isolation:isolate!important;
 }
-#root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table :is(thead th,tr:first-child th)::after {
+#root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table thead th::after {
   content:""!important;
   position:absolute!important;
   left:0!important;right:0!important;bottom:-1px!important;
@@ -5625,13 +5636,13 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
   background:var(--bd)!important;
   pointer-events:none!important;
 }
-:root[data-theme="light"] #root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table :is(thead th,tr:first-child th) {
+:root[data-theme="light"] #root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table thead th {
   background:#eaf1f9!important;color:#174879!important;
 }
-:root[data-theme="dark"] #root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table :is(thead th,tr:first-child th) {
+:root[data-theme="dark"] #root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table thead th {
   background:#294a6b!important;color:#f4f7ff!important;
 }
-:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table :is(thead th,tr:first-child th) {
+:root[data-theme="transparent"] #root #app.yg-app-shell main#main :is(.tw,.yg-ews-table-wrap,.yg-attendance-table-wrap,.yg-student-data-table-wrap,.yg-batch-table-wrap) table thead th {
   /* Permukaan tetap solid agar isi yang bergulir tidak menembus teks header. */
   background:rgba(25,52,78,.96)!important;
   background-color:rgba(25,52,78,.96)!important;
@@ -5640,8 +5651,8 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
   border-color:rgba(225,239,255,.34)!important;
 }
 /* Tabel dalam modal/pop-up memakai aturan identik dan berada di atas isi tabel. */
-body :is(.ov,.md) .tw table :is(thead th,tr:first-child th),
-body :is(.ov,.md) div[style*="max-height"][style*="overflow"] table :is(thead th,tr:first-child th) {
+body :is(.ov,.md) .tw table thead th,
+body :is(.ov,.md) div[style*="max-height"][style*="overflow"] table thead th {
   position:sticky!important;
   top:0!important;
   z-index:30!important;
@@ -5649,12 +5660,47 @@ body :is(.ov,.md) div[style*="max-height"][style*="overflow"] table :is(thead th
   background-color:var(--pr2)!important;
   background-clip:padding-box!important;
 }
-:root[data-theme="transparent"] body :is(.ov,.md) .tw table :is(thead th,tr:first-child th),
-:root[data-theme="transparent"] body :is(.ov,.md) div[style*="max-height"][style*="overflow"] table :is(thead th,tr:first-child th) {
+:root[data-theme="transparent"] body :is(.ov,.md) .tw table thead th,
+:root[data-theme="transparent"] body :is(.ov,.md) div[style*="max-height"][style*="overflow"] table thead th {
   background:rgba(25,52,78,.96)!important;
   background-color:rgba(25,52,78,.96)!important;
   color:#f5f9ff!important;
 }
+</style>
+<style id="yg-table-structure-v34">
+#root #app.yg-app-shell main#main .yg-students-table thead th,
+#root #app.yg-app-shell main#main .yg-assessment-grade-card .tw thead th,
+#root #app.yg-app-shell main#main .yg-assessment-discipline-card .tw thead th{
+ position:sticky!important;top:0!important;z-index:30!important;
+ background-clip:padding-box!important;opacity:1!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table tbody tr:nth-child(odd) td{
+ background:color-mix(in srgb,var(--card) 92%,var(--bg))!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table tbody tr:nth-child(even) td{
+ background:color-mix(in srgb,var(--pr2) 42%,var(--card))!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table tbody tr:hover td{
+ background:color-mix(in srgb,var(--pr2) 68%,var(--card))!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(1),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(1){width:7%!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(2),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(2){width:17%!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(3),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(3){width:6%!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(4),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(4){width:14%!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(5),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(5){width:10%!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(6),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(6),
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(7),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(7){width:11%!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(8),
+#root #app.yg-app-shell main#app.yg-app-shell main#main .yg-students-table td:nth-child(8){width:8%!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(9),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(9){width:12%!important}
 </style>
 </head>
 <body>
@@ -6222,7 +6268,7 @@ function siswa(m){
   m.innerHTML=`${ph('Database Siswa')}<div class="card yg-student-data-card"><div class="row yg-student-toolbar"><input id="sf" placeholder="Cari NIS / nama" value="${esc(f)}"><select id="sfb"><option value="">Semua Batch</option>${bList().map(([id,b])=>`<option value="${esc(id)}" ${fb===id?'selected':''}>${esc(b.name||b.label||id)}</option>`).join('')}</select><select id="sfc"><option value="">Semua Kelas</option>${classesForBatch.map(([id,c])=>`<option value="${esc(id)}" ${fc===id?'selected':''}>${esc(studentClassOptionLabel(c))}</option>`).join('')}</select><button class="b" id="add">+ Tambah siswa</button><label class="g yg-student-import-btn">Import Excel / PDF / CSV<input type="file" id="imp" accept=".xlsx,.xls,.csv,.pdf" hidden></label>${can("export")?'<button class="g" id="ex">Export CSV</button>':""}</div>
   ${!e?`<div class="card yg-student-bulk-card"><b class="yg-student-bulk-title">Ubah tanggal massal</b><div class="row yg-bulk-date-row"><label>Periode mulai baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="bulkJoined"></label><label>Tanggal selesai baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="bulkEnded"></label><button class="b" id="bulkDates" ${(!fb&&!fc)?'disabled':''}>Terapkan ke ${list.length} siswa</button></div></div>`:''}
   ${e?`<div class="card yg-student-edit-card"><div class="row fm"><label>NIS<input id="fn" value="${esc(editNis==="_new"?"":editNis)}" ${editNis==="_new"?"readonly placeholder='Dibuat otomatis saat disimpan'":"disabled"}></label><label>Nama lengkap<input id="fm" value="${esc(e.name)}"></label><label>Jenis kelamin<select id="fj"><option>L</option><option ${e.gender==="P"?"selected":""}>P</option></select></label><label>Periode (mulai)<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="fi" value="${e.joined||today()}"></label><label>Selesai<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="fo" value="${e.ended||""}"></label><label>Batch<select id="fbatch"><option value="">Tanpa batch</option>${bList().map(([i,b])=>`<option value="${i}" ${studentBatchId(e)===i?'selected':''}>${esc(b.name||i)}</option>`).join('')}</select></label><label>Kelas<select id="fc"><option value="" ${!e.classId?'selected':''}>Tanpa kelas</option>${studentClassesSorted('').map(([i,c])=>`<option value="${i}" ${e.classId===i?"selected":""}>${esc(studentClassOptionLabel(c))}</option>`).join('')}</select></label><label>Status<select id="fs"><option>Aktif</option><option ${e.status==="Nonaktif"?"selected":""}>Nonaktif</option></select></label><label>Keterangan<input id="fk" value="${esc(e.note)}"></label><button class="b" id="fv">Simpan</button><button class="g" id="fx">Batal</button></div></div>`:""}
-  <div class="tw yg-student-data-table-wrap"><table class="yg-students-table"><tr><th>NIS</th><th>Nama</th><th>JK</th><th>Kelas</th><th>Batch</th><th>Periode</th><th>Selesai</th><th>Status</th><th>${isMaster()&&list.length?`<button class='g' id='dall' style='color:var(--A)'>Hapus semua (${list.length})</button>`:''}</th></tr>${list.map(([n,s])=>`<tr><td>${esc(n)}</td><td><input class='ie' data-n='${esc(n)}' data-k='name' value='${esc(s.name)}' style='min-width:200px'></td><td><select class='ie' data-n='${esc(n)}' data-k='gender'><option ${s.gender==='L'?'selected':''}>L</option><option ${s.gender==='P'?'selected':''}>P</option></select></td><td><select class='ie' data-n='${esc(n)}' data-k='classId'><option value=''>-</option>${studentClassesSorted('').map(([i,c])=>`<option value='${i}' ${s.classId===i?'selected':''}>${esc(studentClassOptionLabel(c))}</option>`).join('')}</select></td><td><select class='ie' data-n='${esc(n)}' data-k='batchId'><option value=''>Tanpa batch</option>${bList().map(([i,b])=>`<option value='${i}' ${studentBatchId(s)===i?'selected':''}>${esc(b.name||i)}</option>`).join('')}</select></td><td><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' class='ie' data-n='${esc(n)}' data-k='joined' value='${esc(s.joined)}'></td><td><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' class='ie' data-n='${esc(n)}' data-k='ended' value='${esc(s.ended)}'></td><td><select class='ie' data-n='${esc(n)}' data-k='status'><option ${s.status!=='Nonaktif'?'selected':''}>Aktif</option><option ${s.status==='Nonaktif'?'selected':''}>Nonaktif</option></select></td><td><button class='g' data-x='${esc(n)}'>Hapus</button></td></tr>`).join("")}</table></div></div>`;
+  ${isMaster()&&list.length?`<div class='row yg-student-table-actions'><button class='g' id='dall'>Hapus semua (${list.length})</button></div>`:''}<div class="tw yg-student-data-table-wrap"><table class="yg-students-table"><thead><tr><th>NIS</th><th>Nama</th><th>JK</th><th>Kelas</th><th>Batch</th><th>Periode</th><th>Selesai</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${list.map(([n,s])=>`<tr><td>${esc(n)}</td><td><input class='ie' data-n='${esc(n)}' data-k='name' value='${esc(s.name)}' style='min-width:200px'></td><td><select class='ie' data-n='${esc(n)}' data-k='gender'><option ${s.gender==='L'?'selected':''}>L</option><option ${s.gender==='P'?'selected':''}>P</option></select></td><td><select class='ie' data-n='${esc(n)}' data-k='classId'><option value=''>-</option>${studentClassesSorted('').map(([i,c])=>`<option value='${i}' ${s.classId===i?'selected':''}>${esc(studentClassOptionLabel(c))}</option>`).join('')}</select></td><td><select class='ie' data-n='${esc(n)}' data-k='batchId'><option value=''>Tanpa batch</option>${bList().map(([i,b])=>`<option value='${i}' ${studentBatchId(s)===i?'selected':''}>${esc(b.name||i)}</option>`).join('')}</select></td><td><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' class='ie' data-n='${esc(n)}' data-k='joined' value='${esc(s.joined)}'></td><td><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' class='ie' data-n='${esc(n)}' data-k='ended' value='${esc(s.ended)}'></td><td><select class='ie' data-n='${esc(n)}' data-k='status'><option ${s.status!=='Nonaktif'?'selected':''}>Aktif</option><option ${s.status==='Nonaktif'?'selected':''}>Nonaktif</option></select></td><td><button class='g' data-x='${esc(n)}'>Hapus</button></td></tr>`).join("")}</tbody></table></div></div>`;
   $("#sf").oninput=ev=>{window._sf=ev.target.value;dirty=false;const p=ev.target.selectionStart;render();const x=$("#sf");x.focus();x.setSelectionRange(p,p)};
   $("#sfb").onchange=ev=>{window._sfBatch=ev.target.value;window._sfClass='';dirty=false;render()};
   $("#sfc").onchange=ev=>{window._sfClass=ev.target.value;dirty=false;render()};
@@ -8255,7 +8301,7 @@ function nilaiv3(m){
  <div class='card yg-grade-period-card'><div class='yg-grade-period-head'><div><b>Ringkasan Nilai Akademik</b><p class='mu'>${esc(gradePeriodLabel)}</p></div><div class='yg-period-picker'><span>Periode Penilaian</span>${perHTML(np,'nvp')}</div></div><div class='yg-grade-period-stats'><div><span>Rata-rata nilai</span><b>${fm(periodAverage)}</b></div><div><span>Total penilaian</span><b>${periodGrades.length}</b></div><div><span>Siswa dinilai</span><b>${periodStudentCount}</b></div></div></div>
  <div class='yg-assessment-columns'><div class='card yg-assessment-grade-card'><div class='step'><i>2</i>Nilai Siswa <span class='mu' style='font-weight:400' id='cn'>Dipilih: ${cn()} siswa</span></div>
  <details class='tip' id='tip' ${f.tip?'open':''}><summary>Isi nilai yang sama untuk beberapa siswa (opsional)</summary><div class='row' style='margin:0'><input type='number' id='sv' min='${minScore}' max='${maxScore}' placeholder='Nilai ${scoreRange}' style='width:100px'><button class='g' id='sp'>Isi ke yang dicentang</button></div></details>
- <div class='tw yg-scroll-five'><table><tr><th><input type='checkbox' id='sa' title='Pilih semua' ${ss.length&&ss.every(([n])=>n in f.sel)?'checked':''}></th><th>No</th><th>NIS</th><th>Nama</th><th>Nilai (${scoreRange})</th></tr>${ss.map(([n,s],i)=>`<tr><td><input type='checkbox' data-c='${esc(n)}' ${n in f.sel?'checked':''}></td><td>${i+1}</td><td>${esc(n)}</td><td>${esc(s.name)}</td><td><input type='number' min='${minScore}' max='${maxScore}' data-s='${esc(n)}' value='${esc(f.sel[n]??'')}' style='width:90px'></td></tr>`).join('')||"<tr><td colspan='5' class='mu'>Tidak ada siswa aktif di kelas ini.</td></tr>"}</table></div>
+ <div class='tw yg-scroll-five'><table><thead><tr><th><input type='checkbox' id='sa' title='Pilih semua' ${ss.length&&ss.every(([n])=>n in f.sel)?'checked':''}></th><th>No</th><th>NIS</th><th>Nama</th><th>Nilai (${scoreRange})</th></tr></thead><tbody>${ss.map(([n,s],i)=>`<tr><td><input type='checkbox' data-c='${esc(n)}' ${n in f.sel?'checked':''}></td><td>${i+1}</td><td>${esc(n)}</td><td>${esc(s.name)}</td><td><input type='number' min='${minScore}' max='${maxScore}' data-s='${esc(n)}' value='${esc(f.sel[n]??'')}' style='width:90px'></td></tr>`).join('')||"<tr><td colspan='5' class='mu'>Tidak ada siswa aktif di kelas ini.</td></tr>"}</tbody></table></div>
  <div class='row' style='margin:14px 0 0'><button class='b' id='gs'>${window._gid?'Simpan perubahan':'Simpan nilai'}</button>${window._gid?"<button class='g' id='gc'>Batal</button>":''}</div></div>
 <div id='yg-discipline-panel' class='card yg-assessment-discipline-card'><b>Nilai Kedisiplinan</b><div id='yg-discipline-content' class='mu'>Memuat data kedisiplinan…</div></div></div>`;
  m.querySelectorAll('[data-f]').forEach(e=>{e.oninput=()=>{f[e.dataset.f]=e.value};e.onchange=()=>{f[e.dataset.f]=e.value;if(e.dataset.f==='cat'){f.sel={};render()}}});
@@ -8368,11 +8414,12 @@ async function loadDisciplinePanel(){
    if(!list)return;
 
    list.innerHTML=`<table>
-    <tr>
+    <thead><tr>
      <th>NIS</th><th>Nama</th>
      <th>Nilai minggu ${selectedWeek?esc(weekLabel(selectedWeek)):'-'}</th>
      <th>Nilai baru (1–10)</th><th></th>
-    </tr>
+    </tr></thead>
+    <tbody>
     ${students.map(([nis,st])=>{
      const canEdit=!!selectedWeek&&canEditScores;
      const hasScore=scores[nis]?.score!==null&&scores[nis]?.score!==undefined;
@@ -8395,7 +8442,7 @@ async function loadDisciplinePanel(){
        :'-'}</td>
      </tr>`;
     }).join('')||`<tr><td colspan='5'>Tidak ada siswa yang cocok.</td></tr>`}
-   </table>`;
+   </tbody></table>`;
 
    host.querySelectorAll('[data-discipline-edit]').forEach(btn=>{
     btn.onclick=()=>editDisciplineScoreValue(btn.dataset.disciplineEdit,selectedWeek,scores[btn.dataset.disciplineEdit]?.score,allStudents.find(([nis])=>nis===btn.dataset.disciplineEdit)?.[1]?.name||btn.dataset.disciplineEdit);
@@ -8852,11 +8899,11 @@ function mon3(m){
  const monitorTableColspan=monitorTableHead.length;
  let body=``;
  if(DD.length===1){const n=DD[0].n,i=fl.findIndex(x=>x[0]===n);body=`<div class='card'><div class='row' style='margin:0;justify-content:space-between'><b style='font-size:17px'>${esc(DD[0].s.name)} <span class='mu' style='font-weight:400'>${esc(clsB(DD[0].s.classId))}</span></b><div class='row np' style='margin:0'><button class='g' id='pv' ${i>0?'':'disabled'}>‹ Sebelumnya</button><span class='mu'>${i>=0?(i+1)+' / '+fl.length:''}</span><button class='g' id='nx' ${i>=0&&i<fl.length-1?'':'disabled'}>Berikutnya ›</button></div></div></div>`+monDetail(n,rng,pl_,DD[0].a)}
- else if(DD.length>1)body=`<div class='card'><b style='font-size:17px'>Perbandingan ${DD.length} siswa</b> <span class='mu'>(${esc(pl_)})</span><div class='tw'><table><tr>${monitorCompareHead.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${DD.map(({n,s,a})=>{const v=[n,s.name,cls(s.classId),a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,a.pct===null?'-':fm(a.pct)+'%',...(monitorHasAcademic?[fm(a.av),gl(a.av)]:[]),...(monitorIncludeDiscipline?[a.discipline??'-']:[])];return `<tr>${v.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`}).join('')}</table></div></div>`+DD.map(({n,s,a})=>`<details style='margin-bottom:14px'><summary class='card' style='cursor:pointer;margin-bottom:8px'><b>${esc(s.name)}</b> <span class='mu'>${esc(n)} - ${esc(cls(s.classId))}</span> ${monitorHasAcademic?(a.av===null?"Belum ada nilai akademik":"Rata-rata ("+esc(monitorAcademicLabel)+") "+fm(a.av)):monitorIncludeDiscipline?"Disiplin "+(a.discipline??'-')+"/10":"Filter nilai kosong"}</summary>${monDetail(n,rng,pl_,a)}</details>`).join('');
+ else if(DD.length>1)body=`<div class='card'><b style='font-size:17px'>Perbandingan ${DD.length} siswa</b> <span class='mu'>(${esc(pl_)})</span><div class='tw'><table><thead><tr>${monitorCompareHead.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${DD.map(({n,s,a})=>{const v=[n,s.name,cls(s.classId),a.at.H,a.at.I,a.at.S,a.at.A,a.at.L,a.pct===null?'-':fm(a.pct)+'%',...(monitorHasAcademic?[fm(a.av),gl(a.av)]:[]),...(monitorIncludeDiscipline?[a.discipline??'-']:[])];return `<tr>${v.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div></div>`+DD.map(({n,s,a})=>`<details style='margin-bottom:14px'><summary class='card' style='cursor:pointer;margin-bottom:8px'><b>${esc(s.name)}</b> <span class='mu'>${esc(n)} - ${esc(cls(s.classId))}</span> ${monitorHasAcademic?(a.av===null?"Belum ada nilai akademik":"Rata-rata ("+esc(monitorAcademicLabel)+") "+fm(a.av)):monitorIncludeDiscipline?"Disiplin "+(a.discipline??'-')+"/10":"Filter nilai kosong"}</summary>${monDetail(n,rng,pl_,a)}</details>`).join('');
  m.innerHTML=`${ph('Monitoring Siswa')}
  <div class='card'><div class='tb yg-monitor-filter-row'><div class='fld'><span>Batch</span><select id='mb'>${monitorBOpts(M.b,'Semua batch')}</select></div><div class='fld'><span>Kelas</span><select id='mc'>${monitorCOpts(M.b,M.c,'Semua kelas')}</select></div><div class='fld'><span>Periode</span>${perHTML(M.p,'mp')}</div><div class='fld yg-report-kind-picker'><span>Jenis penilaian</span><details id='mkind'><summary>${esc(monitorKindSummary)}</summary><div class='yg-report-kind-options'><label><input type='checkbox' data-monitor-kind='all' ${monitorAllKinds?'checked':''}> Semua jenis</label><div class='yg-report-kind-separator'></div>${TYPES.map(kind=>`<label><input type='checkbox' data-monitor-kind='${esc(kind)}' ${monitorAllKinds||M.kinds.includes(kind)?'checked':''}> ${esc(kind)}</label>`).join('')}<div class='yg-report-kind-separator'></div><label><input type='checkbox' data-monitor-kind='discipline' ${monitorAllKinds||M.kinds.includes('discipline')?'checked':''}> Nilai Disiplin</label></div></details></div><div class='fld'><span>Cari siswa</span><input id='mq' placeholder='Nama atau NIS' value='${esc(M.q)}' style='width:190px'></div></div></div>
  <div class='card'><div class='row' style='justify-content:space-between;margin-bottom:8px'><b style='font-size:17px'>Daftar Siswa <span class='mu' style='font-weight:400'>${pageTotal} siswa · ${ns.length} dipilih</span></b><div class='row np' style='margin:0'><button class='g' id='ma'>Pilih semua hasil filter</button><button class='g' id='mx'>Kosongkan pilihan</button>${ns.length&&can('export')?`<button class='b' id='mpf'>Unduh PDF (${ns.length})</button>`:''}</div></div>
- <div class='tw' style='max-height:380px;overflow:auto'><table><tr>${monitorTableHead.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${shown.map(([n,s])=>{const a=inf[n],v=['<input type=\"checkbox\" '+(sel[n]?'checked':'')+' style=\"pointer-events:none\">',esc(n),'<b>'+esc(s.name)+'</b>',esc(cls(s.classId)),a.pct===null?'–':fm(a.pct)+'%',...(monitorHasAcademic?[fm(a.av),gl(a.av)]:[]),...(monitorIncludeDiscipline?[a.discipline??'-']:[])];return `<tr class='clk ${sel[n]?'sel':''}' data-ms='${esc(n)}'>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`}).join('')||(M.serverLoadingKey===serverKey&&!serverReady?`<tr><td colspan=\"${monitorTableColspan}\" class=\"mu\">Memuat halaman siswa dari server...</td></tr>`:M.serverError?`<tr><td colspan=\"${monitorTableColspan}\" class=\"mu\">Gagal memuat daftar siswa: ${esc(M.serverError)} <button class=\"g\" id=\"mReload\">Coba lagi</button></td></tr>`:`<tr><td colspan=\"${monitorTableColspan}\" class=\"mu\">Tidak ada siswa yang cocok.</td></tr>`)}</table></div><div class='row np' style='justify-content:space-between;align-items:center;margin-top:10px'><span class='mu'>${!serverReady&&M.serverLoadingKey===serverKey?'Memuat halaman...':`Menampilkan ${shown.length?pageStart+1:0}–${pageStart+shown.length} dari ${pageTotal} siswa · Halaman ${M.page+1}/${pageCount}`}</span><div class='row np' style='margin:0'><button class='g' id='mPrev' ${M.page===0?'disabled':''}>‹ Sebelumnya</button><button class='g' id='mNext' ${M.page>=pageCount-1?'disabled':''}>Berikutnya ›</button></div></div></div>${body}`;
+ <div class='tw' style='max-height:380px;overflow:auto'><table><thead><tr>${monitorTableHead.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${shown.map(([n,s])=>{const a=inf[n],v=['<input type=\"checkbox\" '+(sel[n]?'checked':'')+' style=\"pointer-events:none\">',esc(n),'<b>'+esc(s.name)+'</b>',esc(cls(s.classId)),a.pct===null?'–':fm(a.pct)+'%',...(monitorHasAcademic?[fm(a.av),gl(a.av)]:[]),...(monitorIncludeDiscipline?[a.discipline??'-']:[])];return `<tr class='clk ${sel[n]?'sel':''}' data-ms='${esc(n)}'>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`}).join('')||(M.serverLoadingKey===serverKey&&!serverReady?`<tr><td colspan=\"${monitorTableColspan}\" class=\"mu\">Memuat halaman siswa dari server...</td></tr>`:M.serverError?`<tr><td colspan=\"${monitorTableColspan}\" class=\"mu\">Gagal memuat daftar siswa: ${esc(M.serverError)} <button class=\"g\" id=\"mReload\">Coba lagi</button></td></tr>`:`<tr><td colspan=\"${monitorTableColspan}\" class=\"mu\">Tidak ada siswa yang cocok.</td></tr>`)}</tbody></table></div><div class='row np' style='justify-content:space-between;align-items:center;margin-top:10px'><span class='mu'>${!serverReady&&M.serverLoadingKey===serverKey?'Memuat halaman...':`Menampilkan ${shown.length?pageStart+1:0}–${pageStart+shown.length} dari ${pageTotal} siswa · Halaman ${M.page+1}/${pageCount}`}</span><div class='row np' style='margin:0'><button class='g' id='mPrev' ${M.page===0?'disabled':''}>‹ Sebelumnya</button><button class='g' id='mNext' ${M.page>=pageCount-1?'disabled':''}>Berikutnya ›</button></div></div></div>${body}`;
 
  m.querySelectorAll('[data-profile-note-edit]').forEach(btn=>btn.onclick=()=>{
   editUnifiedProfileNote(btn.dataset.profileNoteEdit,btn.dataset.noteId,btn.dataset.noteNis);
