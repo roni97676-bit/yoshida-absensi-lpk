@@ -4598,6 +4598,36 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  #root #app .yg-batch-summary-item span{font-size:10px}
 }
 </style>
+
+<style id="yg-monitor-kind-dropdown-layer-fix">
+/* Keep the Monitoring filter card above the student list while its kind menu is open. */
+#root #app main#main > .card:has(.yg-monitor-filter-row #mkind[open]){
+  position:relative!important;
+  z-index:80!important;
+  overflow:visible!important;
+}
+#root #app main#main > .card:has(.yg-monitor-filter-row #mkind[open]) .yg-monitor-filter-row{
+  position:relative!important;
+  z-index:81!important;
+  overflow:visible!important;
+}
+#root #app main#main .yg-monitor-filter-row .yg-report-kind-picker:has(#mkind[open]){
+  position:relative!important;
+  z-index:82!important;
+}
+#root #app main#main .yg-monitor-filter-row #mkind[open]{
+  position:relative!important;
+  z-index:83!important;
+}
+#root #app main#main .yg-monitor-filter-row #mkind[open] > .yg-report-kind-options{
+  position:absolute!important;
+  z-index:1500!important;
+}
+#root #app main#main > .card:has(.yg-monitor-filter-row #mkind[open]) + .card{
+  position:relative!important;
+  z-index:1!important;
+}
+</style>
 </head>
 <body>
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-active-src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
