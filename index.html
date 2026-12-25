@@ -7617,12 +7617,78 @@ function kelas2(m){
  const hint=e=>/row-level|policy|permission|denied/i.test(e.message||'')?'Gagal: periksa hak akses Master Admin dan kebijakan RLS di Supabase. Jangan jalankan SQL tanpa pemeriksaan.':'Gagal: '+(e.message||e.code||'');
  m.innerHTML=`${ph('Data Kelas & Batch')}
  <div class='card'><b style='font-size:17px'>Batch</b><div class='row' style='margin:10px 0'><input id='bn' placeholder='Nama batch'><button class='b' id='ba'>+ Tambah batch</button></div><div class='tw'><table><tr><th>Batch</th><th>Jumlah kelas</th><th>Jumlah siswa</th><th>Status</th><th>Aksi</th></tr>${bl.map(([i,b])=>{const cs=classesInAll(i),isActive=b.active!==false;return `<tr><td><b>${esc(b.name)}</b></td><td>${cs.length}</td><td>${Object.values(S.students).filter(s=>studentBatchId(s)===i).length}</td><td><span class='tag' style='background:${isActive?'#dcf5e6':'#fce8e8'};color:${isActive?'#166534':'#a33'}'>${isActive?'Aktif':'Nonaktif'}</span></td><td><button class='g' data-br='${i}'>Ubah nama</button> ${adm()?`<button class='g' data-btoggle='${i}'>${isActive?'Nonaktifkan':'Aktifkan'}</button>`:''}</td></tr>`}).join('')||"<tr><td colspan='5' class='mu'>Belum ada batch.</td></tr>"}</table></div></div>
- <div class='card'><b style='font-size:17px'>Kelas</b><div class='row' style='margin:10px 0;align-items:center'><input id='kn' placeholder='Nama kelas baru'><select id='kb'><option value=''>- Tanpa batch -</option>${bl.map(([k,b])=>`<option value='${k}'>${esc(b.name)}</option>`).join('')}</select><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='Tanggal akhir periode (opsional)' lang='en-GB' id='kend'><button class='b' id='ka'>+ Tambah kelas</button></div><p class='mu' style='margin:0 0 10px'>Kelas yang tanggal akhir periodenya sudah lewat otomatis dinonaktifkan. Kelas nonaktif tetap tersimpan dan dapat diaktifkan kembali setelah periode diperbarui.</p><div class='tw'><table><tr><th>Kelas</th><th>Batch</th><th>Sensei penanggung jawab</th><th>Siswa</th><th>Status</th><th>Akhir periode</th><th>Aksi</th></tr>${cr.map(([i,c])=>{const assigned=Array.isArray(c.senseiIds)?c.senseiIds:[],isActive=classIsActive(c),expired=classPeriodEnded(c),statusLabel=isActive?'Aktif':expired?'Periode berakhir':'Nonaktif';return `<tr><td><b>${esc(c.name)}</b></td><td><select data-cb='${i}'><option value=''>- Tanpa batch -</option>${bl.map(([k,b])=>`<option value='${k}' ${c.batchId===k?'selected':''}>${esc(b.name)}</option>`).join('')}</select></td><td><select data-sensei='${i}' ${!adm()?'disabled':''}><option value=''>Pilih Sensei</option>${Object.entries(S.users).filter(([uid,u])=>u.role==='sensei'&&u.active!==false).map(([uid,u])=>`<option value='${esc(uid)}' ${assigned[0]===uid?'selected':''}>${esc(u.name||u.email||uid)}</option>`).join('')}</select></td><td>${Object.values(S.students).filter(s=>s.classId===i).length}</td><td><span class='tag' style='background:${isActive?'#dcf5e6':'#fce8e8'};color:${isActive?'#166534':'#a33'}'>${statusLabel}</span></td><td><input type='text' data-yg-date data-class-end-date='${i}' inputmode='numeric' maxlength='10' placeholder='Tanpa batas' lang='en-GB' value='${esc(c.endDate||'')}' style='min-width:145px;width:145px'></td><td style='white-space:nowrap'><button class='g' data-class-toggle='${i}'>${isActive?'Nonaktifkan':'Aktifkan'}</button> <button class='g' data-r='${i}'>Ubah nama</button> <button class='g' data-d='${i}'>Hapus</button></td></tr>`}).join('')||"<tr><td colspan='7' class='mu'>Belum ada kelas.</td></tr>"}</table></div></div>`
+ <div class='card'><b style='font-size:17px'>Kelas</b><div class='row' style='margin:10px 0;align-items:center'><input id='kn' placeholder='Nama kelas baru'><select id='kb'><option value=''>- Tanpa batch -</option>${bl.map(([k,b])=>`<option value='${k}'>${esc(b.name)}</option>`).join('')}</select><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='Tanggal akhir periode (opsional)' lang='en-GB' id='kend'><button class='b' id='ka'>+ Tambah kelas</button></div><p class='mu' style='margin:0 0 10px'>Kelas yang tanggal akhir periodenya sudah lewat otomatis dinonaktifkan. Kelas nonaktif tetap tersimpan dan dapat diaktifkan kembali setelah periode diperbarui.</p><div class='tw'><table><tr><th>Kelas</th><th>Batch</th><th>Sensei penanggung jawab</th><th>Siswa</th><th>Status</th><th>Akhir periode</th><th>Aksi</th></tr>${cr.map(([i,c])=>{const assigned=Array.isArray(c.senseiIds)?c.senseiIds:[],isActive=classIsActive(c),expired=classPeriodEnded(c),statusLabel=isActive?'Aktif':expired?'Periode berakhir':'Nonaktif';return `<tr><td><b>${esc(c.name)}</b></td><td><button type='button' class='yg-batch-open' data-batch-open='${esc(noB(c)?'_none':c.batchId)}' style='display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--bd);border-radius:999px;background:var(--pr2);color:var(--pr);font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer'>${esc(noB(c)?'Tanpa batch':bName(c.batchId))}<span style='opacity:.8;font-weight:600'>· ${classesInAll(noB(c)?'_none':c.batchId).length} Kelas</span></button></td><td><select data-sensei='${i}' ${!adm()?'disabled':''}><option value=''>Pilih Sensei</option>${Object.entries(S.users).filter(([uid,u])=>u.role==='sensei'&&u.active!==false).map(([uid,u])=>`<option value='${esc(uid)}' ${assigned[0]===uid?'selected':''}>${esc(u.name||u.email||uid)}</option>`).join('')}</select></td><td>${Object.values(S.students).filter(s=>s.classId===i).length}</td><td><span class='tag' style='background:${isActive?'#dcf5e6':'#fce8e8'};color:${isActive?'#166534':'#a33'}'>${statusLabel}</span></td><td><input type='text' data-yg-date data-class-end-date='${i}' inputmode='numeric' maxlength='10' placeholder='Tanpa batas' lang='en-GB' value='${esc(c.endDate||'')}' style='min-width:145px;width:145px'></td><td style='white-space:nowrap'><button class='g' data-class-toggle='${i}'>${isActive?'Nonaktifkan':'Aktifkan'}</button> <button class='g' data-r='${i}'>Ubah nama</button> <button class='g' data-d='${i}'>Hapus</button></td></tr>`}).join('')||"<tr><td colspan='7' class='mu'>Belum ada kelas.</td></tr>"}</table></div></div>`
+ const openBatchModal=batchId=>{
+  const label=batchId==='_none'?'Tanpa batch':bName(batchId);
+  const rows=classesInAll(batchId);
+  const totalStudents=rows.reduce((sum,[id])=>sum+Object.values(S.students).filter(s=>s.classId===id).length,0);
+  const overlay=document.createElement('div');
+  overlay.className='ov wide yg-batch-overlay';
+  overlay.innerHTML=`<div class="md yg-batch-modal" role="dialog" aria-modal="true" aria-label="Daftar kelas ${esc(label)}" style="width:min(920px,100%);max-width:920px;max-height:88vh;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+    <div><h3 style="margin:0;font:700 19px system-ui;color:var(--pr)">Daftar Kelas — ${esc(label)}</h3><p class="mu" style="margin:4px 0 0;font-size:12px">Daftar kelas yang terhubung ke batch ini.</p></div>
+    <button type="button" class="g" data-batch-modal-close aria-label="Tutup pop-up" style="font-size:20px;line-height:1;padding:6px 11px">×</button>
+   </div>
+   <div class="tw" style="overflow:auto;max-height:60vh;border:1px solid var(--bd);border-radius:10px">
+    <table style="min-width:650px;width:100%">
+     <thead><tr><th style="text-align:center">No</th><th style="text-align:left">Kelas</th><th style="text-align:center">Jumlah siswa</th><th style="text-align:center">Status</th><th style="text-align:left">Pindah batch</th></tr></thead>
+     <tbody>${rows.map(([id,c],index)=>{
+      const count=Object.values(S.students).filter(s=>s.classId===id).length;
+      const active=classIsActive(c),expired=classPeriodEnded(c),status=active?'Aktif':expired?'Periode berakhir':'Nonaktif';
+      const currentBatch=noB(c)?'':c.batchId||'';
+      return `<tr>
+       <td style="text-align:center">${index+1}</td>
+       <td><b>${esc(c.name)}</b></td>
+       <td style="text-align:center;font-variant-numeric:tabular-nums">${count}</td>
+       <td style="text-align:center"><span class="tag" style="background:${active?'#dcf5e6':'#fce8e8'};color:${active?'#166534':'#a33'}">${status}</span></td>
+       <td><select data-modal-batch-class="${esc(id)}" style="min-width:150px;width:100%">
+        <option value="" ${currentBatch===''?'selected':''}>Tanpa batch</option>
+        ${bl.map(([key,b])=>`<option value="${esc(key)}" ${currentBatch===key?'selected':''}>${esc(b.name)}</option>`).join('')}
+       </select></td>
+      </tr>`;
+     }).join('')||'<tr><td colspan="5" class="mu" style="text-align:center;padding:22px">Belum ada kelas dalam batch ini.</td></tr>'}</tbody>
+    </table>
+   </div>
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <b style="font-size:14px">Total: ${rows.length} Kelas <span style="opacity:.55;margin:0 8px">|</span> ${totalStudents} Siswa</b>
+    <button type="button" class="b" data-batch-modal-close>Tutup</button>
+   </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  const close=()=>{
+   if(!overlay.isConnected)return;
+   overlay.remove();
+   document.removeEventListener('keydown',onKeyDown);
+   document.dispatchEvent(new Event('yg:dialog-close'));
+  };
+  const onKeyDown=e=>{if(e.key==='Escape'){e.preventDefault();close()}};
+  overlay.querySelectorAll('[data-batch-modal-close]').forEach(btn=>btn.addEventListener('click',close));
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+  document.addEventListener('keydown',onKeyDown);
+  overlay.querySelectorAll('[data-modal-batch-class]').forEach(select=>select.addEventListener('change',async()=>{
+   const id=select.dataset.modalBatchClass,c=S.classes[id],next=select.value||'';
+   if(!c||String(c.batchId||'')===next)return;
+   select.disabled=true;
+   try{
+    await db.collection('classes').doc(id).set({...c,batchId:next});
+    S.classes[id]={...c,batchId:next};
+    await log('kelas',c.name+' → '+(next?bName(next):'tanpa batch'));
+    toast('Batch kelas diperbarui.');
+    close();
+    render();
+   }catch(e){
+    toast(hint(e));
+    select.disabled=false;
+    select.value=noB(c)?'':c.batchId||'';
+   }
+  }));
+  overlay.querySelector('[data-batch-modal-close]')?.focus({preventScroll:true});
+ };
+ m.querySelectorAll('[data-batch-open]').forEach(button=>button.addEventListener('click',()=>openBatchModal(button.dataset.batchOpen)));
  $('#ba').onclick=async()=>{const n=$('#bn').value.trim();if(!n)return;if(bl.some(x=>x[1].name.toLowerCase()===n.toLowerCase())){toast('Nama batch sudah ada.');return}try{await db.collection('batches').doc('b'+Date.now()).set({name:n});await log('batch','Tambah '+n);dirty=false;toast('Batch ditambahkan.')}catch(e){toast(hint(e))}};
  $('#ka').onclick=async()=>{const n=$('#kn').value.trim(),endDate=$('#kend').value||'';if(!n)return;if(endDate&&endDate<today()){toast('Tanggal akhir periode kelas harus hari ini atau tanggal mendatang.');return}try{await db.collection('classes').doc('c'+Date.now()).set({name:n,batchId:$('#kb').value||'',senseiIds:[],active:true,endDate,statusReason:'',createdAt:new Date().toISOString()});await log('kelas','Tambah '+n+(endDate?' · akhir periode '+endDate:''));dirty=false;toast('Kelas ditambahkan.');render()}catch(e){toast(hint(e))}};
  m.querySelectorAll('[data-br]').forEach(b=>b.onclick=async()=>{const n=await askX('Ubah nama batch',S.batches[b.dataset.br].name);dirty=false;if(n){try{await db.collection('batches').doc(b.dataset.br).set({...S.batches[b.dataset.br],name:n});await log('batch','Ubah nama → '+n)}catch(e){toast(hint(e))}}});
  m.querySelectorAll('[data-btoggle]').forEach(b=>b.onclick=async()=>{if(!adm()){toast('Hanya Master Admin yang dapat mengubah status Batch.');return}const bid=b.dataset.btoggle,batch=S.batches[bid];if(!batch)return;const activating=batch.active===false,next=activating;const action=activating?'Aktifkan':'Nonaktifkan';dirty=false;if(!await confirmX(action+' Batch '+batch.name+'? Data siswa, kelas, dan riwayat tetap tersimpan.','Ya, '+action.toLowerCase()))return;try{await db.collection('batches').doc(bid).set({...batch,active:next,statusChangedAt:new Date().toISOString()});await log('batch',action+' '+batch.name+' — data tetap disimpan');toast('Batch '+(next?'diaktifkan.':'dinonaktifkan.'));render()}catch(e){toast(hint(e));render()}});
- m.querySelectorAll('[data-cb]').forEach(s=>s.onchange=async()=>{const c=S.classes[s.dataset.cb];dirty=false;try{await db.collection('classes').doc(s.dataset.cb).set({...c,batchId:s.value});await log('kelas',c.name+' → '+(s.value?bName(s.value):'tanpa batch'));toast('Batch kelas diperbarui.')}catch(e){toast(hint(e))}});
  m.querySelectorAll('[data-class-end-date]').forEach(input=>input.onchange=async()=>{const id=input.dataset.classEndDate,c=S.classes[id];if(!c)return;const endDate=input.value||'';const updated={...c,endDate};if(endDate&&endDate<today()){updated.active=false;updated.statusReason='period_ended';updated.statusChangedAt=new Date().toISOString()}try{await db.collection('classes').doc(id).set(updated);await log('kelas','Perbarui akhir periode '+c.name+' → '+(endDate||'tanpa batas'));toast('Periode kelas diperbarui.');render()}catch(e){toast(hint(e));render()}});
  m.querySelectorAll('[data-class-toggle]').forEach(button=>button.onclick=async()=>{const id=button.dataset.classToggle,c=S.classes[id];if(!c)return;if(!adm()){toast('Hanya Master Admin yang dapat mengubah status kelas.');return}if(classIsActive(c)){if(!await confirmX('Nonaktifkan kelas '+c.name+'? Kelas tidak akan muncul pada Dashboard, Absensi, Penilaian, Monitoring, dan Rekap Laporan.','Nonaktifkan'))return;try{await db.collection('classes').doc(id).set({...c,active:false,statusReason:'manual',statusChangedAt:new Date().toISOString()});await log('kelas','Nonaktifkan '+c.name);toast('Kelas dinonaktifkan.');render()}catch(e){toast(hint(e));render()}return}let endDate=c.endDate||'';if(classPeriodEnded(c)){const value=await dlg('Perpanjang periode kelas','<p>Periode kelas '+esc(c.name)+' sudah berakhir. Tentukan tanggal akhir periode baru untuk mengaktifkannya kembali.</p><label>Tanggal akhir periode baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB"></label>','Aktifkan');if(value===null)return;endDate=value;if(!endDate||endDate<today()){toast('Masukkan tanggal akhir periode hari ini atau setelahnya.');return}}else if(!await confirmX('Aktifkan kembali kelas '+c.name+'?','Aktifkan'))return;try{await db.collection('classes').doc(id).set({...c,active:true,endDate,statusReason:'manual',statusChangedAt:new Date().toISOString()});await log('kelas','Aktifkan '+c.name+(endDate?' · akhir periode '+endDate:''));toast('Kelas diaktifkan.');render()}catch(e){toast(hint(e));render()}});
  m.querySelectorAll('[data-sensei]').forEach(s=>s.onchange=async()=>{const id=s.dataset.sensei,c=S.classes[id];if(!adm()){toast('Hanya Master Admin yang dapat menetapkan Sensei.');render();return}const old=Array.isArray(c.senseiIds)?c.senseiIds:[];const next=s.value?[s.value]:[];const alreadyAssigned=next[0]&&Object.entries(S.classes).some(([otherId,other])=>otherId!==id&&classIsActive(other)&&Array.isArray(other.senseiIds)&&other.senseiIds.includes(next[0]));if(alreadyAssigned){toast('Sensei tersebut sudah ditugaskan pada kelas lain.');render();return}try{const updated={...c,senseiIds:next};delete updated.senseiAssignmentLocked;delete updated.programStatus;await db.collection('classes').doc(id).set(updated);await log('kelas','Penugasan Sensei '+c.name+': '+(old.map(x=>S.users[x]?.name||x).join(', ')||'belum ada')+' → '+(next.map(x=>S.users[x]?.name||x).join(', ')||'belum ada'));toast('Penanggung jawab kelas berhasil diperbarui.');render()}catch(e){toast('Gagal menetapkan Sensei: '+hint(e));render()}});
