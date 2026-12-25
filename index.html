@@ -4867,6 +4867,221 @@ html[data-theme] body #root #app main#main label.yg-batch-search-wrap:focus-with
 }
 </style>
 
+<style id="yg-student-page-polish-v1">
+/* Data Siswa page polish: consistent spacing, control sizing and table hierarchy.
+   Scoped to this page only; theme-specific surfaces remain owned by theme styles. */
+#root #app.yg-app-shell main#main .yg-student-data-card{
+  width:100%!important;min-width:0!important;
+  padding:18px!important;margin:0 0 16px!important;
+  border-radius:16px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-toolbar{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  gap:10px!important;margin:0!important;width:100%!important;
+}
+#root #app.yg-app-shell main#main .yg-student-toolbar > #sf{
+  flex:1 1 230px!important;width:auto!important;min-width:210px!important;
+  max-width:340px!important;height:44px!important;padding:0 14px!important;
+  border-radius:11px!important;font-size:14px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-toolbar > #sfb{
+  flex:0 1 158px!important;width:158px!important;min-width:145px!important;
+  height:44px!important;border-radius:11px!important;padding:0 12px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-toolbar > #sfc{
+  flex:1 1 220px!important;width:auto!important;min-width:190px!important;
+  max-width:280px!important;height:44px!important;border-radius:11px!important;
+  padding:0 12px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-toolbar > #add,
+#root #app.yg-app-shell main#main .yg-student-toolbar > #ex,
+#root #app.yg-app-shell main#main .yg-student-toolbar > .yg-student-import-btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:44px!important;height:44px!important;padding:0 16px!important;
+  border-radius:11px!important;font-size:13px!important;font-weight:650!important;
+  line-height:1.2!important;white-space:nowrap!important;flex:0 0 auto!important;
+  text-decoration:none!important;
+}
+#root #app.yg-app-shell main#main .yg-student-toolbar > #add{
+  box-shadow:0 4px 12px rgba(20,65,110,.13)!important;
+}
+#root #app.yg-app-shell main#main .yg-student-import-btn{
+  gap:8px!important;cursor:pointer!important;border:1px solid var(--bd)!important;
+  background:var(--card)!important;color:var(--tx)!important;margin:0!important;
+}
+#root #app.yg-app-shell main#main .yg-student-import-btn:hover,
+#root #app.yg-app-shell main#main .yg-student-toolbar > #ex:hover,
+#root #app.yg-app-shell main#main .yg-student-toolbar > #add:hover{
+  filter:brightness(1.045)!important;transform:translateY(-1px);
+}
+#root #app.yg-app-shell main#main .yg-student-toolbar :is(input,select,button,label){
+  box-sizing:border-box!important;
+}
+#root #app.yg-app-shell main#main .yg-student-bulk-card{
+  display:block!important;margin:14px 0 16px!important;padding:16px 18px!important;
+  border-radius:14px!important;box-shadow:none!important;
+}
+#root #app.yg-app-shell main#main .yg-student-bulk-title{
+  display:block!important;margin:0 0 12px!important;
+  color:var(--tx)!important;font-size:14px!important;font-weight:750!important;
+  letter-spacing:.01em!important;
+}
+#root #app.yg-app-shell main#main .yg-bulk-date-row{
+  display:grid!important;grid-template-columns:repeat(2,minmax(190px,260px)) minmax(180px,auto)!important;
+  align-items:end!important;justify-content:start!important;gap:12px!important;
+  margin:0!important;width:100%!important;
+}
+#root #app.yg-app-shell main#main .yg-bulk-date-row label{
+  display:flex!important;flex-direction:column!important;gap:6px!important;
+  min-width:0!important;color:var(--mu)!important;font-size:12px!important;
+  font-weight:700!important;line-height:1.35!important;
+}
+#root #app.yg-app-shell main#main .yg-bulk-date-row label input{
+  display:block!important;width:100%!important;min-width:0!important;
+  height:44px!important;min-height:44px!important;padding:0 13px!important;
+  border-radius:10px!important;font-size:14px!important;font-weight:500!important;
+}
+#root #app.yg-app-shell main#main .yg-bulk-date-row > #bulkDates{
+  align-self:end!important;min-height:44px!important;height:44px!important;
+  padding:0 18px!important;border-radius:10px!important;font-size:13px!important;
+  font-weight:700!important;white-space:nowrap!important;
+}
+#root #app.yg-app-shell main#main .yg-student-edit-card{
+  margin:0 0 16px!important;padding:16px!important;border-radius:14px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-edit-card .fm{
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important;
+  align-items:end!important;gap:12px!important;margin:0!important;
+}
+#root #app.yg-app-shell main#main .yg-student-edit-card .fm label{
+  display:flex!important;flex-direction:column!important;gap:6px!important;
+  min-width:0!important;font-size:12px!important;font-weight:700!important;
+}
+#root #app.yg-app-shell main#main .yg-student-edit-card .fm :is(input,select){
+  width:100%!important;min-width:0!important;height:42px!important;
+  padding:0 11px!important;border-radius:10px!important;font-size:13px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-edit-card .fm button{
+  min-height:42px!important;padding:0 16px!important;border-radius:10px!important;
+}
+#root #app.yg-app-shell main#main .yg-student-data-table-wrap{
+  width:100%!important;max-width:100%!important;max-height:72vh!important;
+  overflow:auto!important;padding:0!important;border:1px solid var(--bd)!important;
+  border-radius:13px!important;overscroll-behavior:contain!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table{
+  width:100%!important;min-width:1180px!important;table-layout:fixed!important;
+  border-collapse:separate!important;border-spacing:0!important;margin:0!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table th{
+  position:sticky!important;top:0!important;z-index:2!important;
+  height:48px!important;padding:11px 12px!important;
+  font-size:11px!important;font-weight:800!important;letter-spacing:.045em!important;
+  text-transform:uppercase!important;vertical-align:middle!important;
+  border-bottom:1px solid var(--bd)!important;white-space:nowrap!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table td{
+  height:58px!important;padding:8px 10px!important;
+  font-size:13px!important;line-height:1.35!important;
+  vertical-align:middle!important;border-bottom:1px solid var(--bd)!important;
+  white-space:nowrap!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table tbody tr:last-child td{border-bottom:0!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(1),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(1){width:8%;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(2),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(2){width:18%;text-align:left!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(3),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(3){width:7%;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(4),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(4){width:16%;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(5),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(5){width:12%;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(6),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(6),
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(7),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(7){width:12%;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(8),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(8){width:9%;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table th:nth-child(9),
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(9){width:8%;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table td :is(input,select){
+  display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:39px!important;min-height:39px!important;padding:0 10px!important;
+  border-radius:9px!important;font-size:12.5px!important;line-height:1.2!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(2) input{min-width:0!important;text-align:left!important}
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(3) select{max-width:76px!important;margin:0 auto!important;text-align:center!important}
+#root #app.yg-app-shell main#main .yg-students-table td:nth-child(9) button{
+  min-width:74px!important;min-height:36px!important;height:36px!important;
+  padding:0 12px!important;border-radius:9px!important;font-size:12px!important;
+  font-weight:650!important;white-space:nowrap!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table tbody tr:hover td{
+  transition:background-color .14s ease,border-color .14s ease!important;
+}
+#root #app.yg-app-shell main#main .yg-students-table #dall{
+  min-height:36px!important;height:36px!important;padding:0 12px!important;
+  border-radius:9px!important;font-size:11px!important;font-weight:750!important;
+  white-space:nowrap!important;
+}
+#root #app.yg-app-shell main#main :is(.yg-student-toolbar,.yg-student-bulk-card,.yg-student-edit-card) :is(input,select,button,label){
+  box-sizing:border-box!important;
+}
+#root #app.yg-app-shell main#main .yg-student-data-card :is(input,select,button,label):focus-visible,
+#root #app.yg-app-shell main#main .yg-students-table :is(input,select,button):focus-visible{
+  outline:2px solid color-mix(in srgb,var(--pr) 65%,transparent)!important;
+  outline-offset:2px!important;
+}
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table thead th,
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:first-child th{
+  background:color-mix(in srgb,var(--pr2) 88%,white)!important;color:var(--pr)!important;
+}
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child) td{
+  background:color-mix(in srgb,var(--card) 92%,var(--bg))!important;
+}
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):nth-child(even) td{
+  background:color-mix(in srgb,var(--pr2) 43%,var(--card))!important;
+}
+:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):hover td{
+  background:color-mix(in srgb,var(--pr2) 68%,var(--card))!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table thead th,
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:first-child th{
+  background:color-mix(in srgb,var(--pr2) 76%,var(--card))!important;color:var(--tx)!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child) td{
+  background:color-mix(in srgb,var(--card) 88%,var(--bg))!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):nth-child(even) td{
+  background:color-mix(in srgb,var(--pr2) 52%,var(--card))!important;
+}
+:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):hover td{
+  background:color-mix(in srgb,var(--pr2) 80%,var(--card))!important;
+}
+@media(max-width:980px){
+  #root #app.yg-app-shell main#main .yg-student-toolbar{gap:8px!important}
+  #root #app.yg-app-shell main#main .yg-student-toolbar > #sf{max-width:none!important;flex:1 1 220px!important}
+  #root #app.yg-app-shell main#main .yg-student-toolbar > #sfc{max-width:none!important;flex:1 1 200px!important}
+  #root #app.yg-app-shell main#main .yg-student-bulk-card{padding:14px!important}
+}
+@media(max-width:700px){
+  #root #app.yg-app-shell main#main .yg-student-data-card{padding:12px!important}
+  #root #app.yg-app-shell main#main .yg-student-toolbar>*{flex:1 1 calc(50% - 8px)!important;max-width:none!important;min-width:0!important}
+  #root #app.yg-app-shell main#main .yg-student-toolbar > #sf,
+  #root #app.yg-app-shell main#main .yg-student-toolbar > #sfc{flex:1 1 100%!important}
+  #root #app.yg-app-shell main#main .yg-student-toolbar > #add,
+  #root #app.yg-app-shell main#main .yg-student-toolbar > #ex,
+  #root #app.yg-app-shell main#main .yg-student-toolbar > .yg-student-import-btn{width:100%!important}
+  #root #app.yg-app-shell main#main .yg-bulk-date-row{grid-template-columns:1fr!important}
+  #root #app.yg-app-shell main#main .yg-student-bulk-card{padding:14px!important}
+  #root #app.yg-app-shell main#main .yg-student-edit-card .fm{grid-template-columns:1fr!important}
+  #root #app.yg-app-shell main#main .yg-students-table{min-width:1180px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #root #app.yg-app-shell main#main .yg-student-data-card *{transition:none!important}
+}
+</style>
 </head>
 <body>
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-active-src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
@@ -5851,221 +6066,7 @@ tr{break-inside:avoid;page-break-inside:avoid}
 
 
 
-<style id="yg-student-page-polish-v1">
-/* Data Siswa page polish: consistent spacing, control sizing and table hierarchy.
-   Scoped to this page only; theme-specific surfaces remain owned by theme styles. */
-#root #app.yg-app-shell main#main .yg-student-data-card{
-  width:100%!important;min-width:0!important;
-  padding:18px!important;margin:0 0 16px!important;
-  border-radius:16px!important;
-}
-#root #app.yg-app-shell main#main .yg-student-toolbar{
-  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
-  gap:10px!important;margin:0!important;width:100%!important;
-}
-#root #app.yg-app-shell main#main .yg-student-toolbar > #sf{
-  flex:1 1 230px!important;width:auto!important;min-width:210px!important;
-  max-width:340px!important;height:44px!important;padding:0 14px!important;
-  border-radius:11px!important;font-size:14px!important;
-}
-#root #app.yg-app-shell main#main .yg-student-toolbar > #sfb{
-  flex:0 1 158px!important;width:158px!important;min-width:145px!important;
-  height:44px!important;border-radius:11px!important;padding:0 12px!important;
-}
-#root #app.yg-app-shell main#main .yg-student-toolbar > #sfc{
-  flex:1 1 220px!important;width:auto!important;min-width:190px!important;
-  max-width:280px!important;height:44px!important;border-radius:11px!important;
-  padding:0 12px!important;
-}
-#root #app.yg-app-shell main#main .yg-student-toolbar > #add,
-#root #app.yg-app-shell main#main .yg-student-toolbar > #ex,
-#root #app.yg-app-shell main#main .yg-student-toolbar > .yg-student-import-btn{
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  min-height:44px!important;height:44px!important;padding:0 16px!important;
-  border-radius:11px!important;font-size:13px!important;font-weight:650!important;
-  line-height:1.2!important;white-space:nowrap!important;flex:0 0 auto!important;
-  text-decoration:none!important;
-}
-#root #app.yg-app-shell main#main .yg-student-toolbar > #add{
-  box-shadow:0 4px 12px rgba(20,65,110,.13)!important;
-}
-#root #app.yg-app-shell main#main .yg-student-import-btn{
-  gap:8px!important;cursor:pointer!important;border:1px solid var(--bd)!important;
-  background:var(--card)!important;color:var(--tx)!important;margin:0!important;
-}
-#root #app.yg-app-shell main#main .yg-student-import-btn:hover,
-#root #app.yg-app-shell main#main .yg-student-toolbar > #ex:hover,
-#root #app.yg-app-shell main#main .yg-student-toolbar > #add:hover{
-  filter:brightness(1.045)!important;transform:translateY(-1px);
-}
-#root #app.yg-app-shell main#main .yg-student-toolbar :is(input,select,button,label){
-  box-sizing:border-box!important;
-}
-#root #app.yg-app-shell main#main .yg-student-bulk-card{
-  display:block!important;margin:14px 0 16px!important;padding:16px 18px!important;
-  border-radius:14px!important;box-shadow:none!important;
-}
-#root #app.yg-app-shell main#main .yg-student-bulk-title{
-  display:block!important;margin:0 0 12px!important;
-  color:var(--tx)!important;font-size:14px!important;font-weight:750!important;
-  letter-spacing:.01em!important;
-}
-#root #app.yg-app-shell main#main .yg-bulk-date-row{
-  display:grid!important;grid-template-columns:repeat(2,minmax(190px,260px)) minmax(180px,auto)!important;
-  align-items:end!important;justify-content:start!important;gap:12px!important;
-  margin:0!important;width:100%!important;
-}
-#root #app.yg-app-shell main#main .yg-bulk-date-row label{
-  display:flex!important;flex-direction:column!important;gap:6px!important;
-  min-width:0!important;color:var(--mu)!important;font-size:12px!important;
-  font-weight:700!important;line-height:1.35!important;
-}
-#root #app.yg-app-shell main#main .yg-bulk-date-row label input{
-  display:block!important;width:100%!important;min-width:0!important;
-  height:44px!important;min-height:44px!important;padding:0 13px!important;
-  border-radius:10px!important;font-size:14px!important;font-weight:500!important;
-}
-#root #app.yg-app-shell main#main .yg-bulk-date-row > #bulkDates{
-  align-self:end!important;min-height:44px!important;height:44px!important;
-  padding:0 18px!important;border-radius:10px!important;font-size:13px!important;
-  font-weight:700!important;white-space:nowrap!important;
-}
-#root #app.yg-app-shell main#main .yg-student-edit-card{
-  margin:0 0 16px!important;padding:16px!important;border-radius:14px!important;
-}
-#root #app.yg-app-shell main#main .yg-student-edit-card .fm{
-  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important;
-  align-items:end!important;gap:12px!important;margin:0!important;
-}
-#root #app.yg-app-shell main#main .yg-student-edit-card .fm label{
-  display:flex!important;flex-direction:column!important;gap:6px!important;
-  min-width:0!important;font-size:12px!important;font-weight:700!important;
-}
-#root #app.yg-app-shell main#main .yg-student-edit-card .fm :is(input,select){
-  width:100%!important;min-width:0!important;height:42px!important;
-  padding:0 11px!important;border-radius:10px!important;font-size:13px!important;
-}
-#root #app.yg-app-shell main#main .yg-student-edit-card .fm button{
-  min-height:42px!important;padding:0 16px!important;border-radius:10px!important;
-}
-#root #app.yg-app-shell main#main .yg-student-data-table-wrap{
-  width:100%!important;max-width:100%!important;max-height:72vh!important;
-  overflow:auto!important;padding:0!important;border:1px solid var(--bd)!important;
-  border-radius:13px!important;overscroll-behavior:contain!important;
-}
-#root #app.yg-app-shell main#main .yg-students-table{
-  width:100%!important;min-width:1180px!important;table-layout:fixed!important;
-  border-collapse:separate!important;border-spacing:0!important;margin:0!important;
-}
-#root #app.yg-app-shell main#main .yg-students-table th{
-  position:sticky!important;top:0!important;z-index:2!important;
-  height:48px!important;padding:11px 12px!important;
-  font-size:11px!important;font-weight:800!important;letter-spacing:.045em!important;
-  text-transform:uppercase!important;vertical-align:middle!important;
-  border-bottom:1px solid var(--bd)!important;white-space:nowrap!important;
-}
-#root #app.yg-app-shell main#main .yg-students-table td{
-  height:58px!important;padding:8px 10px!important;
-  font-size:13px!important;line-height:1.35!important;
-  vertical-align:middle!important;border-bottom:1px solid var(--bd)!important;
-  white-space:nowrap!important;
-}
-#root #app.yg-app-shell main#main .yg-students-table tbody tr:last-child td{border-bottom:0!important}
-#root #app.yg-app-shell main#main .yg-students-table th:nth-child(1),
-#root #app.yg-app-shell main#main .yg-students-table td:nth-child(1){width:8%;text-align:center!important}
-#root #app.yg-app-shell main#main .yg-students-table th:nth-child(2),
-#root #app.yg-app-shell main#main .yg-students-table td:nth-child(2){width:18%;text-align:left!important}
-#root #app.yg-app-shell main#main .yg-students-table th:nth-child(3),
-#root #app.yg-app-shell main#main .yg-students-table td:nth-child(3){width:7%;text-align:center!important}
-#root #app.yg-app-shell main#main .yg-students-table th:nth-child(4),
-#root #app.yg-app-shell main#main .yg-students-table td:nth-child(4){width:16%;text-align:center!important}
-#root #app.yg-app-shell main#main .yg-students-table th:nth-child(5),
-#root #app.yg-app-shell main#main .yg-students-table td:nth-child(5){width:12%;text-align:center!important}
-#root #app.yg-app-shell main#main .yg-students-table th:nth-child(6),
-#root #app.yg-app-shell main#main .yg-students-table td:nth-child(6),
-#root #app.yg-app-shell main#main .yg-students-table th:nth-child(7),
-#root #app.yg-app-shell main#main .yg-students-table td:nth-child(7){width:12%;text-align:center!important}
-#root #app.yg-app-shell main#main .yg-students-table th:nth-child(8),
-#root #app.yg-app-shell main#main .yg-students-table td:nth-child(8){width:9%;text-align:center!important}
-#root #app.yg-app-shell main#main .yg-students-table th:nth-child(9),
-#root #app.yg-app-shell main#main .yg-students-table td:nth-child(9){width:8%;text-align:center!important}
-#root #app.yg-app-shell main#main .yg-students-table td :is(input,select){
-  display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
-  height:39px!important;min-height:39px!important;padding:0 10px!important;
-  border-radius:9px!important;font-size:12.5px!important;line-height:1.2!important;
-}
-#root #app.yg-app-shell main#main .yg-students-table td:nth-child(2) input{min-width:0!important;text-align:left!important}
-#root #app.yg-app-shell main#main .yg-students-table td:nth-child(3) select{max-width:76px!important;margin:0 auto!important;text-align:center!important}
-#root #app.yg-app-shell main#main .yg-students-table td:nth-child(9) button{
-  min-width:74px!important;min-height:36px!important;height:36px!important;
-  padding:0 12px!important;border-radius:9px!important;font-size:12px!important;
-  font-weight:650!important;white-space:nowrap!important;
-}
-#root #app.yg-app-shell main#main .yg-students-table tbody tr:hover td{
-  transition:background-color .14s ease,border-color .14s ease!important;
-}
-#root #app.yg-app-shell main#main .yg-students-table #dall{
-  min-height:36px!important;height:36px!important;padding:0 12px!important;
-  border-radius:9px!important;font-size:11px!important;font-weight:750!important;
-  white-space:nowrap!important;
-}
-#root #app.yg-app-shell main#main :is(.yg-student-toolbar,.yg-student-bulk-card,.yg-student-edit-card) :is(input,select,button,label){
-  box-sizing:border-box!important;
-}
-#root #app.yg-app-shell main#main .yg-student-data-card :is(input,select,button,label):focus-visible,
-#root #app.yg-app-shell main#main .yg-students-table :is(input,select,button):focus-visible{
-  outline:2px solid color-mix(in srgb,var(--pr) 65%,transparent)!important;
-  outline-offset:2px!important;
-}
-:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table thead th,
-:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:first-child th{
-  background:color-mix(in srgb,var(--pr2) 88%,white)!important;color:var(--pr)!important;
-}
-:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child) td{
-  background:color-mix(in srgb,var(--card) 92%,var(--bg))!important;
-}
-:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):nth-child(even) td{
-  background:color-mix(in srgb,var(--pr2) 43%,var(--card))!important;
-}
-:root[data-theme="light"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):hover td{
-  background:color-mix(in srgb,var(--pr2) 68%,var(--card))!important;
-}
-:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table thead th,
-:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:first-child th{
-  background:color-mix(in srgb,var(--pr2) 76%,var(--card))!important;color:var(--tx)!important;
-}
-:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child) td{
-  background:color-mix(in srgb,var(--card) 88%,var(--bg))!important;
-}
-:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):nth-child(even) td{
-  background:color-mix(in srgb,var(--pr2) 52%,var(--card))!important;
-}
-:root[data-theme="dark"] #root #app.yg-app-shell main#main .yg-students-table tbody tr:not(:first-child):hover td{
-  background:color-mix(in srgb,var(--pr2) 80%,var(--card))!important;
-}
-@media(max-width:980px){
-  #root #app.yg-app-shell main#main .yg-student-toolbar{gap:8px!important}
-  #root #app.yg-app-shell main#main .yg-student-toolbar > #sf{max-width:none!important;flex:1 1 220px!important}
-  #root #app.yg-app-shell main#main .yg-student-toolbar > #sfc{max-width:none!important;flex:1 1 200px!important}
-  #root #app.yg-app-shell main#main .yg-student-bulk-card{padding:14px!important}
-}
-@media(max-width:700px){
-  #root #app.yg-app-shell main#main .yg-student-data-card{padding:12px!important}
-  #root #app.yg-app-shell main#main .yg-student-toolbar>*{flex:1 1 calc(50% - 8px)!important;max-width:none!important;min-width:0!important}
-  #root #app.yg-app-shell main#main .yg-student-toolbar > #sf,
-  #root #app.yg-app-shell main#main .yg-student-toolbar > #sfc{flex:1 1 100%!important}
-  #root #app.yg-app-shell main#main .yg-student-toolbar > #add,
-  #root #app.yg-app-shell main#main .yg-student-toolbar > #ex,
-  #root #app.yg-app-shell main#main .yg-student-toolbar > .yg-student-import-btn{width:100%!important}
-  #root #app.yg-app-shell main#main .yg-bulk-date-row{grid-template-columns:1fr!important}
-  #root #app.yg-app-shell main#main .yg-student-bulk-card{padding:14px!important}
-  #root #app.yg-app-shell main#main .yg-student-edit-card .fm{grid-template-columns:1fr!important}
-  #root #app.yg-app-shell main#main .yg-students-table{min-width:1180px!important}
-}
-@media(prefers-reduced-motion:reduce){
-  #root #app.yg-app-shell main#main .yg-student-data-card *{transition:none!important}
-}
-</style>
+
 
 </head><body>
 <main class="report">
