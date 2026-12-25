@@ -3911,21 +3911,15 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 .yg-attendance-date-pill small{display:block;color:var(--mu);font-size:9px;font-weight:800;letter-spacing:.12em}
 .yg-attendance-date-pill b{display:block;margin-top:2px;color:var(--tx);font-size:12px}
 #app main#main .yg-attendance-page .card{margin:0;padding:18px 20px;border:1px solid var(--bd);border-radius:17px;background:var(--card);box-shadow:0 5px 22px rgba(27,58,99,.055)}
-.yg-attendance-toolbar{position:relative;overflow:hidden}
-.yg-attendance-toolbar:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pr),#5b8bd2 55%,#9cbce8)}
-.yg-attendance-filter-grid{display:grid;grid-template-columns:1fr 1fr minmax(290px,1.15fr);gap:13px;align-items:end}
+.yg-attendance-roster-tools{display:grid;grid-template-columns:minmax(130px,.82fr) minmax(150px,.92fr) minmax(300px,1.55fr) minmax(190px,1.05fr) minmax(145px,.82fr);gap:12px;align-items:end;margin:0 0 14px}
 .yg-attendance-field{display:flex;flex-direction:column;gap:7px;min-width:0;color:var(--mu);font-size:11px;font-weight:750}
 .yg-attendance-field>span{display:block!important;color:var(--mu);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .yg-attendance-field select,.yg-attendance-date-control input{width:100%;height:44px;min-width:0;border:1px solid var(--bd);border-radius:11px;background:var(--bg);color:var(--tx);padding:0 12px;font:600 13px system-ui,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
-.yg-attendance-field select:focus,.yg-attendance-date-control input:focus,.yg-attendance-search:focus-within,.yg-attendance-roster-tools>select:focus{border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 13%,transparent)}
+.yg-attendance-field select:focus,.yg-attendance-date-control input:focus,.yg-attendance-search:focus-within,.yg-attendance-roster-tools select:focus{border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 13%,transparent)}
 .yg-attendance-date-control{display:flex;align-items:center;gap:5px;min-width:0}
-.yg-attendance-date-control input{text-align:center;font-variant-numeric:tabular-nums;background-color:var(--bg)!important}
+.yg-attendance-date-control input{flex:1 1 0;width:0;text-align:center;font-variant-numeric:tabular-nums;background-color:var(--bg)!important}
 .yg-attendance-date-nav{flex:0 0 34px;width:34px;height:42px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--pr);font-size:23px;line-height:1;cursor:pointer}
 .yg-attendance-date-nav:disabled{opacity:.32;cursor:not-allowed}
-.yg-attendance-toolbar-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;padding-top:13px;border-top:1px solid var(--bd)}
-.yg-attendance-context{display:flex;align-items:center;gap:9px;min-width:0;color:var(--tx);font-size:12px;font-weight:750}
-.yg-attendance-context-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#25a66a;box-shadow:0 0 0 4px rgba(37,166,106,.12)}
-.yg-attendance-context i{color:var(--mu);font-size:18px;font-style:normal;font-weight:400}
 .yg-attendance-today{padding:8px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--pr);font-size:11px;font-weight:800;cursor:pointer}
 .yg-attendance-overview{background:linear-gradient(150deg,var(--card),color-mix(in srgb,var(--pr2) 30%,var(--card)))!important}
 .yg-attendance-overview-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -3949,11 +3943,13 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 .yg-attendance-pending{color:#bd7410;font-weight:800}
 .yg-attendance-roster{overflow:hidden}
 .yg-attendance-roster-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.yg-attendance-roster-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.yg-attendance-roster-tools .yg-attendance-search{width:100%;height:44px;min-width:0}
+.yg-attendance-roster-tools .yg-attendance-search-field{min-width:0}
+.yg-attendance-roster-tools .yg-attendance-status-field select{height:44px;min-width:0;width:100%}
+.yg-attendance-roster-tools .yg-attendance-today{height:42px;flex:0 0 auto;padding:0 10px;white-space:nowrap}
 .yg-attendance-search{display:flex;align-items:center;gap:7px;width:min(250px,55vw);height:39px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--mu)}
 .yg-attendance-search>span{font-size:20px;line-height:1}
 .yg-attendance-search input{width:100%;min-width:0;border:0!important;outline:none!important;box-shadow:none!important;background:transparent!important;color:var(--tx);font-size:11px}
-.yg-attendance-roster-tools>select{height:39px;min-width:145px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:11px;font-weight:650}
 .yg-attendance-table-wrap{overflow:auto;max-height:calc(100vh - 390px);min-height:150px;border:1px solid var(--bd);border-radius:12px;overscroll-behavior:contain}
 .yg-attendance-table{width:100%;min-width:700px;border-collapse:separate;border-spacing:0}
 .yg-attendance-table thead th{position:sticky;top:0;z-index:2;padding:12px 14px;background:var(--pr2);color:var(--pr);font-size:9px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--bd)}
@@ -3976,7 +3972,6 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 .yg-attendance-empty-state>b{color:var(--tx);font-size:13px}
 .yg-attendance-empty-state>small{font-size:11px}
 .yg-attendance-roster-foot{display:flex;justify-content:space-between;gap:12px;margin-top:10px;color:var(--mu);font-size:10px}
-.yg-attendance-actionbar{position:sticky;bottom:12px;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 13px;border:1px solid var(--bd);border-radius:15px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(17,39,70,.13)}
 .yg-attendance-action-copy{display:flex;align-items:center;gap:10px;min-width:0}
 .yg-attendance-save-indicator{width:9px;height:9px;flex:none;border-radius:50%;background:#20a36a;box-shadow:0 0 0 4px rgba(32,163,106,.12)}
 .yg-attendance-save-indicator.is-pending{background:#e39a20;box-shadow:0 0 0 4px rgba(227,154,32,.14)}
@@ -3989,32 +3984,28 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 .yg-attendance-save:disabled{box-shadow:none}
 .yg-attendance-save-icon{font-size:15px}
 .yg-attendance-save-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:rgba(255,255,255,.2);font-size:10px}
-@media(max-width:980px){.yg-attendance-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.yg-attendance-date-field{grid-column:1/-1}.yg-attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:980px){.yg-attendance-roster-tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.yg-attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){
  #app main#main .yg-attendance-page{gap:11px}
  #app main#main .yg-attendance-page .card{padding:14px;border-radius:14px}
  .yg-attendance-heading{align-items:flex-start}
  .yg-attendance-heading p{max-width:34ch;font-size:11px}
  .yg-attendance-date-pill{width:100%;min-height:48px}
- .yg-attendance-filter-grid{grid-template-columns:1fr 1fr;gap:9px}
+ .yg-attendance-roster-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
  .yg-attendance-date-field{grid-column:1/-1}
  .yg-attendance-field select,.yg-attendance-date-control input{height:41px;font-size:11px}
  .yg-attendance-date-nav{flex-basis:32px;width:32px;height:40px}
- .yg-attendance-toolbar-bottom{margin-top:11px}
- .yg-attendance-context{flex-wrap:wrap;gap:6px;font-size:10px}
- .yg-attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .yg-attendance-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
  .yg-attendance-stat{min-height:78px;padding:9px}
  .yg-attendance-stat>b{font-size:21px}
  .yg-attendance-stat-label{font-size:9px}
  .yg-attendance-stat small{font-size:8px}
  .yg-attendance-overview-foot{align-items:flex-start;flex-direction:column}
  .yg-attendance-roster-head{align-items:stretch}
- .yg-attendance-roster-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.65fr)}
+ .yg-attendance-roster-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
  .yg-attendance-search{width:100%}
- .yg-attendance-roster-tools>select{min-width:0;width:100%}
  .yg-attendance-table-wrap{max-height:58vh}
  .yg-attendance-table{min-width:620px}
- .yg-attendance-actionbar{bottom:calc(72px + env(safe-area-inset-bottom,0px));align-items:stretch;flex-direction:column;gap:9px;padding:10px}
  .yg-attendance-actions{display:grid;grid-template-columns:1fr 1fr}
  .yg-attendance-actions>button{padding:8px 9px;font-size:10px}
  .yg-attendance-roster-foot{font-size:9px}
@@ -4254,7 +4245,7 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 /* Mass attendance is grouped with the roster, not with the save action. */
 #root #app main#main .yg-attendance-bulk-panel{
  display:grid;
- grid-template-columns:minmax(0,1fr) auto;
+ grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);
  align-items:center;
  gap:18px;
  margin:0 0 14px;
@@ -4266,7 +4257,11 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 }
 .yg-attendance-bulk-intro{display:flex;flex-direction:column;gap:5px;min-width:0}
 .yg-attendance-bulk-intro b{color:#24496f;font-size:13px;font-weight:850}
-.yg-attendance-bulk-controls{display:flex;align-items:center;gap:8px}
+.yg-attendance-bulk-controls{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.yg-attendance-save-cluster{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;flex:1 1 390px;padding-left:13px;border-left:1px solid #cbdcf0}
+.yg-attendance-save-cluster .yg-attendance-action-copy{flex:1 1 auto;min-width:0}
+.yg-attendance-save-cluster>.yg-attendance-save{flex:0 0 auto;min-width:190px;white-space:nowrap}
+:root[data-theme="dark"] .yg-attendance-save-cluster{border-left-color:#405977}
 #root #app main#main .yg-attendance-bulk-controls select{
  min-width:145px;
  height:40px;
@@ -4294,16 +4289,18 @@ html body #root #app .yg-mobile-menu-backdrop.open{
 :root[data-theme="dark"] .yg-attendance-bulk-intro b{color:#dcecff}
 :root[data-theme="dark"] #root #app main#main .yg-attendance-bulk-controls select{background:#172638;color:#e7eef7;border-color:#405977}
 :root[data-theme="dark"] #root #app main#main .yg-attendance-bulk-apply{background:#294766;color:#e6f1ff;border-color:#496a8c}
-#root #app main#main .yg-attendance-actionbar{gap:14px}
-#root #app main#main .yg-attendance-actionbar>.yg-attendance-save{flex:0 0 auto;min-width:190px}
 @media(max-width:760px){
  #root #app main#main .yg-attendance-bulk-panel{grid-template-columns:1fr;gap:10px;padding:12px}
  #root #app main#main .yg-attendance-bulk-controls{display:grid;grid-template-columns:minmax(0,1fr) auto}
  #root #app main#main .yg-attendance-bulk-controls select{width:100%;min-width:0}
  #root #app main#main .yg-attendance-bulk-apply{white-space:normal}
+ #root #app main#main .yg-attendance-save-cluster{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:3px;padding:10px 0 0;border-left:0;border-top:1px solid var(--bd);box-sizing:border-box}
+ #root #app main#main .yg-attendance-save-cluster .yg-attendance-action-copy{flex:1 1 auto;min-width:0}
+ #root #app main#main .yg-attendance-save-cluster>.yg-attendance-save{flex:0 0 auto;min-width:0;padding:8px 11px}
 }
-@media(max-width:600px){
- #root #app main#main .yg-attendance-actionbar>.yg-attendance-save{width:100%;min-width:0}
+@media(max-width:390px){
+ #root #app main#main .yg-attendance-save-cluster{gap:7px}
+ #root #app main#main .yg-attendance-save-cluster>.yg-attendance-save{gap:5px;padding:8px 9px;font-size:10px}
 }
 
 /* Combined active classes view */
@@ -4500,12 +4497,6 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  html body #root #app.yg-app-shell main#main .yg-attendance-overview-head>div:first-child>span{
   overflow-wrap:anywhere!important;
  }
- html body #root #app.yg-app-shell main#main .yg-attendance-actionbar{
-  position:static!important;inset:auto!important;
-  width:100%!important;max-width:100%!important;min-width:0!important;
-  margin:12px 0 18px!important;
-  box-sizing:border-box!important;
- }
  html body #root #app.yg-app-shell main#main .yg-attendance-table-wrap{
   display:block!important;width:100%!important;max-width:100%!important;
   overflow-x:auto!important;overflow-y:auto!important;
@@ -4517,6 +4508,24 @@ html body #root #app .yg-mobile-menu-backdrop.open{
  }
 }
 </style>
+
+<style id="yg-auto-holiday-calendar-attendance">
+.yg-cal-week:nth-child(6),.yg-cal-week:nth-child(7){color:#c34444!important}
+.yg-cal-day.non-learning{background:rgba(211,65,75,.12)!important;border-color:rgba(211,65,75,.36)!important;color:#b73434!important;font-weight:850!important}
+.yg-cal-day.non-learning.muted{opacity:.48!important}
+.yg-cal-day.holiday.has-event:after{background:#c33b3b!important}
+.yg-cal-day.non-learning.selected{background:var(--pr,#294966)!important;border-color:var(--pr,#294966)!important;color:#fff!important}
+.yg-cal-holiday-dot{display:inline-block!important;width:7px!important;height:7px!important;margin-right:6px!important;border-radius:50%!important;background:#cc4141!important}
+:root[data-theme="dark"] .yg-cal-day.non-learning{background:rgba(211,65,75,.22)!important;border-color:rgba(255,154,165,.4)!important;color:#ffc0c5!important}
+:root[data-theme="dark"] .yg-cal-day.non-learning.selected{background:var(--pr,#294966)!important;color:#fff!important}
+.yg-attendance-date-pill-holiday{border-color:rgba(198,58,70,.5)!important;background:rgba(220,65,78,.10)!important}
+.yg-attendance-date-pill-holiday .yg-attendance-date-icon{color:#bc343e!important}
+.yg-attendance-holiday-reason{display:block!important;margin-top:4px!important;color:#b6313b!important;font-size:10px!important;font-weight:850!important}
+.yg-attendance-holiday-note{display:block!important;color:#b6313b!important;font-size:11px!important;line-height:1.4!important}
+:root[data-theme="dark"] .yg-attendance-date-pill-holiday{background:rgba(220,65,78,.17)!important;border-color:rgba(255,154,165,.38)!important}
+:root[data-theme="dark"] .yg-attendance-holiday-reason,:root[data-theme="dark"] .yg-attendance-holiday-note{color:#ffc0c5!important}
+</style>
+
 </head>
 <body>
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-active-src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
@@ -5175,7 +5184,7 @@ const pk=d=>Math.floor((Date.parse(d)/864e5+3)/14),pl=k=>new Date((k*14-3)*864e5
 const stb=s=>'<span class='+(s==='BERKEMBANG POSITIF'?'ok':s==='PERLU EVALUASI'?'':'bad')+' style="'+(s==='PERLU EVALUASI'?'color:var(--S);font-weight:600':'')+'">'+s+'</span>';
 const bar=v=>"<div style='background:var(--pr2);border-radius:6px;height:8px;min-width:120px'><div style='width:"+Math.min(100,v)+"%;height:8px;border-radius:6px;background:"+(v<70?'var(--A)':'var(--pr)')+"'></div></div>";
 function an(n,mo){
- const at={H:0,I:0,S:0,A:0,L:0};Object.values(S.att).forEach(a=>{if(recordBelongsToStudent(a,n)&&inM(a.date,mo))at[a.status]++});
+ const at={H:0,I:0,S:0,A:0,L:0};Object.values(S.att).forEach(a=>{const dt=String(a.date||'').slice(0,10);if(recordBelongsToStudent(a,n)&&inM(a.date,mo)&&!ygCalIsNonLearningDay(dt))at[a.status]++});
  const dn=at.H+at.I+at.S+at.A,pct=dn?Math.round(at.H/dn*100):null;
  const all=Object.entries(S.grades).filter(([,g])=>recordBelongsToStudent(g,n)&&g.category!=='Sikap & Kedisiplinan').map(([id,g])=>({...g,id})),G=all.filter(g=>inM(g.date,mo));
  const cats={},catCounts={};G.forEach(g=>{(cats[g.category]=cats[g.category]||[]).push(+g.score);catCounts[g.category]=(catCounts[g.category]||0)+1});Object.keys(cats).forEach(k=>cats[k]=avg(cats[k]));
@@ -5269,7 +5278,7 @@ function laporan(m){
  if(!Array.isArray(r.kinds))r.kinds=r.kind&&r.kind!=='all'?[r.kind]:['all'];
  if(r.kinds.includes('all'))r.kinds=['all'];
  if(!r.selected)r.selected={};
- const ds=[...Object.values(S.att).map(a=>a.date),...Object.values(S.grades).filter(g=>g.category!=='Sikap & Kedisiplinan').map(g=>g.date)].sort(),k1=pk(today()),k0=ds.length?Math.min(pk(ds[0]),k1):k1;
+ const ds=[...Object.values(S.att).filter(a=>!ygCalIsNonLearningDay(String(a.date||'').slice(0,10))).map(a=>a.date),...Object.values(S.grades).filter(g=>g.category!=='Sikap & Kedisiplinan').map(g=>g.date)].sort(),k1=pk(today()),k0=ds.length?Math.min(pk(ds[0]),k1):k1;
  const wk=[];for(let k=k1;k>=Math.max(k0,k1-60);k--)wk.push(k);
  if(r.w===undefined||!wk.includes(r.w))r.w=k1;
  const bs=bListActive().map(x=>x[0]);
@@ -5582,7 +5591,7 @@ function pengirimanLaporan(m){
  if(!/^[0-9]{4}-[0-9]{2}$/.test(st.month||''))st.month=month();
  if(!Number.isInteger(st.week))st.week=pk(today());
  if(!['all',...TYPES].includes(st.gradeType))st.gradeType='all';
- const knownDates=[...Object.values(S.att||{}).map(x=>x.date),...Object.values(S.grades||{}).filter(x=>x.category!=='Sikap & Kedisiplinan').map(x=>x.date)].filter(Boolean).sort();
+ const knownDates=[...Object.values(S.att||{}).filter(x=>!ygCalIsNonLearningDay(String(x.date||'').slice(0,10))).map(x=>x.date),...Object.values(S.grades||{}).filter(x=>x.category!=='Sikap & Kedisiplinan').map(x=>x.date)].filter(Boolean).sort();
  const minWeek=knownDates.length?Math.min(pk(knownDates[0]),pk(today())):pk(today())-60;
  const weekOptions=[];for(let k=pk(today());k>=Math.max(minWeek,pk(today())-60);k--)weekOptions.push(k);
  if(!weekOptions.includes(st.week))st.week=pk(today());
@@ -5974,7 +5983,7 @@ function monDetail(n,mo,pl_,analysisOverride=null){
  const hasAcademicSelection=monitorSelection?monitorSelection.hasAcademicSelection:true;
  const includeDiscipline=monitorSelection?monitorSelection.includeDiscipline:true;
  const classData=S.classes?.[s.classId]||{},teacherNames=senseiForClass(s.classId);
- const attendanceRows=Object.entries(S.att).filter(([id,x])=>recordBelongsToStudent(x,n)&&inM(x.date,mo)).map(([id,x])=>({...x,id})).sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.at||'').localeCompare(String(x.at||'')));
+ const attendanceRows=Object.entries(S.att).filter(([id,x])=>recordBelongsToStudent(x,n)&&inM(x.date,mo)&&!ygCalIsNonLearningDay(String(x.date||'').slice(0,10))).map(([id,x])=>({...x,id})).sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.at||'').localeCompare(String(x.at||'')));
  const gradeRows=(analysisOverride?an(n,mo).G:a.G).slice().sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.at||'').localeCompare(String(x.at||'')));
  let disciplineRange=null;
  if(typeof mo==='string'&&/^\\d{4}-\\d{2}$/.test(mo)){
@@ -6185,7 +6194,20 @@ function ygCalAddDays(k,n){const d=ygCalParse(k);d.setDate(d.getDate()+n);return
 function ygCalEventEnd(e){return e?.endDate||e?.date||''}
 function ygCalCoversDate(e,k){const end=ygCalEventEnd(e);return !!e?.date&&e.date<=k&&end>=k}
 function ygCalIsHoliday(e){return /^libur/i.test(String(e?.type||'').trim())}
-function ygCalIsHolidayDate(k,events=window._ygCalEvents||[]){return events.some(e=>ygCalIsHoliday(e)&&ygCalCoversDate(e,k))}
+function ygCalHolidayEvent(k,events=window._ygCalEvents||[]){return events.find(e=>ygCalIsHoliday(e)&&ygCalCoversDate(e,k))||null}
+function ygCalIsHolidayDate(k,events=window._ygCalEvents||[]){return !!ygCalHolidayEvent(k,events)}
+function ygCalIsWeekendDate(k){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(k||'')))return false;
+ const d=new Date(k+'T00:00:00Z');
+ if(!Number.isFinite(d.getTime()))return false;
+ const day=d.getUTCDay();
+ return day===0||day===6;
+}
+function ygCalIsNonLearningDay(k,events=window._ygCalEvents||[]){return ygCalIsWeekendDate(k)||ygCalIsHolidayDate(k,events)}
+function ygCalNonLearningReason(k,events=window._ygCalEvents||[]){
+ const event=ygCalHolidayEvent(k,events);
+ return event?.title||(ygCalIsWeekendDate(k)?'Akhir pekan':'Hari libur');
+}
 function ygCalWeekHasLearningDay(weekStart,events=window._ygCalEvents||[]){
  for(let i=0;i<5;i++)if(!ygCalIsHolidayDate(ygCalAddDays(weekStart,i),events))return true;
  return false;
@@ -6214,12 +6236,12 @@ function ygCalPanelHTML(){
  const dayLabel=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const days=Array.from({length:42},(_,i)=>{
   const d=new Date(start);d.setDate(start.getDate()+i);
-  const k=ygCalDate(d),other=d.getMonth()!==m.getMonth(),has=eventDays.has(k);
-  return `<button type="button" class="yg-cal-day ${other?'muted':''} ${k===todayKey?'today':''} ${k===c.selected?'selected':''} ${has?'has-event':''}" data-cal-day="${k}" aria-label="${dayLabel.format(d)}">${d.getDate()}</button>`;
+  const k=ygCalDate(d),other=d.getMonth()!==m.getMonth(),has=eventDays.has(k),weekend=ygCalIsWeekendDate(k),holiday=ygCalIsHolidayDate(k,c.events),nonLearning=weekend||holiday;
+  return `<button type="button" class="yg-cal-day ${other?'muted':''} ${k===todayKey?'today':''} ${k===c.selected?'selected':''} ${has?'has-event':''} ${weekend?'weekend':''} ${holiday?'holiday':''} ${nonLearning?'non-learning':''}" data-cal-day="${k}" aria-label="${dayLabel.format(d)}${nonLearning?' · Tanggal merah · Libur otomatis':''}">${d.getDate()}</button>`;
  }).join('');
  const items=c.events.filter(e=>ygCalCoversDate(e,c.selected)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
  const form=(!isPengawas()&&c.form)?(()=>{const e=c.events.find(x=>x.id===c.editId)||{date:c.selected,endDate:c.selected,time:'',title:'',type:'Agenda',note:''};const endDate=e.endDate||e.date;const types=['Agenda','Tugas','Rapat','Pengingat','Ujian','Libur Tanggal merah','Libur Nasional','Libur Lebaran','Libur Sekolah','Libur Akhir Tahun','Libur'];return `<form class="yg-cal-form" id="ygCalForm"><h4>${c.editId?'Edit agenda':'Tambah agenda / memo'}</h4><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><div><label>Mulai tanggal</label><div class="yg-cal-date-field"><input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="ygCalDate" name="date" required value="${esc(e.date)}" aria-label="Tanggal mulai"><button type="button" class="g" id="ygCalPickDate">Pilih</button></div></div><div><label>Sampai tanggal</label><input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="ygCalEndDate" name="endDate" required min="${esc(e.date)}" value="${esc(endDate)}" aria-label="Tanggal selesai"></div></div><label>Judul</label><input name="title" required maxlength="100" placeholder="Judul agenda" value="${esc(e.title)}"><label>Jenis</label><select name="type">${types.map(t=>`<option value="${esc(t)}" ${e.type===t?'selected':''}>${esc(t)}</option>`).join('')}</select><label>Waktu (opsional)</label><input type="time" name="time" value="${esc(e.time||'')}"><label>Catatan</label><textarea name="note" maxlength="500" placeholder="Catatan">${esc(e.note||'')}</textarea><div class="yg-cal-form-foot"><button type="button" class="g" id="ygCalCancel">Batal</button><button class="b" type="submit">Simpan</button></div></form>`})():'';
- return `<div class="yg-cal-overlay ${c.open?'open':''}" id="ygCalOverlay" aria-hidden="${!c.open}"><section class="yg-cal-panel" role="dialog" aria-modal="true" aria-label="Kalender dan agenda"><div class="yg-cal-head"><div><h3>Kalender & Agenda</h3><p>Jadwal bersama Yoshida Gakkou</p></div><button type="button" class="yg-cal-iconbtn" id="ygCalClose" aria-label="Tutup">×</button></div><div class="yg-cal-monthbar"><button type="button" class="yg-cal-iconbtn" id="ygCalPrev" aria-label="Bulan sebelumnya">‹</button><strong>${m.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</strong><button type="button" class="yg-cal-iconbtn" id="ygCalNext" aria-label="Bulan berikutnya">›</button></div><div class="yg-cal-grid"><div class="yg-cal-week">SEN</div><div class="yg-cal-week">SEL</div><div class="yg-cal-week">RAB</div><div class="yg-cal-week">KAM</div><div class="yg-cal-week">JUM</div><div class="yg-cal-week">SAB</div><div class="yg-cal-week">MIN</div>${days}</div><div class="yg-cal-legend"><span><i class="yg-cal-dot"></i>Ada agenda</span><span>Lingkaran: hari ini</span></div><div class="yg-cal-agenda"><div class="yg-cal-agenda-head"><h4>${ygCalLabel(c.selected)}</h4>${isPengawas()?"":`<button type="button" class="yg-cal-add" id="ygCalAdd">＋ Tambah</button>`}</div>${items.map(e=>`<article class="yg-cal-item"><div class="yg-cal-item-top"><b>${e.time?esc(e.time)+' · ':''}${esc(e.title)}</b><span class="yg-cal-type">${esc(e.type)}</span></div>${ygCalEventEnd(e)!==e.date?`<p class="mu">${esc(ygCalLabel(e.date,{day:'numeric',month:'short',year:'numeric'}))} – ${esc(ygCalLabel(ygCalEventEnd(e),{day:'numeric',month:'short',year:'numeric'}))}</p>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}${isPengawas()?"":`<div class="yg-cal-actions"><button type="button" data-cal-edit="${esc(e.id)}">Edit</button><button type="button" data-cal-delete="${esc(e.id)}">Hapus</button></div>`}</article>`).join('')||'<div class="yg-cal-empty">Belum ada agenda pada tanggal ini.</div>'}${form}</div><div class="yg-cal-demo-note"><b>Kalender bersama.</b> Agenda tersimpan di database dan dapat dilihat oleh pengguna aktif. ${c.loading?'Memuat agenda...':window._ygCalError?'Gagal memuat: '+esc(window._ygCalError):'Perubahan agenda disinkronkan otomatis.'}</div></section></div>`;
+ return `<div class="yg-cal-overlay ${c.open?'open':''}" id="ygCalOverlay" aria-hidden="${!c.open}"><section class="yg-cal-panel" role="dialog" aria-modal="true" aria-label="Kalender dan agenda"><div class="yg-cal-head"><div><h3>Kalender & Agenda</h3><p>Jadwal bersama Yoshida Gakkou</p></div><button type="button" class="yg-cal-iconbtn" id="ygCalClose" aria-label="Tutup">×</button></div><div class="yg-cal-monthbar"><button type="button" class="yg-cal-iconbtn" id="ygCalPrev" aria-label="Bulan sebelumnya">‹</button><strong>${m.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</strong><button type="button" class="yg-cal-iconbtn" id="ygCalNext" aria-label="Bulan berikutnya">›</button></div><div class="yg-cal-grid"><div class="yg-cal-week">SEN</div><div class="yg-cal-week">SEL</div><div class="yg-cal-week">RAB</div><div class="yg-cal-week">KAM</div><div class="yg-cal-week">JUM</div><div class="yg-cal-week">SAB</div><div class="yg-cal-week">MIN</div>${days}</div><div class="yg-cal-legend"><span><i class="yg-cal-dot"></i>Ada agenda</span><span><i class="yg-cal-holiday-dot"></i>Tanggal merah · Libur otomatis</span><span>Lingkaran: hari ini</span></div><div class="yg-cal-agenda"><div class="yg-cal-agenda-head"><h4>${ygCalLabel(c.selected)}</h4>${isPengawas()?"":`<button type="button" class="yg-cal-add" id="ygCalAdd">＋ Tambah</button>`}</div>${items.map(e=>`<article class="yg-cal-item"><div class="yg-cal-item-top"><b>${e.time?esc(e.time)+' · ':''}${esc(e.title)}</b><span class="yg-cal-type">${esc(e.type)}</span></div>${ygCalEventEnd(e)!==e.date?`<p class="mu">${esc(ygCalLabel(e.date,{day:'numeric',month:'short',year:'numeric'}))} – ${esc(ygCalLabel(ygCalEventEnd(e),{day:'numeric',month:'short',year:'numeric'}))}</p>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}${isPengawas()?"":`<div class="yg-cal-actions"><button type="button" data-cal-edit="${esc(e.id)}">Edit</button><button type="button" data-cal-delete="${esc(e.id)}">Hapus</button></div>`}</article>`).join('')||(ygCalIsNonLearningDay(c.selected)?'<div class="yg-cal-empty">Akhir pekan · Libur otomatis. Tidak dihitung sebagai hari belajar.</div>':'<div class="yg-cal-empty">Belum ada agenda pada tanggal ini.</div>')}${form}</div><div class="yg-cal-demo-note"><b>Kalender bersama.</b> Agenda tersimpan di database dan dapat dilihat oleh pengguna aktif. ${c.loading?'Memuat agenda...':window._ygCalError?'Gagal memuat: '+esc(window._ygCalError):'Perubahan agenda disinkronkan otomatis.'}</div></section></div>`;
 }
 function bindYgCalendarShared(m){
  const c=ygCalState();
@@ -6523,16 +6545,17 @@ function dash4(m){
  const academicDue=periodDays>=7;
  const evaluationDate=rng?.to||today();
  const sc=scopeS(F.b,F.c).filter(([n,s])=>!assignedOnly||assignedClassIds.has(s.classId)),ids=new Set(sc.map(x=>x[0])),nAct=sc.filter(([,s])=>s.status!=='Nonaktif').length;
- const cnt={H:0,I:0,S:0,A:0,L:0};Object.values(S.att).forEach(a=>{if(ids.has(currentNisForRecord(a))&&inR(a.date))cnt[a.status]++});
+ const cnt={H:0,I:0,S:0,A:0,L:0};Object.values(S.att).forEach(a=>{if(ids.has(currentNisForRecord(a))&&inR(a.date)&&!ygCalIsNonLearningDay(String(a.date||'').slice(0,10)))cnt[a.status]++});
  const dn=cnt.H+cnt.I+cnt.S+cnt.A,pc=dn?Math.round(cnt.H/dn*1000)/10:null;
  const av=avg(Object.values(S.grades).filter(g=>ids.has(currentNisForRecord(g))&&inR(g.date)&&g.category!=='Sikap & Kedisiplinan').map(g=>+g.score));
  const nSen=masterView?Object.values(S.users).filter(u=>u.active!==false).length:null,nCls=dashClassesIn(F.b).filter(([i])=>!F.c||i===F.c).length;
- const byC={};Object.values(S.att).forEach(a=>{if(!inR(a.date))return;const c=studentForRecord(a)?.classId;if(!c)return;(byC[c]=byC[c]||{H:0,I:0,S:0,A:0,L:0})[a.status]++});
+ const byC={};Object.values(S.att).forEach(a=>{if(!inR(a.date)||ygCalIsNonLearningDay(String(a.date||'').slice(0,10)))return;const c=studentForRecord(a)?.classId;if(!c)return;(byC[c]=byC[c]||{H:0,I:0,S:0,A:0,L:0})[a.status]++});
  const rows=dashClassesIn(F.b).filter(([i])=>!F.c||i===F.c).map(([i,c])=>{const k=byC[i]||{H:0,I:0,S:0,A:0,L:0},d=k.H+k.I+k.S+k.A;return{i,c,k,n:Object.values(S.students).filter(s=>s.classId===i&&s.status!=='Nonaktif').length,p:d?Math.round(k.H/d*1000)/10:null}});
  const tot=rows.reduce((q,x)=>{ST.forEach(s=>q[s]+=x.k[s]);q.n+=x.n;return q},{H:0,I:0,S:0,A:0,L:0,n:0}),td=tot.H+tot.I+tot.S+tot.A;
- const todayMap={};Object.values(S.att).filter(a=>a.date===today()).forEach(a=>{const nis=currentNisForRecord(a),old=todayMap[nis];if(!old||String(a.at||'')>String(old.at||''))todayMap[nis]=a});
+ const todayMap={};Object.values(S.att).filter(a=>a.date===today()&&!ygCalIsNonLearningDay(String(a.date||'').slice(0,10))).forEach(a=>{const nis=currentNisForRecord(a),old=todayMap[nis];if(!old||String(a.at||'')>String(old.at||''))todayMap[nis]=a});
  const includesToday=!rng||(Array.isArray(rng.dates)?rng.dates.includes(today()):today()>=rng.from&&today()<=rng.to);
  const ewsStudentIds=new Set(sc.filter(([,student])=>student.status!=='Nonaktif').map(([nis])=>nis));
+ if(ygCalIsNonLearningDay(today()))ewsStudentIds.forEach(nis=>{todayMap[nis]={date:today(),nis,status:'L',automatic:true}});
  const classTeachingDates=new Map(),classNonLearningDates=new Map(),ewsAttendanceStats=new Map();
  Object.values(S.att).forEach(rec=>{
   const nis=currentNisForRecord(rec),student=studentForRecord(rec),dt=String(rec.date||'').slice(0,10);
@@ -6545,7 +6568,7 @@ function dash4(m){
    if(!classNonLearningDates.has(student.classId))classNonLearningDates.set(student.classId,new Set());
    classNonLearningDates.get(student.classId).add(dt);return;
   }
-  if(ygCalIsHolidayDate(dt))return;
+  if(ygCalIsNonLearningDay(dt))return;
   if(!classTeachingDates.has(student.classId))classTeachingDates.set(student.classId,new Set());
   classTeachingDates.get(student.classId).add(dt);
   if(!ewsAttendanceStats.has(nis))ewsAttendanceStats.set(nis,{H:0,I:0,S:0,A:0});
@@ -6558,7 +6581,7 @@ function dash4(m){
   if(rng&&Array.isArray(rng.dates)){
    dates=rng.dates.filter(dt=>{
     const weekday=new Date(dt+'T00:00:00Z').getUTCDay();
-    return weekday>=1&&weekday<=5&&!ygCalIsHolidayDate(dt)&&!off.has(dt)&&(!joined||dt>=joined)&&(!ended||dt<=ended);
+    return weekday>=1&&weekday<=5&&!ygCalIsNonLearningDay(dt)&&!off.has(dt)&&(!joined||dt>=joined)&&(!ended||dt<=ended);
    });
   }else{
    const from=rng?.from||'',to=rng?.to||'';
@@ -6566,13 +6589,13 @@ function dash4(m){
    if(rng&&Number.isFinite(fromMs)&&Number.isFinite(toMs)&&span>=0&&span<=366*86400000){
     for(let dt=from;dt<=to;dt=addD(dt,1)){
      const weekday=new Date(dt+'T00:00:00Z').getUTCDay();
-     if(weekday<1||weekday>5||ygCalIsHolidayDate(dt)||off.has(dt))continue;
+     if(weekday<1||weekday>5||ygCalIsNonLearningDay(dt)||off.has(dt))continue;
      if(joined&&dt<joined)continue;
      if(ended&&dt>ended)continue;
      dates.push(dt);
     }
    }else{
-    dates=[...(classTeachingDates.get(student.classId)||[])].filter(dt=>(!joined||dt>=joined)&&(!ended||dt<=ended)&&!off.has(dt)&&!ygCalIsHolidayDate(dt));
+    dates=[...(classTeachingDates.get(student.classId)||[])].filter(dt=>(!joined||dt>=joined)&&(!ended||dt<=ended)&&!off.has(dt)&&!ygCalIsNonLearningDay(dt));
    }
   }
   return dates;
@@ -6735,25 +6758,30 @@ function abs(m){
  if(!(A.c==='__all__'&&cl.length)&&!cl.find(x=>x[0]===A.c))A.c=cl.length?'__all__':'';
  if(!can('edit')&&A.d<today())A.d=today();
  const cid=A.c,date=A.d||today(),allClassesMode=cid==='__all__';
+ const isNonLearningDay=ygCalIsNonLearningDay(date);
+ const nonLearningReason=ygCalNonLearningReason(date);
  const classIds=new Set(allClassesMode?cl.map(([id])=>id):cid?[cid]:[]);
  const classScopeLabel=allClassesMode
   ?'Semua Kelas · '+(A.b==='_none'?'Tanpa Batch':bName(A.b))+' ('+cl.length+' kelas)'
   :(S.classes[cid]?.name||'Kelas belum dipilih');
  const key=date+'|'+A.b+'|'+cid;
  if(dk!==key){dk=key;D={};dirty=false}
+ if(isNonLearningDay)A.filter='L';
+ else if(A.filter==='L')A.filter='';
+ if(isNonLearningDay&&Object.keys(D).length){D={};dirty=false}
  const list=act().filter(([,student])=>classIds.has(student.classId)).sort((a,b)=>allClassesMode?(NAT(S.classes[a[1].classId]?.name||'',S.classes[b[1].classId]?.name||'')||byName(a,b)):byName(a,b));
- const val=n=>D[n]||(S.att[date+'_'+n]?{status:S.att[date+'_'+n].status,note:S.att[date+'_'+n].note||''}:{status:'',note:''});
+ const val=n=>isNonLearningDay?{status:'L',note:S.att[date+'_'+n]?.note||''}:D[n]||(S.att[date+'_'+n]?{status:S.att[date+'_'+n].status,note:S.att[date+'_'+n].note||''}:{status:'',note:''});
  const cnt=k=>list.filter(([n])=>val(n).status===k).length;
- const filled=list.filter(([n])=>!!val(n).status).length;
- const pendingCount=()=>list.filter(([n])=>Object.prototype.hasOwnProperty.call(D,n)).length;
- const pct=list.length?Math.round(filled/list.length*100):0;
+ const filled=isNonLearningDay?0:list.filter(([n])=>!!val(n).status).length;
+ const pendingCount=()=>isNonLearningDay?0:list.filter(([n])=>Object.prototype.hasOwnProperty.call(D,n)).length;
+ const pct=isNonLearningDay?null:(list.length?Math.round(filled/list.length*100):0);
  const statusTiles=[
-  {key:'__empty',label:'Belum diisi',count:list.length-filled},
-  {key:'H',label:'Hadir',count:cnt('H')},
-  {key:'I',label:'Izin',count:cnt('I')},
-  {key:'S',label:'Sakit',count:cnt('S')},
-  {key:'A',label:'Alpa',count:cnt('A')},
-  {key:'L',label:'Libur',count:cnt('L')}
+  {key:'__empty',label:'Belum diisi',count:isNonLearningDay?0:list.length-filled},
+  {key:'H',label:'Hadir',count:isNonLearningDay?0:cnt('H')},
+  {key:'I',label:'Izin',count:isNonLearningDay?0:cnt('I')},
+  {key:'S',label:'Sakit',count:isNonLearningDay?0:cnt('S')},
+  {key:'A',label:'Alpa',count:isNonLearningDay?0:cnt('A')},
+  {key:'L',label:'Libur',count:isNonLearningDay?list.length:cnt('L')}
  ];
  const statusOptions='<option value="">Pilih status</option>'+ST.map(k=>'<option value="'+k+'">'+k+' · '+SN[k]+'</option>').join('');
  const tableRows=list.map(([n,student],i)=>{
@@ -6762,41 +6790,40 @@ function abs(m){
    '<td class="yg-att-no">'+(i+1)+'</td>'+
    (allClassesMode?'<td class="yg-att-class-cell">'+esc(S.classes[student.classId]?.name||'Kelas tidak ditemukan')+'</td>':'')+
    '<td class="yg-att-student"><div class="yg-attendance-student-name">'+esc(student.name)+'</div><div class="yg-attendance-student-meta">NIS '+esc(n)+'</div></td>'+
-   '<td class="yg-att-status-cell"><select data-n="'+esc(n)+'" class="st" aria-label="Status kehadiran '+esc(student.name)+'">'+statusOptions.replace('value="'+esc(v.status||'')+'"','value="'+esc(v.status||'')+'" selected')+'</select></td>'+
-   '<td class="yg-att-note-cell"><input class="nt" data-n="'+esc(n)+'" maxlength="240" value="'+esc(v.note||'')+'" placeholder="Tambah catatan (opsional)" aria-label="Catatan '+esc(student.name)+'"></td>'+
+   '<td class="yg-att-status-cell"><select data-n="'+esc(n)+'" class="st" aria-label="Status kehadiran '+esc(student.name)+'"'+(isNonLearningDay?' disabled title="'+esc(nonLearningReason)+'"':'')+'>'+statusOptions.replace('value="'+esc(v.status||'')+'"','value="'+esc(v.status||'')+'" selected')+'</select></td>'+
+   '<td class="yg-att-note-cell"><input class="nt" data-n="'+esc(n)+'" maxlength="240" value="'+esc(v.note||'')+'" placeholder="Tambah catatan (opsional)" aria-label="Catatan '+esc(student.name)+'"'+(isNonLearningDay?' disabled title="'+esc(nonLearningReason)+'"':'')+'></td>'+
   '</tr>';
  }).join('');
  const weekdayDate=esc(new Date(date+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
  const dateMax=can('edit')?'':' max="'+today()+'"';
  m.innerHTML=ph('Absensi Harian')+
  '<section class="yg-attendance-page">'+
-  '<div class="yg-attendance-heading"><div><span class="yg-attendance-eyebrow">YOSHIDA GAKKOU · OPERASIONAL AKADEMIK</span><h3>Kontrol Kehadiran</h3><p>Kelola absensi kelas, pantau kelengkapan, dan simpan perubahan harian.</p></div><div class="yg-attendance-date-pill"><span class="yg-attendance-date-icon">▦</span><div><small>TANGGAL ABSENSI</small><b>'+weekdayDate+'</b></div></div></div>'+
-  '<section class="yg-attendance-toolbar card">'+
-   '<div class="yg-attendance-filter-grid">'+
-    '<label class="yg-attendance-field"><span>Batch</span><select id="ab">'+(bOpts(A.b)||'<option value="">(belum ada batch)</option>')+'</select></label>'+
-    '<label class="yg-attendance-field"><span>Kelas</span><select id="ac">'+(cl.length?'<option value="__all__" '+(allClassesMode?'selected':'')+'>Semua Kelas ('+cl.length+')</option>'+cl.map(([id,cls])=>'<option value="'+esc(id)+'" '+(id===cid?'selected':'')+'>'+esc(cls.name)+'</option>').join(''):'<option value="">(belum ada kelas aktif)</option>')+'</select></label>'+
-    '<div class="yg-attendance-field yg-attendance-date-field"><span>Tanggal</span><div class="yg-attendance-date-control"><button type="button" class="yg-attendance-date-nav" id="attPrevDate" aria-label="Tanggal sebelumnya" '+(!can('edit')?'disabled':'')+'>‹</button><input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="ad" value="'+date+'"'+dateMax+'><button type="button" class="yg-attendance-date-nav" id="attNextDate" aria-label="Tanggal berikutnya" '+(!can('edit')?'disabled':'')+'>›</button></div></div>'+
-   '</div>'+
-   '<div class="yg-attendance-toolbar-bottom"><div class="yg-attendance-context"><span class="yg-attendance-context-dot"></span><span>'+esc(A.b==='_none'?'Tanpa Batch':bName(A.b))+'</span><i>›</i><span>'+esc(classScopeLabel)+'</span></div><button type="button" class="yg-attendance-today" id="attToday">Hari ini</button></div>'+
+  '<div class="yg-attendance-heading"><div><span class="yg-attendance-eyebrow">YOSHIDA GAKKOU · OPERASIONAL AKADEMIK</span><h3>Kontrol Kehadiran</h3><p>'+(isNonLearningDay?'Hari libur otomatis · absensi tidak dihitung sebagai hari belajar.':'Kelola absensi kelas, pantau kelengkapan, dan simpan perubahan harian.')+'</p></div><div class="yg-attendance-date-pill'+(isNonLearningDay?' yg-attendance-date-pill-holiday':'')+'"><span class="yg-attendance-date-icon">▦</span><div><small>TANGGAL ABSENSI</small><b>'+weekdayDate+'</b>'+(isNonLearningDay?'<small class="yg-attendance-holiday-reason">'+esc(nonLearningReason)+' · LIBUR OTOMATIS</small>':'')+'</div></div></div>'+
+  '<section class="yg-attendance-overview card">'+
+   '<div class="yg-attendance-overview-head"><div><b>Ringkasan hasil absensi</b></div><div class="yg-attendance-completion"><b id="attPercent">'+(pct===null?'—':pct+'%')+'</b><small id="attCompletionLabel">'+(isNonLearningDay?'LIBUR':'TERISI')+'</small></div></div>'+
+   '<div class="yg-attendance-progress"><span id="attProgress" style="width:'+pct+'%"></span></div>'+
+   '<div class="yg-attendance-stats">'+statusTiles.map(item=>'<button type="button" class="yg-attendance-stat '+(item.key&&item.key!=='__empty'?'status-'+item.key.toLowerCase():'status-empty')+(A.filter===item.key?' is-active':'')+'" data-att-filter="'+item.key+'" aria-pressed="'+(A.filter===item.key?'true':'false')+'"'+(isNonLearningDay&&item.key!=='L'?' disabled':'')+'><span class="yg-attendance-stat-label">'+item.label+'</span><b id="attCount'+(item.key==='__empty'?'Empty':item.key)+'">'+item.count+'</b><small>'+(item.key==='__empty'?'Perlu dilengkapi':item.key?'Status '+item.key:'Perlu dilengkapi')+'</small></button>').join('')+'</div>'+
+   '<div class="yg-attendance-overview-foot"><span id="attDayRule">'+(isNonLearningDay?'Tanggal merah: '+esc(nonLearningReason)+' · tidak dihitung sebagai hari belajar':filled+' dari '+list.length+' siswa sudah memiliki status')+'</span><span id="attPending" class="yg-attendance-pending" '+(pendingCount()?'':'hidden')+'>'+pendingCount()+' perubahan belum disimpan</span></div>'+
   '</section>'+
   '<section class="yg-attendance-roster card">'+
-   '<div class="yg-attendance-roster-head"><div><b>Daftar siswa</b><span id="attVisibleCount">Menampilkan '+list.length+' dari '+list.length+' siswa</span></div><div class="yg-attendance-roster-tools"><label class="yg-attendance-search"><span>⌕</span><input id="attSearch" type="search" value="'+esc(A.q)+'" placeholder="Cari nama atau NIS..." autocomplete="off"></label><select id="attStatusFilter" aria-label="Filter status"><option value="">Semua status</option>'+ST.map(k=>'<option value="'+k+'" '+(A.filter===k?'selected':'')+'>'+SN[k]+'</option>').join('')+'<option value="__empty" '+(A.filter==='__empty'?'selected':'')+'>Belum diisi</option></select></div></div>'+
+   '<div class="yg-attendance-roster-head"><div><b>Daftar siswa</b><span id="attVisibleCount">Menampilkan '+list.length+' dari '+list.length+' siswa</span></div></div>'+
+   '<div class="yg-attendance-roster-tools">'+
+    '<label class="yg-attendance-field"><span>Batch</span><select id="ab">'+(bOpts(A.b)||'<option value="">(belum ada batch)</option>')+'</select></label>'+
+    '<label class="yg-attendance-field"><span>Kelas</span><select id="ac">'+(cl.length?'<option value="__all__" '+(allClassesMode?'selected':'')+'>Semua Kelas ('+cl.length+')</option>'+cl.map(([id,cls])=>'<option value="'+esc(id)+'" '+(id===cid?'selected':'')+'>'+esc(cls.name)+'</option>').join(''):'<option value="">(belum ada kelas aktif)</option>')+'</select></label>'+
+    '<div class="yg-attendance-field yg-attendance-date-field"><span>Tanggal</span><div class="yg-attendance-date-control"><button type="button" class="yg-attendance-date-nav" id="attPrevDate" aria-label="Tanggal sebelumnya" '+(!can('edit')?'disabled':'')+'>‹</button><input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="ad" value="'+date+'"'+dateMax+'><button type="button" class="yg-attendance-date-nav" id="attNextDate" aria-label="Tanggal berikutnya" '+(!can('edit')?'disabled':'')+'>›</button><button type="button" class="yg-attendance-today" id="attToday">Hari ini</button></div></div>'+
+    '<div class="yg-attendance-field yg-attendance-search-field"><span>Cari nama / NIS</span><label class="yg-attendance-search"><span>⌕</span><input id="attSearch" type="search" value="'+esc(A.q)+'" placeholder="Cari nama atau NIS..." autocomplete="off"></label></div>'+
+    '<label class="yg-attendance-field yg-attendance-status-field"><span>Status</span><select id="attStatusFilter" aria-label="Filter status"'+(isNonLearningDay?' disabled':'')+'><option value="">Semua status</option>'+ST.map(k=>'<option value="'+k+'" '+(A.filter===k?'selected':'')+'>'+SN[k]+'</option>').join('')+'<option value="__empty" '+(A.filter==='__empty'?'selected':'')+'>Belum diisi</option></select></label>'+
+   '</div>'+
    '<div class="yg-attendance-bulk-panel">'+
-    '<div class="yg-attendance-bulk-intro"><b>Isi status seluruh siswa sekaligus</b></div>'+
-    '<div class="yg-attendance-bulk-controls"><select id="attBulkStatus" aria-label="Pilih status untuk seluruh siswa"><option value="">Pilih status massal...</option>'+ST.map(k=>'<option value="'+k+'">'+SN[k]+'</option>').join('')+'</select><button type="button" class="g yg-attendance-bulk-apply" id="attBulkApply" disabled '+(!can('edit')&&date<today()?'title="Tidak memiliki izin mengubah absensi tanggal lalu"':'')+'>Terapkan ke semua siswa</button></div>'+
+    '<div class="yg-attendance-bulk-intro"><b>'+(isNonLearningDay?'Libur otomatis':'Isi status seluruh siswa sekaligus')+'</b>'+(isNonLearningDay?'<small class="yg-attendance-holiday-note">'+esc(nonLearningReason)+' · status Libur dibuat otomatis.</small>':'')+'</div>'+
+    '<div class="yg-attendance-bulk-controls"><select id="attBulkStatus" aria-label="Pilih status untuk seluruh siswa"'+(isNonLearningDay?' disabled':'')+'><option value="">Pilih status massal...</option>'+ST.map(k=>'<option value="'+k+'">'+SN[k]+'</option>').join('')+'</select><button type="button" class="g yg-attendance-bulk-apply" id="attBulkApply" disabled '+(isNonLearningDay?'title="Tanggal libur otomatis"':(!can('edit')&&date<today()?'title="Tidak memiliki izin mengubah absensi tanggal lalu"':''))+' >Terapkan ke semua siswa</button><div class="yg-attendance-save-cluster"><div class="yg-attendance-action-copy"><span class="yg-attendance-save-indicator" id="attSaveIndicator"></span><div><b id="attSaveTitle">'+(isNonLearningDay?'Hari libur otomatis':pendingCount()?'Perubahan belum disimpan':'Belum ada perubahan')+'</b><small id="attSaveSubtitle">'+(isNonLearningDay?esc(nonLearningReason)+' · tidak dihitung dalam absensi siswa.':pendingCount()?pendingCount()+' siswa menunggu disimpan':'Data siap diperbarui')+'</small></div></div><button type="button" class="b yg-attendance-save" id="sv" '+(isNonLearningDay||!pendingCount()?'disabled':'')+'><span class="yg-attendance-save-icon">✓</span>'+(isNonLearningDay?'Tidak perlu simpan':'Simpan perubahan')+' <span class="yg-attendance-save-count" id="attSaveCount" '+(pendingCount()?'':'hidden')+'>'+pendingCount()+'</span></button></div></div>'+
    '</div>'+
    '<div class="yg-attendance-table-wrap"><table class="yg-attendance-table"><thead><tr><th class="yg-att-col-no">NO</th>'+(allClassesMode?'<th>KELAS</th>':'')+'<th>NAMA SISWA</th><th class="yg-att-col-status">STATUS KEHADIRAN</th><th>CATATAN</th></tr></thead><tbody>'+tableRows+'</tbody></table>'+
    '<div id="attNoStudents" class="yg-attendance-empty-state" '+(list.length?'hidden':'')+'><span>◎</span><b>Belum ada siswa di kelas ini</b></div>'+
    '<div id="attNoResults" class="yg-attendance-empty-state" hidden><span>⌕</span><b>Siswa tidak ditemukan</b></div></div>'+
    '<div class="yg-attendance-roster-foot"><span id="attVisibleFoot">'+list.length+' siswa</span></div>'+
   '</section>'+
-  '<section class="yg-attendance-overview card">'+
-   '<div class="yg-attendance-overview-head"><div><b>Ringkasan hasil absensi</b></div><div class="yg-attendance-completion"><b id="attPercent">'+pct+'%</b><small>TERISI</small></div></div>'+
-   '<div class="yg-attendance-progress"><span id="attProgress" style="width:'+pct+'%"></span></div>'+
-   '<div class="yg-attendance-stats">'+statusTiles.map(item=>'<button type="button" class="yg-attendance-stat '+(item.key&&item.key!=='__empty'?'status-'+item.key.toLowerCase():'status-empty')+(A.filter===item.key?' is-active':'')+'" data-att-filter="'+item.key+'" aria-pressed="'+(A.filter===item.key?'true':'false')+'"><span class="yg-attendance-stat-label">'+item.label+'</span><b id="attCount'+(item.key==='__empty'?'Empty':item.key)+'">'+item.count+'</b><small>'+(item.key==='__empty'?'Perlu dilengkapi':item.key?'Status '+item.key:'Perlu dilengkapi')+'</small></button>').join('')+'</div>'+
-   '<div class="yg-attendance-overview-foot"><span><b id="attFilled">'+filled+'</b> dari '+list.length+' siswa sudah memiliki status</span><span id="attPending" class="yg-attendance-pending" '+(pendingCount()?'':'hidden')+'>'+pendingCount()+' perubahan belum disimpan</span></div>'+
-  '</section>'+
-  '<div class="yg-attendance-actionbar"><div class="yg-attendance-action-copy"><span class="yg-attendance-save-indicator" id="attSaveIndicator"></span><div><b id="attSaveTitle">'+(pendingCount()?'Perubahan belum disimpan':'Belum ada perubahan')+'</b><small id="attSaveSubtitle">'+(pendingCount()?pendingCount()+' siswa menunggu disimpan':'Perubahan akan muncul di sini setelah absensi diubah')+'</small></div></div><button type="button" class="b yg-attendance-save" id="sv" '+(pendingCount()?'':'disabled')+'><span class="yg-attendance-save-icon">✓</span>Simpan perubahan <span class="yg-attendance-save-count" id="attSaveCount" '+(pendingCount()?'':'hidden')+'>'+pendingCount()+'</span></button></div>'+
+  
  '</section>';
  const hasDraft=()=>pendingCount()>0;
  const allowContextChange=async()=>{if(!hasDraft())return true;return await confirmX('Ada '+pendingCount()+' perubahan yang belum disimpan. Lanjut tanpa menyimpan perubahan tersebut?')};
@@ -6825,17 +6852,18 @@ function abs(m){
   if(resetScroll){const wrap=m.querySelector('.yg-attendance-table-wrap');if(wrap)wrap.scrollTop=0;}
  };
  const updateAttendanceSummary=()=>{
-  const counts={H:cnt('H'),I:cnt('I'),S:cnt('S'),A:cnt('A'),L:cnt('L')},complete=filled,percent=list.length?Math.round(complete/list.length*100):0,pending=pendingCount();
+  const counts={H:cnt('H'),I:cnt('I'),S:cnt('S'),A:cnt('A'),L:cnt('L')},complete=filled,percent=isNonLearningDay?null:(list.length?Math.round(complete/list.length*100):0),pending=pendingCount();
   Object.entries(counts).forEach(([k,v])=>{const node=$('#attCount'+k);if(node)node.textContent=v});
-  const empty=$('#attCountEmpty');if(empty)empty.textContent=list.length-complete;
-  if($('#attFilled'))$('#attFilled').textContent=complete;
-  if($('#attPercent'))$('#attPercent').textContent=percent+'%';
-  if($('#attProgress'))$('#attProgress').style.width=percent+'%';
-  if($('#attPending')){$('#attPending').textContent=pending+' perubahan belum disimpan';$('#attPending').hidden=!pending;}
-  const save=$('#sv');if(save){save.disabled=!pending;save.innerHTML='<span class="yg-attendance-save-icon">✓</span>Simpan perubahan <span class="yg-attendance-save-count" id="attSaveCount" '+(pending?'':'hidden')+'>'+pending+'</span>'}
-  if($('#attSaveTitle'))$('#attSaveTitle').textContent=pending?'Perubahan belum disimpan':'Semua perubahan tersimpan';
-  if($('#attSaveSubtitle'))$('#attSaveSubtitle').textContent=pending?pending+' data menunggu disimpan':'Data siap diperbarui';
-  if($('#attSaveIndicator'))$('#attSaveIndicator').classList.toggle('is-pending',!!pending);
+  const empty=$('#attCountEmpty');if(empty)empty.textContent=isNonLearningDay?0:list.length-complete;
+  if($('#attDayRule'))$('#attDayRule').textContent=isNonLearningDay?'Tanggal merah: '+nonLearningReason+' · tidak dihitung sebagai hari belajar':complete+' dari '+list.length+' siswa sudah memiliki status';
+  if($('#attPercent'))$('#attPercent').textContent=percent===null?'—':percent+'%';
+  if($('#attCompletionLabel'))$('#attCompletionLabel').textContent=isNonLearningDay?'LIBUR':'TERISI';
+  if($('#attProgress'))$('#attProgress').style.width=percent===null?'0%':percent+'%';
+  if($('#attPending')){$('#attPending').textContent=pending+' perubahan belum disimpan';$('#attPending').hidden=!pending||isNonLearningDay;}
+  const save=$('#sv');if(save){save.disabled=isNonLearningDay||!pending;save.innerHTML='<span class="yg-attendance-save-icon">✓</span>'+(isNonLearningDay?'Tidak perlu simpan':'Simpan perubahan')+' <span class="yg-attendance-save-count" id="attSaveCount" '+(pending?'':'hidden')+'>'+pending+'</span>'}
+  if($('#attSaveTitle'))$('#attSaveTitle').textContent=isNonLearningDay?'Hari libur otomatis':pending?'Perubahan belum disimpan':'Semua perubahan tersimpan';
+  if($('#attSaveSubtitle'))$('#attSaveSubtitle').textContent=isNonLearningDay?nonLearningReason+' · tidak dihitung dalam absensi siswa.':pending?pending+' data menunggu disimpan':'Data siap diperbarui';
+  if($('#attSaveIndicator'))$('#attSaveIndicator').classList.toggle('is-pending',!!pending&&!isNonLearningDay);
  };
  $('#ab').onchange=async e=>{if(!await allowContextChange()){render();return}A.b=e.target.value;A.c='';D={};dirty=false;render()};
  $('#ac').onchange=async e=>{if(!await allowContextChange()){render();return}A.c=e.target.value;D={};dirty=false;render()};
@@ -6863,18 +6891,21 @@ function abs(m){
   if(roster)roster.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
  });
  m.querySelectorAll('.st').forEach(select=>select.onchange=()=>{
+  if(isNonLearningDay)return;
   const n=select.dataset.n;D[n]={...val(n),status:select.value};dirty=true;
   const row=select.closest('[data-att-row]');if(row){row.dataset.status=select.value;row.className=select.value?'s'+select.value:''}
   updateAttendanceSummary();applyAttendanceFilters();
  });
  m.querySelectorAll('.nt').forEach(input=>input.oninput=()=>{
+  if(isNonLearningDay)return;
   const n=input.dataset.n;D[n]={...val(n),note:input.value};dirty=true;updateAttendanceSummary();
  });
  const bulkSelect=$('#attBulkStatus'),bulkApply=$('#attBulkApply');
- const updateBulkButton=()=>{if(bulkApply)bulkApply.disabled=!ST.includes(bulkSelect?.value)||(!can('edit')&&date<today())||!list.length};
+ const updateBulkButton=()=>{if(bulkApply)bulkApply.disabled=isNonLearningDay||!ST.includes(bulkSelect?.value)||(!can('edit')&&date<today())||!list.length};
  if(bulkSelect)bulkSelect.onchange=updateBulkButton;
  updateBulkButton();
  $('#attBulkApply').onclick=async()=>{
+  if(isNonLearningDay){toast('Tanggal ini libur otomatis dan tidak dihitung sebagai hari belajar.');return}
   const bulkStatus=bulkSelect?.value;
   if(!ST.includes(bulkStatus)){toast('Pilih status yang ingin diterapkan ke semua siswa.');return}
   if(!can('edit')&&date<today()){toast('Izin edit absensi tanggal lalu tidak tersedia.');return}
@@ -6899,6 +6930,7 @@ function abs(m){
   toast('Status '+SN[bulkStatus]+' diterapkan ke '+affected.length+' siswa.');
  };
  $('#sv').onclick=async()=>{
+  if(isNonLearningDay){toast('Tanggal ini libur otomatis dan tidak perlu disimpan.');return}
   if(!can('edit')&&date<today()){toast('Izin edit absensi tanggal lalu tidak tersedia.');return}
   const changed=list.filter(([n])=>Object.prototype.hasOwnProperty.call(D,n));
   if(!changed.length){toast('Belum ada perubahan untuk disimpan.');return}
