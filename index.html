@@ -7630,8 +7630,8 @@ function kelas2(m){
     <button type="button" class="g" data-batch-modal-close aria-label="Tutup pop-up" style="font-size:20px;line-height:1;padding:6px 11px">×</button>
    </div>
    <div class="tw" style="overflow:auto;max-height:60vh;border:1px solid var(--bd);border-radius:10px">
-    <table style="min-width:650px;width:100%">
-     <thead><tr><th style="text-align:center">No</th><th style="text-align:left">Kelas</th><th style="text-align:center">Jumlah siswa</th><th style="text-align:center">Status</th><th style="text-align:left">Pindah batch</th></tr></thead>
+    <table style="min-width:790px;width:100%">
+     <thead><tr><th style="text-align:center">No</th><th style="text-align:left">Kelas</th><th style="text-align:center">Jumlah siswa</th><th style="text-align:center">Status</th><th style="text-align:left">Pindah batch</th><th style="text-align:center">Aksi</th></tr></thead>
      <tbody>${rows.map(([id,c],index)=>{
       const count=Object.values(S.students).filter(s=>s.classId===id).length;
       const active=classIsActive(c),expired=classPeriodEnded(c),status=active?'Aktif':expired?'Periode berakhir':'Nonaktif';
@@ -7645,8 +7645,9 @@ function kelas2(m){
         <option value="" ${currentBatch===''?'selected':''}>Tanpa batch</option>
         ${bl.map(([key,b])=>`<option value="${esc(key)}" ${currentBatch===key?'selected':''}>${esc(b.name)}</option>`).join('')}
        </select></td>
+       <td style="text-align:center;white-space:nowrap"><button type="button" class="g" data-batch-class-toggle="${esc(id)}" style="padding:6px 9px;font-size:12px;font-weight:700">${active?'Nonaktifkan':'Aktifkan'}</button></td>
       </tr>`;
-     }).join('')||'<tr><td colspan="5" class="mu" style="text-align:center;padding:22px">Belum ada kelas dalam batch ini.</td></tr>'}</tbody>
+     }).join('')||'<tr><td colspan="6" class="mu" style="text-align:center;padding:22px">Belum ada kelas dalam batch ini.</td></tr>'}</tbody>
     </table>
    </div>
    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
@@ -7665,6 +7666,12 @@ function kelas2(m){
   overlay.querySelectorAll('[data-batch-modal-close]').forEach(btn=>btn.addEventListener('click',close));
   overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
   document.addEventListener('keydown',onKeyDown);
+  overlay.querySelectorAll('[data-batch-class-toggle]').forEach(button=>button.addEventListener('click',()=>{
+   const id=button.dataset.batchClassToggle;
+   close();
+   const existingToggle=[...m.querySelectorAll('[data-class-toggle]')].find(item=>item.dataset.classToggle===id);
+   if(existingToggle)existingToggle.click();
+  }));
   overlay.querySelectorAll('[data-modal-batch-class]').forEach(select=>select.addEventListener('change',async()=>{
    const id=select.dataset.modalBatchClass,c=S.classes[id],next=select.value||'';
    if(!c||String(c.batchId||'')===next)return;
