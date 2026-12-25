@@ -6777,6 +6777,12 @@ function abs(m){
    '</div>'+
    '<div class="yg-attendance-toolbar-bottom"><div class="yg-attendance-context"><span class="yg-attendance-context-dot"></span><span>'+esc(A.b==='_none'?'Tanpa Batch':bName(A.b))+'</span><i>›</i><span>'+esc(classScopeLabel)+'</span></div><button type="button" class="yg-attendance-today" id="attToday">Hari ini</button></div>'+
   '</section>'+
+  '<section class="yg-attendance-overview card">'+
+   '<div class="yg-attendance-overview-head"><div><b>Ringkasan hasil absensi</b></div><div class="yg-attendance-completion"><b id="attPercent">'+pct+'%</b><small>TERISI</small></div></div>'+
+   '<div class="yg-attendance-progress"><span id="attProgress" style="width:'+pct+'%"></span></div>'+
+   '<div class="yg-attendance-stats">'+statusTiles.map(item=>'<button type="button" class="yg-attendance-stat '+(item.key&&item.key!=='__empty'?'status-'+item.key.toLowerCase():'status-empty')+(A.filter===item.key?' is-active':'')+'" data-att-filter="'+item.key+'" aria-pressed="'+(A.filter===item.key?'true':'false')+'"><span class="yg-attendance-stat-label">'+item.label+'</span><b id="attCount'+(item.key==='__empty'?'Empty':item.key)+'">'+item.count+'</b><small>'+(item.key==='__empty'?'Perlu dilengkapi':item.key?'Status '+item.key:'Perlu dilengkapi')+'</small></button>').join('')+'</div>'+
+   '<div class="yg-attendance-overview-foot"><span><b id="attFilled">'+filled+'</b> dari '+list.length+' siswa sudah memiliki status</span><span id="attPending" class="yg-attendance-pending" '+(pendingCount()?'':'hidden')+'>'+pendingCount()+' perubahan belum disimpan</span></div>'+
+  '</section>'+
   '<section class="yg-attendance-roster card">'+
    '<div class="yg-attendance-roster-head"><div><b>Daftar siswa</b><span id="attVisibleCount">Menampilkan '+list.length+' dari '+list.length+' siswa</span></div><div class="yg-attendance-roster-tools"><label class="yg-attendance-search"><span>⌕</span><input id="attSearch" type="search" value="'+esc(A.q)+'" placeholder="Cari nama atau NIS..." autocomplete="off"></label><select id="attStatusFilter" aria-label="Filter status"><option value="">Semua status</option>'+ST.map(k=>'<option value="'+k+'" '+(A.filter===k?'selected':'')+'>'+SN[k]+'</option>').join('')+'<option value="__empty" '+(A.filter==='__empty'?'selected':'')+'>Belum diisi</option></select></div></div>'+
    '<div class="yg-attendance-bulk-panel">'+
@@ -6787,12 +6793,6 @@ function abs(m){
    '<div id="attNoStudents" class="yg-attendance-empty-state" '+(list.length?'hidden':'')+'><span>◎</span><b>Belum ada siswa di kelas ini</b></div>'+
    '<div id="attNoResults" class="yg-attendance-empty-state" hidden><span>⌕</span><b>Siswa tidak ditemukan</b></div></div>'+
    '<div class="yg-attendance-roster-foot"><span id="attVisibleFoot">'+list.length+' siswa</span></div>'+
-  '</section>'+
-  '<section class="yg-attendance-overview card">'+
-   '<div class="yg-attendance-overview-head"><div><b>Ringkasan hasil absensi</b></div><div class="yg-attendance-completion"><b id="attPercent">'+pct+'%</b><small>TERISI</small></div></div>'+
-   '<div class="yg-attendance-progress"><span id="attProgress" style="width:'+pct+'%"></span></div>'+
-   '<div class="yg-attendance-stats">'+statusTiles.map(item=>'<button type="button" class="yg-attendance-stat '+(item.key&&item.key!=='__empty'?'status-'+item.key.toLowerCase():'status-empty')+(A.filter===item.key?' is-active':'')+'" data-att-filter="'+item.key+'" aria-pressed="'+(A.filter===item.key?'true':'false')+'"><span class="yg-attendance-stat-label">'+item.label+'</span><b id="attCount'+(item.key==='__empty'?'Empty':item.key)+'">'+item.count+'</b><small>'+(item.key==='__empty'?'Perlu dilengkapi':item.key?'Status '+item.key:'Perlu dilengkapi')+'</small></button>').join('')+'</div>'+
-   '<div class="yg-attendance-overview-foot"><span><b id="attFilled">'+filled+'</b> dari '+list.length+' siswa sudah memiliki status</span><span id="attPending" class="yg-attendance-pending" '+(pendingCount()?'':'hidden')+'>'+pendingCount()+' perubahan belum disimpan</span></div>'+
   '</section>'+
   
  '</section>';
