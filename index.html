@@ -6015,7 +6015,7 @@ body{
 <div id="ygTransparentStage" aria-hidden="true"><video id="ygTransparentBackgroundVideo" muted loop playsinline preload="none" poster="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-src-4k="https://gcdn.picsart.com/picsart-mcp/38a2709b-7295-424b-8f6c-59421492b042.mp4" data-src-1080="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" data-poster-4k="https://gcdn.picsart.com/picsart-mcp/bc1203d6-d8d2-45c3-bb97-c6baed84b84c.jpeg" data-poster-1080="https://gcdn.picsart.com/picsart-mcp/41d6709b-2a82-45e0-8cb7-3da046095ca1.jpeg" data-active-src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4"><source src="https://gcdn.picsart.com/picsart-mcp/57b50510-d25d-4d63-8c4c-4e83f3c29d96.mp4" type="video/mp4"></video><div class="yg-transparent-shade"></div></div>
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
 <div id="toast"></div>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script><script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="supabase-adapter.js"></script><script src="chat-app.js"></script>
 <script>
 
@@ -6047,6 +6047,10 @@ function ygFormatDateDMY(v){const iso=ygParseDateDMY(v);return iso?iso.slice(8,1
 const ST=["H","I","S","A","L"],SN={H:"Hadir",I:"Izin",S:"Sakit",A:"Alpa",L:"Libur"},SC={H:"#16a34a",I:"#2563eb",S:"#d97706",A:"#dc2626",L:"#6b7280"};
 const PM={siswa:"Kelola siswa & kelas",edit:"Edit absensi tanggal lalu",rekap:"Lihat dashboard, monitoring & laporan",export:"Export / unduh laporan"};
 let db=window.ygDb||null,dl=window.ygDownloads||null,S={users:{},classes:{},students:{},att:{},grades:{},studentNotes:[],discipline:{},disciplineWeeks:[],presence:{},batches:{},audit:[]},ok={},me=null,view="dash",dirty=false,D={},dk="",qa="",editNis=null;
+const hasUnsaved=()=>dirty||Object.keys(D).length>0||Object.values(window._nf?.sel||{}).some(v=>v!=='');
+const clearUnsaved=()=>{D={};if(window._nf)window._nf.sel={};dirty=false};
+const leaveOk=async()=>{if(!hasUnsaved())return true;if(!await confirmX('Ada input yang belum disimpan. Tinggalkan dan buang input tersebut?','Buang'))return false;clearUnsaved();return true};
+window.addEventListener('beforeunload',e=>{if(me&&hasUnsaved()){e.preventDefault();e.returnValue=''}});
 const formatDateDMY=v=>{const x=String(v??"").slice(0,10);const m=x.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:(v||"-")};
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).reduce((o,x)=>(o[x.type]=x.value,o),{});return p.year+"-"+p.month+"-"+p.day};
@@ -6307,7 +6311,7 @@ function startSession(){
    if(!dirty&&['dash','mon','rekap','nilai'].includes(view)&&me)schedule('discipline');
   }catch(e){
    console.warn('Nilai kedisiplinan mingguan belum tersedia:',e.message||e);
-   S.disciplineWeeks=[];S.discipline={};
+   // Data lama dipertahankan saat refresh gagal.
   }finally{
    disciplineRefreshInFlight=false;
    if(disciplineRefreshQueued){disciplineRefreshQueued=false;loadDiscipline();}
@@ -6513,11 +6517,11 @@ menuItems.forEach(t=>{
 });
 const closeT10Menu=()=>{$("#ygMobileMenu")?.classList.remove("open");$("#ygMobileMenuBackdrop")?.classList.remove("open");$("#ygMobileMenu")?.setAttribute("aria-hidden","true");document.dispatchEvent(new Event('yg:dialog-close'))};
   const openT10Menu=()=>{$("#ygMobileMenu").classList.add("open");$("#ygMobileMenuBackdrop").classList.add("open");$("#ygMobileMenu").setAttribute("aria-hidden","false")};
-  document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;dirty=false;closeT10Menu();render()});
+  document.querySelectorAll("[data-v]").forEach(b=>b.onclick=async()=>{closeT10Menu();if(b.dataset.v!==view&&!await leaveOk())return;view=b.dataset.v;dirty=false;render()});
   $("#ygMobileMenuBtn").onclick=openT10Menu;
   $("#ygMobileMenuClose").onclick=closeT10Menu;$("#ygMobileMenuBackdrop").onclick=closeT10Menu;
   const changeT10Password=()=>{closeT10Menu();window._cpw=true;render()};
-  const signOutT10=async()=>{closeT10Menu();if(me)db.collection('presence').doc(me.email).delete().catch(()=>{});await window.ygSupabase.auth.signOut();me=null;render()};
+  const signOutT10=async()=>{closeT10Menu();if(!await leaveOk())return;if(me)db.collection('presence').doc(me.email).delete().catch(()=>{});await window.ygSupabase.auth.signOut();me=null;render()};
   $("#ygMobileCpw").onclick=changeT10Password;$("#ygMobileOut").onclick=signOutT10;
   const m=$("#main");m.replaceChildren();m.oninput=e=>{
     if(view==="abs")return;
@@ -6561,6 +6565,7 @@ const closeT10Menu=()=>{$("#ygMobileMenu")?.classList.remove("open");$("#ygMobil
   desktopNav.querySelectorAll('[data-nav-view]').forEach(tab=>tab.addEventListener('click',()=>{
     const target=tab.dataset.navView;
     if(!tabs.some(t=>t[0]===target))return;
+    if(target!==view&&!await leaveOk())return;
     view=target;dirty=false;render();
   }));
   m.querySelector('#ygDesktopMenuBtn')?.addEventListener('click',openT10Menu);
@@ -7486,7 +7491,7 @@ function parseStudents(rows){
 async function readPdf(file){
  if(!window.pdfjsLib)throw new Error('Pembaca PDF belum siap, muat ulang halaman');
  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
- const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,rows=[];
+ const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise,rows=[];
  for(let p=1;p<=doc.numPages;p++){const tc=await (await doc.getPage(p)).getTextContent(),lines=[];
   tc.items.filter(i=>i.str.trim()).forEach(i=>{const y=Math.round(i.transform[5]/3);let l=lines.find(q=>Math.abs(q.y-y)<=1);if(!l){l={y,c:[]};lines.push(l)}l.c.push({x:i.transform[4],s:i.str.trim(),w:i.width})});
   lines.sort((a,b)=>b.y-a.y).forEach(l=>{l.c.sort((a,b)=>a.x-b.x);const cells=[];let end=null;l.c.forEach(c=>{if(end!==null&&c.x-end<6)cells[cells.length-1]+=' '+c.s;else cells.push(c.s);end=c.x+c.w});rows.push(cells)})}
