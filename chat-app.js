@@ -46,7 +46,7 @@
   const ui = Object.fromEntries([
     'ygChatPopup yg-chat-panel startup-error startup-notice conversation-list directory-list directory-search show-conversations show-directory account-role empty-thread active-thread thread-avatar thread-online thread-title thread-sub group-actions messages compose-form message-input global-unread group-modal group-modal-title close-group-modal new-direct new-group close-popup group-title group-search group-choices group-count save-group rename-group manage-group load-older'
   ][0].split(' ').map(id => [id.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), $(`#${id}`)]));
-  const s = { sb:null, me:null, directory:[], inbox:[], profiles:new Map(), online:new Set(), mode:'conversations', activeId:null, active:null, messages:[], hasOlder:false, olderBusy:false, groupMode:'create', groupTarget:null, groupMembers:[], groupSelected:new Set(), dataChannel:null, searchTimer:0, refreshTimer:0, sending:false };
+  const s = { sb:null, me:null, directory:[], inbox:[], profiles:new Map(), online:new Set(), mode:'conversations', activeId:null, active:null, messages:[], hasOlder:false, olderBusy:false, groupMode:'create', groupTarget:null, groupMembers:[], groupSelected:new Set(), dataChannel:null, searchTimer:0, inboxTimer:0, readTimer:0, pollTimer:0, live:false, pending:[], sendQueue:Promise.resolve(), tmp:0, hiddenIds:new Set() };
   let popupCloseTimer=0,popupOpenRaf=0;
   const hidden = (el, yes) => el?.classList.toggle('hidden', !!yes);
   const el = (tag, cls='', text) => { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text; return n; };
@@ -141,20 +141,52 @@
         if(m.sender_id===s.me.id){const all=el('button','tiny','Hapus untuk semua');all.type='button';all.onclick=()=>deleteForEveryone(m.id);actions.appendChild(all);}item.appendChild(actions);}
       ui.messages.appendChild(item);
     }
+    for(const p of s.pending.filter(x=>x.cid===s.activeId)){
+      const item=el('article','msg mine pending'),head=el('div','msg-head');
+      head.appendChild(el('strong','','Anda'));head.appendChild(el('time','',p.failed?'Gagal terkirim':'Mengirim…'));
+      item.appendChild(head);item.appendChild(el('div','msg-body',p.body));
+      if(p.failed){const actions=el('div','msg-actions'),retry=el('button','tiny','Kirim ulang'),drop=el('button','tiny','Buang');retry.type=drop.type='button';
+        retry.onclick=()=>{p.failed=false;renderMessages();deliver(p);};drop.onclick=()=>{s.pending=s.pending.filter(x=>x!==p);renderMessages();};
+        actions.append(retry,drop);item.appendChild(actions);}
+      ui.messages.appendChild(item);
+    }
   }
+  const nearBottom=()=>ui.messages.scrollHeight-ui.messages.scrollTop-ui.messages.clientHeight<80;
+  const toBottom=()=>{ui.messages.scrollTop=ui.messages.scrollHeight;};
+  const isViewing=()=>ui.ygChatPopup.getAttribute('aria-hidden')==='false'&&document.visibilityState==='visible';
+  const byTime=(a,b)=>String(a.created_at).localeCompare(String(b.created_at))||String(a.id).localeCompare(String(b.id),undefined,{numeric:true});
+  function repaint(forceBottom){const stick=forceBottom||nearBottom(),top=ui.messages.scrollTop;renderMessages();if(stick)toBottom();else ui.messages.scrollTop=top;}
+  function mergeMessages(rows){
+    const map=new Map(s.messages.map(m=>[m.id,m]));
+    for(const m of rows)if(!s.hiddenIds.has(m.id))map.set(m.id,m);
+    s.messages=[...map.values()].sort(byTime);
+  }
+  const scheduleInbox=()=>{clearTimeout(s.inboxTimer);s.inboxTimer=setTimeout(()=>fetchInbox().then(()=>{if(s.activeId){s.active=s.inbox.find(x=>x.conversation_id===s.activeId)||s.active;if(s.active)renderHeader(s.active);}}).catch(e=>showNotice(`Percakapan belum dapat diperbarui: ${e.message||e}`)),250);};
+  const scheduleRead=()=>{clearTimeout(s.readTimer);s.readTimer=setTimeout(()=>{if(s.activeId&&isViewing())markRead(s.activeId).catch(e=>showNotice(e.message||e));},300);};
+
   async function loadMessages(cid,older=false){
     let q=s.sb.from('yg_chat_messages').select('id,conversation_id,sender_id,body,created_at,deleted_at,deleted_by').eq('conversation_id',cid).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(50);
     if(older&&s.messages.length){const first=s.messages[0];q=q.or(`created_at.lt.${first.created_at},and(created_at.eq.${first.created_at},id.lt.${first.id})`);}
     const {data,error}=await q;if(error)throw error;
+    if(cid!==s.activeId)return;
     const {data:hiddenRows,error:hiddenError}=await s.sb.from('yg_chat_message_hides').select('message_id').eq('user_id',s.me.id);if(hiddenError)throw hiddenError;
-    const hiddenIds=new Set((hiddenRows||[]).map(x=>x.message_id)),rows=(data||[]).reverse().filter(x=>!hiddenIds.has(x.id));
+    const hiddenIds=s.hiddenIds=new Set((hiddenRows||[]).map(x=>x.message_id)),rows=(data||[]).reverse().filter(x=>!hiddenIds.has(x.id));
     if(older){const height=ui.messages.scrollHeight,known=new Set(s.messages.map(x=>x.id));s.messages=[...rows.filter(x=>!known.has(x.id)),...s.messages];renderMessages();ui.messages.scrollTop=ui.messages.scrollHeight-height;}
     else{s.messages=rows;renderMessages();ui.messages.scrollTop=ui.messages.scrollHeight;}
     s.hasOlder=(data||[]).length===50;hidden(ui.loadOlder,!s.hasOlder);
   }
+  async function catchUp(){
+    const cid=s.activeId;if(!cid)return;
+    const {data,error}=await s.sb.from('yg_chat_messages').select('id,conversation_id,sender_id,body,created_at,deleted_at,deleted_by').eq('conversation_id',cid).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(50);
+    if(error)throw error;if(cid!==s.activeId)return;
+    const rows=data||[],known=new Set(s.messages.map(m=>m.id));
+    if(rows.length===50&&!rows.some(m=>known.has(m.id))){await loadMessages(cid);return;}
+    mergeMessages(rows);repaint();
+  }
   async function openConversation(cid){
     const row=s.inbox.find(x=>x.conversation_id===cid);if(!row)return;
-    s.activeId=cid;s.active=row;hidden(ui.emptyThread,true);hidden(ui.activeThread,false);renderInbox();renderHeader(row);
+    if(s.activeId!==cid){s.messages=[];s.hasOlder=false;hidden(ui.loadOlder,true);}
+    s.activeId=cid;s.active=row;renderMessages();hidden(ui.emptyThread,true);hidden(ui.activeThread,false);renderInbox();renderHeader(row);
     await loadMessages(cid);await markRead(cid);ui.messageInput.focus();
   }
   async function markRead(cid){
@@ -162,14 +194,23 @@
     await fetchInbox();if(s.activeId===cid){s.active=s.inbox.find(x=>x.conversation_id===cid)||s.active;if(s.active)renderHeader(s.active);}
   }
   async function createDirect(userId){try{const {data,error}=await s.sb.rpc('yg_chat_create_direct',{p_other_user_id:userId});if(error)throw error;await fetchInbox();setMode('conversations');await openConversation(data);}catch(e){showError(e.message||e);}}
-  async function sendMessage(event){
-    event.preventDefault();const body=ui.messageInput.value.trim();if(!body||s.sending||!s.activeId)return;
-    s.sending=true;const button=ui.composeForm.querySelector('button[type="submit"]');button.disabled=true;
-    try{const {data,error}=await s.sb.from('yg_chat_messages').insert({conversation_id:s.activeId,sender_id:s.me.id,body}).select('id,conversation_id,sender_id,body,created_at,deleted_at,deleted_by').single();if(error)throw error;
-      ui.messageInput.value='';if(!s.messages.some(x=>x.id===data.id))s.messages.push(data);s.messages.sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));renderMessages();ui.messages.scrollTop=ui.messages.scrollHeight;await fetchInbox();
-    }catch(e){showError(`Pesan belum terkirim: ${e.message||e}`);}finally{s.sending=false;button.disabled=false;}
+  function deliver(p){
+    s.sendQueue=s.sendQueue.then(async()=>{
+      try{
+        const {data,error}=await s.sb.from('yg_chat_messages').insert({conversation_id:p.cid,sender_id:s.me.id,body:p.body}).select('id,conversation_id,sender_id,body,created_at,deleted_at,deleted_by').single();
+        if(error)throw error;
+        s.pending=s.pending.filter(x=>x!==p);
+        if(s.activeId===p.cid){mergeMessages([data]);repaint();}
+        scheduleInbox();
+      }catch(e){p.failed=true;if(s.activeId===p.cid)repaint();showError(`Pesan belum terkirim: ${e.message||e}`);}
+    });
   }
-  async function hideMessage(id){try{const {error}=await s.sb.rpc('yg_chat_hide_message',{p_message_id:id});if(error)throw error;await loadMessages(s.activeId);await fetchInbox();}catch(e){showError(e.message||e);}}
+  function sendMessage(event){
+    event.preventDefault();const body=ui.messageInput.value.trim();if(!body||!s.activeId||!s.me)return;
+    const p={key:++s.tmp,cid:s.activeId,body,failed:false};s.pending.push(p);
+    ui.messageInput.value='';hidden(ui.startupError,true);repaint(true);deliver(p);
+  }
+  async function hideMessage(id){try{const {error}=await s.sb.rpc('yg_chat_hide_message',{p_message_id:id});if(error)throw error;s.hiddenIds.add(id);s.messages=s.messages.filter(m=>m.id!==id);repaint();scheduleInbox();}catch(e){showError(e.message||e);}}
   async function deleteForEveryone(id){if(!window.confirm('Hapus pesan ini untuk semua peserta?'))return;try{const {error}=await s.sb.rpc('yg_chat_delete_message_for_everyone',{p_message_id:id});if(error)throw error;await loadMessages(s.activeId);await fetchInbox();}catch(e){showError(e.message||e);}}
   function setMode(mode){s.mode=mode;hidden(ui.conversationList,mode!=='conversations');hidden(ui.directoryList,mode!=='directory');ui.showConversations.classList.toggle('primary',mode==='conversations');ui.showDirectory.classList.toggle('primary',mode==='directory');}
   async function showDirectory(query=''){setMode('directory');try{await fetchDirectory(query);}catch(e){showError(e.message||e);}}
@@ -212,17 +253,27 @@
     // The per-account topic is authorized by realtime.messages; source rows also use table RLS.
     s.dataChannel=s.sb.channel(`yg-chat-data-${s.me.id}`,{config:{private:true}})
       .on('postgres_changes',{event:'*',schema:'public',table:'yg_chat_messages'},payload=>{
-        clearTimeout(s.refreshTimer);s.refreshTimer=setTimeout(async()=>{try{if(s.activeId&&payload.new?.conversation_id===s.activeId){await loadMessages(s.activeId);await markRead(s.activeId);}else await fetchInbox();}catch(e){showNotice(`Percakapan belum dapat diperbarui: ${e.message||e}`);}},120);
+        const m=payload.new;
+        if(m&&m.id!==undefined&&s.activeId&&m.conversation_id===s.activeId){
+          const exists=s.messages.some(x=>x.id===m.id);
+          if(payload.eventType==='INSERT'||exists){mergeMessages([m]);repaint();}
+          if(payload.eventType==='INSERT'&&m.sender_id!==s.me.id)scheduleRead();
+        }
+        scheduleInbox();
       })
-      .on('postgres_changes',{event:'*',schema:'public',table:'yg_chat_members'},()=>{clearTimeout(s.refreshTimer);s.refreshTimer=setTimeout(()=>fetchInbox().catch(e=>showNotice(e.message||e)),250);})
-      .on('postgres_changes',{event:'*',schema:'public',table:'yg_chat_conversations'},()=>{clearTimeout(s.refreshTimer);s.refreshTimer=setTimeout(()=>fetchInbox().catch(e=>showNotice(e.message||e)),250);})
+      .on('postgres_changes',{event:'*',schema:'public',table:'yg_chat_members'},scheduleInbox)
+      .on('postgres_changes',{event:'*',schema:'public',table:'yg_chat_conversations'},scheduleInbox)
       .on('postgres_changes',{event:'*',schema:'public',table:'app_docs',filter:'collection=eq.presence'},()=>updatePresence().catch(e=>showNotice(`Status online belum dapat diperbarui: ${e.message||e}`)))
-      .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')showNotice('Koneksi chat langsung bermasalah. Coba buka kembali halaman Pesan.');if(status==='SUBSCRIBED')showNotice('');});
+      .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')showNotice('Koneksi chat langsung bermasalah. Coba buka kembali halaman Pesan.');s.live=status==='SUBSCRIBED';if(s.live){showNotice('');scheduleInbox();catchUp().catch(e=>showNotice(e.message||e));}});
+    // Cadangan hanya saat koneksi langsung terputus.
+    s.pollTimer=setInterval(()=>{if(!s.live&&s.me&&isViewing()){scheduleInbox();catchUp().catch(()=>{});}},8000);
     updatePresence().catch(e=>showNotice(`Status online belum dapat dimuat: ${e.message||e}`));
   }
   async function setSession(session){
     if(!session){
       if(s.dataChannel)s.sb.removeChannel(s.dataChannel);
+      clearInterval(s.pollTimer);s.live=false;s.pending=[];s.messages=[];s.activeId=null;s.active=null;
+      hidden(ui.activeThread,true);hidden(ui.emptyThread,false);
       s.dataChannel=null;s.me=null;closePopup();return;
     }
     const {data:me,error}=await s.sb.from('app_users').select('id,name,role,active').eq('id',session.user.id).maybeSingle();
@@ -264,9 +315,10 @@
     if(rect&&window.innerWidth>760){const top=Math.min(rect.bottom+10,Math.max(10,window.innerHeight-440));ui.ygChatPanel.style.top=`${top}px`;ui.ygChatPanel.style.right=`${Math.max(12,window.innerWidth-rect.right)}px`;}
     if(!s.me){showError('Silakan masuk ke akun aktif untuk membuka pesan.');return;}
     setMode('conversations');
-    try{await fetchInbox();if(!s.dataChannel)startRealtime();}catch(e){showError(`Chat belum siap: ${e.message||e}`);}
+    try{await fetchInbox();if(!s.dataChannel)startRealtime();if(s.activeId){await catchUp();toBottom();await markRead(s.activeId);}}catch(e){showError(`Chat belum siap: ${e.message||e}`);}
   }
   window.YGChat={open:openPopup,close:closePopup,toggle:()=>ui.ygChatPopup.classList.contains('hidden')?openPopup():closePopup()};
+  document.addEventListener('visibilitychange',()=>{if(isViewing()&&s.activeId&&s.me){catchUp().catch(()=>{});scheduleRead();}});
   ui.closePopup.onclick=closePopup;
   ui.ygChatPopup.addEventListener('click',e=>{if(e.target===ui.ygChatPopup)closePopup();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ui.ygChatPopup.classList.contains('hidden'))closePopup();});
