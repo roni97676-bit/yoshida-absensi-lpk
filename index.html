@@ -6562,7 +6562,7 @@ const closeT10Menu=()=>{$("#ygMobileMenu")?.classList.remove("open");$("#ygMobil
   }
   const pageHeading=m.querySelector('.ph');
   if(pageHeading)pageHeading.insertAdjacentElement('afterend',desktopNav);else m.insertAdjacentElement('afterbegin',desktopNav);
-  desktopNav.querySelectorAll('[data-nav-view]').forEach(tab=>tab.addEventListener('click',()=>{
+  desktopNav.querySelectorAll('[data-nav-view]').forEach(tab=>tab.addEventListener('click',async()=>{
     const target=tab.dataset.navView;
     if(!tabs.some(t=>t[0]===target))return;
     if(target!==view&&!await leaveOk())return;
