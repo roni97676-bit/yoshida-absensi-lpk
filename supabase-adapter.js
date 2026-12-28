@@ -224,7 +224,15 @@
       if (error) throw error;
     }
   }
-  window.ygDb = { collection: name => ({
+  // Satu request untuk banyak baris: semuanya tersimpan atau semuanya gagal.
+  const setMany = async (collection, entries) => {
+    if (collection === 'users') throw new Error('Akun Sensei harus dikelola melalui fungsi admin.');
+    if (!entries.length) return;
+    const now = new Date().toISOString();
+    const {error} = await sb.from('app_docs').upsert(entries.map(([id,data]) => ({collection,id:String(id),data,updated_at:now})),{onConflict:'collection,id'});
+    if (error) throw error;
+  };
+  window.ygDb = { setMany, collection: name => ({
     doc: id => new Doc(name,id),
     orderBy: (field,direction) => new Query(name,{field,direction},null).orderBy(field,direction),
     limit: n => new Query(name,null,n),

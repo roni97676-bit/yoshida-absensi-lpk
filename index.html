@@ -6016,7 +6016,7 @@ body{
 <div id="root"><div style="padding:40px;text-align:center" class="mu">Memuat…</div></div>
 <div id="toast"></div>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script><script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="supabase-adapter.js"></script><script src="chat-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="supabase-adapter.js?v=tahap38"></script><script src="chat-app.js"></script>
 <script>
 
 function ygParseDateDMY(v){v=String(v??'').trim();let m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m){const d=m[1].padStart(2,'0'),mo=m[2].padStart(2,'0'),y=m[3];const dt=new Date(Number(y),Number(mo)-1,Number(d));return dt.getFullYear()===Number(y)&&dt.getMonth()===Number(mo)-1&&dt.getDate()===Number(d)?y+'-'+mo+'-'+d:''}m=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[0]:''}
@@ -6587,7 +6587,7 @@ function siswa(m){
   ${!e?`<div class="card yg-student-bulk-card"><b class="yg-student-bulk-title">Ubah tanggal massal</b><div class="row yg-bulk-date-row"><label>Periode mulai baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="bulkJoined"></label><label>Tanggal selesai baru<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="bulkEnded"></label><button class="b" id="bulkDates" ${(!fb&&!fc)?'disabled':''}>Terapkan ke ${list.length} siswa</button></div></div>`:''}
   ${e?`<div class="card yg-student-edit-card"><div class="row fm"><label>NIS<input id="fn" value="${esc(editNis==="_new"?"":editNis)}" ${editNis==="_new"?"readonly placeholder='Dibuat otomatis saat disimpan'":"disabled"}></label><label>Nama lengkap<input id="fm" value="${esc(e.name)}"></label><label>Jenis kelamin<select id="fj"><option>L</option><option ${e.gender==="P"?"selected":""}>P</option></select></label><label>Periode (mulai)<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="fi" value="${e.joined||today()}"></label><label>Selesai<input type="text" data-yg-date inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" lang="en-GB" id="fo" value="${e.ended||""}"></label><label>Batch<select id="fbatch"><option value="">Tanpa batch</option>${bList().map(([i,b])=>`<option value="${i}" ${studentBatchId(e)===i?'selected':''}>${esc(b.name||i)}</option>`).join('')}</select></label><label>Kelas<select id="fc"><option value="" ${!e.classId?'selected':''}>Tanpa kelas</option>${studentClassesSorted('').map(([i,c])=>`<option value="${i}" ${e.classId===i?"selected":""}>${esc(studentClassOptionLabel(c))}</option>`).join('')}</select></label><label>Status<select id="fs"><option>Aktif</option><option ${e.status==="Nonaktif"?"selected":""}>Nonaktif</option></select></label><label>Keterangan<input id="fk" value="${esc(e.note)}"></label><button class="b" id="fv">Simpan</button><button class="g" id="fx">Batal</button></div></div>`:""}
   ${isMaster()&&list.length?`<div class='row yg-student-table-actions'><button class='g' id='dall'>Hapus semua (${list.length})</button></div>`:''}<div class="tw yg-student-data-table-wrap"><table class="yg-students-table"><thead><tr><th>NIS</th><th>Nama</th><th>JK</th><th>Kelas</th><th>Batch</th><th>Periode</th><th>Selesai</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${list.map(([n,s])=>`<tr><td>${esc(n)}</td><td><input class='ie' data-n='${esc(n)}' data-k='name' value='${esc(s.name)}' style='min-width:200px'></td><td><select class='ie' data-n='${esc(n)}' data-k='gender'><option ${s.gender==='L'?'selected':''}>L</option><option ${s.gender==='P'?'selected':''}>P</option></select></td><td><select class='ie' data-n='${esc(n)}' data-k='classId'><option value=''>-</option>${studentClassesSorted('').map(([i,c])=>`<option value='${i}' ${s.classId===i?'selected':''}>${esc(studentClassOptionLabel(c))}</option>`).join('')}</select></td><td><select class='ie' data-n='${esc(n)}' data-k='batchId'><option value=''>Tanpa batch</option>${bList().map(([i,b])=>`<option value='${i}' ${studentBatchId(s)===i?'selected':''}>${esc(b.name||i)}</option>`).join('')}</select></td><td><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' class='ie' data-n='${esc(n)}' data-k='joined' value='${esc(s.joined)}'></td><td><input type='text' data-yg-date inputmode='numeric' maxlength='10' placeholder='DD/MM/YYYY' lang='en-GB' class='ie' data-n='${esc(n)}' data-k='ended' value='${esc(s.ended)}'></td><td><select class='ie' data-n='${esc(n)}' data-k='status'><option ${s.status!=='Nonaktif'?'selected':''}>Aktif</option><option ${s.status==='Nonaktif'?'selected':''}>Nonaktif</option></select></td><td><button class='g' data-x='${esc(n)}'>Hapus</button></td></tr>`).join("")}</tbody></table></div></div>`;
-  $("#sf").oninput=ev=>{window._sf=ev.target.value;dirty=false;const p=ev.target.selectionStart;render();const x=$("#sf");x.focus();x.setSelectionRange(p,p)};
+  $("#sf").oninput=ev=>{window._sf=ev.target.value;clearTimeout(window._sfTimer);window._sfTimer=setTimeout(()=>{const old=$("#sf");if(!old)return;const p=old.selectionStart;dirty=false;render();const x=$("#sf");if(x){x.focus();x.setSelectionRange(p,p)}},200)};
   $("#sfb").onchange=ev=>{window._sfBatch=ev.target.value;window._sfClass='';dirty=false;render()};
   $("#sfc").onchange=ev=>{window._sfClass=ev.target.value;dirty=false;render()};
   if($('#bulkDates'))$('#bulkDates').onclick=async()=>{
@@ -7195,7 +7195,7 @@ tr{break-inside:avoid;page-break-inside:avoid}
   const picker=$('#rkind');
   if(picker)picker.open=true;
  });
- $('#rq').oninput=e=>{r.q=e.target.value;r.selected={};const pos=e.target.selectionStart;render();const n=$('#rq');if(n){n.focus();n.setSelectionRange(pos,pos)}};
+ $('#rq').oninput=e=>{r.q=e.target.value;r.selected={};clearTimeout(window._rqTimer);window._rqTimer=setTimeout(()=>{const old=$('#rq');if(!old)return;const pos=old.selectionStart;dirty=false;render();const n=$('#rq');if(n){n.focus();n.setSelectionRange(pos,pos)}},200)};
  $('#rfrom').onchange=e=>{r.from=e.target.value;r.m='rentang';r.selected={};apply()};
  $('#rto').onchange=e=>{r.to=e.target.value;r.m='rentang';r.selected={};apply()};
  $('#pr').onclick=async()=>{
@@ -8577,18 +8577,21 @@ function abs(m){
   if(!await confirmX('Simpan absensi '+classScopeLabel+' tanggal '+date+'?\\n'+changed.length+' data akan diproses'+(over?', '+over+' mengubah status yang sudah tersimpan':'')+'.'))return;
   const save=$('#sv');save.disabled=true;save.textContent='Menyimpan...';
   try{
-   const diff=[];
-   await Promise.all(changed.map(([n,student])=>{
+   const diff=[],upserts=[];
+   const deleteIds=[];
+   changed.forEach(([n,student])=>{
     const studentClassId=student.classId,old=S.att[date+'_'+n],v=D[n],status=String(v.status||''),note=String(v.note||'');
     const statusChanged=String(old?.status||'')!==status,noteChanged=String(old?.note||'')!==note;
     if(statusChanged)diff.push(n+':'+(old?.status||'-')+'→'+(status||'kosong'));
     if(noteChanged)diff.push(n+':catatan diperbarui');
     if(!status&&!note.trim()){
-     if(old)return db.collection('attendance').doc(date+'_'+n).delete();
-     return Promise.resolve();
+     if(old)deleteIds.push(date+'_'+n);
+     return;
     }
-    return db.collection('attendance').doc(date+'_'+n).set({date,nis:n,student_id:studentIdentityForNis(n),classId:studentClassId,status,note,by:me.name,byPhone:me.phone,byId:me.id,at:new Date().toISOString()});
-   }));
+    upserts.push([date+'_'+n,{date,nis:n,student_id:studentIdentityForNis(n),classId:studentClassId,status,note,by:me.name,byPhone:me.phone,byId:me.id,at:new Date().toISOString()}]);
+   });
+   await db.setMany('attendance',upserts);
+   await Promise.all(deleteIds.map(id=>db.collection('attendance').doc(id).delete()));
    await log('absensi',classScopeLabel+' '+date+': '+changed.length+' data disimpan'+(diff.length?' | '+diff.slice(0,30).join(', '):''));
    changed.forEach(([n,student])=>{const v=D[n];if(!v.status&&!String(v.note||'').trim())delete S.att[date+'_'+n];else S.att[date+'_'+n]={...(S.att[date+'_'+n]||{}),date,nis:n,student_id:studentIdentityForNis(n),classId:student.classId,status:v.status||'',note:v.note||'',by:me.name,byPhone:me.phone,byId:me.id,at:new Date().toISOString()}});
    D={};dirty=false;toast('Absensi berhasil disimpan.');render();
@@ -8643,7 +8646,7 @@ function nilaiv3(m){
     await log('nilai','Edit catatan '+(studentForRecord(old)?.name||currentNisForRecord(old))+' - '+f.cat+(f.title?' ('+f.title+')':''));
     f.sel={};f.note='';window._gid=null;dirty=false;toast('Catatan nilai berhasil diperbarui.');render();
    }else{
-    await Promise.all(es.map(([n,v])=>{const id=Date.now()+'_'+Math.random().toString(36).slice(2,8);return db.collection('grades').doc(id).set({date:f.date,nis:n,student_id:studentIdentityForNis(n),category:f.cat,type:f.type,title:f.title,score:Number(v),note:f.note,by:me.name,byPhone:me.phone,byId:me.id,at:new Date().toISOString()})}));
+    await db.setMany('grades',es.map(([n,v])=>{const id=Date.now()+'_'+Math.random().toString(36).slice(2,8);return [id,{date:f.date,nis:n,student_id:studentIdentityForNis(n),category:f.cat,type:f.type,title:f.title,score:Number(v),note:f.note,by:me.name,byPhone:me.phone,byId:me.id,at:new Date().toISOString()}]}));
     await log('nilai',es.length+' nilai '+f.cat+(f.title?' ('+f.title+')':'')+' - '+clsB(f.cid));f.sel={};f.note='';dirty=false;toast(es.length+' nilai tersimpan.');render();
    }
   }catch(e){toast('Gagal: '+(e.message||e.code))}};
