@@ -14,6 +14,15 @@
  document.documentElement.setAttribute('data-theme',mode);
 })();
 </script>
+<style id="yg-mobile-light-v39">
+/* HP/tablet: blur dimatikan agar scroll ringan; panel dibuat lebih pekat supaya teks tetap terbaca. */
+@layer yg-mobile-light {
+  @media (max-width:820px), (hover:none) and (pointer:coarse) {
+    *, *::before, *::after { backdrop-filter:none!important; -webkit-backdrop-filter:none!important; }
+    :root[data-theme="transparent"] main#main :is(.card, .ph) { background-color:rgba(8,28,48,.86)!important; }
+  }
+}
+</style>
 <style id="yg-table-header-solid-v35">
 /* @layer + !important menang atas semua !important di luar layer, termasuk transparent-mode.css */
 @layer yg-header-solid {
